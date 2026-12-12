@@ -109,6 +109,17 @@ any number of tables, each a city with seats. A table says which kind it is: **S
 (X11 on emulated SPARCstations, four seats, watched through pictures of the players' screens) or
 **Micropolis** (lockstep, as many seats as the table's host sets, watched by running it).
 
+The people waiting are in the game's room, not outside it: their chat is the players' chat,
+they see the whole city, and they can hold roles without a seat (advisor, coordinator,
+reporter, teacher; [micropolis-role-sheets.md](micropolis-role-sheets.md)). Seats go by the
+table's rule: a queue, a draw, the host's or teacher's choice, or turns.
+
+**In a school**, the whole of it (the page, the engine, the sequencer, the room server) runs on
+the school's own server and network, with no accounts and nothing outside; browsers on one LAN
+reach each other directly. A class is a room: a few or all of them at the seats, the rest
+advising and arguing, the city paused while they vote. The design is in WillWrightShowForFood,
+[In a school: its own server](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/VIRTUAL-NETWORK.md#in-a-school-its-own-server-don-12-december-2026).
+
 ## The order of work
 
 1. The seed fix, and a test: two engines, one start and one command log, hashes equal over
