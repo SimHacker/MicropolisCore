@@ -86,6 +86,37 @@ engine's source:
   the commands since, and the disagreement is logged with the command log: a determinism bug,
   with the means to replay it.
 
+## Ghosts, plans and blueprints (Don, 12 December 2026)
+
+Build it in this order:
+
+1. **Ghosts first.** Every tool draws a ghost: the road, zone or plant as it would be, on the
+   player's map as they drag and on everyone else's as theirs, before anything is applied. SimCity
+   for X11 already had one ghost, the pending plan bouncing on the map while its vote is open
+   (bounce height for votes still needed, as in
+   [collaborative-microworld-lineage.md](collaborative-microworld-lineage.md)).
+2. **Rules for applying a ghost**, per tool, role and room: at once, on the next tick (a road
+   within your allowance); by vote (a stadium, or anything over a cost); by its owner's yes (in
+   someone else's subdivision, [micropolis-role-sheets.md](micropolis-role-sheets.md)); as soon
+   as it can be (when the funds are there, after the road it needs); or never, drawing only, a
+   sketch to talk over.
+3. **Plans: many ghosts as one proposal.** One person lays out a whole neighborhood (its roads,
+   zones, wires, a park, a fire station), and it goes up as one plan with its total cost and its
+   forecast (the city run ahead with and without it, as in
+   [predictive-cursor-and-god-zone-editor.md](predictive-cursor-and-god-zone-editor.md)). One
+   vote, then applied all at once, on one tick, undone as one; or built a piece at a time as
+   funds allow, in order, as Factorio's construction robots fill in its ghosts.
+4. **Blueprints**: a plan saved to use again, a command stream with an anchor, as Factorio has
+   them ([command-timeline-git-branches.md](command-timeline-git-branches.md#relative-playback-macros-and-blueprints)
+   owns the format). Smart ones take parameters (width, density, zone mix, budget) and
+   generative ones are programs (Logo, Snap!, a character advising the mayor) that lay out
+   their ghosts to fit the place: along the river, around the hills, joined to the roads that
+   are there.
+
+All of it is commands in the stream: a ghost is a proposal, a plan is a group of them, a vote
+and its result are commands, and applying is the sequencer's tick, so every engine sees the
+same plan go in at the same moment.
+
 ## The sequencer, checkpoints, late joiners
 
 - **The sequencer** is the room on the hyperties server: it takes commands from the players,
