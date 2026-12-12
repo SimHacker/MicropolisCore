@@ -165,6 +165,39 @@ the first step toward the plan in
 [command-timeline-git-branches.md](command-timeline-git-branches.md), every city's history and
 branches in git.
 
+## Tournaments (Don, 12 December 2026)
+
+A tournament is many tables branched from one save point at once, competing on a goal, a
+rubric or a scenario. Everyone starts with the same city at the same tick with the same seed,
+so the only differences are what the players do.
+
+- **The start** is any checkpoint: a table's city now, a scenario, a generated map and its
+  seed, or the winner of the last round.
+- **The goal** can be a scenario's own rule, judged when its clock runs out
+  (`doScenarioScore` in `message.cpp`). Dullsville, San Francisco and Hamburg are won by
+  becoming a metropolis, Bern by a traffic average under 80, Detroit by a crime average under
+  60, and Tokyo, Boston and Rio by a city score over 500. A rubric weighs several of the
+  evaluation's measures, read at the deadline or over the whole run: population, funds, score,
+  approval, traffic, crime, pollution, land value. The judges can also be people or Soul City
+  characters, each writing a review in its own voice, with the measures beside it.
+- **The rules** are the table's: a deadline in city years and one in real time, a budget, tools
+  allowed or banned, allowances ([micropolis-role-sheets.md](micropolis-role-sheets.md)),
+  disasters on, off or scheduled the same for everyone.
+- **Entrants** play alone, as a team at one table, or as a character mayor with advisors, so
+  people and characters can play the same start.
+- **Watchers** see every branch side by side from the split, with one chart where each table is
+  a line from the shared tick.
+- **The result checks itself.** Each entry is a command log from the shared checkpoint, so the
+  server replays every log, confirms the hashes, and scores the replay, not what a browser
+  claimed. Anyone can then replay the winning city a step at a time, or branch their own from
+  any month of it. In git a tournament is one commit with a branch for each entry.
+- **Rounds.** The winning city, or the best few, can be the next round's start, so a series of
+  rounds breeds cities the way a game of evolution does.
+
+A tournament between SimCityNet 1993 tables is looser: each table loads the same save, and the
+judge reads each city's measures through the control port at the deadline. The 1993 code isn't
+lockstep, so the result can't be checked by replay there.
+
 ## Lobbies and tables
 
 The lobby is shared with the 1993 version: one link, a waiting room of any size with chat, and
