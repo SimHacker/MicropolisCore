@@ -1,0 +1,119 @@
+# Lockstep multiplayer: one stream of commands, an engine in every browser
+
+**Status:** Design (Don, 12 December 2026). Nothing built.
+**Companions:** [command-path-collaboration-modes.md](command-path-collaboration-modes.md) ·
+[command-timeline-git-branches.md](command-timeline-git-branches.md) ·
+[multiplayer-browser-lessons.md](multiplayer-browser-lessons.md) ·
+[`skills/micropolis-command-bus/`](../../skills/micropolis-command-bus/SKILL.md) ·
+the 1993 X11 SimCityNet on emulated SPARCstations, its lobbies and tables:
+[VIRTUAL-NETWORK.md in WillWrightShowForFood](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/VIRTUAL-NETWORK.md)
+
+## Two ways to share a city
+
+**SimCityNet, 1993**: one simulator, many X displays. SimCity runs on one machine and draws every
+player's windows over X11. It is the original, it runs unchanged on the emulated SPARCstations,
+and it costs the host for every player, so four is comfortable.
+
+**Lockstep**: an engine in every browser, one stream of commands. Each person's browser runs the
+Micropolis engine (the WebAssembly build of `packages/micropolis-engine`). What the room carries
+is only what people do: the command bus's commands, a few dozen bytes each. A sequencer puts
+them in one order and gives each the tick it takes effect on; every engine applies the same
+commands at the same ticks and arrives at the same city. Nothing else crosses the wire: not the
+map, not pictures, not windows.
+
+So the user interface is distributed with the simulation. Each person has their own views,
+overlays, windows, pie menus and layout, HyperLook style, editable and their own; none of it
+is anyone else's business. A watcher runs the engine too, and costs the room one more listener
+to a stream of tiny messages. The number who can watch a city is the number the server can send
+a few small messages a second to: thousands.
+
+## Cozy pace
+
+The games this is for are slow and talky: negotiation, proposals, votes, budgets argued over,
+a city months per minute, not a twitch game. A few ticks a second is plenty, and that makes
+lockstep easy:
+
+- A command takes effect on the next tick or the one after; at a few ticks a second nobody can
+  feel a beat of delay, and there is no prediction and no rollback.
+- Tools still feel instant: the command bus's **preview** draws the ghost of the road or zone
+  on the player's own map as they drag, and everyone else's map shows it as a proposal or a
+  pending edit until its tick comes.
+- The city can stop: while a vote is open, while nobody is playing, while the players are
+  talking. Pausing is a command too.
+
+More than four players is natural here: eight, sixteen, a class. The 1993 design's governance
+(votes for expensive decisions, shared budget, the Talk line) is what makes many players work,
+and every part of it is a command in the stream: propose, vote, withdraw, approve.
+
+## What makes it deterministic
+
+Every engine must compute the same city from the same start and the same commands. From the
+engine's source:
+
+- **Random numbers**: the engine has its own generator, a linear congruential one in
+  `random.cpp` (`simRandom`, seeded by `seedRandom`), used for everything from fires to
+  traffic to the monster. Seeded the same, it gives the same numbers on every machine.
+- **But it seeds itself from the clock.** `initWillStuff()` (`initialize.cpp`), run when a city
+  is loaded or made, calls `randomlySeedRandom()`, which seeds from `gettimeofday`. In a shared
+  game the seed comes from the room: `seedRandom(roomSeed)` straight after, every time, or a
+  version of `initWillStuff` that takes the seed.
+- **Floating point**: the demand valves and the budget use `float` (`simulate.cpp`,
+  `budget.cpp`, `message.cpp`). WebAssembly's arithmetic is IEEE and the same everywhere for the
+  same module; only the bit patterns of NaNs may differ. So every peer runs the same build of
+  the engine, named by its hash in the room, and a peer with another build watches but does
+  not play.
+- **Time comes from the sequencer.** The engine advances only when the stream says a tick has
+  come (`simTick()`, which runs `simLoop`: the sprites' `moveObjects()` and `simFrame()`), never
+  from `requestAnimationFrame` or the wall clock. Two things need care. `animateTiles()`
+  rewrites animated tiles' numbers in the map itself, so it runs per tick in every engine or
+  moves into drawing, and the map's hash leaves out the animation bits. And `simulateRobots`
+  calls out to the page; whatever robots do to the city has to be deterministic or a command.
+  Drawing between ticks (smooth sprite motion, the tiles' cycles) is per browser and changes
+  nothing.
+- **Everything that changes the city is a command**: tools, budget, taxes, speed, options,
+  disasters, the auto-budget's answer, loading a scenario. Callbacks from the engine to the page
+  are outputs only.
+- **Checked as it runs.** Every so many ticks each peer sends a hash of the map, the funds, the
+  histories and the generator's state. A peer that differs reloads the latest checkpoint and
+  the commands since, and the disagreement is logged with the command log: a determinism bug,
+  with the means to replay it.
+
+## The sequencer, checkpoints, late joiners
+
+- **The sequencer** is the room on the hyperties server: it takes commands from the players,
+  stamps each with a tick, and sends out one beat per tick (`tick 1234: [commands]`), even when
+  empty. Its beat rate is the game's speed. It does not need to run the engine; a headless one
+  in Node (the same WebAssembly) can, to make checkpoints and to have the city when nobody is
+  there.
+- **A checkpoint** is the engine's whole state at a tick. A `.cty` save is not enough: it has no
+  generator state, no sprites, and loading one runs `initWillStuff()`. The engine needs a full
+  state save, or the WebAssembly memory of the `Micropolis` object, taken between ticks.
+- **Joining late**: the latest checkpoint, then the commands since, run as fast as the browser
+  can, then the live stream. A watcher is in the city in seconds.
+
+## Players, watchers, residents
+
+- **Players** can send commands; the room's seats say how many.
+- **Watchers** run the engine and send none; they chat, and can be invited to a seat.
+- **Residents**: language-model players and advisors read the same city from their own engine
+  and send commands like anyone, through the bus's policy (proposals for anything costly).
+- **Your own branch**: anyone can take the checkpoint and the stream, stop following, and play
+  on alone: a private experiment that can come back as a proposal
+  ([command-timeline-git-branches.md](command-timeline-git-branches.md)). A whole game is a
+  command log and its checkpoints, so it replays and forks.
+
+## Lobbies and tables
+
+The lobby is shared with the 1993 version: one link, a waiting room of any size with chat, and
+any number of tables, each a city with seats. A table says which kind it is: **SimCityNet 1993**
+(X11 on emulated SPARCstations, four seats, watched through pictures of the players' screens) or
+**Micropolis** (lockstep, as many seats as the table's host sets, watched by running it).
+
+## The order of work
+
+1. The seed fix, and a test: two engines, one start and one command log, hashes equal over
+   thousands of ticks; then the same in Chrome, Firefox and Safari.
+2. A full state save and load between ticks.
+3. The sequencer in the room: beats, ticks, commands, checkpoints.
+4. Two tabs in one city. Then watchers. Then proposals and votes as commands.
+5. The lobby with tables, shared with SimCityNet 1993.
