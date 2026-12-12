@@ -106,6 +106,40 @@ Clusters: one character may hold several related roles (mayor + council chair); 
 
 ---
 
+## Advisors, and a mayor who weighs them (Don, 12 December 2026)
+
+Soul City plugs characters into the city first as **advisors**, then as a **mayor** who listens
+to them.
+
+- **An advisor watches** one map or several: live views of the overlays (pollution, traffic,
+  crime, land value), the city's stats as YAML, and its history since it last spoke. It reads
+  them with its own personality and with what it has kept from its tours of duty: notes on this
+  city, and the prompts it has worked out for the job, saved in its role sheet and improved
+  between tours. Then it writes advice, signed, dated in city time, and posted to the room's
+  chat or an advisor document. The plain-LLM map advisor in WWSFF's
+  [SCREEN-VIEWS.md](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/SCREEN-VIEWS.md#the-map-advisor)
+  is this socket with no character in it.
+- **The mayor reads all the advisors**, who will disagree (the Pollution Advisor and the
+  Industry Advisor want different things), weighs them by what it values and by each advisor's
+  record, and decides. A mayor can try advice before taking it: fork the city, apply the plan,
+  run it ahead, compare, as in
+  [predictive-cursor-and-god-zone-editor.md](predictive-cursor-and-god-zone-editor.md).
+- **A mayor can act or advise.** Acting, it drives the same tools human players have, through
+  the same command bus, with the same costs and the same votes; in a lockstep room it is a
+  player whose commands come from a character, and in a vote it is one person. Advising, it
+  tells human players what it would do at the level a mayor speaks: "the southeast industry is
+  choking the new homes; move the next industrial zones downriver and put a park between," not
+  click-by-click instructions. The players carry it out, or don't, and a "show me" can draw the
+  plan on the map as a ghost for them to accept piece by piece.
+- **Record and learning**: every piece of advice, whether the mayor took it, and what the city
+  did afterwards go into the role sheets, so an advisor whose warnings came true gains weight,
+  and the characters' saved prompts get better with each city.
+- **In the room** an advisor character is one of the waiting room's roles that isn't a seat:
+  its lines show in the chat marked as a character's, beside the human teachers and advisors.
+  Any socket can hold a person or a character, and the room says which.
+
+---
+
 ## Import / export
 
 | Direction | Meaning |
