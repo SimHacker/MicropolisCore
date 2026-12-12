@@ -121,6 +121,13 @@ Build it in this order:
    their ghosts to fit the place: along the river, around the hills, joined to the roads that
    are there.
 
+**How a ghost looks (later).** Draw it in the black-and-white tiles, the set SimCity kept for
+monochrome screens (`tilesbw.xpm` in the GPL micropolis-activity), blended over the color tile
+really there, so both show through: black and white means not built yet. When a ghost is
+built, it colorizes: the ghost fades out as the new color tile fades in, a plop you can see.
+That takes a tile renderer that blends layers, which the WebGPU one will
+([unified-webgpu-renderer.md](unified-webgpu-renderer.md)).
+
 All of it is commands in the stream: a ghost is a proposal, a plan is a group of them, a vote
 and its result are commands, and applying is the sequencer's tick, so every engine sees the
 same plan go in at the same moment.
