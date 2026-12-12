@@ -113,6 +113,16 @@ engine's source:
   ([command-timeline-git-branches.md](command-timeline-git-branches.md)). A whole game is a
   command log and its checkpoints, so it replays and forks.
 
+## A new table from here and now
+
+Anyone in a crowded room can branch the city into a new table, like a store opening another
+checkout line: the checkpoint at this tick (or any earlier one) and a new stream from it, with
+seats for whoever opened it and the next in the queue, and watchers welcome. The room's server
+keeps each table's parent, the tick it branched at and the checkpoint's hash; that lineage is
+the first step toward the plan in
+[command-timeline-git-branches.md](command-timeline-git-branches.md), every city's history and
+branches in git.
+
 ## Lobbies and tables
 
 The lobby is shared with the 1993 version: one link, a waiting room of any size with chat, and
