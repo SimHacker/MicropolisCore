@@ -74,7 +74,15 @@ engine's source:
   come (`simTick()`, which runs `simLoop`: the sprites' `moveObjects()` and `simFrame()`), never
   from `requestAnimationFrame` or the wall clock. Two things need care. `animateTiles()`
   rewrites animated tiles' numbers in the map itself, so it runs per tick in every engine or
-  moves into drawing, and the map's hash leaves out the animation bits. And `simulateRobots`
+  moves into drawing, and the map's hash leaves out the animation. That was done once already:
+  the 2009 server for the Flash and OpenLaszlo client (C++ engine, SWIG, Python, TurboGears,
+  AMF) compressed its map changes through a map of animation groups, every tile of a loop or
+  sequence standing for the group's first, so blinking and turning tiles sent nothing and the
+  client animated them itself (`AniTileGroupMap` in
+  [micropolisturbogearsengine.py](https://github.com/SimHacker/micropolis/blob/master/MicropolisCore/src/pyMicropolis/micropolisEngine/micropolisturbogearsengine.py),
+  built from `getNextAnimatedTile`, with the end states of one-way sequences such as the
+  bulldozer's explosion as an open question). The lockstep hash and the map sent to watchers
+  use the same map. And `simulateRobots`
   calls out to the page; whatever robots do to the city has to be deterministic or a command.
   Drawing between ticks (smooth sprite motion, the tiles' cycles) is per browser and changes
   nothing.
