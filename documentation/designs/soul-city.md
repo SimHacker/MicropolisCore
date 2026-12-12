@@ -649,6 +649,13 @@ The full phased plan lives in [soul-city-uplift-roadmap.md](soul-city-uplift-roa
 
 `packages/sims-io/src/l4/`: take a parsed `NeighborhoodData` (L3 output) and emit a `ContentIndex` that `createMooShowStage` can load, *and* a MOOLLM-shaped `CHARACTER.yml` per Sim. Add SPR2→PNG skin export. Stand up a minimal `apps/simopolis/` that lets the user drop a `.iff` in, edit characters, and write a new `.iff` back. This is the first end-to-end path: **real Sims install → browser viewer → modified save file**.
 
+The `CHARACTER.yml` carries the Sims 1 bridge's default **imports and exports**: values pulled from
+the save by path and kept in step with it, such as the household's `funds` as the character's
+spendable simoleons, paired with an export so that spending in Soul City is taken from the
+household. L3 is the cooked level those paths name. The defaults ship as files with no editor; the
+editor that browses a save and pulls values into a character comes later. Model:
+[MOOLLM IMPORTS-AND-EXPORTS.md](https://github.com/SimHacker/moollm/blob/main/skills/soul-city/IMPORTS-AND-EXPORTS.md).
+
 ### Phase 1 — LLM enrichment + Family Album server (3–4 weeks)
 
 Wire the bridge to MOOLLM (via MCP or a structured-call adapter). Characters get mind-mirror profiles, descriptions, dialogue, YAML Jazz comments. A compatible Family Album upload endpoint catches uploads from the Steam Sims re-release and stores them with provenance.
