@@ -5,8 +5,8 @@
 [command-timeline-git-branches.md](command-timeline-git-branches.md) ·
 [multiplayer-browser-lessons.md](multiplayer-browser-lessons.md) ·
 [`skills/micropolis-command-bus/`](../../skills/micropolis-command-bus/SKILL.md) ·
-the 1993 X11 SimCityNet on emulated SPARCstations, its lobbies and tables:
-[VIRTUAL-NETWORK.md in WillWrightShowForFood](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/VIRTUAL-NETWORK.md)
+the 1993 X11 SimCityNet on emulated SPARCstations, its floor and tables, in
+[SIMCITYNET.md in WillWrightShowForFood](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/SIMCITYNET.md), and its network in [VIRTUAL-NETWORK.md](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/VIRTUAL-NETWORK.md)
 
 Don wrote this down first in the OLPC notes
 ([OLPC-notes.txt](../notes/legacy/OLPC-notes.txt), *Recoverability*): instead of X11, "which
@@ -221,7 +221,7 @@ table's rule: a queue, a draw, the host's or teacher's choice, or turns.
 the school's own server and network, with no accounts and nothing outside; browsers on one LAN
 reach each other directly. A class is a room: a few or all of them at the seats, the rest
 advising and arguing, the city paused while they vote. The design is in WillWrightShowForFood,
-[In a school: its own server](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/VIRTUAL-NETWORK.md#in-a-school-its-own-server-don-12-december-2026).
+[In a school: its own server](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/SIMCITYNET.md#in-a-school-its-own-server-don-12-december-2026).
 
 ## The order of work
 
