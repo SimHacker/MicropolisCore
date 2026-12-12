@@ -117,7 +117,10 @@ engine's source:
 
 Anyone in a crowded room can branch the city into a new table, like a store opening another
 checkout line: the checkpoint at this tick (or any earlier one) and a new stream from it, with
-seats for whoever opened it and the next in the queue, and watchers welcome. The room's server
+seats for whoever opened it and the next in the queue, and watchers welcome. One person says
+"branch" and an invite goes out on the chat; the first clicks get seats, later clicks a place in
+line, and watchers hop between the rooms to see the timelines diverge, the two cities' graphs on
+one chart from the tick they split. The room's server
 keeps each table's parent, the tick it branched at and the checkpoint's hash; that lineage is
 the first step toward the plan in
 [command-timeline-git-branches.md](command-timeline-git-branches.md), every city's history and
