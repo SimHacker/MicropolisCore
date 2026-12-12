@@ -8,6 +8,14 @@
 the 1993 X11 SimCityNet on emulated SPARCstations, its lobbies and tables:
 [VIRTUAL-NETWORK.md in WillWrightShowForFood](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/VIRTUAL-NETWORK.md)
 
+Don wrote this down first in the OLPC notes
+([OLPC-notes.txt](../notes/legacy/OLPC-notes.txt), *Recoverability*): instead of X11, "which
+will cause the application to crash horribly if the network connection is lost", every player
+"runs their own copy of the simulation in lock-step", like The Sims Online, "so anyone can join
+the game by cloning its current state, subscribing to its edit event stream, and submitting all
+their edits", with private branches of history for collaborative undo. This document is that
+design, for the WebAssembly engine.
+
 ## Two ways to share a city
 
 **SimCityNet, 1993**: one simulator, many X displays. SimCity runs on one machine and draws every
@@ -90,6 +98,9 @@ engine's source:
   state save, or the WebAssembly memory of the `Micropolis` object, taken between ticks.
 - **Joining late**: the latest checkpoint, then the commands since, run as fast as the browser
   can, then the live stream. A watcher is in the city in seconds.
+- **A reload is a rejoin.** The stream is the queue: the page comes back, its seat key (in the
+  tab's `sessionStorage`) claims the same seat, and it joins late, in seconds. Nobody else waits
+  for it, and the city does not stall.
 
 ## Players, watchers, residents
 
