@@ -140,6 +140,33 @@ to them.
 
 ---
 
+## Allowances: tools, abilities and regions (Don, 12 December 2026)
+
+A longer-term multiplayer plan: a role comes with **allowances**, what its holder may do and
+where.
+
+- **Tools**: a zoner zones, a road crew builds roads and rails, the power company strings wires
+  and builds plants, the mayor sets the budget; the bulldozer is its own grant.
+- **Abilities**: casting votes, proposing plans, calling disasters (the god role), spending past
+  a limit without a vote.
+- **Regions**: a rectangle of the map, or several, granted to a player like a subdivision a
+  developer has the rights to build: inside it they bulldoze and build roads, zones and wires;
+  outside it they look, propose and vote. A plan that crosses into someone else's subdivision
+  needs its holder's yes.
+- **Bigger maps**, so a city has room for several subdivisions: in Micropolis the map's size is
+  the engine's `WORLD_W` and `WORLD_H` and the save format's, so a larger world is a build of
+  the engine and a version of the file. A region of cities side by side, each its own map with
+  traffic and trade between them, is the other way to get room.
+
+In SimCity for X11 2.17 the Tcl can go some of the way: every press and drag in an editor goes
+through `EditorTool` before the C code sees it, so a wrapper can refuse a tool its player isn't
+granted, or a press outside their region. The tiles a drag fills in between its events are the
+C code's, so a strict boundary waits for an engine that checks it, as the command bus here
+will: each command carries its role and character, and the engine refuses what the role's
+allowances don't cover.
+
+---
+
 ## Import / export
 
 | Direction | Meaning |
