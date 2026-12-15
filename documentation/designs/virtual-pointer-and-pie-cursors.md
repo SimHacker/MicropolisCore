@@ -134,6 +134,51 @@ The pointer (or a separate **avatar cursor** sprite) can be a **dynamic object**
 
 Implement as **`PointerEnvironment`** forces applied to `virtualX/Y` or to presence records — still rendered on `POINTER_CURSORS` layer.
 
+### 4.5 Selection by direction, with no target (Don, 15 December 2026)
+
+Under pointer lock a pie can pick its slice from the **direction the hand is moving**, not from
+where the cursor is relative to the centre. Neal Agarwal's Cursor Camp does this for its
+eight-slice emote wheel ([survey](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/CURSOR-CAMP.md)):
+
+- Right button down opens the wheel at the cursor and zeroes a smoothed motion vector.
+- Each `movementX/Y` updates it: `smooth = smooth × 0.75 + delta × 0.25`.
+- Once `|smooth| > 1` px, the slice is `round(angle / 45°) mod 8`, with 0 at the top.
+- Releasing the button picks the slice. Before any motion, nothing is picked.
+
+There is no target to reach and no edge to hit. A flick in a direction selects, so mouse-ahead
+works with the menu unseen, and the menu never needs to stay on screen. It is a third way to
+pick, beside angle-at-release (§4.2) and reselection
+([gesture-space-and-pie-menus.md](gesture-space-and-pie-menus.md)):
+
+| Policy | Slice from | Good for |
+|--------|------------|----------|
+| `angle` | virtual pointer vs. menu centre, at release | Labelled menus, precise picks, submenus by distance |
+| `direction` | smoothed motion vector, latest | Small fixed wheels (emotes, tools), flicks, menus off screen |
+| `both` | direction until the pointer leaves the inactive centre, then angle | Experts flick, novices aim |
+
+Add `selectBy: 'angle' | 'direction' | 'both'`, `smoothing`, and `minMotionPx` to
+`PieMenuPolicy`. A direction pie is a consumer of `VirtualPointerController.request()` like any
+other: it reads the raw deltas, not the integrated position.
+
+Request `{ unadjustedMovement: true }` when locking. Cursor Camp does not, so its directions
+and thresholds pass through the operating system's acceleration curve.
+
+### 4.6 Record the gesture, not the motion
+
+The page where the person sits does the recognition. What goes over the network to other
+players, and into a recording, is the result: `pie {menu, slice}`, a stroke, a tile picked, a
+word typed. Mouse deltas don't go out. Cursor Camp sends `emote {slice}`, never the motion
+that chose it.
+
+- Fewer and smaller messages.
+- A recording that reads as what was done, and can be edited by hand: change a slice, cut a
+  stroke, retime a pick.
+- Playback that does not depend on the recognizer's tuning or the player's mouse.
+- Keep the raw deltas locally, when wanted, to run through a better recognizer later.
+
+The stream format is in
+[EVENT-STREAMS.md](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/EVENT-STREAMS.md).
+
 ---
 
 ## 5. Pie menu policy flags (no lock)
@@ -243,6 +288,12 @@ interface PieMenuPolicy {
   preferVirtualPointer: boolean;
   warpOSCursorOnMenuReposition: boolean;
   animateLabelToPointer: boolean;
+  /** §4.5: by angle from the centre, by direction of motion, or both */
+  selectBy: 'angle' | 'direction' | 'both';
+  /** weight of the old motion vector per delta, 0.75 in Cursor Camp */
+  smoothing: number;
+  /** motion before a direction pie picks anything, in px */
+  minMotionPx: number;
 }
 
 interface EdgeAutoscrollPolicy {
