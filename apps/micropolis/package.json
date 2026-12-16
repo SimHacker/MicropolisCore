@@ -35,6 +35,7 @@
 	},
 	"type": "module",
 	"dependencies": {
+		"@micropolis/city": "workspace:*",
 		"@micropolis/render-core": "workspace:*",
 		"@micropolis/tile-renderer": "workspace:*",
 		"gray-matter": "^4.0.3",

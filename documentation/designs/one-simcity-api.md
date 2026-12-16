@@ -15,12 +15,12 @@ Status markers: **[built]**, **[building]**, **[proposed]**, **[open]**.
 | Micropolis, the C++ engine as WASM | MicropolisCore, browser and Node | Embind `Micropolis`, `JSCallback`; `MicropolisReactive` peek/poke; the command bus | in-process **[proposed]** |
 | SimCity for X11, Tcl/Tk | the SPARCstation emulator in WWSFF | Tcl, through SimCityNet's `simcitynet.tcl` on ttyb | `@wwsff/simcitynet` **[building]** |
 | HyperLook SimCity, NeWS | the SPARCstation emulator in WWSFF | PostScript: HyperLook stacks `ClientSend` messages to the `sim` process | `sim` replaced by WASM Micropolis and a protocol adaptor **[proposed]** |
-| A city file at rest | anywhere | bytes | `FileCity` in `@micropolis/city` **[building]** |
+| A city file at rest | anywhere | bytes | `FileCity` in `@micropolis/city` **[built]** |
 
 ## Layers
 
 1. **`@micropolis/city`** (`packages/city`), pure TypeScript with no Node or browser APIs, no engine.
-   **[building]**
+   **[built]** Every city in `content/micropolis/cities` reads and writes back byte for byte.
    - The constants: world size, histories, save file layout, tile bits and numbers (from
      `micropolis.h` and `sim.h`).
    - The city file: `.cty` (27,120 bytes) and `.mop` (with the overlay, 51,120 bytes), read and
@@ -41,7 +41,7 @@ Status markers: **[built]**, **[building]**, **[proposed]**, **[open]**.
 3. **Front ends** over the shared API: the screen and tty angels, Snap! blocks, Soul Angel's
    SimCity bridge, MCP tools, the CLI.
 
-## The shared API [building]
+## The shared API [built]
 
 ```ts
 interface SimCity {
@@ -67,7 +67,9 @@ The city file is the lingua franca: any SimCity's city can move to any other by 
 ## The CLI
 
 `micropolis city …` works on city files today (info, set, map, ascii, mono, emoji, export). Its
-file code becomes `FileCity` plus Node file I/O. **[building]**
+file code is Node file I/O over `@micropolis/city`. **[built]** Zone counts now count populated
+zones, not only empty ones; the text maps draw vertical roads, traffic frames, parks, full stadiums
+and animations that they left blank.
 
 **[proposed]** The same commands against a running SimCity: `--sim file:PATH`, `--sim wasm`,
 `--sim simcitynet:SOCKET` (WWSFF's link socket to the SPARCstation), `--sim hyperlook:…`. Adaptors

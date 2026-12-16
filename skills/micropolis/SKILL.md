@@ -247,7 +247,8 @@ Candidate sub-skills:
 | Tools | `packages/micropolis-engine/src/tool.cpp` |
 | CLI entry | `apps/micropolis/cli/entry.ts` |
 | CLI modules | `apps/micropolis/cli/` |
-| Constants | `apps/micropolis/cli/constants/constants.js` |
+| City package: constants, city files, analysis, text maps, metadata, shared SimCity API | `packages/city/` (`@micropolis/city`) |
+| One SimCity API | `documentation/designs/one-simcity-api.md` |
 | WASM wrapper | `apps/micropolis/src/lib/MicropolisSimulator.ts` |
 | Svelte bridge | `apps/micropolis/src/lib/MicropolisReactive.svelte.ts` |
 | WASM loaders/helpers | `apps/micropolis/src/lib/wasm/` |

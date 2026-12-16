@@ -31,7 +31,8 @@ k_lines:
 interfaces:
   cli: "apps/micropolis/cli/entry.ts"
   modules: "apps/micropolis/cli"
-  constants: "apps/micropolis/cli/constants/constants.js"
+  # @micropolis/city: constants, city files, analysis, metadata, the API every SimCity supports
+  city: "packages/city"
   engine: "packages/micropolis-engine/src"
   wasm_wrapper: "apps/micropolis/src/lib/MicropolisSimulator.ts"
   reactive_bridge: "apps/micropolis/src/lib/MicropolisReactive.svelte.ts"

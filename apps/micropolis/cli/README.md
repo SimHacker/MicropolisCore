@@ -16,8 +16,8 @@ pnpm run micropolis -- bus list --format yaml
 - `entry.ts` registers the top-level command tree.
 - `meta/` exposes `about` and `api` introspection.
 - `lib/format.ts` handles JSON, YAML, and CSV output.
-- `constants/` holds Micropolis constants shared by city-file tools.
-- `city/` handles `.cty` parsing, editing, analysis, and visualization.
+- `constants/` re-exports the constants of `@micropolis/city` (`packages/city`).
+- `city/` is the `city` and `visualize` commands; `city-file.js` is Node file I/O over `@micropolis/city`, which reads, writes and analyses `.cty` and `.mop` files.
 - `wasm/` exposes headless simulator commands using `src/lib/wasm/node.ts`.
 - `bus/` exposes command-bus workflows from the terminal.
 

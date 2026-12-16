@@ -73,7 +73,7 @@ const apiPayload = {
 		constants: 'cli/constants/constants.js',
 		cityFile: 'cli/city/city-file.js',
 		visualize: 'cli/city/visualize.ts',
-		endian: 'cli/city/endian.js',
+		city: 'packages/city/src/index.ts',
 		scenario: 'cli/city/scenario.js',
 		wasmLoader: 'src/lib/wasm/node.ts',
 		wasmBrowserLoader: 'src/lib/wasm/browser.ts',

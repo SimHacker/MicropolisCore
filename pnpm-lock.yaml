@@ -10,6 +10,9 @@ importers:
 
   apps/micropolis:
     dependencies:
+      '@micropolis/city':
+        specifier: workspace:*
+        version: link:../../packages/city
       '@micropolis/render-core':
         specifier: workspace:*
         version: link:../../packages/render-core
@@ -215,6 +218,15 @@ importers:
       vite:
         specifier: ^6.0.0
         version: 6.4.1(@types/node@25.6.0)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.21.0)(yaml@2.8.4)
+
+  packages/city:
+    devDependencies:
+      typescript:
+        specifier: ^5.7
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.9
+        version: 2.1.9(@types/node@25.6.0)(lightningcss@1.33.0)
 
   packages/micropolis-engine: {}
 

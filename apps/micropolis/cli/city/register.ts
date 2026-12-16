@@ -67,7 +67,8 @@ export function extendCityCommands(argv: Argv): Argv {
                         return;
                     }
                     
-                    console.log(`=== SimCity Save File Dump: ${path.basename(city.filename)} (${city.buffer.length} bytes) ===`);
+                    console.log(`=== SimCity Save File Dump: ${path.basename(city.filename)} (${city.bytes.length} bytes) ===`);
+                    const words = new DataView(city.bytes.buffer, city.bytes.byteOffset, city.bytes.length);
                     console.log('Note: SimCity save files use big-endian (Motorola/MAC) byte ordering\n');
                     
                     // Display sections
@@ -82,12 +83,11 @@ export function extendCityCommands(argv: Argv): Argv {
                         
                         if (!argv.brief) {
                             // Display a sample of the data (first few rows)
-                            const sectionData = city.sections[section.name];
                             const sampleSize = Math.min(section.size, 160);
                             for (let i = 0; i < sampleSize; i += 32) {
                                 const rowData = [];
                                 for (let j = 0; j < 32 && i + j < section.size; j += 2) {
-                                    const value = Endian.readShort(sectionData, i + j);
+                                    const value = words.getUint16(offset + i + j);
                                     rowData.push(value.toString(16).padStart(4, '0'));
                                 }
                                 console.log(`0x${(offset + i).toString(16).padStart(6, '0')}: ${rowData.join(' ')}`);

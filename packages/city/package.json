@@ -1,0 +1,25 @@
+{
+  "name": "@micropolis/city",
+  "version": "0.1.0",
+  "description": "SimCity as data, apart from any one SimCity: city files (.cty, .mop) read and written, tiles, analysis, maps as text, game metadata, and the API every SimCity supports. Pure TypeScript for the browser and Node.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "clean": "rm -rf dist",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7",
+    "vitest": "^2.1.9"
+  }
+}

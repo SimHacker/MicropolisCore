@@ -22,7 +22,10 @@ inherits:
 evidence:
   cli_entry: "../../apps/micropolis/cli/entry.ts"
   cli_modules: "../../apps/micropolis/cli"
-  constants_source: "../../apps/micropolis/cli/constants/constants.js"
+  # constants, city files, analysis, text maps, metadata, and the API every SimCity supports
+  city_package: "../../packages/city/src/index.ts"
+  constants_source: "../../packages/city/src/constants.ts"
+  one_simcity_api: "../../documentation/designs/one-simcity-api.md"
   wasm_bindings: "../../packages/micropolis-engine/src/emscripten.cpp"
   typescript_bindings: "../../apps/micropolis/src/types/micropolisengine.d.ts"
   save_file_reference: "../../documentation/notes/city-save-files.md"
@@ -75,7 +78,6 @@ files:
     - ../../apps/micropolis/cli/city/visualize.ts
     - ../../apps/micropolis/cli/city/city-file.js
     - ../../apps/micropolis/cli/city/scenario.js
-    - ../../apps/micropolis/cli/city/endian.js
     - ../../apps/micropolis/cli/wasm/sim.ts
     - ../../apps/micropolis/cli/bus/index.ts
     - ../../apps/micropolis/cli/meta/index.ts
