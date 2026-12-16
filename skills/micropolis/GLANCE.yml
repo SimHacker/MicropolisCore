@@ -44,6 +44,8 @@ interfaces:
     moollm skills/soul-city/ (protocol) + packages/sims-io (this repo)
   vitamoo_typescript: "../../documentation/vitamoo/OBLITERATOR-TYPESCRIPT.md"
   command_bus: "apps/micropolis/cli/bus/index.ts"
+  # agents on a running SimCity's Talk lines: say, listen, serve commands, over --sim link:SOCKET
+  chat: "apps/micropolis/cli/chat/index.ts"
 
 delegate_to:
   command_bus: "Live UI, pie menu, chat, LLM proposal, command dispatch"

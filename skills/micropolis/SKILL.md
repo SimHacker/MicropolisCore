@@ -89,11 +89,26 @@ pnpm run micropolis -- bus preview <command-id> --actor llm --reason "why" --for
 pnpm run micropolis -- bus propose <command-id> --actor llm --reason "why" --format yaml
 ```
 
+For an agent on a running SimCity's Talk lines (any SimCity a machine link serves, such as SimCity
+for X11 on WWSFF's SPARCstation), with its name before what it says and commands addressed to it:
+
+```bash
+pnpm run micropolis -- chat say --sim link:RUN/link.sock --name mayor "Taxes stay at 7."
+pnpm run micropolis -- chat listen --sim link:RUN/link.sock --name mayor --json --count 1
+pnpm run micropolis -- chat serve --sim link:RUN/link.sock --commands mayor.yml
+```
+
+`listen --name` prints only lines addressed to the name (`mayor rest`, `mayor: rest`, `@mayor rest`);
+`--all` prints every line. `serve` reads commands with help and parameters from YAML, answers
+`mayor help` itself, runs `run:` shell lines or prints each call as JSON. In TypeScript, `ChatAgent`
+in `@micropolis/city` does the same over any `SimCity` with chat.
+
 ## Status Boundary
 
 Implemented:
 
-- Unified CLI: `about`, `api`, `city`, `visualize`, `sim`, `bus`.
+- Unified CLI: `about`, `api`, `city`, `visualize`, `sim`, `bus`, `chat`.
+- Agents in the chat: `chat say`, `chat listen`, `chat serve`; `ChatAgent` and `RemoteCity` in `@micropolis/city`.
 - YAML/JSON/CSV output helpers.
 - Static city file inspection, analysis, export, edit, patch-scenario.
 - Terminal visualization: ASCII, emoji, mono, map.
@@ -122,6 +137,7 @@ Roadmap:
 | `visualize` | Terminal ASCII/emoji/mono/map renderings |
 | `sim` | Headless real WASM load/info/smoke stepping |
 | `bus` | Command list/preview/propose/dispatch/proposals/recordings |
+| `chat` | Agents on a running SimCity's Talk lines: say, listen, serve commands |
 
 Formats:
 

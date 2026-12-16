@@ -48,6 +48,12 @@ const aboutPayload = {
 				'bus reject',
 				'bus recordings'
 			]
+		},
+		{
+			name: 'chat',
+			path: 'cli/chat',
+			api: ['extendChatCommands', 'openSim', 'ChatAgent', 'RemoteCity'],
+			commands: ['chat say', 'chat listen', 'chat serve']
 		}
 	],
 	examples: [
@@ -66,6 +72,7 @@ const apiPayload = {
 		visualize: 'cli/city/visualize.ts',
 		sim: 'cli/wasm/sim.ts',
 		bus: 'cli/bus/index.ts',
+		chat: 'cli/chat/index.ts',
 		meta: 'cli/meta/index.ts'
 	},
 	sharedModules: {

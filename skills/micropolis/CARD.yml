@@ -30,7 +30,8 @@ evidence:
   typescript_bindings: "../../apps/micropolis/src/types/micropolisengine.d.ts"
   save_file_reference: "../../documentation/notes/city-save-files.md"
   checked_facts:
-    - "CLI top-level commands: about, api, city, visualize, sim, bus"
+    - "CLI top-level commands: about, api, city, visualize, sim, bus, chat"
+    - "chat subcommands: say, listen, serve (agents on the Talk lines of any SimCity a link serves)"
     - "city subcommands: dump, export, info, analyze, edit, patch-scenario"
     - "visualize subcommands: ascii, emoji, mono, map"
     - "sim subcommands: info, smoke"
@@ -49,7 +50,7 @@ evidence:
 
 status:
   implemented:
-    - "Unified CLI with about/api/city/visualize/sim/bus"
+    - "Unified CLI with about/api/city/visualize/sim/bus/chat"
     - "YAML/JSON output and CSV city tile-grid export"
     - "Static city file inspection, analysis, editing, scenario patching"
     - "Terminal visualization: ascii, emoji, mono, map"
