@@ -102,6 +102,33 @@ as its engine.
   channel on ttyb.
 - `CheckLicense` and `InstallKey` answer as a licensed copy.
 
+## Portability, full circle [proposed]
+
+Will's idea of a city as data that travels between games, demonstrated with one city file:
+
+1. Load it in HyperLook SimCity on the emulated SPARCstation, play, save.
+2. Load that save in SimCity for X11 on the same machine (SimCityNet, `city.load`), play, save
+   (`city.save`).
+3. Load it in WASM Micropolis in the browser, play, save.
+4. Load it in the original Macintosh SimCity in a 68k Mac emulator, play, save; then back to
+   HyperLook. Full circle.
+
+At each step `@micropolis/city` reads the file and shows what changed (date, funds, population,
+census, a map diff), so the demonstration shows the city surviving each move, not only the file
+loading.
+
+- **[open]** A 68k Mac emulator in WWSFF's cabinet, and moving a file in and out of it on an HFS
+  disk image. The city goes in the data fork; whether the original Mac SimCity's data fork is
+  exactly this layout is to be checked against a city file saved by it.
+- **[open]** Which SimCity versions read and write `.mop` and which only `.cty`; the circle uses
+  `.cty`.
+
+**Branching out [proposed].** Streets of SimCity and SimCopter read SimCity 2000 cities (`.sc2`),
+not classic ones. SimCity 2000 imports classic cities, so the branch goes `.cty`, then SimCity
+2000, then `.sc2`, then Streets of SimCity and SimCopter. A `.cty` to `.sc2` converter in
+`@micropolis/city` would make the step without SimCity 2000. **[open]** Confirm SimCity 2000's
+import, and the `.sc2` format's sections.
+
 ## Where the code lives
 
 | What | Repository | Package |
