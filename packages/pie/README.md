@@ -21,8 +21,8 @@ and from Kando, Blender and Krystian Samp, are written for agents and people ali
 | 0, shape | `shape.ts` | Slices as exact geometry: direction, subtend, inner and outer distance (outer may be open), ring, enabled; a centre with a radius that may itself be a target; gaps where there are no slices. Hit tests by position or by direction alone, and SVG outlines. | built |
 | 1, layouts | `layout.ts` | What writes layer 0: `radial` (eight, the first up), `byDirections` (slices at fixed directions, each reaching halfway to its neighbours), rings; and placement inside a slice (`placeLabel`: justified away from the centre by direction, or turned along the slice). | built: radial, byDirections, labels |
 | 2, contents | `pie.ts` | A pie is a shape and a map from slice id to an item. A slice may be empty and keeps its place. An item is a label, a submenu, an action, any widget, or a linear list drawn inside the slice. `fromList` makes a pie from a plain list. | built |
-| 3, tracking | `tracker.ts` | No DOM: press-drag-release, click mode, mouse-ahead with a display delay, selection by angle, by direction of motion, or both; the keypad by direction. By angle, the items as drawn are hit first, then the slices. | built |
-| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; pinned, it stays up and shows empty slots as drop targets. | built, plain |
+| 3, tracking | `tracker.ts` | No DOM: press-drag-release, click mode, mouse-ahead (the menu drawn only once the pointer has been still, within a few pixels, for the delay), selection by angle, by direction of motion, or both; from the keyboard, aim by direction, step through every choice, choose. By angle, the items as drawn are hit first, then the slices. | built |
+| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; submenus open where the pointer is, with their way back; arrows, Tab, Enter and the keypad; what is current spoken to a screen reader; pinned, it stays up and shows empty slots as drop targets. | built, plain |
 
 ### What is drawn is what is hit
 
@@ -55,6 +55,22 @@ A pie can be asked for with eight slices and no items, and filled later, by hand
 Layer 0 can state any layout exactly (a dial of 36 slices, two rings, a half-pie along a screen
 edge, a missing slice where a thumb rests), and the layouts of layer 1 are conveniences that
 write it.
+
+### Many items
+
+A pie holds eight at most by default. `withMore` keeps a list's first seven and puts the rest
+behind a last item, "More…", that opens them as a submenu, and so on down, each submenu leaving a
+slice for its way back. It groups by position, which is a stand-in: grouping by meaning, by the
+person or by a layout agent, is better wherever the items have one.
+
+### Checked, and not
+
+The layers below the component have unit tests (`pnpm test`). The component is checked through
+the pages that use it, in a headless Chrome (WillWrightShowForFood's
+`apps/ties/scripts/places-pie-check.mjs` and `sparc-input-check.mjs`). Not yet handled: a pie
+opened near the screen's edge (its far labels run off); a pie in a window other than the page's
+own (it listens on the page's window); touch; rings and pull-out in the component (layer 0 has
+them, nothing draws them specially yet).
 
 ## Where it is going
 

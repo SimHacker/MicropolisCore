@@ -3,7 +3,10 @@
 	 * Layer 4: a pie drawn and tracked. It opens where it is told (`at`, in client pixels), by a
 	 * press (track until the button is let go) or already clicked, and tracks the window's pointer
 	 * through the tracker (tracker.ts): the pointer's position from the centre, or under pointer
-	 * lock its raw motion. The keypad picks by direction, 8 up and 5 the centre; Escape cancels.
+	 * lock its raw motion. From the keyboard: the arrows aim (two held together aim between them),
+	 * Tab and Shift-Tab step through every choice, list entries too, Enter or Space chooses, the
+	 * keypad picks by direction at once (8 up, 5 the centre), and Escape cancels. What is current
+	 * is spoken to a screen reader.
 	 *
 	 * Pinned, it stays up and its slices take clicks themselves, and an empty slice is drawn as a
 	 * dashed outline with `data-slot`, a place for an editor to drop an item.
@@ -17,7 +20,7 @@
 	 * to the parent, again where the pointer is. Only a choice with no submenu reaches `onchoose`.
 	 */
 	import { onDestroy, untrack } from 'svelte';
-	import { BACK, CENTER, Tracker, hitDirection, isPie, itemOf, placeLabel, slicePath, withBack } from '../dist/index.js';
+	import { BACK, CENTER, Tracker, angleOf, hitDirection, isPie, itemOf, placeLabel, slicePath, withBack } from '../dist/index.js';
 
 	/**
 	 * @type {{
@@ -128,12 +131,49 @@
 		settle(tracker.release(e.timeStamp));
 	}
 
+	/** The arrows held down, as directions, to aim between two of them. @type {Set<string>} */
+	const arrows = new Set();
+	/** @type {Record<string, [number, number]>} */
+	const ARROWS = { ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0] };
+
+	/** @param {KeyboardEvent} e */
+	function keyUp(e) {
+		arrows.delete(e.key);
+	}
+
 	/** @param {KeyboardEvent} e */
 	function key(e) {
 		if (!tracker) return;
 		if (e.key === 'Escape') {
 			e.preventDefault();
 			settle(tracker.cancel(), true);
+			return;
+		}
+		if (ARROWS[e.key]) {
+			e.preventDefault();
+			e.stopPropagation();
+			arrows.add(e.key);
+			let x = 0;
+			let y = 0;
+			for (const a of arrows) {
+				x += ARROWS[a][0];
+				y += ARROWS[a][1];
+			}
+			if (x || y) tracker.aim(angleOf(x, y), e.timeStamp);
+			sync();
+			return;
+		}
+		if (e.key === 'Tab') {
+			e.preventDefault();
+			e.stopPropagation();
+			tracker.step(e.shiftKey ? -1 : 1, e.timeStamp);
+			sync();
+			return;
+		}
+		if (e.key === 'Enter' || e.key === ' ') {
+			e.preventDefault();
+			e.stopPropagation();
+			settle(tracker.choose(e.timeStamp), true);
 			return;
 		}
 		const d = KEYPAD[e.code];
@@ -163,6 +203,7 @@
 		window.addEventListener('pointerdown', down, true);
 		window.addEventListener('pointerup', up, true);
 		window.addEventListener('keydown', key, true);
+		window.addEventListener('keyup', keyUp, true);
 		if (!visible) frame = requestAnimationFrame(tick);
 	}
 
@@ -175,6 +216,8 @@
 		window.removeEventListener('pointerdown', down, true);
 		window.removeEventListener('pointerup', up, true);
 		window.removeEventListener('keydown', key, true);
+		window.removeEventListener('keyup', keyUp, true);
+		arrows.clear();
 	}
 
 	$effect(() => {
@@ -273,6 +316,7 @@
 			{/if}
 		{/each}
 		{#if shown.label}<span class="title">{shown.label}</span>{/if}
+		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? (itemOf(shown, current)?.label ?? '') : ''}</span>
 	</div>
 {/if}
 
@@ -378,6 +422,14 @@
 	.pinned .label {
 		pointer-events: auto;
 		cursor: pointer;
+	}
+	.spoken {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 	.title {
 		position: absolute;

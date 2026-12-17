@@ -23,6 +23,8 @@ export interface Policy {
 	smoothing: number;
 	/** Length the smoothed motion must reach before `direction` picks a slice. */
 	minMotion: number;
+	/** Staying within this distance counts as still, so a shaky hand or a trackpad still gets its menu. */
+	stillRadius: number;
 	/** A press let go within this distance of where it began is a click. */
 	clickRadius: number;
 	/** Milliseconds a pressed menu waits, with the pointer still, before it is drawn: it "pops up
@@ -34,7 +36,7 @@ export interface Policy {
 	chooseEmpty: boolean;
 }
 
-export const DEFAULT_POLICY: Policy = { selectBy: "angle", smoothing: 0.75, minMotion: 1, clickRadius: 4, showDelay: 250, stayOpenOnClick: true, chooseEmpty: false };
+export const DEFAULT_POLICY: Policy = { selectBy: "angle", smoothing: 0.75, minMotion: 1, clickRadius: 4, showDelay: 250, stillRadius: 3, stayOpenOnClick: true, chooseEmpty: false };
 
 export type Phase = "closed" | "pressed" | "clicked";
 
@@ -49,10 +51,8 @@ export class Tracker {
 	/** The pointer, from the centre. */
 	x = 0;
 	y = 0;
-	private openedAt = 0;
 	/** When the pointer last moved, for the stillness the menu waits for. */
 	private movedAt = 0;
-	private now = 0;
 	private furthest = 0;
 	private sx = 0;
 	private sy = 0;
@@ -70,33 +70,38 @@ export class Tracker {
 	}
 
 	/** Drawn: in click mode, or pressed with the pointer still for `showDelay`. Once drawn it stays. */
-	private shown = false;
-	get visible(): boolean {
-		if (this.phase === "clicked") return true;
-		if (this.phase !== "pressed") return false;
-		if (!this.shown && this.now - Math.max(this.openedAt, this.movedAt) >= this.policy.showDelay) this.shown = true;
-		return this.shown;
+	visible = false;
+	/** Where the pointer was when it last came to rest, for `stillRadius`. */
+	private restX = 0;
+	private restY = 0;
+
+	/** The time is `t`: note whether the menu has now waited long enough to be drawn. */
+	private clock(t: number): void {
+		if (this.phase === "clicked") this.visible = true;
+		else if (this.phase === "pressed" && !this.visible && t - this.movedAt >= this.policy.showDelay) this.visible = true;
 	}
 
 	/** Opened by a press at the centre, at time `t` in milliseconds. */
 	press(t: number): void {
-		this.now = t;
 		if (this.phase === "clicked") {
 			this.phase = "pressed";
 			this.furthest = Infinity;
+			this.clock(t);
 			return;
 		}
 		this.phase = "pressed";
-		this.openedAt = this.movedAt = t;
-		this.shown = false;
-		this.x = this.y = this.sx = this.sy = this.furthest = 0;
+		this.movedAt = t;
+		this.visible = false;
+		this.x = this.y = this.sx = this.sy = this.furthest = this.restX = this.restY = 0;
 		this.current = this.pie.shape.center.target ? CENTER : null;
+		this.clock(t);
 	}
 
 	/** Opened already clicked, to be clicked in (a menu from a key, a pinned menu). */
 	openClicked(t: number): void {
 		this.press(t);
 		this.phase = "clicked";
+		this.clock(t);
 	}
 
 	/** The pointer is at (x, y) from the centre. */
@@ -107,10 +112,14 @@ export class Tracker {
 	/** The pointer moved by (dx, dy): under pointer lock, the raw motion. */
 	motion(dx: number, dy: number, t: number): void {
 		if (this.phase === "closed") return;
-		this.now = t;
-		if (Math.hypot(dx, dy) >= 1) this.movedAt = t;
 		this.x += dx;
 		this.y += dy;
+		if (Math.hypot(this.x - this.restX, this.y - this.restY) > this.policy.stillRadius) {
+			this.movedAt = t;
+			this.restX = this.x;
+			this.restY = this.y;
+		}
+		this.clock(t);
 		this.furthest = Math.max(this.furthest, Math.hypot(this.x, this.y));
 		const k = this.policy.smoothing;
 		this.sx = this.sx * k + dx * (1 - k);
@@ -118,9 +127,49 @@ export class Tracker {
 		this.current = this.pick();
 	}
 
+	/** Aim at a direction, from the keyboard: the slice there becomes the current one, and the menu is drawn. */
+	aim(direction: number, t: number): void {
+		if (this.phase === "closed") return;
+		this.current = hitDirection(this.pie.shape, direction) ?? this.current;
+		this.visible = true;
+		this.clock(t);
+	}
+
+	/** Everything that can be chosen, in order round the pie: the centre if it is a target, each slice with an item, then its list's entries. */
+	choices(): string[] {
+		const ids: string[] = this.pie.shape.center.target ? [CENTER] : [];
+		for (const s of this.pie.shape.slices) {
+			const item = this.pie.items[s.id];
+			if (s.enabled === false || !item) continue;
+			if (item.label || !item.list?.length) ids.push(s.id);
+			item.list?.forEach((_, i) => ids.push(`${s.id}.${i}`));
+		}
+		return ids.filter((id) => this.choosable(id));
+	}
+
+	/** Step the current choice on (or back) through `choices`, from the keyboard. */
+	step(by: 1 | -1, t: number): void {
+		if (this.phase === "closed") return;
+		const ids = this.choices();
+		if (!ids.length) return;
+		const i = this.current === null ? -1 : ids.indexOf(this.current);
+		this.current = ids[(i + by + ids.length) % ids.length] ?? this.current;
+		this.visible = true;
+		this.clock(t);
+	}
+
+	/** Choose the current one, from the keyboard: a choice, or a cancel if nothing choosable is current. */
+	choose(t: number): Outcome {
+		if (this.phase === "closed") return null;
+		this.clock(t);
+		const id = this.current;
+		this.close();
+		return this.choosable(id) ? { chosen: id! } : { cancelled: true };
+	}
+
 	/** Time passing with no motion, for `visible`. */
 	tick(t: number): void {
-		this.now = t;
+		this.clock(t);
 	}
 
 	private pick(): string | null {
@@ -150,11 +199,12 @@ export class Tracker {
 
 	/** The button let go: a choice, a cancel, or null when the menu stays up in click mode. */
 	release(t: number): Outcome {
-		this.now = t;
+		this.clock(t);
 		if (this.phase === "closed") return null;
 		const clicked = this.phase === "pressed" && this.furthest <= this.policy.clickRadius;
 		if (clicked && this.current !== CENTER && this.policy.stayOpenOnClick) {
 			this.phase = "clicked";
+			this.visible = true;
 			return null;
 		}
 		const id = this.current;
@@ -171,5 +221,6 @@ export class Tracker {
 	private close(): void {
 		this.phase = "closed";
 		this.current = null;
+		this.visible = false;
 	}
 }

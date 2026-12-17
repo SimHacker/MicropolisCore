@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BACK, BLENDER_ORDER, CLOCK, CLOCK_ORDER, FIXED_ORDER, packArc, readingOrder, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
+import { BACK, BLENDER_ORDER, withMore, isPie, CLOCK, CLOCK_ORDER, FIXED_ORDER, packArc, readingOrder, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
 
 const eight = () => pie({ count: 8, center: { radius: 10 } }, [{ label: "N" }, { label: "NE" }, { label: "E" }]);
 
@@ -255,4 +255,44 @@ test("the menu appears when the hand stops, not while it moves", () => {
 	assert.equal(t.visible, true, "250 ms still, it appears");
 	t.pointer(80, 0, 900);
 	assert.equal(t.visible, true, "and once drawn it stays");
+});
+
+test("a shaky hand is still: jitter inside stillRadius does not put the menu off", () => {
+	const t = new Tracker(pie({ count: 8, center: { radius: 10 } }, [{ label: "a" }]), { showDelay: 250, stillRadius: 3 });
+	t.press(0);
+	for (let ms = 20; ms <= 300; ms += 20) t.pointer(ms % 40 ? 1 : -1, ms % 60 ? 1 : 0, ms);
+	assert.equal(t.visible, true, "wobbling a pixel or two for 300 ms, the menu is drawn");
+});
+
+test("withMore: nineteen items become seven and More, and More's seven and More", () => {
+	const items = Array.from({ length: 19 }, (_, i) => ({ label: `i${i}` }));
+	const top = withMore(items);
+	assert.equal(top.length, 8);
+	assert.deepEqual(top.slice(0, 7).map((x) => x.label), ["i0", "i1", "i2", "i3", "i4", "i5", "i6"]);
+	const more = top[7]!;
+	assert.equal(more.label, "More…");
+	assert.ok(isPie(more.submenu));
+	const second = Object.values(more.submenu.items).filter((x) => x);
+	assert.equal(second.length, 7, "six more and another More, leaving a slice for the way back");
+	assert.equal(withBack(more.submenu, 90).shape.slices.length, 8);
+	assert.equal(withMore(items.slice(0, 8)).length, 8, "eight fit as they are");
+});
+
+test("from the keyboard: aim by direction, step through every choice, choose", () => {
+	const p = fromList(Array.from({ length: 10 }, (_, i) => ({ label: `i${i}` })));
+	const t = new Tracker(p);
+	t.openClicked(0);
+	t.aim(90, 1);
+	assert.equal(t.current, "E");
+	assert.deepEqual(t.choices().slice(0, 4), ["N", "N.0", "NE", "E"], "round the pie, each slice then its list");
+	assert.ok(t.choices().includes("S.0") && t.choices().includes("N.0"), "list entries can be reached");
+	t.step(1, 2);
+	assert.equal(t.current, "SE");
+	t.step(-1, 3);
+	t.step(-1, 4);
+	assert.equal(t.current, "NE");
+	assert.deepEqual(t.choose(5), { chosen: "NE" });
+	const none = new Tracker(p);
+	none.openClicked(0);
+	assert.deepEqual(none.choose(1), { cancelled: true });
 });

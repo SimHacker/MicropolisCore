@@ -116,6 +116,9 @@ other, the section "Weighing" says how to choose, and the person's own placement
    shrunk above and below and still selectable; spinning a spiral "pretty much sucked". Keep
    directions the same as the person pages. Linear lists inside the up and down slices take
    overflow (`Item.list`).
+   For a plain list with no groups of its own, `withMore` keeps the first seven and puts the
+   rest behind "More…", each submenu leaving a slice for its way back; group by meaning instead
+   wherever the items have one.
    Paging is the weakest of these: Don called his ActiveX paging "a weird way... which I was never
    very happy with". Schneegans's Trace-Menu makes artificial submenus past eight entries, each
    labelled with what it holds. The NeWS 1.0 pie of 360 items is the example of what not to do.
@@ -141,7 +144,8 @@ other, the section "Weighing" says how to choose, and the person's own placement
 - **Mouse-ahead, and don't draw a menu the hand has already left.** The menu "pops up only after
   you stop moving": draw it when the pointer has been still a while (ActiveX `PopupDelay` 250 ms,
   Fabrik half a second, "the short delay prevents flashing"), not on a timer that runs while the
-  hand moves (`showDelay` counts stillness in the tracker). A quick
+  hand moves (`showDelay` counts stillness in the tracker, and `stillRadius`, a few pixels,
+  is what counts as still, so a shaky hand or a trackpad still gets its menu). A quick
   flick chooses without the menu appearing, through nested submenus too; and if the hand stops
   partway down a chain, the whole tree so far pops up at once. Buffer the events and process them
   in order; this needs synchronous input handling. Pies "either lead, follow, or get out of the
@@ -181,7 +185,11 @@ other, the section "Weighing" says how to choose, and the person's own placement
   window while traversing menus in another" (1986 notes), and audio feedback can serve people who
   are blind (speak the item, as SimCity spoke its tools).
 - Four and eight slices map onto the arrow keys and the numeric keypad; a pie must be usable from
-  the keyboard alone.
+  the keyboard alone. `PieMenu.svelte` takes the arrows to aim (two held together aim between
+  them), Tab and Shift-Tab to step through every choice, list entries included, Enter or Space to
+  choose, the keypad to pick at once, and Escape to cancel; and it speaks what is current through
+  a live region. A page's button that opens a pie must open it from Enter too, already drawn.
+- Stillness is forgiving (`stillRadius`), so tremor doesn't keep the menu from appearing.
 - Use the guides of rule 3 to keep targets large; on touch, see Edges.
 
 ## Palettes as maps of pies
@@ -250,12 +258,13 @@ Explain the choices made in a short note with the menu, so the person can disagr
 
 - No direction moved that the person had used or pinned.
 - Every submenu's way back is opposite its entry, and releasing in its centre goes back.
-- No more than eight items in a ring without a reason given; odd counts padded.
+- No more than eight items in a ring without a reason given, a submenu's way back counted among
+  them; odd counts padded.
 - Labels don't overlap at the chosen radius; wide labels at the top and bottom.
 - Dangerous items behind a change of direction.
 - Mouse-ahead works: a flick chooses without the menu being drawn, and the choice is confirmed
   some other way (the action itself, a sound, a highlight).
-- Works from the keyboard: four or eight items map onto the arrows or the keypad.
+- Works from the keyboard alone, opening included, and every item can be reached by Tab.
 - Run the package's tests (`pnpm test` in packages/pie) after changing the library.
 
 ## Open questions, from Don's notes
