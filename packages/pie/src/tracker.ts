@@ -25,7 +25,8 @@ export interface Policy {
 	minMotion: number;
 	/** A press let go within this distance of where it began is a click. */
 	clickRadius: number;
-	/** Milliseconds a pressed menu waits before it is drawn. */
+	/** Milliseconds a pressed menu waits, with the pointer still, before it is drawn: it "pops up
+	 * only after you stop moving", so a hand in motion is never interrupted by it. */
 	showDelay: number;
 	/** A click that chooses nothing leaves the menu up, to be clicked in; else it closes. */
 	stayOpenOnClick: boolean;
@@ -49,6 +50,8 @@ export class Tracker {
 	x = 0;
 	y = 0;
 	private openedAt = 0;
+	/** When the pointer last moved, for the stillness the menu waits for. */
+	private movedAt = 0;
 	private now = 0;
 	private furthest = 0;
 	private sx = 0;
@@ -66,9 +69,13 @@ export class Tracker {
 		return this.phase !== "closed";
 	}
 
-	/** Drawn: in click mode, or pressed for `showDelay`. */
+	/** Drawn: in click mode, or pressed with the pointer still for `showDelay`. Once drawn it stays. */
+	private shown = false;
 	get visible(): boolean {
-		return this.phase === "clicked" || (this.phase === "pressed" && this.now - this.openedAt >= this.policy.showDelay);
+		if (this.phase === "clicked") return true;
+		if (this.phase !== "pressed") return false;
+		if (!this.shown && this.now - Math.max(this.openedAt, this.movedAt) >= this.policy.showDelay) this.shown = true;
+		return this.shown;
 	}
 
 	/** Opened by a press at the centre, at time `t` in milliseconds. */
@@ -80,7 +87,8 @@ export class Tracker {
 			return;
 		}
 		this.phase = "pressed";
-		this.openedAt = t;
+		this.openedAt = this.movedAt = t;
+		this.shown = false;
 		this.x = this.y = this.sx = this.sy = this.furthest = 0;
 		this.current = this.pie.shape.center.target ? CENTER : null;
 	}
@@ -100,6 +108,7 @@ export class Tracker {
 	motion(dx: number, dy: number, t: number): void {
 		if (this.phase === "closed") return;
 		this.now = t;
+		if (Math.hypot(dx, dy) >= 1) this.movedAt = t;
 		this.x += dx;
 		this.y += dy;
 		this.furthest = Math.max(this.furthest, Math.hypot(this.x, this.y));

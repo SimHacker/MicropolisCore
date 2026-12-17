@@ -21,8 +21,10 @@ other, the section "Weighing" says how to choose, and the person's own placement
   target region is small, and the size of each target area is large" (Don's pie menu cookbook,
   citing Fitts' law as Card used it). Each item is next to the cursor in its own direction; a
   linear menu puts every item in the same direction at a different distance, so the lower ones
-  are always slower. In the CHI'88 experiment, pies were picked in 0.55 s on average against 0.95 s
-  for linear menus ("Pie Menus Outside the Box").
+  are always slower. In the CHI'88 experiment (Callahan, Hopkins, Weiser and Shneiderman, "An
+  Empirical Comparison of Pie vs. Linear Menus"), pies were "about 15% faster and with a
+  significantly lower error rate" (mean errors per cell 0.55 against 0.95, in the table of "Pie
+  Menus Outside the Box"). "We remember angles much better than distances" (Ted Selker).
 - **A slice reaches to the edge of the screen.** "The active regions actually extend past the
   menu window edge" (cookbook). Moving further out gives "more reliable control over the
   direction". So slices have an open outer edge unless a ring needs one (`Slice.outer` null).
@@ -34,59 +36,79 @@ other, the section "Weighing" says how to choose, and the person's own placement
   they know the way." Using the menu by sight rehearses the motion used without it.
 - **Self-revealing and correctable.** The menu shows what is there; while the button is down the
   person can move to another item, or back to the centre to cancel.
+- **Pies, not only menus.** Calling them pies drops the historical baggage of menus: a pie can be
+  a node in a directed graph or a map, not a tree (MediaGraph's user-made "pie maps" of songs,
+  iLoci's memory palaces of pies). From Don's first notes (1986): setting a clock's hands, a colour
+  palette, yes and no as up and down, scrolling with distance as the amount, percentages, moving
+  in a game.
+- **What a pie is not for.** "Pie menus aren't good for dynamically generated lists, or very many
+  items" (Don, 2016): they can't be scanned or sorted alphabetically, and a full-screen pie hides
+  the view. Use a linear menu, a list inside a slice, or a search for those.
 
 ## Rules for laying out a pie
 
-1. **Keep directions stable.** Adding or removing an item must not move the others: "Changing
+1. **A pie contains slices, and slices contain items.** A pie has N slices, each with zero or
+   more items: the model that lets the shape be fixed before anything is in it (layer 0 and 2 of
+   `@micropolis/pie`).
+2. **Keep directions stable.** Adding or removing an item must not move the others: "Changing
    the number of choices changes the direction the choices are in, and requires the user to look
    at the menu" (cookbook). Decide the shape first, then fill it (`pie({count})`, `put`), and
    leave empty slices empty (Don, 2026: "Item addition never shifts existing directions"; "The
    Sims should have used this approach. Instead we divided by N").
-2. **Use even counts: four, then eight.** "Four is the most ideal number" (good for touch and big
-   fingers); "eight is the ideal number if the screen is large enough"; "twelve is getting
-   crowded, but works well because of its association with the clock and zodiac" (Outside the
-   Box). Pad an odd count with inactive dummy slices rather than spreading it unevenly (ActiveX
+3. **Use even counts: four, then eight.** "Four is the most ideal number" (good for touch and big
+   fingers); "eight is the ideal number if the screen is large enough"; ten and twelve are "past
+   the 'seven, plus or minus two' sweet spot", so stick to eight "unless your slices semantically
+   fit into that number of directions": a dial of digits, hours, months, the zodiac (30 year
+   retrospective). With two or four slices Fitts' law dominates, each slice half or a quarter of
+   the screen; with more, the cost becomes mental: remembering directions, and having a framework
+   for them. Seven has none ("no common English word or concept for all but one of the
+   directions"); eight has the compass, twelve the clock. Kurtenbach and Buxton found eight slices
+   faster than seven, with times levelling off between eleven and twelve. Pad an odd count with inactive dummy slices rather than spreading it unevenly (ActiveX
    `MaxSlices`: 3 becomes 4, 5 to 7 become 8). Four and eight also map onto the arrow keys and
    the numeric keypad. (`fromList` with `evenify`, the `COMPASS` and `CLOCK` dials.)
-3. **The first items get the best directions.** Up and down are the easiest and were picked
+4. **The first items get the best directions.** Up and down are the easiest and were picked
    fastest by novices with a mouse (CHI'88); left and right next; the diagonals last. Two fills:
    - Don's fixed compass (2026): N, E, S, W, then the diagonals (`FIXED_ORDER`).
    - Blender's, from bpy's `menu_pie`: opposite pairs first, W, E, S, N, then NW, NE, SW, SE
      (`BLENDER_ORDER`, the default of `fromList`).
    Don's 1998 reading order (N; N S; N W E; then S; at five, eight slices with 2 at NW and 3 at
    NE) reads well but moves items as the count grows; use it only for a menu whose count is
-   fixed (`readingOrder(n)`).
-4. **Opposites opposite, orthogonals at right angles, spatial items in their own direction.**
+   fixed (`readingOrder(n)`). People search a ring from twelve o'clock, alternating sides, and an
+   outer ring outward from its parent (Krystian Samp's visual search study), which is another
+   reason to start at north.
+   Common operations on several menus "must use the same direction regardless of context or high
+   error rates will occur" (Fabrik, Apple, 1988): consistency across menus, not just within one.
+5. **Opposites opposite, orthogonals at right angles, spatial items in their own direction.**
    Open and Close, Next and Previous, Undo and Redo face each other; the corners of a Stretch go
    to the corners; a command followed by a click goes in the direction the person will move
    next (cookbook).
-5. **Dangerous items need a change of direction.** A confirmation submenu should put "Yes" in a
+6. **Dangerous items need a change of direction.** A confirmation submenu should put "Yes" in a
    different direction from the one that opened it, so a flick can't carry through ("Zap? nuke"
    at the top, not in Zap's own direction). L1-A on a Sun's pie: A up, then Yes down.
-6. **Continue a submenu in its parent's direction.** Put the submenu's most common item in the
+7. **Continue a submenu in its parent's direction.** Put the submenu's most common item in the
    same direction as the item that opened it, so the usual case is one straight stroke ("Move…"
    right, then "unconstrained move" right). Give related submenus similar arrangements.
-7. **The way back is opposite the way in** (Kando): a submenu reserves the direction opposite
+8. **The way back is opposite the way in** (Kando): a submenu reserves the direction opposite
    the one it was opened from for its parent (`withBack`), and releasing in a submenu's centre
    also goes back (ActiveX `DoSuperPieMenu`).
-8. **Pin some, let the rest flow** (Kando's fixed angles): items the person has placed keep their
+9. **Pin some, let the rest flow** (Kando's fixed angles): items the person has placed keep their
    directions; the others share the remaining arcs (`flowAround`). Never move a pinned item to
    make room.
-9. **Labels: horizontal, never overlapping, obviously theirs.** Centre the top and bottom labels
+10. **Labels: horizontal, never overlapping, obviously theirs.** Centre the top and bottom labels
    above and below their point; justify left and right labels away from the centre; put the
    corner nearest the centre at the point for the rest (`placeLabel`). Push the label radius out
    until no two labels overlap. Wide labels belong at the top and bottom, where they don't widen
    the menu.
-10. **What is drawn is what is hit.** A label is selectable wherever it is drawn, even where it
+11. **What is drawn is what is hit.** A label is selectable wherever it is drawn, even where it
    reaches into the next slice; only off every label do the slices decide (`Tracker.targets`;
    ActiveX `piemenu.htc` hit-tests labels first too).
-11. **Distance can be a value.** Direction picks the primary choice, distance an argument to it:
+12. **Distance can be a value.** Direction picks the primary choice, distance an argument to it:
    the font menu's direction is the style and distance the point size, shown live in the slice;
    the colour menu's distance is brightness. Put the primary choice on direction, so changing the
    argument doesn't change the choice. For a few related sizes (small, medium, large), distance
    can pick among discrete sub-items (pull-out), at the cost of the trade of distance for
    precision.
-12. **Many items: submenus by group first, then rings, then paging.** Nesting works when the
+13. **Many items: submenus by group first, then rings, then paging.** Nesting works when the
    items fall into related groups; don't make trees too deep or too wide. Rings can hold more
    items outside (an atom's shells, `ring`), but look cluttered unless the items are small icons.
    Krystian Samp packs a submenu on an outer ring next to its parent, each item only as wide as
@@ -94,9 +116,20 @@ other, the section "Weighing" says how to choose, and the person's own placement
    shrunk above and below and still selectable; spinning a spiral "pretty much sucked". Keep
    directions the same as the person pages. Linear lists inside the up and down slices take
    overflow (`Item.list`).
-13. **Twelve and other dials.** Compass names are one way to name slices; a clock's hours,
+   Paging is the weakest of these: Don called his ActiveX paging "a weird way... which I was never
+   very happy with". Schneegans's Trace-Menu makes artificial submenus past eight entries, each
+   labelled with what it holds. The NeWS 1.0 pie of 360 items is the example of what not to do.
+14. **Twelve and other dials.** Compass names are one way to name slices; a clock's hours,
    Roman numerals or the zodiac are others (`CLOCK`, `CLOCK_ORDER`: 12, 6, 9, 3, then the hours
    between). The fill order works the same for any dial.
+15. **A submenu shows the path to it.** Don's first notes (1986): submenus "overlayed, offset in
+   the direction of the item, by a certain radius. You could then see the path you used", with a
+   way to step back. Kando draws connectors between the centres along the chain. Mark Weiser's
+   reading: the path left on the screen is what experts remember, by muscle memory
+   ("zig-zag-zig-zig-zag"), not by name.
+16. **Slices need not be equal.** "It might be nice to make some sectors wider than others, so
+   that they are easier to choose" (1986). Give the most used or most dangerous-to-miss items
+   wider slices (`Slice.subtend`), keeping directions where they were.
 
 ## Rules for tracking
 
@@ -105,22 +138,59 @@ other, the section "Weighing" says how to choose, and the person's own placement
   is larger), selects nothing, or is a target of its own (`center.target`).
 - **Both press-drag-release and click.** A press released in the centre leaves the menu up to be
   clicked in; a press moved out and released chooses (`Tracker`, `stayOpenOnClick`).
-- **Mouse-ahead, and don't draw a menu the hand has already left.** Wait about 250 ms of
-  stillness before drawing (`showDelay`, ActiveX `PopupDelay` 250); a quick flick chooses without
-  the menu appearing, and through nested submenus too. Buffer the events and process them in
-  order; this needs synchronous input handling.
+- **Mouse-ahead, and don't draw a menu the hand has already left.** The menu "pops up only after
+  you stop moving": draw it when the pointer has been still a while (ActiveX `PopupDelay` 250 ms,
+  Fabrik half a second, "the short delay prevents flashing"), not on a timer that runs while the
+  hand moves (`showDelay` counts stillness in the tracker). A quick
+  flick chooses without the menu appearing, through nested submenus too; and if the hand stops
+  partway down a chain, the whole tree so far pops up at once. Buffer the events and process them
+  in order; this needs synchronous input handling. Pies "either lead, follow, or get out of the
+  way."
+- **Never take the menu away from experts.** Kurtenbach and Buxton (CHI'94) found a mark 3.5 times
+  faster than selecting from the shown menu, and also that experts "still switch back to menus to
+  refresh their memory of menu layout": the move from menu to mark is not one way. Marking menus
+  did not introduce selecting without the menu shown; pie menus had mouse-ahead display
+  suppression from the start, which the 1993 marking menu paper overlooked.
 - **Reselection and cancel.** Moving to another item before release changes the choice; back in
-  the centre and released, nothing happens (or the parent comes back, in a submenu).
+  the centre and released, nothing happens (or the parent comes back, in a submenu). Another mouse
+  button can also abort, which needs no visual target at all (1986 notes).
+- **A direction can start a drag** (Fabrik): once the direction has picked the operation, the
+  pointer is free to move anywhere, for moving and connecting things. Fabrik's users split half
+  and half until they learned "to first establish the operation, then the direction".
 - **By angle or by direction of motion.** Under pointer lock, the slice can come from the
   smoothed direction the hand is moving (`selectBy: 'direction' | 'both'`), as Cursor Camp's
   wheel does.
 - **Gestures through submenus** (Kando's marking mode): while dragging, a turn of more than about
   20 degrees after a stroke of 150 px, or a pause of 100 ms, enters the submenu under the stroke
   without a release. (Planned in the tracker.)
-- **Feedback that confirms without looking.** Highlight the slice and label; SimCity's tool pies
-  spoke the tool's name, so a flick too fast to draw the menu was still confirmed; The Sims
-  turned the person's head to look at the item under the cursor. Acting on the choice is itself
-  feedback, which is why the menu can go undrawn.
+- **Feedback in the world, not only in the menu.** "What's important for feedback when you're
+  using mouse-ahead is that the application will show you in real-time what the effects of the
+  menu are, so that it's not necessary to see the menu": preview the choice in the document or
+  the world as the pointer moves, and leave it as previewed on release (Style Pie Menus changed
+  the page's text while tracking). SimCity's tool pies also spoke the tool's name. In The Sims,
+  the selected Sim's head at the centre looks at the item under the cursor, and straight at you
+  when nothing is selected; first of all it shows which character the menu will affect.
+- **In the menu: focus and inform.** Highlight the slice and its label; grow the selected label
+  and move it toward the cursor, "because that's where your eyes are usually looking", shrink the
+  others back, and show a line describing the item: "focus and inform instead of dazzle and
+  distract".
+
+## Accessibility
+
+- Pies work eyes-free: the hand knows the directions, so "you can be looking at something in one
+  window while traversing menus in another" (1986 notes), and audio feedback can serve people who
+  are blind (speak the item, as SimCity spoke its tools).
+- Four and eight slices map onto the arrow keys and the numeric keypad; a pie must be usable from
+  the keyboard alone.
+- Use the guides of rule 3 to keep targets large; on touch, see Edges.
+
+## Palettes as maps of pies
+
+When a program also has an on-screen palette of the same commands, lay the palette out to
+mirror the pie and its submenus, so the palette is a map of the gestures (Micropolis and SimCity's
+tool palette: different from top to bottom, symmetric left to right, "a bouquet of unique flowers"
+rather than a grid; icon size for cost, border colour matching the map cursor). "There is never a
+best solution, or even always a good one": it takes iteration, testing and measurement.
 
 ## Edges
 
@@ -140,10 +210,26 @@ other, the section "Weighing" says how to choose, and the person's own placement
 - **As YAML** (Don's XML of 1999, made easier), for everything else: per menu and per item
   properties that inherit downward (initial angle, clockwise, radii, inactive radius, fixed
   radius, linear direction, colours, actions), shared submenus by reference, comments.
+- **A starting angle**: where round the circle the first slice goes, per menu (1986 notes; ActiveX
+  `InitialAngle`).
+- **Editors that are not direct manipulation fail.** Scrolling-list and tree editors are "the
+  antithesis of direct manipulation", and directions shift as you edit; an outline is quick but
+  holds no per-item properties; XML "is great if you're a web server, but not fun for human
+  beings"; all of them glued together made "Frankinterface's Monster" (ActiveX). Unity edited
+  pies both in panels and by moving the 3D objects themselves.
 - **Menus are data the person edits.** User-editable menus are the real answer to how many items
   a menu should have. The editor drags items in and out of a pinned pie, pins directions by
   dragging (Kando snaps to 15 degrees, 3 with Shift), and drops a new item where the layout says
   it would land, by trying each insertion and keeping the one nearest the pointer's direction.
+
+## What the library should give
+
+Don's goals (30 year retrospective): "free software, tested designs, smart editors, automatic
+layout, support and guidance"; pies described in data (JSON, YAML), drawn in the page itself, not
+in a plugin window cut off from it; "a complete set of callback events during tracking", so items
+can show live samples and the world can preview the choice ("what you see is what you get");
+drag-and-drop editing; tools that teach the people making menus Fitts' law; and menus that players
+can craft and share (PieCraft, where an open menu is vulnerable, so players learn to mouse ahead).
 
 ## Weighing
 
@@ -152,11 +238,11 @@ menu grows; eight items against a list of nineteen; a submenu continuing its par
 against the way back. Weigh them in this order:
 
 1. What the person pinned or arranged by hand.
-2. Stable directions (rule 1), and the way back (rule 7).
-3. Dangerous items needing a turn (rule 5).
-4. Opposites, orthogonals and spatial meaning (rule 4).
-5. Best directions for the most used items (rule 3).
-6. Even counts, label fit, fewer than eight (rules 2, 9, 12).
+2. Stable directions (rule 2), and the way back (rule 8).
+3. Dangerous items needing a turn (rule 6).
+4. Opposites, orthogonals and spatial meaning (rule 5).
+5. Best directions for the most used items (rule 4).
+6. Even counts, label fit, fewer than eight (rules 3, 10, 13).
 
 Explain the choices made in a short note with the menu, so the person can disagree with one.
 
@@ -178,10 +264,35 @@ Explain the choices made in a short note with the menu, so the person can disagr
 - Stay-up menus, and coming back to the last submenu the person was in.
 - Fair comparisons between pies and linear menus (his Fasteroids game).
 - Which techniques "actually help users and which are just cosmetic icing".
+- Schneegans found the gap between pie and linear menus in everyday use "much closer than it had
+  been suggested", since people rarely bring a lab's concentration; and both his radial
+  prototypes "suffer from major performance issues when an unknown item has to be searched for".
+- Samp's compact radial layout was 20 to 30% faster to navigate, at the cost of slower visual
+  search.
+
+## History
+
+- 1969: PIXIE (Wiseman, Lemke and Hiles), the first circular menu, of "lightbuttons" picked by
+  target, not by direction; Newman and Sproull's textbook (1979) shows it.
+- 18 May 1986: Don's email "Theta Menus" to Mark Weiser, forwarded to the University of
+  Maryland's HCIL the next day.
+- 1988: "How to Choose with Pie Menus" (10 March); CHI'88, 15–19 May: Callahan, Hopkins, Weiser
+  and Shneiderman, "An Empirical Comparison of Pie vs. Linear Menus"; Fabrik (Ingalls and others,
+  Apple), directional gesture menus.
+- 1989: the PSIBER Space Deck, in NeWS. 1990: the CHI'90 *All the Widgets* video.
+- 1991: "The Design and Implementation of Pie Menus", *Dr. Dobb's Journal*, December.
+- 1993 and 1994: Kurtenbach, Sellen and Buxton's marking menus; Kurtenbach and Buxton's study of
+  marking menus in use (CHI'94).
+- 1997: *Scientific American* ("30 percent faster and have half the error rates", Shneiderman).
+- 1998: Don's BayCHI talk at PARC, "Natural Selection: The Evolution of Pie Menus".
+- 2000: The Sims. 2011: Krystian Samp and Stefan Decker's radial menus (INTERACT 2011) and his
+  thesis on graphical radial menus. Simon Schneegans: Gnome-Pie, the Coral-Menu and Trace-Menu,
+  then Kando.
+- 15 May 2018: Don's "Pie Menus: A 30 Year Retrospective".
 
 ## Sources
 
-Don Hopkins's PieMenus repository (the cookbook and its rewrite, "Pie Menus Outside the Box",
+Don Hopkins's "Pie Menus: A 30 Year Retrospective" (Medium, 2018), his PieMenus repository (the cookbook and its rewrite, "Pie Menus Outside the Box",
 piemenu-notes, scrolling-pie-menus, piemenus-and-xml, the ActiveX documentation and
 piemenu.htc, the SunView, Unity and Emacs notes), his Hacker News comments on pie menus,
 Kando's source (Simon Schneegans: computeItemAngles, the parent wedge, marking mode, the

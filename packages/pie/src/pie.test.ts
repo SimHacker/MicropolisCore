@@ -116,9 +116,9 @@ test("mouse-ahead: a quick flick chooses before the menu is drawn", () => {
 	t.press(0);
 	t.pointer(40, 0, 60);
 	assert.equal(t.visible, false);
-	t.tick(300);
-	assert.equal(t.visible, true);
-	assert.deepEqual(t.release(310), { chosen: "s2" });
+	t.tick(320);
+	assert.equal(t.visible, true, "250 ms after the pointer last moved");
+	assert.deepEqual(t.release(330), { chosen: "s2" });
 });
 
 test("direction: the smoothed motion picks, wherever the pointer is", () => {
@@ -242,4 +242,17 @@ test("evenify: the fewest even slices that hold the items, two, four or eight", 
 test("readingOrder: Don's 1998 order, read like a page", () => {
 	assert.deepEqual(readingOrder(3), ["N", "W", "E"]);
 	assert.deepEqual(readingOrder(6).slice(0, 6), ["N", "NW", "NE", "W", "E", "SW"]);
+});
+
+test("the menu appears when the hand stops, not while it moves", () => {
+	const t = new Tracker(pie({ count: 8, center: { radius: 10 } }, [{ label: "a" }]), { showDelay: 250 });
+	t.press(0);
+	for (let ms = 50; ms <= 600; ms += 50) t.pointer(ms / 10, 0, ms);
+	assert.equal(t.visible, false, "moving steadily for 600 ms, still not drawn");
+	t.tick(800);
+	assert.equal(t.visible, false, "200 ms still is not yet enough");
+	t.tick(860);
+	assert.equal(t.visible, true, "250 ms still, it appears");
+	t.pointer(80, 0, 900);
+	assert.equal(t.visible, true, "and once drawn it stays");
 });
