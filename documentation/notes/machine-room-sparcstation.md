@@ -16,7 +16,13 @@ As of 17 December 2026.
   A patched MAME was the reference it was checked against.
 - **The NeWS workstation**: a SPARCstation 2 on SunOS 4.1.4 with three NeWS servers on its disk.
   OpenWindows 3.0 is the main desktop, with Don's TNT pie menus, tab windows and Open Window
-  Manager. NeWS 1.1 and OpenWindows 2.0 are kept for what will not be ported.
+  Manager. NeWS 1.1, rebuilt with a color driver, runs what will not be ported: GoodNeWS 1.2
+  (Arthur van Hoff's, 1989) with its demos, and PSIBER and NeMACS on the server they were
+  written for.
+- **The work now** (Don, 17 December 2026): the NeWS 1.1 demos made excellent, each with a
+  snapshot, then NeMACS and PSIBER on OpenWindows 3. WORK-CONTEXT.md's "Now and next" keeps the
+  list, and its "Driving a machine from the command line" has the commands: recipes, `mx` on a
+  live run, files in and out of the guest.
 - **Lite 3**, an OpenWindows 3 package that brings NeWS 1.1's lite toolkit back under the old
   programs, so PSIBER and NeMACS run unchanged beside TNT and HyperLook on one server. The rule is
   to patch the toolkit, not the programs.
