@@ -6,7 +6,8 @@
 	 * lock its raw motion. From the keyboard: the arrows aim (two held together aim between them),
 	 * Tab and Shift-Tab step through every choice, list entries too, Enter or Space chooses, the
 	 * keypad picks by direction at once (8 up, 5 the centre), and Escape cancels. What is current
-	 * is spoken to a screen reader.
+	 * is spoken to a screen reader, and its `about`, when it has one, is shown beside the pie:
+	 * below it, or above when there is no room below, so the menu explains itself as it is read.
 	 *
 	 * Pinned, it stays up and its slices take clicks themselves, and an empty slice is drawn as a
 	 * dashed outline with `data-slot`, a place for an editor to drop an item.
@@ -250,6 +251,14 @@
 		return () => cancelAnimationFrame(f);
 	});
 
+	/** What the current item says about itself. */
+	const about = $derived(current && current !== CENTER ? (itemOf(shown, current)?.about ?? '') : '');
+	/** The note goes under the pie unless that would run off the window. */
+	const aboutAbove = $derived.by(() => {
+		const o = (path.length ? shownAt : rootAt) ?? at;
+		return !!o && typeof innerHeight === 'number' && o.y + drawRadius + 70 > innerHeight;
+	});
+
 	/** A slice, or an entry of its list, is the current one. @param {string} id */
 	const lit = (id) => current === id || (!!current && current.startsWith(`${id}.`));
 
@@ -316,7 +325,10 @@
 			{/if}
 		{/each}
 		{#if shown.label}<span class="title">{shown.label}</span>{/if}
-		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? (itemOf(shown, current)?.label ?? '') : ''}</span>
+		{#if about}
+			<span class={['about', { above: aboutAbove }]} style:--r="{drawRadius + 8}px">{about}</span>
+		{/if}
+		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? `${itemOf(shown, current)?.label ?? ''}${about ? `. ${about}` : ''}` : ''}</span>
 	</div>
 {/if}
 
@@ -422,6 +434,24 @@
 	.pinned .label {
 		pointer-events: auto;
 		cursor: pointer;
+	}
+	.about {
+		position: absolute;
+		left: 0;
+		top: var(--r);
+		translate: -50% 0;
+		width: max-content;
+		max-width: 20rem;
+		padding: 0.2rem 0.5rem;
+		border-radius: 0.3rem;
+		color: var(--pie-label);
+		background: var(--pie-label-bg);
+		font-size: 0.75rem;
+		text-align: center;
+	}
+	.about.above {
+		top: auto;
+		bottom: var(--r);
 	}
 	.spoken {
 		position: absolute;
