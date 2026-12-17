@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BACK, BLENDER_ORDER, CLOCK, CLOCK_ORDER, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
+import { BACK, BLENDER_ORDER, CLOCK, CLOCK_ORDER, packArc, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
 
 const eight = () => pie({ count: 8, center: { radius: 10 } }, [{ label: "N" }, { label: "NE" }, { label: "E" }]);
 
@@ -214,4 +214,16 @@ test("fromList on a clock: twelve slices named for the hours, filled quarters fi
 	assert.ok(p.shape.slices.every((s) => s.subtend === 30));
 	const many = fromList(Array.from({ length: 14 }, (_, i) => ({ label: `m${i}` })), { dial: CLOCK, order: CLOCK_ORDER });
 	assert.deepEqual([many.items["6"]?.list?.[0]?.label, many.items["12"]?.list?.[0]?.label], ["m12", "m13"], "overflow down, then up");
+});
+
+test("packArc: a submenu packed on an outer ring, centred on its parent, the rest of the ring empty", () => {
+	const inner: Shape["slices"] = radial({ count: 4, outer: 80 });
+	const arc = packArc(["a", "b", "c"], { around: 90, inner: 80, outer: 120, ring: 1, width: 50 });
+	const shape: Shape = { center: { radius: 10 }, slices: [...inner, ...arc] };
+	const sub = arc.map((x) => Math.round(x.subtend * 10) / 10);
+	assert.deepEqual(sub, [28.6, 28.6, 28.6], "50 px at radius 100 is 28.6 degrees each");
+	assert.equal(Math.round(arc[1]!.direction), 90, "the middle one faces its parent");
+	assert.equal(hit(shape, 100, 0), "b");
+	assert.equal(hit(shape, 0, -100), null, "the outer ring is empty away from the arc");
+	assert.equal(hit(shape, 0, -50), "s0", "the inner ring is as it was");
 });

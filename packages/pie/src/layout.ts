@@ -152,3 +152,41 @@ export function flowAround(pinned: { id: string; direction: number }[], flowing:
 		return sl;
 	});
 }
+
+export interface ArcSpec {
+	/** The direction the arc is centred on: where its parent item is. */
+	around: number;
+	/** The ring's band. */
+	inner: number;
+	outer?: number | null;
+	ring?: number;
+	/** Each item's width along the ring, in the pie's units (pixels): a label's width, say; one for all, or one each. */
+	width: number | number[];
+	/** Space between neighbours, in the same units. */
+	spacing?: number;
+}
+
+/**
+ * Items packed tightly along a ring, centred on one direction, as Krystian Samp's radial menus
+ * lay a submenu out (his letter to Don, 5 December 2006): choosing a parent draws a bigger circle,
+ * and its options sit close to the option that opened them, turned to face it, each taking only
+ * the angle its own width needs at that radius. Unlike a pie's slices they don't share the whole
+ * circle; the rest of the ring stays empty, for other arcs or for nothing.
+ */
+export function packArc(ids: string[], spec: ArcSpec): Slice[] {
+	const r = spec.inner + (spec.outer != null ? (spec.outer - spec.inner) / 2 : 20);
+	const deg = (len: number) => (len / r) * (180 / Math.PI);
+	const widths = ids.map((_, i) => (Array.isArray(spec.width) ? (spec.width[i] ?? spec.width[spec.width.length - 1] ?? 0) : spec.width));
+	const gap = deg(spec.spacing ?? 0);
+	const sizes = widths.map(deg);
+	const total = Math.min(360, sizes.reduce((a, x) => a + x, 0) + gap * Math.max(0, ids.length - 1));
+	let at = spec.around - total / 2;
+	return ids.map((id, i) => {
+		const sub = sizes[i]!;
+		const s: Slice = { id, direction: norm(at + sub / 2), subtend: sub, inner: spec.inner };
+		if (spec.outer !== undefined) s.outer = spec.outer;
+		if (spec.ring !== undefined) s.ring = spec.ring;
+		at += sub + gap;
+		return s;
+	});
+}
