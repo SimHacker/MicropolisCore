@@ -1,0 +1,97 @@
+/**
+ * Layer 1: layouts that write layer 0's slices. Ask for eight, the first pointing up, and get
+ * eight slices with ids that stay theirs; ask for slices at fixed directions and get each the
+ * room halfway to its neighbours; stack rings. Then, where things go inside a slice: a label at
+ * a fixed distance, justified by its direction as Don's pie menus have always done.
+ */
+import { norm, vectorOf, type Slice } from "./shape.js";
+
+export interface RadialSpec {
+	count: number;
+	/** The direction of the first slice; 0, up, if not given. */
+	first?: number;
+	/** The slices go round clockwise (true, the default) or counterclockwise. */
+	clockwise?: boolean;
+	/** Degrees left empty between neighbours. */
+	gap?: number;
+	inner?: number;
+	outer?: number | null;
+	ring?: number;
+	/** The slices' ids; `${prefix}${i}` for those not given, prefix `s` (or `r${ring}s`). */
+	ids?: string[];
+	prefix?: string;
+}
+
+/** `count` slices of equal size round the centre, the first at `first`. */
+export function radial(spec: RadialSpec): Slice[] {
+	const { count, first = 0, clockwise = true, gap = 0, inner, outer, ring } = spec;
+	if (!(count >= 1)) return [];
+	const step = 360 / count;
+	const prefix = spec.prefix ?? (ring ? `r${ring}s` : "s");
+	return Array.from({ length: count }, (_, i) => {
+		const s: Slice = { id: spec.ids?.[i] ?? `${prefix}${i}`, direction: norm(first + (clockwise ? 1 : -1) * i * step), subtend: Math.max(0, step - gap) };
+		if (inner !== undefined) s.inner = inner;
+		if (outer !== undefined) s.outer = outer;
+		if (ring !== undefined) s.ring = ring;
+		return s;
+	});
+}
+
+/**
+ * Slices at the directions given, each reaching halfway to the next on either side, as Kando's
+ * items with fixed angles do. One direction alone gets the whole circle.
+ */
+export function byDirections(directions: { id: string; direction: number }[], opts: Omit<RadialSpec, "count" | "first" | "clockwise" | "ids"> = {}): Slice[] {
+	const sorted = [...directions].map((d) => ({ ...d, direction: norm(d.direction) })).sort((a, b) => a.direction - b.direction);
+	const n = sorted.length;
+	const gap = opts.gap ?? 0;
+	return sorted.map((d, i) => {
+		const prev = sorted[(i + n - 1) % n]!.direction;
+		const next = sorted[(i + 1) % n]!.direction;
+		const before = n === 1 ? 180 : norm(d.direction - prev) / 2;
+		const after = n === 1 ? 180 : norm(next - d.direction) / 2;
+		const s: Slice = { id: d.id, direction: norm(d.direction + (after - before) / 2), subtend: Math.max(0, before + after - gap) };
+		if (opts.inner !== undefined) s.inner = opts.inner;
+		if (opts.outer !== undefined) s.outer = opts.outer;
+		if (opts.ring !== undefined) s.ring = opts.ring;
+		return s;
+	});
+}
+
+export interface Placement {
+	x: number;
+	y: number;
+	/** SVG text-anchor. */
+	anchor: "start" | "middle" | "end";
+	/** SVG dominant-baseline. */
+	baseline: "auto" | "middle" | "hanging";
+	/** Degrees to rotate about (x, y); 0 unless asked to follow the slice. */
+	rotate: number;
+}
+
+/** Within this many degrees of straight up or down, a label is centred over or under its point. */
+export const VERTICAL_SLOP = 10;
+
+/**
+ * Where a label goes for a slice at `direction`, `radius` from the centre: on the right it starts
+ * at its point, on the left it ends there, at the top it sits on it and at the bottom hangs from
+ * it, so labels grow away from the centre and never cover it. With `rotate`, it turns to run
+ * along the slice, kept right side up.
+ */
+export function placeLabel(direction: number, radius: number, rotate = false): Placement {
+	const a = norm(direction);
+	const v = vectorOf(a);
+	const nearUp = a <= VERTICAL_SLOP || a >= 360 - VERTICAL_SLOP;
+	const nearDown = Math.abs(a - 180) <= VERTICAL_SLOP;
+	if (rotate) {
+		const right = a < 180;
+		return { x: v.x * radius, y: v.y * radius, anchor: right ? "start" : "end", baseline: "middle", rotate: right ? a - 90 : a + 90 };
+	}
+	return {
+		x: v.x * radius,
+		y: v.y * radius,
+		anchor: nearUp || nearDown ? "middle" : a < 180 ? "start" : "end",
+		baseline: nearUp ? "auto" : nearDown ? "hanging" : "middle",
+		rotate: 0
+	};
+}

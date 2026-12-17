@@ -1,0 +1,44 @@
+{
+  "name": "@micropolis/pie",
+  "version": "0.1.0",
+  "description": "Pie menus in layers: a pie's exact shape (slices by direction, subtend and radius, rings, gaps, a centre target), layouts that write it, what is in the slices, a DOM-free tracker, and a Svelte component that draws and tracks it.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "svelte": "./src/PieMenu.svelte",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./PieMenu.svelte": {
+      "svelte": "./src/PieMenu.svelte",
+      "default": "./src/PieMenu.svelte"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "clean": "rm -rf dist",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/*.test.js"
+  },
+  "peerDependencies": {
+    "svelte": "^5"
+  },
+  "peerDependenciesMeta": {
+    "svelte": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "typescript": "^5.7",
+    "@types/node": "^22"
+  }
+}
