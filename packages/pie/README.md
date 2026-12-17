@@ -10,6 +10,10 @@ each one, and as Blender's pie menus and its third-party pie menu editor set out
 that editor edits through forms, not the menus themselves. This package is the groundwork for
 that, built one layer at a time.
 
+The rules for designing pie menus with it, from Don's writing and implementations since 1986
+and from Kando, Blender and Krystian Samp, are written for agents and people alike as a skill:
+[skills/pie-menu-design](../../skills/pie-menu-design/SKILL.md).
+
 ## The layers
 
 | Layer | File | What it is | State |
@@ -36,7 +40,12 @@ where a list's overflow goes, and where an up or down slice can hold a column of
 first and most important items get the easiest directions; slices without an item stay empty in
 their places; items past the eighth go into lists inside the south and north slices rather than
 being dropped. Blender stops at eight; here the order and the overflow slices are parameters,
-and other ways (even-ifiers, pinned and flowing slices, rings, a dial) are other layouts.
+and other ways are other layouts: Don's fixed compass (`FIXED_ORDER`, N, E, S, W, then the
+diagonals, so adding never moves anything), his 1998 reading order for fixed counts
+(`readingOrder`), any named dial (`CLOCK` and `CLOCK_ORDER`, 12, 6, 9, 3 first), pinned and
+flowing slices (`flowAround`), and Samp's arcs packed on an outer ring (`packArc`). On the compass,
+`fromList` uses the fewest even slices that hold the items (two, four or eight), padding with
+empty ones, as Don's ActiveX pies did.
 
 ### Why the shape comes first
 

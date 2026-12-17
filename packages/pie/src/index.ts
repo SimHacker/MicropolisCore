@@ -1,4 +1,4 @@
 export { CENTER, norm, angleOf, vectorOf, apart, covers, reaches, innerOf, hit, hitDirection, hitTarget, slicePath, type Slice, type Center, type Shape, type Target } from "./shape.js";
 export { radial, byDirections, flowAround, packArc, placeLabel, type ArcSpec, VERTICAL_SLOP, type RadialSpec, type Placement } from "./layout.js";
-export { pie, slots, put, isPie, itemOf, fromList, withBack, BACK, compassOf, nearestName, COMPASS, CLOCK, CLOCK_ORDER, BLENDER_ORDER, type Dial, type Pie, type PieSpec, type Item, type LinearMenu, type Compass, type FromListOptions } from "./pie.js";
+export { pie, slots, put, isPie, itemOf, fromList, withBack, BACK, compassOf, nearestName, COMPASS, CLOCK, CLOCK_ORDER, BLENDER_ORDER, FIXED_ORDER, readingOrder, type Dial, type Pie, type PieSpec, type Item, type LinearMenu, type Compass, type FromListOptions } from "./pie.js";
 export { Tracker, DEFAULT_POLICY, type Policy, type Phase, type Outcome } from "./tracker.js";

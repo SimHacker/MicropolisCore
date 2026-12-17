@@ -65,10 +65,15 @@
 		visible = pinned || tracker.visible;
 	}
 
-	/** @param {import('../dist/index.js').Outcome} outcome */
-	function settle(outcome) {
+	/**
+	 * A choice, or a cancel. Released in a submenu's centre, choosing nothing goes back to its
+	 * parent, as Don's ActiveX pies did (DoSuperPieMenu); Escape (`byKey`) closes them all.
+	 * @param {import('../dist/index.js').Outcome} outcome @param {boolean} [byKey]
+	 */
+	function settle(outcome, byKey = false) {
 		sync();
 		if (!outcome) return;
+		if ('cancelled' in outcome && !byKey && path.length) outcome = { chosen: BACK };
 		if ('chosen' in outcome) {
 			const id = outcome.chosen;
 			const item = id === CENTER ? undefined : itemOf(shown, id);
@@ -128,7 +133,7 @@
 		if (!tracker) return;
 		if (e.key === 'Escape') {
 			e.preventDefault();
-			settle(tracker.cancel());
+			settle(tracker.cancel(), true);
 			return;
 		}
 		const d = KEYPAD[e.code];

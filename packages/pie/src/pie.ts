@@ -109,6 +109,28 @@ export type Compass = keyof typeof COMPASS;
  */
 export const BLENDER_ORDER: readonly string[] = ["W", "E", "S", "N", "NW", "NE", "SW", "SE"];
 
+/**
+ * Don's fixed compass (Hacker News, 2026): north, east, south, west, then the diagonals, so that
+ * adding an item never moves one already there. The diagonals' order is the clock's.
+ */
+export const FIXED_ORDER: readonly string[] = ["N", "E", "S", "W", "NE", "SE", "SW", "NW"];
+
+/**
+ * Don's reading order of 1998, for a menu whose count is fixed: one item north; two, north and
+ * south; three, north, west and east; four adds south; from five, eight slices, read like a page:
+ * "n;nw;ne;w;e;sw;se;s". It moves items as the count grows, so it suits menus that don't.
+ */
+export function readingOrder(n: number): string[] {
+	if (n <= 1) return ["N"];
+	if (n === 2) return ["N", "S"];
+	if (n === 3) return ["N", "W", "E"];
+	if (n === 4) return ["N", "W", "E", "S"];
+	return ["N", "NW", "NE", "W", "E", "SW", "SE", "S"];
+}
+
+/** The compass's even subsets, smallest first: a pie of two, four or eight. */
+const EVEN_COMPASS: readonly (readonly string[])[] = [["N", "S"], ["W", "E"], ["N", "E", "S", "W"], ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]];
+
 /** Names for slices, each at its direction: the compass's eight, a clock's twelve, any others. */
 export type Dial = Readonly<Record<string, number>>;
 
@@ -128,6 +150,12 @@ export interface FromListOptions {
 	center?: Pie["shape"]["center"];
 	labels?: Pie["labels"];
 	label?: string;
+	/**
+	 * On the compass, use the fewest slices that are an even count and hold the items: two
+	 * opposite, four, or eight, with any left over empty, rather than eight thin slices for three
+	 * items (Don's ActiveX MaxSlices: 3 becomes 4, 5 to 7 become 8). On by default.
+	 */
+	evenify?: boolean;
 }
 
 /** The dial's name nearest a direction. */
@@ -153,10 +181,15 @@ export const nearestName = (dial: Dial, direction: number): string => {
  * With no options, Blender's: the compass, opposite pairs first.
  */
 export function fromList(items: Item[], opts: FromListOptions = {}): Pie {
-	const dial = opts.dial ?? COMPASS;
+	const dial: Dial = opts.dial ?? COMPASS;
 	const order = opts.order ?? (dial === COMPASS ? BLENDER_ORDER : Object.keys(dial));
 	const overflow = opts.overflow ?? [nearestName(dial, 180), nearestName(dial, 0)];
-	const slices = byDirections(Object.entries(dial).map(([id, direction]) => ({ id, direction })));
+	let names = Object.keys(dial);
+	if (dial === COMPASS && (opts.evenify ?? true)) {
+		const used = order.slice(0, Math.min(items.length, order.length));
+		names = [...(EVEN_COMPASS.find((set) => set.length >= used.length && used.every((u) => set.includes(u))) ?? names)];
+	}
+	const slices = byDirections(names.map((id) => ({ id, direction: dial[id]! })));
 	const map: Record<string, Item | undefined> = {};
 	items.slice(0, order.length).forEach((it, i) => {
 		map[order[i]!] = it;

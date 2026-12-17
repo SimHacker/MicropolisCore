@@ -1,0 +1,35 @@
+# CARD.yml — Pie menu design
+# Machine-readable MOOLLM interface.
+# Full rules: SKILL.md
+
+card:
+  id: pie-menu-design
+  name: "Pie menu design"
+  type: [skill, hci, ui, layout]
+  emoji: 🥧
+  tier: 2
+  status: active
+  tagline: "Direction, not distance, picks the item."
+
+  description: |
+    Principles, defaults and checks for pie menus: stable directions, even
+    counts, the best directions for the first items, opposites opposite, a turn
+    before anything dangerous, the way back opposite the way in, labels hit
+    where they are drawn, distance as a value, rings and pages for many items,
+    mouse-ahead, and how to weigh the rules when they conflict.
+
+files:
+  docs:
+    - GLANCE.yml
+    - CARD.yml
+    - SKILL.md
+  code:
+    - ../../packages/pie/src/shape.ts
+    - ../../packages/pie/src/layout.ts
+    - ../../packages/pie/src/pie.ts
+    - ../../packages/pie/src/tracker.ts
+    - ../../packages/pie/src/PieMenu.svelte
+
+k-lines:
+  activates:
+    - PIE-MENUS

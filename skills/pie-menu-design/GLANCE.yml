@@ -1,0 +1,27 @@
+# GLANCE.yml — pie-menu-design
+# Status: ACTIVE
+# 🥧 "Direction, not distance, picks the item."
+
+status: active
+
+what: |
+  Rules for designing, laying out, reviewing and implementing pie menus, from
+  Don Hopkins's writing and implementations since 1986, with Kando's,
+  Blender's and Krystian Samp's ideas, mapped onto @micropolis/pie.
+
+why: |
+  An agent making a menu from a list of commands should give the most used
+  items the easiest directions, keep directions stable as items come and go,
+  put the way back opposite the way in, and let a flick choose before the
+  menu is drawn, without having read thirty years of papers first.
+
+when: |
+  Making a pie from a list, arranging or reviewing one, putting a pie on a
+  key, a button or a page's panels, or changing packages/pie.
+
+k_lines:
+  activates:
+    - PIE-MENUS
+    - FITTS-LAW
+    - MOUSE-AHEAD
+    - MARKING-MENUS

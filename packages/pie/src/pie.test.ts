@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BACK, BLENDER_ORDER, CLOCK, CLOCK_ORDER, packArc, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
+import { BACK, BLENDER_ORDER, CLOCK, CLOCK_ORDER, FIXED_ORDER, packArc, readingOrder, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
 
 const eight = () => pie({ count: 8, center: { radius: 10 } }, [{ label: "N" }, { label: "NE" }, { label: "E" }]);
 
@@ -144,7 +144,8 @@ test("fromList: Blender's order, opposite pairs first, the rest left empty in pl
 	assert.equal(p.items.W?.label, "a");
 	assert.equal(p.items.E?.label, "b");
 	assert.equal(p.items.S?.label, "c");
-	assert.deepEqual(slots(p).empty, ["N", "NE", "SE", "SW", "NW"]);
+	assert.deepEqual(slots(p).empty, ["N"], "evened to four slices, north left empty");
+	assert.deepEqual(slots(fromList([{ label: "a" }, { label: "b" }, { label: "c" }], { evenify: false })).empty, ["N", "NE", "SE", "SW", "NW"]);
 	assert.equal(hit(p.shape, -50, 0), "W");
 	assert.equal(compassOf(100), "E");
 });
@@ -226,4 +227,19 @@ test("packArc: a submenu packed on an outer ring, centred on its parent, the res
 	assert.equal(hit(shape, 100, 0), "b");
 	assert.equal(hit(shape, 0, -100), null, "the outer ring is empty away from the arc");
 	assert.equal(hit(shape, 0, -50), "s0", "the inner ring is as it was");
+});
+
+test("evenify: the fewest even slices that hold the items, two, four or eight", () => {
+	const two = fromList([{ label: "a" }, { label: "b" }]);
+	assert.deepEqual(two.shape.slices.map((x) => [x.id, x.subtend]), [["E", 180], ["W", 180]]);
+	const five = fromList([1, 2, 3, 4, 5].map((i) => ({ label: `${i}` })), { order: FIXED_ORDER });
+	assert.equal(five.shape.slices.length, 8);
+	const three = fromList([{ label: "a" }, { label: "b" }, { label: "c" }], { order: FIXED_ORDER });
+	assert.deepEqual(Object.keys(three.items), ["N", "E", "S"]);
+	assert.equal(three.shape.slices.length, 4);
+});
+
+test("readingOrder: Don's 1998 order, read like a page", () => {
+	assert.deepEqual(readingOrder(3), ["N", "W", "E"]);
+	assert.deepEqual(readingOrder(6).slice(0, 6), ["N", "NW", "NE", "W", "E", "SW"]);
 });
