@@ -178,9 +178,6 @@ Explain the choices made in a short note with the menu, so the person can disagr
 - Stay-up menus, and coming back to the last submenu the person was in.
 - Fair comparisons between pies and linear menus (his Fasteroids game).
 - Which techniques "actually help users and which are just cosmetic icing".
-- Patents: Alias's marking-menu patents claimed the combination of radial items with linear
-  overflow; they were filed in the 1990s and are probably expired, but check before relying on
-  that.
 
 ## Sources
 
