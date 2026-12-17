@@ -7,7 +7,7 @@
  * renderer knows (`widget: { type: "slider", ... }`). What a renderer doesn't know it shows by
  * its label.
  */
-import { radial, type RadialSpec } from "./layout.js";
+import { byDirections, flowAround, radial, type RadialSpec } from "./layout.js";
 import { norm } from "./shape.js";
 import type { Center, Shape } from "./shape.js";
 
@@ -45,6 +45,8 @@ export interface Pie {
 	items: Record<string, Item | undefined>;
 	/** How far from the centre labels sit, and whether they turn to run along their slices. */
 	labels?: { radius: number; rotate?: boolean };
+	/** Its shape was stated by hand: as a submenu, keep it and add no way back. */
+	keepShape?: boolean;
 }
 
 export interface PieSpec extends Partial<RadialSpec> {
@@ -97,7 +99,7 @@ export function itemOf(p: Pie, id: string): Item | undefined {
 }
 
 /** The eight compass directions, in degrees, 0 up and clockwise. */
-export const COMPASS = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 } as const;
+export const COMPASS = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 } as const satisfies Dial;
 export type Compass = keyof typeof COMPASS;
 
 /**
@@ -105,29 +107,56 @@ export type Compass = keyof typeof COMPASS;
  * west and east, south and north, then the diagonals, so the first items get the easiest
  * directions and the later, less important ones the diagonals.
  */
-export const BLENDER_ORDER: readonly Compass[] = ["W", "E", "S", "N", "NW", "NE", "SW", "SE"];
+export const BLENDER_ORDER: readonly string[] = ["W", "E", "S", "N", "NW", "NE", "SW", "SE"];
+
+/** Names for slices, each at its direction: the compass's eight, a clock's twelve, any others. */
+export type Dial = Readonly<Record<string, number>>;
+
+/** A clock's twelve: "12" straight up, "3" right, "6" down, "9" left. */
+export const CLOCK: Dial = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [String(i === 0 ? 12 : i), i * 30]));
+
+/** One way to fill a clock: the quarters first, opposite pairs, then the hours between. */
+export const CLOCK_ORDER: readonly string[] = ["12", "6", "9", "3", "10", "11", "1", "2", "4", "5", "7", "8"];
 
 export interface FromListOptions {
-	/** The directions the items take, in order; BLENDER_ORDER if not given. */
-	order?: readonly Compass[];
-	/** Where items past the directions go, as lists inside these slices, in turn; S then N if not given. */
-	overflow?: readonly Compass[];
+	/** The slices' names and directions; COMPASS if not given. */
+	dial?: Dial;
+	/** The names the items take, in order; BLENDER_ORDER with COMPASS, the dial's own order otherwise. */
+	order?: readonly string[];
+	/** Where items past the names go, as lists inside these slices, in turn; the dial's slices pointing down and up if not given. */
+	overflow?: readonly string[];
 	center?: Pie["shape"]["center"];
 	labels?: Pie["labels"];
 	label?: string;
 }
 
+/** The dial's name nearest a direction. */
+export const nearestName = (dial: Dial, direction: number): string => {
+	let best = "";
+	let d = Infinity;
+	for (const [name, dir] of Object.entries(dial)) {
+		const a = Math.abs(norm(dir) - norm(direction));
+		const apart = a > 180 ? 360 - a : a;
+		if (apart < d) {
+			d = apart;
+			best = name;
+		}
+	}
+	return best;
+};
+
 /**
- * A pie of the eight compass slices from a plain list, one way among others to turn a list into a
- * pie: the items take the directions of `order`, the slices left over stay empty in their places,
- * and items past the eighth go into lists inside the `overflow` slices, so nothing is dropped and
- * nothing moves. The slices' ids are the compass names.
+ * A pie from a plain list, on a dial, one way among others to turn a list into a pie: the items
+ * take the dial's names in `order`, the slices left over stay empty in their places, and items
+ * past the last name go into lists inside the `overflow` slices, so nothing is dropped and
+ * nothing moves. The slices' ids are the dial's names, each reaching halfway to its neighbours.
+ * With no options, Blender's: the compass, opposite pairs first.
  */
 export function fromList(items: Item[], opts: FromListOptions = {}): Pie {
-	const order = opts.order ?? BLENDER_ORDER;
-	const overflow = opts.overflow ?? ["S", "N"];
-	const names = Object.keys(COMPASS) as Compass[];
-	const slices = radial({ count: 8, ids: names });
+	const dial = opts.dial ?? COMPASS;
+	const order = opts.order ?? (dial === COMPASS ? BLENDER_ORDER : Object.keys(dial));
+	const overflow = opts.overflow ?? [nearestName(dial, 180), nearestName(dial, 0)];
+	const slices = byDirections(Object.entries(dial).map(([id, direction]) => ({ id, direction })));
 	const map: Record<string, Item | undefined> = {};
 	items.slice(0, order.length).forEach((it, i) => {
 		map[order[i]!] = it;
@@ -143,3 +172,22 @@ export function fromList(items: Item[], opts: FromListOptions = {}): Pie {
 
 /** The compass name nearest a direction. */
 export const compassOf = (direction: number): Compass => (Object.keys(COMPASS) as Compass[])[Math.round(norm(direction) / 45) % 8]!;
+
+/** The id of the slice that goes back to the parent menu. */
+export const BACK = "back";
+
+/**
+ * A submenu opened from its parent in `fromDirection`, with Kando's way back: a slice pinned
+ * opposite, so going back is always the same motion, and the submenu's items flowing round the
+ * rest of the circle in their order. A submenu whose shape was stated by hand (`keepShape`)
+ * is left as it is.
+ */
+export function withBack(sub: Pie, fromDirection: number, label = "Back"): Pie {
+	if (sub.keepShape) return sub;
+	const ordered = sub.shape.slices.map((s) => sub.items[s.id]).filter((x): x is Item => !!x);
+	const ids = ordered.map((_, i) => `i${i}`);
+	const slices = flowAround([{ id: BACK, direction: fromDirection + 180 }], ids);
+	const items: Record<string, Item | undefined> = { [BACK]: { label, action: BACK } };
+	ordered.forEach((it, i) => (items[ids[i]!] = it));
+	return { ...sub, shape: { ...sub.shape, slices }, items };
+}

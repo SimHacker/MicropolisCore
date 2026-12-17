@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BLENDER_ORDER, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
+import { BACK, BLENDER_ORDER, CLOCK, CLOCK_ORDER, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
 
 const eight = () => pie({ count: 8, center: { radius: 10 } }, [{ label: "N" }, { label: "NE" }, { label: "E" }]);
 
@@ -174,4 +174,44 @@ test("the items as drawn come first: a label reaching into the next slice is sti
 	t.targets.push({ id: "s2.0", x: 50, y: 20, w: 40, h: 16 });
 	t.pointer(60, 25, 30);
 	assert.equal(t.current, "s2.0", "a list entry is a target of its own");
+});
+
+test("flowAround: pinned slices keep their directions, the rest share the arcs between them", () => {
+	const one = flowAround([{ id: "back", direction: 180 }], ["a", "b", "c"]);
+	const by = Object.fromEntries(one.map((x) => [x.id, x.direction]));
+	assert.deepEqual(by, { back: 180, a: 270, b: 0, c: 90 });
+	const two = flowAround([{ id: "up", direction: 0 }, { id: "right", direction: 90 }], ["x", "y", "z", "w"]);
+	const d = Object.fromEntries(two.map((x) => [x.id, x.direction]));
+	const sub = Object.fromEntries(two.map((x) => [x.id, x.subtend]));
+	assert.equal(d.up, 0, "pinned exactly");
+	assert.equal(d.right, 90, "pinned exactly");
+	// Shared by arc size: one in the 90-degree arc, three in the 270-degree one; the flowing
+	// slices are centred in what they cover, having taken up the room the pinned ones left.
+	assert.ok(d.x! > 0 && d.x! < 90, "x in the small arc");
+	for (const k of ["y", "z", "w"]) assert.ok(d[k]! > 90 && d[k]! < 360, `${k} in the big arc`);
+	assert.equal(sub.up, 45, "up reaches 22.5 each way, as far as its nearer neighbour allows");
+	assert.equal(Math.round(two.reduce((a, x) => a + x.subtend, 0)), 360, "no gaps and no overlaps");
+	for (const x of two) assert.equal(hit({ center: { radius: 1 }, slices: two }, Math.sin((x.direction * Math.PI) / 180) * 50, -Math.cos((x.direction * Math.PI) / 180) * 50), x.id);
+});
+
+test("withBack: a submenu opened rightward goes back leftward, its items round the rest", () => {
+	const sub = pie({ count: 3 }, [{ label: "one" }, { label: "two" }, { label: "three" }]);
+	const w = withBack(sub, 90);
+	assert.equal(hit(w.shape, -50, 0), BACK);
+	assert.equal(w.items[BACK]?.label, "Back");
+	assert.deepEqual(slots(w).filled.length, 4);
+	const kept = { ...sub, keepShape: true };
+	assert.equal(withBack(kept, 90), kept, "a shape stated by hand is kept");
+});
+
+test("fromList on a clock: twelve slices named for the hours, filled quarters first", () => {
+	const items = Array.from({ length: 5 }, (_, i) => ({ label: `i${i}` }));
+	const p = fromList(items, { dial: CLOCK, order: CLOCK_ORDER });
+	assert.equal(p.shape.slices.length, 12);
+	assert.deepEqual(["12", "6", "9", "3", "10"].map((h) => p.items[h]?.label), ["i0", "i1", "i2", "i3", "i4"]);
+	assert.equal(hit(p.shape, 50, 0), "3");
+	assert.equal(hit(p.shape, 0, 50), "6");
+	assert.ok(p.shape.slices.every((s) => s.subtend === 30));
+	const many = fromList(Array.from({ length: 14 }, (_, i) => ({ label: `m${i}` })), { dial: CLOCK, order: CLOCK_ORDER });
+	assert.deepEqual([many.items["6"]?.list?.[0]?.label, many.items["12"]?.list?.[0]?.label], ["m12", "m13"], "overflow down, then up");
 });

@@ -11,9 +11,13 @@
 	 * What is drawn is what is hit: once drawn, every label and list entry (`data-target`) is
 	 * measured and given to the tracker as a target, so pointing at a label that reaches into the
 	 * next slice picks that label, and a list inside a slice picks entry by entry.
+	 *
+	 * An item whose submenu is a pie opens it where the pointer is, with a way back pinned
+	 * opposite the direction it was chosen in (withBack), as Kando does; choosing that goes back
+	 * to the parent, again where the pointer is. Only a choice with no submenu reaches `onchoose`.
 	 */
 	import { onDestroy, untrack } from 'svelte';
-	import { CENTER, Tracker, hitDirection, itemOf, placeLabel, slicePath } from '../dist/index.js';
+	import { BACK, CENTER, Tracker, hitDirection, isPie, itemOf, placeLabel, slicePath, withBack } from '../dist/index.js';
 
 	/**
 	 * @type {{
@@ -32,15 +36,22 @@
 
 	/** @type {Tracker | null} */
 	let tracker = null;
+	/** The submenus open, deepest last, each where it was opened. @type {{ pie: import('../dist/index.js').Pie, at: { x: number, y: number } }[]} */
+	let path = $state([]);
+	/** The pie shown: the deepest submenu open, or the menu itself. */
+	const shown = $derived(path.length ? path[path.length - 1].pie : pie);
+	const shownAt = $derived(path.length ? path[path.length - 1].at : at);
+	/** Where the pointer last was, on the page. */
+	let pointerAt = { x: 0, y: 0 };
 	let current = $state(/** @type {string | null} */ (null));
 	let visible = $state(false);
 	let frame = 0;
 	/** @type {HTMLElement | undefined} */
 	let root = $state();
 
-	const labelRadius = $derived(pie.labels?.radius ?? 60);
+	const labelRadius = $derived(shown.labels?.radius ?? 60);
 	const drawRadius = $derived(radius ?? labelRadius + 44);
-	const centerRadius = $derived(pie.shape.center.radius);
+	const centerRadius = $derived(shown.shape.center.radius);
 
 	/** Keypad digits as directions, 5 the centre. @type {Record<string, number | 'center'>} */
 	const KEYPAD = { Numpad8: 0, Numpad9: 45, Numpad6: 90, Numpad3: 135, Numpad2: 180, Numpad1: 225, Numpad4: 270, Numpad7: 315, Numpad5: 'center' };
@@ -58,16 +69,42 @@
 	function settle(outcome) {
 		sync();
 		if (!outcome) return;
+		if ('chosen' in outcome) {
+			const id = outcome.chosen;
+			const item = id === CENTER ? undefined : itemOf(shown, id);
+			if (id === BACK && path.length) {
+				path = path.slice(0, -1).map((p, i, all) => (i === all.length - 1 ? { ...p, at: { ...pointerAt } } : p));
+				if (!path.length) reopenRootAt = { ...pointerAt };
+				start(false);
+				return;
+			}
+			if (item && isPie(item.submenu)) {
+				const slice = shown.shape.slices.find((s) => s.id === id.split('.')[0]);
+				path = [...path, { pie: withBack(item.submenu, slice?.direction ?? 0), at: { ...pointerAt } }];
+				start(false);
+				return;
+			}
+			stop();
+			path = [];
+			onchoose?.(id, item);
+			return;
+		}
 		stop();
-		if ('chosen' in outcome) onchoose?.(outcome.chosen, outcome.chosen === CENTER ? undefined : itemOf(pie, outcome.chosen));
-		else oncancel?.();
+		path = [];
+		oncancel?.();
 	}
+
+	/** Back at the top from a submenu: the menu itself, opened where the pointer is. @type {{ x: number, y: number } | null} */
+	let reopenRootAt = $state(null);
+	const rootAt = $derived(reopenRootAt ?? at);
 
 	/** @param {PointerEvent} e */
 	function move(e) {
-		if (!tracker || !at) return;
+		pointerAt = { x: e.clientX, y: e.clientY };
+		const o = path.length ? shownAt : rootAt;
+		if (!tracker || !o) return;
 		if (document.pointerLockElement) tracker.motion(e.movementX, e.movementY, e.timeStamp);
-		else tracker.pointer(e.clientX - at.x, e.clientY - at.y, e.timeStamp);
+		else tracker.pointer(e.clientX - o.x, e.clientY - o.y, e.timeStamp);
 		sync();
 	}
 
@@ -97,11 +134,8 @@
 		const d = KEYPAD[e.code];
 		if (d === undefined) return;
 		e.preventDefault();
-		const id = d === 'center' ? (pie.shape.center.target ? CENTER : null) : hitDirection(pie.shape, d);
-		if (id && (id === CENTER || (pie.items[id] && !pie.items[id]?.disabled))) {
-			stop();
-			onchoose?.(id, id === CENTER ? undefined : pie.items[id]);
-		}
+		const id = d === 'center' ? (shown.shape.center.target ? CENTER : null) : hitDirection(shown.shape, d);
+		if (id && (id === CENTER || (shown.items[id] && !shown.items[id]?.disabled))) settle({ chosen: id });
 	}
 
 	function tick() {
@@ -111,12 +145,13 @@
 		if (!visible) frame = requestAnimationFrame(tick);
 	}
 
-	function start() {
+	/** Track the pie shown afresh: pressed when opened by a press, clicked in a submenu. */
+	function start(byPress = pressed) {
 		stop();
 		if (!at) return;
-		tracker = new Tracker(pie, policy);
+		tracker = new Tracker(shown, policy);
 		const t = performance.now();
-		if (pressed && !pinned) tracker.press(t);
+		if (byPress && !pinned) tracker.press(t);
 		else tracker.openClicked(t);
 		sync();
 		window.addEventListener('pointermove', move, true);
@@ -143,7 +178,11 @@
 		void at;
 		void pie;
 		void pinned;
-		untrack(start);
+		untrack(() => {
+			path = [];
+			reopenRootAt = null;
+			start();
+		});
 		return () => untrack(stop);
 	});
 	onDestroy(stop);
@@ -152,7 +191,7 @@
 	$effect(() => {
 		if (!visible || !root || !at) return;
 		const el = root;
-		const origin = at;
+		const origin = (path.length ? shownAt : rootAt) ?? at;
 		const f = requestAnimationFrame(() => {
 			if (!tracker) return;
 			tracker.targets = [...el.querySelectorAll('[data-target]')].map((t) => {
@@ -168,31 +207,32 @@
 
 	/** A pinned slice or entry clicked. @param {string} id */
 	function pick(id) {
-		const item = itemOf(pie, id);
+		const item = itemOf(shown, id);
 		if (!pinned || !item || item.disabled) return;
 		onchoose?.(id, item);
 	}
 </script>
 
 {#if at && visible}
-	<div class={['pie', { pinned }]} style:left="{at.x}px" style:top="{at.y}px" role="menu" aria-label={pie.label ?? 'Pie menu'} bind:this={root}>
+	{@const o = (path.length ? shownAt : rootAt) ?? at}
+	<div class={['pie', { pinned }]} style:left="{o.x}px" style:top="{o.y}px" role="menu" aria-label={shown.label ?? 'Pie menu'} bind:this={root}>
 		<svg width="2" height="2" viewBox="-1 -1 2 2" overflow="visible" aria-hidden="true">
-			{#each pie.shape.slices as s (s.id)}
-				{@const item = pie.items[s.id]}
+			{#each shown.shape.slices as s (s.id)}
+				{@const item = shown.items[s.id]}
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 				<path
-					d={slicePath(pie.shape, s, drawRadius)}
+					d={slicePath(shown.shape, s, drawRadius)}
 					data-slot={s.id}
 					class={['slice', { current: lit(s.id), empty: !item, off: s.enabled === false || item?.disabled }]}
 					onclick={() => pick(s.id)}
 				/>
 			{/each}
-			<circle r={centerRadius} class={['center', { current: current === CENTER, target: pie.shape.center.target }]} />
+			<circle r={centerRadius} class={['center', { current: current === CENTER, target: shown.shape.center.target }]} />
 		</svg>
-		{#each pie.shape.slices as s (s.id)}
-			{@const item = pie.items[s.id]}
+		{#each shown.shape.slices as s (s.id)}
+			{@const item = shown.items[s.id]}
 			{#if item && (item.label || item.list?.length)}
-				{@const p = placeLabel(s.direction, labelRadius, pie.labels?.rotate)}
+				{@const p = placeLabel(s.direction, labelRadius, shown.labels?.rotate)}
 				<!-- The label, then the slice's list, stacked away from the centre. -->
 				<div
 					class={['group', p.anchor, p.baseline]}
@@ -227,7 +267,7 @@
 				</div>
 			{/if}
 		{/each}
-		{#if pie.label}<span class="title">{pie.label}</span>{/if}
+		{#if shown.label}<span class="title">{shown.label}</span>{/if}
 	</div>
 {/if}
 

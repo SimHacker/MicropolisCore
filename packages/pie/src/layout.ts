@@ -95,3 +95,60 @@ export function placeLabel(direction: number, radius: number, rotate = false): P
 		rotate: 0
 	};
 }
+
+/**
+ * Pinned and flowing slices, as Kando lays out items with fixed angles: the pinned keep their
+ * directions, and `flowing` more slices share the arcs between them, each arc taking a share in
+ * proportion to its size and spacing its slices evenly inside it. Every slice then reaches
+ * halfway to its neighbours. With nothing pinned, the flowing slices start straight up.
+ */
+export function flowAround(pinned: { id: string; direction: number }[], flowing: string[], opts: Omit<RadialSpec, "count" | "first" | "clockwise" | "ids"> = {}): Slice[] {
+	if (!pinned.length) return radial({ ...opts, count: flowing.length, ids: flowing });
+	const pins = [...pinned].map((p) => ({ ...p, direction: norm(p.direction) })).sort((a, b) => a.direction - b.direction);
+	const arcs = pins.map((p, i) => {
+		const next = pins[(i + 1) % pins.length]!;
+		const size = pins.length === 1 ? 360 : norm(next.direction - p.direction) || 360;
+		return { from: p.direction, size, count: 0, share: 0 };
+	});
+	// Largest remainder: each arc's share of the flowing slices by its size.
+	const total = arcs.reduce((a, x) => a + x.size, 0);
+	for (const a of arcs) {
+		a.share = (flowing.length * a.size) / total;
+		a.count = Math.floor(a.share);
+	}
+	let left = flowing.length - arcs.reduce((a, x) => a + x.count, 0);
+	for (const a of [...arcs].sort((x, y) => y.share - y.count - (x.share - x.count))) {
+		if (left-- <= 0) break;
+		a.count++;
+	}
+	const dirs: { id: string; direction: number; pinned: boolean }[] = pins.map((p) => ({ ...p, pinned: true }));
+	let k = 0;
+	for (const a of arcs)
+		for (let j = 1; j <= a.count; j++) dirs.push({ id: flowing[k++]!, direction: norm(a.from + (a.size * j) / (a.count + 1)), pinned: false });
+	dirs.sort((a, b) => a.direction - b.direction);
+	const n = dirs.length;
+	if (n === 1) return byDirections(dirs, opts);
+	// Boundaries between neighbours, unwrapped as angles after each one's direction: halfway,
+	// except that a pinned slice reaches equally both ways, as far as its nearer neighbour allows,
+	// so its direction stays exactly where it was pinned and the flowing ones take up the rest.
+	const gapTo = (i: number) => norm(dirs[(i + 1) % n]!.direction - dirs[i]!.direction) || 360;
+	const after = dirs.map((_, i) => gapTo(i) / 2);
+	const before = dirs.map((_, i) => gapTo((i + n - 1) % n) / 2);
+	dirs.forEach((d, i) => {
+		if (!d.pinned) return;
+		const half = Math.min(before[i]!, after[i]!);
+		before[i] = after[i] = half;
+		after[(i + n - 1) % n] = gapTo((i + n - 1) % n) - half;
+		before[(i + 1) % n] = gapTo(i) - half;
+	});
+	const gap = opts.gap ?? 0;
+	return dirs.map((d, i) => {
+		const start = d.direction - before[i]!;
+		const end = d.direction + after[i]!;
+		const sl: Slice = { id: d.id, direction: norm((start + end) / 2), subtend: Math.max(0, end - start - gap) };
+		if (opts.inner !== undefined) sl.inner = opts.inner;
+		if (opts.outer !== undefined) sl.outer = opts.outer;
+		if (opts.ring !== undefined) sl.ring = opts.ring;
+		return sl;
+	});
+}
