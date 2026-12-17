@@ -83,6 +83,28 @@ export function hit(shape: Shape, dx: number, dy: number): string | null {
 }
 
 /**
+ * Where an item is drawn, from the centre, as a rectangle: a label, an icon, one entry of a list
+ * in a slice. Targets come first in hit testing, so a label reaching into the next slice is still
+ * its own item where it is drawn.
+ */
+export interface Target {
+	id: string;
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+}
+
+/** The target at (dx, dy), the last drawn (topmost) first, or null. */
+export function hitTarget(targets: readonly Target[], dx: number, dy: number): string | null {
+	for (let i = targets.length - 1; i >= 0; i--) {
+		const t = targets[i]!;
+		if (dx >= t.x && dx < t.x + t.w && dy >= t.y && dy < t.y + t.h) return t.id;
+	}
+	return null;
+}
+
+/**
  * The slice a direction alone picks, for selection by the direction of motion: among the slices
  * of `ring` (the innermost ring if not given), the one that covers it, nearest first.
  */

@@ -7,9 +7,13 @@
 	 *
 	 * Pinned, it stays up and its slices take clicks themselves, and an empty slice is drawn as a
 	 * dashed outline with `data-slot`, a place for an editor to drop an item.
+	 *
+	 * What is drawn is what is hit: once drawn, every label and list entry (`data-target`) is
+	 * measured and given to the tracker as a target, so pointing at a label that reaches into the
+	 * next slice picks that label, and a list inside a slice picks entry by entry.
 	 */
 	import { onDestroy, untrack } from 'svelte';
-	import { CENTER, Tracker, hitDirection, placeLabel, slicePath } from '../dist/index.js';
+	import { CENTER, Tracker, hitDirection, itemOf, placeLabel, slicePath } from '../dist/index.js';
 
 	/**
 	 * @type {{
@@ -31,6 +35,8 @@
 	let current = $state(/** @type {string | null} */ (null));
 	let visible = $state(false);
 	let frame = 0;
+	/** @type {HTMLElement | undefined} */
+	let root = $state();
 
 	const labelRadius = $derived(pie.labels?.radius ?? 60);
 	const drawRadius = $derived(radius ?? labelRadius + 44);
@@ -53,7 +59,7 @@
 		sync();
 		if (!outcome) return;
 		stop();
-		if ('chosen' in outcome) onchoose?.(outcome.chosen, outcome.chosen === CENTER ? undefined : pie.items[outcome.chosen]);
+		if ('chosen' in outcome) onchoose?.(outcome.chosen, outcome.chosen === CENTER ? undefined : itemOf(pie, outcome.chosen));
 		else oncancel?.();
 	}
 
@@ -142,16 +148,34 @@
 	});
 	onDestroy(stop);
 
-	/** A pinned slice clicked. @param {string} id */
+	// Once drawn, measure each label and list entry, from the centre, for the tracker.
+	$effect(() => {
+		if (!visible || !root || !at) return;
+		const el = root;
+		const origin = at;
+		const f = requestAnimationFrame(() => {
+			if (!tracker) return;
+			tracker.targets = [...el.querySelectorAll('[data-target]')].map((t) => {
+				const r = t.getBoundingClientRect();
+				return { id: /** @type {HTMLElement} */ (t).dataset.target ?? '', x: r.left - origin.x, y: r.top - origin.y, w: r.width, h: r.height };
+			});
+		});
+		return () => cancelAnimationFrame(f);
+	});
+
+	/** A slice, or an entry of its list, is the current one. @param {string} id */
+	const lit = (id) => current === id || (!!current && current.startsWith(`${id}.`));
+
+	/** A pinned slice or entry clicked. @param {string} id */
 	function pick(id) {
-		const item = pie.items[id];
+		const item = itemOf(pie, id);
 		if (!pinned || !item || item.disabled) return;
 		onchoose?.(id, item);
 	}
 </script>
 
 {#if at && visible}
-	<div class={['pie', { pinned }]} style:left="{at.x}px" style:top="{at.y}px" role="menu" aria-label={pie.label ?? 'Pie menu'}>
+	<div class={['pie', { pinned }]} style:left="{at.x}px" style:top="{at.y}px" role="menu" aria-label={pie.label ?? 'Pie menu'} bind:this={root}>
 		<svg width="2" height="2" viewBox="-1 -1 2 2" overflow="visible" aria-hidden="true">
 			{#each pie.shape.slices as s (s.id)}
 				{@const item = pie.items[s.id]}
@@ -159,7 +183,7 @@
 				<path
 					d={slicePath(pie.shape, s, drawRadius)}
 					data-slot={s.id}
-					class={['slice', { current: current === s.id, empty: !item, off: s.enabled === false || item?.disabled }]}
+					class={['slice', { current: lit(s.id), empty: !item, off: s.enabled === false || item?.disabled }]}
 					onclick={() => pick(s.id)}
 				/>
 			{/each}
@@ -167,17 +191,40 @@
 		</svg>
 		{#each pie.shape.slices as s (s.id)}
 			{@const item = pie.items[s.id]}
-			{#if item?.label}
+			{#if item && (item.label || item.list?.length)}
 				{@const p = placeLabel(s.direction, labelRadius, pie.labels?.rotate)}
-				<span
-					class={['label', p.anchor, p.baseline, { current: current === s.id, off: item.disabled }]}
-					role="menuitem"
-					aria-disabled={item.disabled || undefined}
-					title={item.about}
+				<!-- The label, then the slice's list, stacked away from the centre. -->
+				<div
+					class={['group', p.anchor, p.baseline]}
 					style:left="{p.x}px"
 					style:top="{p.y}px"
-					style:transform={p.rotate ? `rotate(${p.rotate}deg)` : undefined}>{item.label}</span
+					style:transform={p.rotate ? `rotate(${p.rotate}deg)` : undefined}
 				>
+					{#if item.label}
+						<!-- svelte-ignore a11y_click_events_have_key_events -->
+						<span
+							class={['label', { current: current === s.id, off: item.disabled }]}
+							role="menuitem"
+							tabindex="-1"
+							aria-disabled={item.disabled || undefined}
+							title={item.about}
+							data-target={s.id}
+							onclick={() => pick(s.id)}>{item.label}</span
+						>
+					{/if}
+					{#each item.list ?? [] as entry, i (i)}
+						<!-- svelte-ignore a11y_click_events_have_key_events -->
+						<span
+							class={['label', 'entry', { current: current === `${s.id}.${i}`, off: entry.disabled }]}
+							role="menuitem"
+							tabindex="-1"
+							aria-disabled={entry.disabled || undefined}
+							title={entry.about}
+							data-target="{s.id}.{i}"
+							onclick={() => pick(`${s.id}.${i}`)}>{entry.label}</span
+						>
+					{/each}
+				</div>
 			{/if}
 		{/each}
 		{#if pie.label}<span class="title">{pie.label}</span>{/if}
@@ -235,7 +282,6 @@
 		fill: var(--pie-hot);
 	}
 	.label {
-		position: absolute;
 		white-space: nowrap;
 		padding: 0.1rem 0.4rem;
 		border-radius: 0.3rem;
@@ -248,21 +294,45 @@
 	.label.off {
 		opacity: 0.5;
 	}
-	/* Justified by direction (placeLabel): each label grows away from the centre from its point,
-	   and turns, when rotated, about that point. */
-	.label.start.middle {
-		translate: 0 -50%;
-		transform-origin: 0 50%;
+	/* Justified by direction (placeLabel): each group grows away from the centre from its point,
+	   and turns, when rotated, about that point. At the top the list stacks upward, past the
+	   label; elsewhere downward. */
+	.group {
+		position: absolute;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
 	}
-	.label.end.middle {
-		translate: -100% -50%;
-		transform-origin: 100% 50%;
+	.group.start {
+		align-items: flex-start;
 	}
-	.label.middle.auto {
+	.group.end {
+		align-items: flex-end;
+	}
+	.group.middle {
+		align-items: center;
+	}
+	.group.start.middle {
+		translate: 0 -0.7em;
+		transform-origin: 0 0.7em;
+	}
+	.group.end.middle {
+		translate: -100% -0.7em;
+		transform-origin: 100% 0.7em;
+	}
+	.group.middle.auto {
+		flex-direction: column-reverse;
 		translate: -50% -100%;
 	}
-	.label.middle.hanging {
+	.group.middle.hanging {
 		translate: -50% 0;
+	}
+	.label.entry {
+		font-size: 0.75rem;
+	}
+	.pinned .label {
+		pointer-events: auto;
+		cursor: pointer;
 	}
 	.title {
 		position: absolute;

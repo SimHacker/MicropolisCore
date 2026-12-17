@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CENTER, Tracker, byDirections, hit, hitDirection, pie, placeLabel, put, radial, slicePath, slots, type Shape } from "./index.js";
+import { BLENDER_ORDER, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
 
 const eight = () => pie({ count: 8, center: { radius: 10 } }, [{ label: "N" }, { label: "NE" }, { label: "E" }]);
 
@@ -136,4 +136,42 @@ test("direction: the smoothed motion picks, wherever the pointer is", () => {
 	assert.equal(both.current, "s2", "inside the centre, by direction");
 	both.motion(0, -60, 3);
 	assert.equal(both.current, "s0", "out of it, by angle: (6, -60) is six degrees right of up");
+});
+
+test("fromList: Blender's order, opposite pairs first, the rest left empty in place", () => {
+	const p = fromList([{ label: "a" }, { label: "b" }, { label: "c" }]);
+	assert.deepEqual(BLENDER_ORDER, ["W", "E", "S", "N", "NW", "NE", "SW", "SE"]);
+	assert.equal(p.items.W?.label, "a");
+	assert.equal(p.items.E?.label, "b");
+	assert.equal(p.items.S?.label, "c");
+	assert.deepEqual(slots(p).empty, ["N", "NE", "SE", "SW", "NW"]);
+	assert.equal(hit(p.shape, -50, 0), "W");
+	assert.equal(compassOf(100), "E");
+});
+
+test("fromList: past eight, the rest go into lists in the south and north slices", () => {
+	const items: Item[] = Array.from({ length: 11 }, (_, i) => ({ label: `i${i}` }));
+	const p = fromList(items);
+	assert.deepEqual(p.items.S?.list?.map((x) => x.label), ["i8", "i10"]);
+	assert.deepEqual(p.items.N?.list?.map((x) => x.label), ["i9"]);
+	assert.equal(itemOf(p, "S.1")?.label, "i10");
+	assert.equal(itemOf(p, "S")?.label, "i2");
+	assert.equal(items[2]!.list, undefined, "the list given is not changed");
+});
+
+test("the items as drawn come first: a label reaching into the next slice is still its own", () => {
+	const p = eight();
+	assert.equal(hitTarget([{ id: "s2", x: 40, y: -8, w: 60, h: 16 }], 50, 0), "s2");
+	const t = new Tracker(p);
+	// s1's label drawn wide, reaching down into s2's slice.
+	t.targets = [{ id: "s1", x: 30, y: -40, w: 80, h: 34 }];
+	t.press(0);
+	t.pointer(60, -10, 10);
+	assert.equal(hit(p.shape, 60, -10), "s2", "by the slices alone it would be s2");
+	assert.equal(t.current, "s1", "but the pointer is on s1's label");
+	t.pointer(60, 5, 20);
+	assert.equal(t.current, "s2", "off every label, the slices decide");
+	t.targets.push({ id: "s2.0", x: 50, y: 20, w: 40, h: 16 });
+	t.pointer(60, 25, 30);
+	assert.equal(t.current, "s2.0", "a list entry is a target of its own");
 });

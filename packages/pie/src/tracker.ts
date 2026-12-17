@@ -9,9 +9,13 @@
  * chooses without the menu ever showing (mouse-ahead). Slices are found by the pointer's angle
  * from the centre, by the direction it is moving, or both (direction until it leaves the centre,
  * then angle): virtual-pointer-and-pie-cursors.md §4.5.
+ *
+ * By angle, the items as drawn come first: when the renderer gives the tracker its `targets`
+ * (where each label or list entry is), the pointer over one picks it, even where it reaches into
+ * another slice; only off every target do the slices decide.
  */
-import type { Pie } from "./pie.js";
-import { CENTER, angleOf, hit, hitDirection } from "./shape.js";
+import { itemOf, type Pie } from "./pie.js";
+import { CENTER, angleOf, hit, hitDirection, hitTarget, type Target } from "./shape.js";
 
 export interface Policy {
 	selectBy: "angle" | "direction" | "both";
@@ -39,6 +43,8 @@ export class Tracker {
 	phase: Phase = "closed";
 	/** What the pointer is over or pointing to: a slice id, `CENTER`, or null. */
 	current: string | null = null;
+	/** Where the items are drawn, from the centre, as the renderer measured them. */
+	targets: Target[] = [];
 	/** The pointer, from the centre. */
 	x = 0;
 	y = 0;
@@ -115,16 +121,21 @@ export class Tracker {
 			case "direction":
 				return byDirection();
 			case "both":
-				return Math.hypot(this.x, this.y) < shape.center.radius ? byDirection() : hit(shape, this.x, this.y);
+				return Math.hypot(this.x, this.y) < shape.center.radius ? byDirection() : this.byAngle();
 			default:
-				return hit(shape, this.x, this.y);
+				return this.byAngle();
 		}
+	}
+
+	/** The item drawn under the pointer, else the slice it is in. */
+	private byAngle(): string | null {
+		return hitTarget(this.targets, this.x, this.y) ?? hit(this.pie.shape, this.x, this.y);
 	}
 
 	private choosable(id: string | null): boolean {
 		if (id === null) return false;
 		if (id === CENTER) return !!this.pie.shape.center.target;
-		const item = this.pie.items[id];
+		const item = itemOf(this.pie, id);
 		return item ? !item.disabled : this.policy.chooseEmpty;
 	}
 

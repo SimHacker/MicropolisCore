@@ -16,9 +16,27 @@ that, built one layer at a time.
 |---|---|---|---|
 | 0, shape | `shape.ts` | Slices as exact geometry: direction, subtend, inner and outer distance (outer may be open), ring, enabled; a centre with a radius that may itself be a target; gaps where there are no slices. Hit tests by position or by direction alone, and SVG outlines. | built |
 | 1, layouts | `layout.ts` | What writes layer 0: `radial` (eight, the first up), `byDirections` (slices at fixed directions, each reaching halfway to its neighbours), rings; and placement inside a slice (`placeLabel`: justified away from the centre by direction, or turned along the slice). | built: radial, byDirections, labels |
-| 2, contents | `pie.ts` | A pie is a shape and a map from slice id to an item. A slice may be empty and keeps its place. An item is a label, a submenu, an action, or any widget. | built |
-| 3, tracking | `tracker.ts` | No DOM: press-drag-release, click mode, mouse-ahead with a display delay, selection by angle, by direction of motion, or both; the keypad by direction. | built |
-| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen; pinned, it stays up and shows empty slots as drop targets. | built, plain |
+| 2, contents | `pie.ts` | A pie is a shape and a map from slice id to an item. A slice may be empty and keeps its place. An item is a label, a submenu, an action, any widget, or a linear list drawn inside the slice. `fromList` makes a pie from a plain list. | built |
+| 3, tracking | `tracker.ts` | No DOM: press-drag-release, click mode, mouse-ahead with a display delay, selection by angle, by direction of motion, or both; the keypad by direction. By angle, the items as drawn are hit first, then the slices. | built |
+| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; pinned, it stays up and shows empty slots as drop targets. | built, plain |
+
+### What is drawn is what is hit
+
+A label often reaches past its slice into the next one, and pointing at the part of it that does
+should pick it: anything else feels broken. So by angle, the tracker first hit-tests the items
+where they are drawn (`targets`, rectangles the renderer measures: labels, list entries,
+widgets), and only when the pointer is on none of them do the slices decide. The same targets
+make a linear menu inside a slice work entry by entry (`list`, chosen as `S.0`, `S.1`), which is
+where a list's overflow goes, and where an up or down slice can hold a column of related items.
+
+### Turning a list into a pie
+
+`fromList` is one way, Blender's: items take the compass directions in the order bpy's
+`UILayout.menu_pie` documents, opposite pairs first (W, E, S, N) and then the diagonals, so the
+first and most important items get the easiest directions; slices without an item stay empty in
+their places; items past the eighth go into lists inside the south and north slices rather than
+being dropped. Blender stops at eight; here the order and the overflow slices are parameters,
+and other ways (even-ifiers, pinned and flowing slices, rings, a dial) are other layouts.
 
 ### Why the shape comes first
 
@@ -67,6 +85,13 @@ renderer draws what it knows and shows the rest by its label.
 targets (`data-slot`) already. Next: drag an item out of a slice, into another or into an empty
 one; drop on the centre to make a submenu; change the count, the first direction, a slice's
 subtend or a ring's radius by dragging its edges, with the guides showing as you go.
+
+**A layout agent, someday.** The heuristics pull against each other: opposite pairs first, the
+easy directions for the common items, related items together, the way back opposite where a
+submenu was opened, labels that fit, at most eight before a list or a ring, what the person
+asked for and what they have learned. A layout agent, a language model in the stack with these
+heuristics and the guides as its tools, could weigh them for each menu, respect what the person
+pinned, and explain its choices, with the person's hand always winning.
 
 **Menus written as text.** HyperLook made nested menus from a nested outline typed in a text
 editor. That is easy for anyone and good for linear menus, but it says nothing about an item's
