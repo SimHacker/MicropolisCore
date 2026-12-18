@@ -207,8 +207,32 @@ best solution, or even always a good one": it takes iteration, testing and measu
   one under pointer lock; without that, draw the menu where it was and let the open slices reach
   past the edge, or bring the label to the pointer (MicropolisCore's
   virtual-pointer-and-pie-cursors.md).
-- On touch, nothing can move the finger: use a half pie along an edge and a quarter pie in a
-  corner, with slices only where the finger can go, or keep pies to the middle.
+- On touch, nothing can move the finger, and on a touch screen (not a touchpad) the finger
+  covers what it touches: the reasons for HCIL's lift-off selection, and for a fine-selection
+  cursor drawn above the finger. A pie under the finger is a pie half hidden. Where a pie stays
+  under the finger, use a half pie along an edge and a quarter pie in a corner, with slices only
+  where the finger can go, or keep pies to the middle.
+
+## Remote gestures (touch screens, tilt)
+
+On a small touch screen, separate where the menu is drawn from where the hand is, and say so
+plainly: it is a remote gesture, and people are fine with one when it doesn't pretend to be
+anything else (Don, 18 December 2026).
+
+- **Touch below, menu above.** The finger works in the lower part of the screen, the keyboard's
+  place, a pad; the pie is drawn in the upper part, where it can be seen, with a cursor in it
+  that the finger steers by its motion on the pad. A touch on the pad opens the pie with the
+  cursor at its centre; motion moves the cursor; lifting the finger chooses what the cursor is
+  on (lift-off), or nothing if it is still in the centre. Nothing is drawn under the finger.
+- **Don't straddle.** Don't half-hide a pie under the finger and half-explain it, and don't chase
+  a direct-touch ideal the hardware can't give. The pad and the drawn pie are two places, shown
+  as two places.
+- **Tilt.** A hand-held device's tilt, smoothed over time, is a direction, and a direction is
+  all a pie needs: tilt toward an item, hold, and it is chosen; level again and it is the
+  centre. More generally, tilt and motion gestures are one more source the virtual cursor takes
+  input from, beside a mouse, a pad and the keys, not something any one program handles.
+- The pie code does not change: tracking already selects by smoothed direction of motion
+  (`selectBy: "direction"`), and a remote source only has to supply the motion.
 
 ## Describing menus
 
