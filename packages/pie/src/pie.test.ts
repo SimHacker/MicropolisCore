@@ -91,6 +91,17 @@ test("press, drag and release chooses; released where it began, the menu stays u
 	assert.deepEqual(t.release(220), { chosen: "s0" });
 });
 
+test("a readout is not a choice, unless it opens a submenu to look deeper", () => {
+	const p = eight();
+	const t = new Tracker({ ...p, items: { ...p.items, s2: { label: "Speed 1.0x", readout: true }, s0: { label: "Disk", readout: true, submenu: eight() } } });
+	t.press(0);
+	t.pointer(40, 0, 10);
+	assert.deepEqual(t.release(20), { cancelled: true });
+	t.press(100);
+	t.pointer(0, -40, 110);
+	assert.deepEqual(t.release(120), { chosen: "s0" });
+});
+
 test("letting go over an empty slice or in the centre chooses nothing", () => {
 	const t = new Tracker(eight());
 	t.press(0);

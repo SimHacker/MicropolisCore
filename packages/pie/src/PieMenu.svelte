@@ -458,7 +458,7 @@
 					{#if item.label}
 						<!-- svelte-ignore a11y_click_events_have_key_events -->
 						<span
-							class={['label', { current: current === s.id, off: item.disabled }]}
+							class={['label', { current: current === s.id, off: item.disabled, readout: item.readout, wrap: item.wrap }]}
 							role="menuitem"
 							tabindex="-1"
 							aria-disabled={item.disabled || undefined}
@@ -485,6 +485,8 @@
 		{#if shown.label}<span class="title">{shown.label}</span>{/if}
 		{#if about}
 			<span class={['about', { above: aboutAbove }]} style:--r="{drawRadius + 8}px">{about}</span>
+		{:else if shown.note}
+			<span class={['about', 'note', { above: aboutAbove }]} style:--r="{drawRadius + 8}px">{shown.note}</span>
 		{/if}
 		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? `${itemOf(shown, current)?.label ?? ''}${about ? `. ${about}` : ''}` : ''}</span>
 	</div>
@@ -557,6 +559,17 @@
 	.label.current {
 		outline: 2px solid rgb(245 198 106);
 	}
+	.label.readout {
+		background: rgb(26 24 19 / 0.6);
+		border: 1px dashed rgb(245 239 227 / 0.35);
+		font-variant-numeric: tabular-nums;
+	}
+	.label.wrap {
+		white-space: normal;
+		width: max-content;
+		max-width: 18rem;
+		line-height: 1.35;
+	}
 	.label.off {
 		opacity: 0.5;
 	}
@@ -613,6 +626,12 @@
 		background: var(--pie-label-bg);
 		font-size: 0.75rem;
 		text-align: center;
+	}
+	.about.note {
+		text-align: left;
+		line-height: 1.35;
+		max-width: 22rem;
+		border: 1px dashed rgb(245 239 227 / 0.35);
 	}
 	.about.above {
 		top: auto;

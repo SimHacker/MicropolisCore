@@ -22,6 +22,19 @@ export interface Item {
 	submenu?: Pie | LinearMenu;
 	disabled?: boolean;
 	/**
+	 * Shows state rather than doing anything: a value, a status, a graph (a `widget`). Drawn as
+	 * plainly as a label, it is not a choice, so letting go on it chooses nothing; with a
+	 * `submenu` it opens that, to look deeper. A pie of readouts is a way to peek at a panel
+	 * without opening it.
+	 */
+	readout?: boolean;
+	/**
+	 * The label is text to read, wrapped to a column, not one line: a title, a message, a
+	 * description. Most at home in the bottom slice, where it hangs down from its point; a pie
+	 * can carry a whole card of information this way (Don's Punkemon pie menus, in ActiveX).
+	 */
+	wrap?: boolean;
+	/**
 	 * A linear menu drawn inside the slice, past its label: each entry a target of its own, chosen
 	 * as `${sliceId}.${index}`. Where overflow goes when a list has more items than slices.
 	 */
@@ -47,6 +60,11 @@ export interface Pie {
 	labels?: { radius: number; rotate?: boolean };
 	/** Its shape was stated by hand: as a submenu, keep it and add no way back. */
 	keepShape?: boolean;
+	/**
+	 * Text to read with the pie, drawn below it while no item is current (the current item's own
+	 * description takes its place): a message, a description, a whole card of information.
+	 */
+	note?: string;
 }
 
 export interface PieSpec extends Partial<RadialSpec> {
