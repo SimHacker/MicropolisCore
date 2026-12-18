@@ -21,7 +21,7 @@
 	 * to the parent, again where the pointer is. Only a choice with no submenu reaches `onchoose`.
 	 */
 	import { onDestroy, untrack } from 'svelte';
-	import { BACK, CENTER, Tracker, angleOf, hitDirection, isPie, itemOf, placeLabel, slicePath, withBack } from '../dist/index.js';
+	import { BACK, CENTER, Tracker, angleOf, hitDirection, hitTarget, isPie, itemOf, placeLabel, slicePath, withBack } from '../dist/index.js';
 
 	/**
 	 * @type {{
@@ -31,12 +31,14 @@
 	 *   pinned?: boolean,
 	 *   policy?: Partial<import('../dist/index.js').Policy>,
 	 *   radius?: number,
+	 *   edge?: number,
+	 *   shadow?: { radius?: number, opacity?: number },
 	 *   onchoose?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   oncancel?: () => void,
 	 *   onhighlight?: (id: string | null) => void
 	 * }}
 	 */
-	let { pie, at, pressed = true, pinned = false, policy = {}, radius, onchoose, oncancel, onhighlight } = $props();
+	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, onchoose, oncancel, onhighlight } = $props();
 
 	/** @type {Tracker | null} */
 	let tracker = null;
@@ -56,6 +58,28 @@
 	const labelRadius = $derived(shown.labels?.radius ?? 60);
 	const drawRadius = $derived(radius ?? labelRadius + 44);
 	const centerRadius = $derived(shown.shape.center.radius);
+	/**
+	 * How the pie is drawn, every pixel counting: no outline round the outside, since there is no
+	 * edge out there (a flick goes as far as it likes); a short line on each boundary between
+	 * slices, out from the centre that chooses nothing, because those lines are where moving the
+	 * pointer changes what it chooses; the current slice lit just outside the centre; and a
+	 * translucent shadow under it all that starts to fade at `shadow.radius` (the labels' points,
+	 * unless given) and is gone by the drawing radius.
+	 */
+	const edgeEnd = $derived(edge ?? centerRadius + Math.max(12, (labelRadius - centerRadius) * 0.55));
+	const shadowFrom = $derived(Math.min(shadow.radius ?? labelRadius, drawRadius - 1));
+	const shadowOpacity = $derived(shadow.opacity ?? 0.45);
+	/** A point `r` out at `deg` degrees clockwise from up. @param {number} deg @param {number} r */
+	const polar = (deg, r) => {
+		const a = (deg * Math.PI) / 180;
+		return { x: +(Math.sin(a) * r).toFixed(3), y: +(-Math.cos(a) * r).toFixed(3) };
+	};
+	/** The boundaries between slices: each slice's leading edge, unless it is the only one. */
+	const edges = $derived(shown.shape.slices.length < 2 ? [] : shown.shape.slices.map((s) => s.direction - s.subtend / 2));
+	/** The current slice, lit from the centre out to the end of the edges. */
+	const litSlice = $derived(current && current !== CENTER ? shown.shape.slices.find((s) => s.id === current || current.startsWith(`${s.id}.`)) : undefined);
+	/** A unique id for this pie's shadow gradient. */
+	const shadowId = `pie-shadow-${Math.random().toString(36).slice(2, 9)}`;
 
 	/** Keypad digits as directions, 5 the centre. @type {Record<string, number | 'center'>} */
 	const KEYPAD = { Numpad8: 0, Numpad9: 45, Numpad6: 90, Numpad3: 135, Numpad2: 180, Numpad1: 225, Numpad4: 270, Numpad7: 315, Numpad5: 'center' };
@@ -106,21 +130,72 @@
 	/** Back at the top from a submenu: the menu itself, opened where the pointer is. @type {{ x: number, y: number } | null} */
 	let reopenRootAt = $state(null);
 	const rootAt = $derived(reopenRootAt ?? at);
+	/**
+	 * How far the pie shown is drawn from where it was opened, to keep its labels inside the
+	 * window. The real pointer can't be moved, so while a press is held the tracker follows the
+	 * pointer's motion, as if it had been warped to the drawn centre, and a ring shows where that
+	 * is; once the pie is clicked up it follows the pointer's real place again, so a label is
+	 * picked where it is drawn.
+	 */
+	let shift = $state({ x: 0, y: 0 });
+	/** Where the pie shown is drawn. */
+	const drawnAt = $derived.by(() => {
+		const o = (path.length ? shownAt : rootAt) ?? at;
+		return o ? { x: o.x + shift.x, y: o.y + shift.y } : null;
+	});
+	/** The pointer as the tracker has it, on the page, while it differs from the real one. */
+	let virtualAt = $state(/** @type {{ x: number, y: number } | null} */ (null));
+	let lastPointer = /** @type {{ x: number, y: number } | null} */ (null);
+	/** The press that opened the pie is still held: the one press tracked by motion when shifted. */
+	let opening = false;
 
 	/** @param {PointerEvent} e */
 	function move(e) {
 		pointerAt = { x: e.clientX, y: e.clientY };
-		const o = path.length ? shownAt : rootAt;
+		const o = drawnAt;
+		const last = lastPointer;
+		lastPointer = { x: e.clientX, y: e.clientY };
 		if (!tracker || !o) return;
 		if (document.pointerLockElement) tracker.motion(e.movementX, e.movementY, e.timeStamp);
+		else if ((shift.x || shift.y) && opening && last) tracker.motion(e.clientX - last.x, e.clientY - last.y, e.timeStamp);
 		else tracker.pointer(e.clientX - o.x, e.clientY - o.y, e.timeStamp);
+		virtualAt = (shift.x || shift.y) && opening ? { x: o.x + tracker.x, y: o.y + tracker.y } : null;
+		// Shifted, a label the real pointer is on wins: someone aiming at what is drawn gets it.
+		if (virtualAt) {
+			const over = hitTarget(tracker.targets, e.clientX - o.x, e.clientY - o.y);
+			if (over) tracker.current = over;
+		}
 		sync();
+	}
+
+	/** A press, release or click while the pie is up is the pie's, not the page's under it. @param {Event} e */
+	function swallow(e) {
+		if (!tracker || pinned) return;
+		e.preventDefault();
+		e.stopPropagation();
+	}
+
+	/** The click the browser makes after the release that chose: the page under the pie doesn't get it either. */
+	function swallowNextClick() {
+		/** @param {Event} e */
+		const eat = (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			done();
+		};
+		const done = () => {
+			window.removeEventListener('click', eat, true);
+			clearTimeout(timer);
+		};
+		window.addEventListener('click', eat, true);
+		const timer = setTimeout(done, 400);
 	}
 
 	/** @param {PointerEvent} e */
 	function down(e) {
 		if (!tracker || pinned) return;
 		e.preventDefault();
+		e.stopPropagation();
 		tracker.press(e.timeStamp);
 		sync();
 	}
@@ -129,7 +204,11 @@
 	function up(e) {
 		if (!tracker || pinned) return;
 		e.preventDefault();
+		e.stopPropagation();
+		opening = false;
+		virtualAt = null;
 		settle(tracker.release(e.timeStamp));
+		if (!tracker) swallowNextClick();
 	}
 
 	/** The arrows held down, as directions, to aim between two of them. @type {Set<string>} */
@@ -195,8 +274,13 @@
 	function start(byPress = pressed) {
 		stop();
 		if (!at) return;
+		shift = { x: 0, y: 0 };
+		virtualAt = null;
+		// Motion is counted from where the pie was opened: the press, or the pointer for a submenu.
+		lastPointer = path.length || reopenRootAt ? { ...pointerAt } : { ...at };
 		tracker = new Tracker(shown, policy);
 		const t = performance.now();
+		opening = byPress && !pinned;
 		if (byPress && !pinned) tracker.press(t);
 		else tracker.openClicked(t);
 		sync();
@@ -205,6 +289,7 @@
 		window.addEventListener('pointerup', up, true);
 		window.addEventListener('keydown', key, true);
 		window.addEventListener('keyup', keyUp, true);
+		for (const t of ['mousedown', 'mouseup', 'click', 'auxclick', 'contextmenu']) window.addEventListener(t, swallow, true);
 		if (!visible) frame = requestAnimationFrame(tick);
 	}
 
@@ -218,6 +303,7 @@
 		window.removeEventListener('pointerup', up, true);
 		window.removeEventListener('keydown', key, true);
 		window.removeEventListener('keyup', keyUp, true);
+		for (const t of ['mousedown', 'mouseup', 'click', 'auxclick', 'contextmenu']) window.removeEventListener(t, swallow, true);
 		arrows.clear();
 	}
 
@@ -240,9 +326,24 @@
 	$effect(() => {
 		if (!visible || !root || !at) return;
 		const el = root;
-		const origin = (path.length ? shownAt : rootAt) ?? at;
+		const origin = drawnAt ?? at;
 		const f = requestAnimationFrame(() => {
 			if (!tracker) return;
+			// Inside the window: the labels' extent, moved in by what sticks out, once.
+			const rects = [...el.querySelectorAll('.group, .about, .title')].map((t) => t.getBoundingClientRect());
+			if (rects.length && !shift.x && !shift.y && typeof innerWidth === 'number') {
+				const m = 4;
+				const left = Math.min(...rects.map((r) => r.left));
+				const right = Math.max(...rects.map((r) => r.right));
+				const top = Math.min(...rects.map((r) => r.top));
+				const bottom = Math.max(...rects.map((r) => r.bottom));
+				const dx = left < m ? m - left : right > innerWidth - m ? innerWidth - m - right : 0;
+				const dy = top < m ? m - top : bottom > innerHeight - m ? innerHeight - m - bottom : 0;
+				if (dx || dy) {
+					shift = { x: Math.round(dx), y: Math.round(dy) };
+					return;
+				}
+			}
 			tracker.targets = [...el.querySelectorAll('[data-target]')].map((t) => {
 				const r = t.getBoundingClientRect();
 				return { id: /** @type {HTMLElement} */ (t).dataset.target ?? '', x: r.left - origin.x, y: r.top - origin.y, w: r.width, h: r.height };
@@ -255,7 +356,7 @@
 	const about = $derived(current && current !== CENTER ? (itemOf(shown, current)?.about ?? '') : '');
 	/** The note goes under the pie unless that would run off the window. */
 	const aboutAbove = $derived.by(() => {
-		const o = (path.length ? shownAt : rootAt) ?? at;
+		const o = drawnAt;
 		return !!o && typeof innerHeight === 'number' && o.y + drawRadius + 70 > innerHeight;
 	});
 
@@ -271,20 +372,37 @@
 </script>
 
 {#if at && visible}
-	{@const o = (path.length ? shownAt : rootAt) ?? at}
+	{@const o = drawnAt ?? at}
 	<div class={['pie', { pinned }]} style:left="{o.x}px" style:top="{o.y}px" role="menu" aria-label={shown.label ?? 'Pie menu'} bind:this={root}>
 		<svg width="2" height="2" viewBox="-1 -1 2 2" overflow="visible" aria-hidden="true">
-			{#each shown.shape.slices as s (s.id)}
-				{@const item = shown.items[s.id]}
-				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-				<path
-					d={slicePath(shown.shape, s, drawRadius)}
-					data-slot={s.id}
-					class={['slice', { current: lit(s.id), empty: !item, off: s.enabled === false || item?.disabled }]}
-					onclick={() => pick(s.id)}
-				/>
+			<defs>
+				<radialGradient id={shadowId} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={drawRadius}>
+					<stop offset="0" stop-color="rgb(16 14 11)" stop-opacity={shadowOpacity} />
+					<stop offset={shadowFrom / drawRadius} stop-color="rgb(16 14 11)" stop-opacity={shadowOpacity} />
+					<stop offset="1" stop-color="rgb(16 14 11)" stop-opacity="0" />
+				</radialGradient>
+			</defs>
+			<circle r={drawRadius} fill="url(#{shadowId})" class="shadow" />
+			{#if pinned}
+				<!-- Pinned, the slices take clicks; they are not drawn. -->
+				{#each shown.shape.slices as s (s.id)}
+					{@const item = shown.items[s.id]}
+					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+					<path d={slicePath(shown.shape, s, drawRadius)} data-slot={s.id} class={['hit', { off: !item || s.enabled === false || item?.disabled }]} onclick={() => pick(s.id)} />
+				{/each}
+			{/if}
+			{#if litSlice}
+				<path d={slicePath(shown.shape, litSlice, edgeEnd)} class="lit" />
+			{/if}
+			{#each edges as deg, i (i)}
+				{@const a = polar(deg, centerRadius)}
+				{@const b = polar(deg, edgeEnd)}
+				<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="edge" />
 			{/each}
 			<circle r={centerRadius} class={['center', { current: current === CENTER, target: shown.shape.center.target }]} />
+			{#if virtualAt}
+				<circle cx={virtualAt.x - o.x} cy={virtualAt.y - o.y} r="5" class="virtual" />
+			{/if}
 		</svg>
 		{#each shown.shape.slices as s (s.id)}
 			{@const item = shown.items[s.id]}
@@ -334,10 +452,8 @@
 
 <style>
 	.pie {
-		/* Dark and translucent, so the wedges read over a light page or a dark screen alike. */
-		--pie-fill: rgb(26 24 19 / 0.55);
-		--pie-empty: rgb(26 24 19 / 0.25);
-		--pie-edge: rgb(245 239 227 / 0.55);
+		/* A dark, translucent shadow and light lines, so it reads over a light page or a dark screen alike. */
+		--pie-edge: rgb(245 239 227 / 0.8);
 		--pie-hot: rgb(245 198 106 / 0.7);
 		--pie-label: #f4efe3;
 		--pie-label-bg: rgb(26 24 19 / 0.88);
@@ -357,27 +473,33 @@
 		top: -1px;
 		overflow: visible;
 	}
-	.slice {
-		fill: var(--pie-fill);
-		stroke: var(--pie-edge);
-		stroke-width: 1;
+	.shadow {
+		pointer-events: none;
 	}
-	.slice.current {
+	.edge {
+		stroke: var(--pie-edge);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+	}
+	.lit {
 		fill: var(--pie-hot);
 	}
-	.slice.empty {
-		fill: var(--pie-empty);
-		stroke-dasharray: 3 3;
+	.virtual {
+		fill: none;
+		stroke: var(--pie-hot);
+		stroke-width: 2;
 	}
-	.slice.off {
-		opacity: 0.4;
-	}
-	.pinned .slice {
+	.hit {
+		fill: transparent;
 		cursor: pointer;
 	}
+	.hit.off {
+		cursor: default;
+	}
 	.center {
-		fill: rgb(0 0 0 / 0.35);
+		fill: none;
 		stroke: var(--pie-edge);
+		stroke-width: 1.5;
 	}
 	.center.target.current {
 		fill: var(--pie-hot);

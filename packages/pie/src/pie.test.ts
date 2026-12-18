@@ -109,6 +109,13 @@ test("a centre target is chosen by a click", () => {
 	t.press(0);
 	assert.equal(t.current, CENTER);
 	assert.deepEqual(t.release(50), { chosen: CENTER });
+	// Opened from a handle, a click shows the menu; the centre is chosen by a second click.
+	const h = new Tracker({ ...p, shape: { ...p.shape, center: { radius: 10, target: true } } }, { clickChoosesCenter: false });
+	h.press(0);
+	assert.equal(h.release(50), null);
+	assert.equal(h.phase, "clicked");
+	h.press(100);
+	assert.deepEqual(h.release(150), { chosen: CENTER });
 });
 
 test("mouse-ahead: a quick flick chooses before the menu is drawn", () => {

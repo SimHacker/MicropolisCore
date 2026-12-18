@@ -22,7 +22,14 @@ and from Kando, Blender and Krystian Samp, are written for agents and people ali
 | 1, layouts | `layout.ts` | What writes layer 0: `radial` (eight, the first up), `byDirections` (slices at fixed directions, each reaching halfway to its neighbours), rings; and placement inside a slice (`placeLabel`: justified away from the centre by direction, or turned along the slice). | built: radial, byDirections, labels |
 | 2, contents | `pie.ts` | A pie is a shape and a map from slice id to an item. A slice may be empty and keeps its place. An item is a label, a submenu, an action, any widget, or a linear list drawn inside the slice. `fromList` makes a pie from a plain list. | built |
 | 3, tracking | `tracker.ts` | No DOM: press-drag-release, click mode, mouse-ahead (the menu drawn only once the pointer has been still, within a few pixels, for the delay), selection by angle, by direction of motion, or both; from the keyboard, aim by direction, step through every choice, choose. By angle, the items as drawn are hit first, then the slices. | built |
-| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; submenus open where the pointer is, with their way back; arrows, Tab, Enter and the keypad; what is current spoken to a screen reader; pinned, it stays up and shows empty slots as drop targets. | built, plain |
+| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; submenus open where the pointer is, with their way back; arrows, Tab, Enter and the keypad; what is current spoken to a screen reader; pinned, it stays up and takes clicks on its slices. Drawn so every pixel counts: no outline round the outside (a flick goes as far as it likes), a short line on each boundary out from the inactive centre (`edge`), the current slice lit just outside the centre, and a translucent shadow that starts to fade at `shadow.radius` (the labels' points by default). Too near the window's edge it is drawn moved inward, tracking the opening press by motion as if the pointer had been warped, with a ring where that is; while up, presses and clicks are its own, not the page's under it. | built |
+
+### Opened from a handle
+
+`clickChoosesCenter` (default true): a click in a centre that is a target chooses it, which is how
+a right click on an outline row opens or closes it. A menu opened from a handle passes false, so
+a click on the handle shows the menu, to be clicked in, and the centre is chosen by a second
+click.
 
 ### What is drawn is what is hit
 

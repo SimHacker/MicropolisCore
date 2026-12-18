@@ -32,11 +32,15 @@ export interface Policy {
 	showDelay: number;
 	/** A click that chooses nothing leaves the menu up, to be clicked in; else it closes. */
 	stayOpenOnClick: boolean;
+	/** A click in a centre that is a target chooses it (a right click on a row opens or closes
+	 * it); false leaves the menu up instead, for a menu opened from a handle, where a click means
+	 * "show me the menu". */
+	clickChoosesCenter: boolean;
 	/** An empty slice can be chosen (an editor's drop target); else letting go over one chooses nothing. */
 	chooseEmpty: boolean;
 }
 
-export const DEFAULT_POLICY: Policy = { selectBy: "angle", smoothing: 0.75, minMotion: 1, clickRadius: 4, showDelay: 250, stillRadius: 3, stayOpenOnClick: true, chooseEmpty: false };
+export const DEFAULT_POLICY: Policy = { selectBy: "angle", smoothing: 0.75, minMotion: 1, clickRadius: 4, showDelay: 250, stillRadius: 3, stayOpenOnClick: true, clickChoosesCenter: true, chooseEmpty: false };
 
 export type Phase = "closed" | "pressed" | "clicked";
 
@@ -202,7 +206,7 @@ export class Tracker {
 		this.clock(t);
 		if (this.phase === "closed") return null;
 		const clicked = this.phase === "pressed" && this.furthest <= this.policy.clickRadius;
-		if (clicked && this.current !== CENTER && this.policy.stayOpenOnClick) {
+		if (clicked && (this.current !== CENTER || !this.policy.clickChoosesCenter) && this.policy.stayOpenOnClick) {
 			this.phase = "clicked";
 			this.visible = true;
 			return null;
