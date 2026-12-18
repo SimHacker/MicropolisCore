@@ -33,12 +33,13 @@
 	 *   radius?: number,
 	 *   edge?: number,
 	 *   shadow?: { radius?: number, opacity?: number },
+	 *   lock?: boolean,
 	 *   onchoose?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   oncancel?: () => void,
 	 *   onhighlight?: (id: string | null) => void
 	 * }}
 	 */
-	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, onchoose, oncancel, onhighlight } = $props();
+	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, onchoose, oncancel, onhighlight } = $props();
 
 	/** @type {Tracker | null} */
 	let tracker = null;
@@ -119,11 +120,13 @@
 			}
 			stop();
 			path = [];
+			releaseLock();
 			onchoose?.(id, item);
 			return;
 		}
 		stop();
 		path = [];
+		releaseLock();
 		oncancel?.();
 	}
 
@@ -148,6 +151,33 @@
 	let lastPointer = /** @type {{ x: number, y: number } | null} */ (null);
 	/** The press that opened the pie is still held: the one press tracked by motion when shifted. */
 	let opening = false;
+	/**
+	 * Pointer lock for the pie (`lock`, for a pie opened by a mouse press): the page takes the
+	 * pointer as the pie opens, tracks pure motion from the drawn centre with a cursor of its own,
+	 * so the pie can be drawn wherever it fits, and lets go when the pie closes, when the system
+	 * pointer comes back where the press was (`home`, kept for drawing the way back, later).
+	 * Refused, or lost to Escape, the pie goes on as it does without one.
+	 */
+	let lockedByPie = false;
+	/** Where the press that opened the pie was, on the page. @type {{ x: number, y: number } | null} */
+	let home = null;
+	const lockedNow = () => typeof document !== 'undefined' && !!document.pointerLockElement;
+	function takeLock() {
+		if (lockedNow() || typeof document === 'undefined') return;
+		const el = document.documentElement;
+		try {
+			const p = /** @type {any} */ (el.requestPointerLock)?.call(el);
+			lockedByPie = true;
+			p?.catch?.(() => (lockedByPie = false));
+		} catch {
+			lockedByPie = false;
+		}
+	}
+	function releaseLock() {
+		if (!lockedByPie) return;
+		lockedByPie = false;
+		if (typeof document !== 'undefined' && document.pointerLockElement === document.documentElement) document.exitPointerLock();
+	}
 
 	/** @param {PointerEvent} e */
 	function move(e) {
@@ -156,12 +186,14 @@
 		const last = lastPointer;
 		lastPointer = { x: e.clientX, y: e.clientY };
 		if (!tracker || !o) return;
-		if (document.pointerLockElement) tracker.motion(e.movementX, e.movementY, e.timeStamp);
+		const isLocked = !!document.pointerLockElement;
+		if (isLocked) tracker.motion(e.movementX, e.movementY, e.timeStamp);
 		else if ((shift.x || shift.y) && opening && last) tracker.motion(e.clientX - last.x, e.clientY - last.y, e.timeStamp);
 		else tracker.pointer(e.clientX - o.x, e.clientY - o.y, e.timeStamp);
-		virtualAt = (shift.x || shift.y) && opening ? { x: o.x + tracker.x, y: o.y + tracker.y } : null;
+		// The pie's own cursor: always under a lock (the system's is hidden), else only while shifted.
+		virtualAt = isLocked || ((shift.x || shift.y) && opening) ? { x: o.x + tracker.x, y: o.y + tracker.y } : null;
 		// Shifted, a label the real pointer is on wins: someone aiming at what is drawn gets it.
-		if (virtualAt) {
+		if (virtualAt && !isLocked) {
 			const over = hitTarget(tracker.targets, e.clientX - o.x, e.clientY - o.y);
 			if (over) tracker.current = over;
 		}
@@ -206,7 +238,7 @@
 		e.preventDefault();
 		e.stopPropagation();
 		opening = false;
-		virtualAt = null;
+		if (!lockedNow()) virtualAt = null;
 		settle(tracker.release(e.timeStamp));
 		if (!tracker) swallowNextClick();
 	}
@@ -281,6 +313,10 @@
 		tracker = new Tracker(shown, policy);
 		const t = performance.now();
 		opening = byPress && !pinned;
+		if (opening && !path.length && !reopenRootAt) {
+			home = { ...at };
+			if (lock) takeLock();
+		}
 		if (byPress && !pinned) tracker.press(t);
 		else tracker.openClicked(t);
 		sync();
@@ -320,7 +356,10 @@
 		});
 		return () => untrack(stop);
 	});
-	onDestroy(stop);
+	onDestroy(() => {
+		stop();
+		releaseLock();
+	});
 
 	// Once drawn, measure each label and list entry, from the centre, for the tracker.
 	$effect(() => {
@@ -402,6 +441,7 @@
 			<circle r={centerRadius} class={['center', { current: current === CENTER, target: shown.shape.center.target }]} />
 			{#if virtualAt}
 				<circle cx={virtualAt.x - o.x} cy={virtualAt.y - o.y} r="5" class="virtual" />
+				<circle cx={virtualAt.x - o.x} cy={virtualAt.y - o.y} r="1.5" class="virtual-dot" />
 			{/if}
 		</svg>
 		{#each shown.shape.slices as s (s.id)}
@@ -488,6 +528,9 @@
 		fill: none;
 		stroke: var(--pie-hot);
 		stroke-width: 2;
+	}
+	.virtual-dot {
+		fill: var(--pie-hot);
 	}
 	.hit {
 		fill: transparent;
