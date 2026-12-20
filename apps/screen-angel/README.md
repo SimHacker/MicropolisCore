@@ -67,6 +67,19 @@ substrate, and it prefers:
 - modules that decode, encode, import, export and operate on live data structures
 - views that make those structures visible
 
+An angel serves programs as well as people. Besides the visual, task-focused interface it
+gives a user, an angel can export what it knows as a TypeScript module anyone can import,
+with a command-line wrapper, so scripts and agents can use the same abilities without the
+interface:
+
+- screen scraping and pattern recognition
+- input transformation
+- its state machines, and expect-style scripts that wait for what a screen shows and answer
+- software testing and benchmarking
+- scripts that set a machine up for a snapshot, and scripts that restore one
+
+The person clicking and the agent calling the module get the same angel.
+
 The name below is about this app, the first host for that ecosystem outside the browser.
 
 ## The layers
