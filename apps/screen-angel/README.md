@@ -213,15 +213,15 @@ was pre-LLM pattern recognition, which is much more relevant *with* LLMs. The se
 the event model were never the blockers. Understanding what a widget is *for* was, and that is
 now tractable.
 
-## The Clippy question, answered by i-beam
+## The Clippy question, answered by I Beam
 
 Anything that floats helpfully over your work invites the comparison, and the answer is already
-written: **i-beam**, the blinking text cursor embodied — the anti-Clippy, and the patron saint and
+written: **I Beam**, the blinking text cursor embodied — the anti-Clippy, and the patron saint and
 user focus of cursor-mirror in MOOLLM.
 
 The difference isn't politeness, it's **where the agent stands.** Clippy sat beside the document
 and inferred your intent from outside, so it had to guess, so it interrupted at the wrong moment
-— a watcher adjacent to the work has no way to know when the right moment is. I-beam never
+— a watcher adjacent to the work has no way to know when the right moment is. I Beam never
 guesses, because it occupies your position instead of inferring it. Its own one-line summary:
 *"Clippy was an assistant pretending to be an object; I-Beam is an object that turned out to be
 able to help."*
@@ -241,12 +241,12 @@ What the Screen Angel takes from it:
   Clippy had eyebrows, which made it unmistakably somebody else, so you could only ever be
   watched by it. Everyone identifies with the blinking caret completely and nobody has ever found
   it cute.
-- **The body is a cursor.** I-beam has no face, but it has a body: the virtual cursor. When a
+- **The body is a cursor.** I Beam has no face, but it has a body: the virtual cursor. When a
   pie or an angel takes the pointer under pointer lock, the system pointer is hidden and a
   cursor the page draws comes to life in its place, moved by raw motion, able to warp, park and
   come back to where the press began. Like a Logo turtle, it has a position, a heading and a
   pen, so it can walk a path and draw it; and like the turtle, it is the thing you identify
-  with, because it is where you are. The virtual cursor module is I-beam made concrete: it
+  with, because it is where you are. The virtual cursor module is I Beam made concrete: it
   beams you into the world, onto the machine's screen or into the pie, and back out when it
   lets go. The design is
   [virtual-cursor-layer.md](https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/virtual-cursor-layer.md); the pie's
@@ -259,7 +259,7 @@ And the circle closes inside this project's own sources. Clippy became the stand
 interrupt, and seize control the user never offered. Shneiderman is *in* the
 [2013 email thread](sources/2013-email-thread.md): he read the original proposal and forwarded it
 to colleagues. So this layer has to satisfy the man who prosecuted the case, and it does, by
-i-beam's move: direct manipulation and agency stop competing when the agent is the affordance you
+I Beam's move: direct manipulation and agency stop competing when the agent is the affordance you
 were already using.
 
 The pun is free, and "load bearing" too. Both are bent metal that holds things together — a 
