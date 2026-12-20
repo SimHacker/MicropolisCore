@@ -38,6 +38,10 @@ The 1990s desktop assistant had every part of this except the one that mattered.
 enumerate the widgets and could not tell what they were **for**. That part is you. This
 skill is the socket where a recognizer plugs into a desktop.
 
+The desktop layer is one angel among many. The kinds of angel, the machines and applications
+they serve, and a map of where each job is done in the Machine Room's code today are in
+[ANGELS.md](ANGELS.md), with the collection itself in [angels/](angels/README.md).
+
 ---
 
 ## The resolution pyramid

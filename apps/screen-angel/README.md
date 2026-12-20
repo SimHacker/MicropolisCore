@@ -88,13 +88,13 @@ old idea: David Canfield Smith's Pygmalion (1975), Daniel Halbert's SmallStar on
 which automated Macintosh applications by recognizing what was on the screen, collected in
 Cypher's *Watch What I Do* (1993). Its hard part was always generalization: turning one
 recorded run into a program that does the right thing next time, when the names, positions
-and screens differ. Language models can now do much of that inference, and the parts it
-needs are already in place:
+and screens differ. Language models can now do much of that inference. The parts it needs,
+some built and some designed:
 
 - **The recording.** The stream recorder captures what the person did, as events in each
   device's dialect stamped with machine time, alongside the screens' pictures and the ports'
-  text. Steps in a program use the same words as the recording, so any recording can be
-  copied into a program and edited ([EVENT-STREAMS.md](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/EVENT-STREAMS.md)).
+  text. The recorder is built; programs whose steps use the same words as the recording, so
+  any recording can be copied into a program and edited, are designed ([EVENT-STREAMS.md](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/EVENT-STREAMS.md)).
 - **The inference.** A model reads the recording with what was on screen and on the ports
   before each action, and proposes the program: which typed text should become a parameter,
   which picture or console text each step was waiting for (the `wait` and `expect` steps),

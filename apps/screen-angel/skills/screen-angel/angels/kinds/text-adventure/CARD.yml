@@ -1,0 +1,78 @@
+# CARD.yml: kinds/text-adventure
+# An interface. Says what a text adventure angel does, not how. See ../../../ANGELS.md.
+
+dc:
+  title: Text adventure
+  description: >-
+    Helps a person play a parser game: moves by compass, common verbs as buttons and pies,
+    knowing when the game is waiting for a command, saving and restoring, and reading the
+    game's text aloud.
+  subject: [text-adventure, interactive-fiction, parser, compass, zork, adventure, mud]
+  creator: Don Hopkins
+  date: 2026-12-20
+  type: kind
+  identifier: kinds/text-adventure
+  relation: [kinds/terminal, kinds/looks, kinds/voice, kinds/prompts]
+  language: en
+
+builds_on: [terminal, looks]
+
+methods:
+  waiting:
+    returns: boolean
+    what: Whether the game is at its command prompt. Each game supplies the prompt's pattern.
+  go:
+    args: [direction]
+    what: >-
+      Move. Directions are the compass (north … northwest, up, down, in, out); each game maps
+      them to its own spelling (Scott Adams: single letters; Zork III: "in" is ENTER).
+  command:
+    args: [text]
+    what: Type a command line and wait for the game to be waiting again.
+  look: { what: The game's look command. }
+  inventory: { what: The game's inventory command. }
+  place:
+    returns: string
+    what: The current location's name, from the game's status line or its pattern.
+  verbs:
+    returns: "[{ group, words: [{ word, also, then, tip }] }]"
+    what: >-
+      Word groups for buttons and pies. A base list holds the Infocom-style verbs; each game
+      adds its own, often extracted from the game itself.
+  save: { args: [name] }
+  restore: { args: [name] }
+  quit: { what: The game's way out, back to the system. }
+
+events:
+  - waiting      # the game finished its output and wants a command
+  - moved        # place changed
+  - died         # where the game reports it
+
+advertisements:
+  PLAY-BY-POINTING:
+    score: 85
+    score_if: A person new to parser games, or on a phone
+    effect: Compass rose and verb pies; typing optional
+  READ-ALOUD:
+    score: 75
+    score_if: The person wants to listen, or can't read the screen comfortably
+    effect: Each finished line spoken, abbreviations expanded
+  SAVE-BEFORE-DANGER:
+    score: 60
+    score_if: The game kills players without warning
+    effect: Offers to save before risky moves
+
+base_verbs:            # from the Apple angel's &often and &the-game lists
+  often: [INVENTORY, TAKE ALL, DROP ALL, TAKE, DROP, EXAMINE, OPEN, CLOSE, READ, PUT, AGAIN, WAIT]
+  the_game: [SCORE, DIAGNOSE, VERBOSE, BRIEF, SAVE, RESTORE]
+
+implemented_by:        # today, in two separate forms (../../../ANGELS.md#text-adventures-whats-shared-and-what-isnt)
+  apple2:
+    - "WillWrightShowForFood/packages/cabinet/angels/text-adventures/ANGEL.yml: Zork I-III, Scott Adams"
+    - "apps/ties/src/lib/machines/AdventurePad.svelte: compass and word groups"
+  pdp10-ka10:
+    - "apps/ties/src/lib/its-programs.js: zork, adventure, haunt (ITS); mud (TOPS-10)"
+    - "apps/ties/src/lib/machines/Pdp10Machine.svelte: compass and word buttons"
+  vocabularies:
+    - "scripts/zork-words.mjs: Zork's dictionary, read from the Apple's memory"
+    - "scripts/mud-words.mjs: MUD's synonym lists"

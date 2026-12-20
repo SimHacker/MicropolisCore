@@ -1,0 +1,81 @@
+# CARD.yml: apps/apple2/booter/little-computer-people
+# The showcase angel. Its data still lives in the cabinet (source, below); this card says what
+# it is in the taxonomy of ../../../../../ANGELS.md.
+
+dc:
+  title: Little Computer People
+  description: >-
+    Moves a Little Computer Person into his house on the Apple ][+, fast-forwards the slow
+    parts, asks you for your name and the date in plain text fields, and keeps you company
+    while he lives there: talk to him, feed him, phone him, play him a record.
+  subject: [apple2, game, simulation, activision, david-crane, characters, little-computer-people]
+  creator: Don Hopkins
+  date: 2026-12-20
+  type: angel
+  identifier: apps/apple2/booter/little-computer-people
+  relation:
+    - kinds/media-drive
+    - kinds/prompts
+    - kinds/speed
+    - kinds/conversation
+    - kinds/voice
+    - kinds/character-bridge
+  source:
+    - WillWrightShowForFood/packages/cabinet/angels/little-computer-people/ANGEL.yml
+    - WillWrightShowForFood/packages/cabinet/disks/apple2/APPS.yml
+    - WillWrightShowForFood/packages/cabinet/guides/little-computer-people.md
+  language: en
+
+machine: machines/apple2
+implements: [media-drive, prompts, speed, conversation, voice, character-bridge]
+
+configured:
+  media-drive:
+    disks: [guestbook, house, rob, ivan, fritz]        # each with guestbook and house sides
+    starts: [Move In, Visit Rob, Visit Ivan, Visit Fritz]
+    flip: "Turn the Disk Over: insert the house side in drive 1, press space"
+  prompts:
+    name: { upper: true, lock: true }
+    date: { default: "{MM}/{DD}/{YY}", spoken: true }
+  speed:
+    moving-in: { warp: 100, pictures_per_game_second: 1, probe: { keys: "\r", every_seconds: 5 } }
+    coming-home: { warp: 100, pictures_per_game_second: 1, probe: { keys: "\r", every_seconds: 5 } }
+    home: { warp: 1 }
+  conversation:
+    field: Say something to him
+    keep_open: true
+    examples_and_groups: from the program's parser vocabulary
+    controls: [Food, Water, Dog Food, Alarm, Phone, Pat, Record, Book]   # control characters
+  voice:
+    per_state: true      # each state can speak and has music
+  character-bridge:
+    code: WillWrightShowForFood/packages/cabinet/src/apple2/lcp.ts     # houseRecord, exportHouseSide, importHouseSide
+    also: WillWrightShowForFood/packages/cabinet/src/c64/lcp.ts         # the Commodore 64 version's record
+
+states:   # from ANGEL.yml, in order
+  - loading
+  - flip
+  - name
+  - signing
+  - date
+  - first-visit | return-visit
+  - moving-in | coming-home     # fast-forward
+  - home
+
+advertisements:
+  MOVE-HIM-IN:
+    score: 95
+    score_if: First visit
+    effect: Disks, sign-in and the move-in handled; minutes of boxes in seconds
+  TALK-TO-HIM:
+    score: 85
+    score_if: He is home
+    effect: Suggested sentences he understands, spoken and typed for you
+  TAKE-HIM-ALONG:
+    score: 70
+    score_if: You want him somewhere else, a Soul City room or another house
+    effect: His record exported from the house disk, imported elsewhere
+
+exports:   # planned (ANGELS.md, step 6)
+  module: "@wwsff/angels/apple2/little-computer-people"
+  cli: "angel apple2/little-computer-people <move-in|visit|say|feed|export|import>"
