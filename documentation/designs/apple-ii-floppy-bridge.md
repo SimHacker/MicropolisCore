@@ -145,7 +145,7 @@ Order of preference is unchanged: read the disk if the disk knows; watch memory 
 | Title | Filesystem | The character data | The errand |
 |---|---|---|---|
 | **Timothy Leary's Mind Mirror** (1986) | DOS 3.3 | Personality profile and session state | Visit the shrink — a Sim comes back with an edited personality ([OUT-OF-GAME-JOBS.yml](../../apps/screen-angel/modules/soul-angel/OUT-OF-GAME-JOBS.yml)) |
-| **Little Computer People** (Apple ][, Dec 1985) | DOS 3.3 | A 256-byte brain block on the C64, seeded by the disk's serial number; the Apple ][ offset still needs finding | Meet the ancestor: read the first computer person off a 1985 disk, live ([federation-peer-games.md](federation-peer-games.md#little-computer-people-activision-1985--the-headwater)) |
+| **Little Computer People** (Apple ][, Dec 1985) | DOS 3.3 | A 256-byte brain block on the C64, seeded by the disk's serial number; the Apple \]\[ offset still needs finding | Meet the ancestor: read the first computer person off a 1985 disk, live ([federation-peer-games.md](federation-peer-games.md#little-computer-people-activision-1985--the-headwater)) |
 | **Wizardry** (1981) | UCSD Pascal | Scenario and roster records: the party's characters as Pascal records | Send a Sim into the dungeon; non-destructive at the soul file, whatever the dungeon does to the copy |
 
 ## Legal posture
