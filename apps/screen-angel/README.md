@@ -53,8 +53,14 @@ The Machine Room, where web pages host emulators, already has angels per machine
 ([EVENT-STREAMS.md](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/EVENT-STREAMS.md)).
 This app runs the same ecosystem on the desktop: a higher-level window manager over full
 screens, built on Electron with a full-screen transparent overlay and extensions for screen
-snapshots and video capture. That rolls the angelic layer out of the browser onto the
-desktop, but it all comes back to the browser. It's one programmable substrate, and it prefers:
+snapshots and video capture. Simon Schneegans's
+[Kando](https://github.com/kando-menu/kando) works the same way for pie menus: an Electron app
+that draws its menus in a transparent overlay above every other window. Screen angels do that
+for more than menus. Because Kando is Electron too, angels could be plugged into it; we're
+making our own small, focused host, but the angels' code is the same wherever it runs: in the
+browser, on the desktop, on mobile and on a server. That rolls the angelic layer out of the
+browser onto the desktop, but it all comes back to the browser. It's one programmable
+substrate, and it prefers:
 
 - TypeScript modules, and protocols between them
 - direct access to memory, an emulated machine's or a live process's
