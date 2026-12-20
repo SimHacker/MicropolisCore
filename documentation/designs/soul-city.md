@@ -708,6 +708,7 @@ The city simulation engine in this repo is **Micropolis**, based on the SimCity 
 
 | Resource                                                   | Where                                                                                                                                                                |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Why souls live in files and git (reply to Orion Reed) | [MOOLLM: designs/DIGITAL-TOPOLOGY-REPLY.md](https://github.com/SimHacker/moollm/blob/main/designs/DIGITAL-TOPOLOGY-REPLY.md) |
 | Full Uplift vision and story arc                           | [MOOLLM: skills/soul-city/THE-UPLIFT.md](https://github.com/SimHacker/moollm/blob/main/skills/soul-city/THE-UPLIFT.md)                                 |
 | Technical field mappings (Sims ↔ MOOLLM)                   | [`packages/sims-io`](../../packages/sims-io)                                         |
 | IFF Semantic Image Pyramid (6 layers)                      | [`packages/vitamoo`](../../packages/vitamoo)                                 |
