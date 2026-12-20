@@ -27,6 +27,42 @@ prerequisite.
 emails, the Slate issue, and the Hacker News record. The design renames; the evidence keeps its
 provenance.
 
+## Not one angel
+
+"Screen angel" is a generic term, the way Microsoft used "wizard," but it names the opposite
+kind of helper. A wizard appears, performs magic you can't see into or undo, disappears and
+never comes back; MFC's AppWizard wrote your program's skeleton once and left you to live with
+it. A screen angel stays. It watches over you the whole time, its work is visible and
+reversible, and it serves what you need, not what the application or its company needs.
+
+So there is no single Screen Angel. There is an ecosystem of specialized angels, each one for
+something particular:
+
+- a kind of machine (the Apple ][ angel, the PDP-7's, the SPARCstation's)
+- an input device or an output device
+- an operating system or a window system
+- an application, or a task that crosses several
+- an interface a user made
+
+That reaches all the way up to what HyperCard started and HyperLook carried further. HyperLook
+asks that tools be made and edited in the same world as the people and applications they help.
+Angels follow that rule. You can build an interface or inherit one, and then make an angel for
+it as easily as you made the interface or the application itself, which we mean to make easy.
+
+The Machine Room, where web pages host emulators, already has angels per machine
+([EVENT-STREAMS.md](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/EVENT-STREAMS.md)).
+This app runs the same ecosystem on the desktop: a higher-level window manager over full
+screens, built on Electron with a full-screen transparent overlay and extensions for screen
+snapshots and video capture. That rolls the angelic layer out of the browser onto the
+desktop, but it all comes back to the browser. It's one programmable substrate, and it prefers:
+
+- TypeScript modules, and protocols between them
+- direct access to memory, an emulated machine's or a live process's
+- modules that decode, encode, import, export and operate on live data structures
+- views that make those structures visible
+
+The name below is about this app, the first host for that ecosystem outside the browser.
+
 ## The layers
 
 Each rung is the **beachhead** of the one below it: not the easiest landing, the one that proves
