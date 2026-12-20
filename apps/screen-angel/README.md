@@ -80,12 +80,49 @@ interface:
 
 The person clicking and the agent calling the module get the same angel.
 
-That makes angels a way to wrap existing software, including software that was never meant to
-be scripted, in high-level scriptable APIs. An angel carries as much adapter machinery as the
-job needs (recognizers, state machines, input translation, memory readers, format codecs) to
-offer either generic services, such as "type this", "wait for that" or "save a snapshot", or
-services specific to one program, and to offer them the same way across a wide range of
-emulators, platform APIs and other modules.
+### Driving and monitoring machines
+
+This is a design goal, and most of it already runs in the Machine Room: angels drive and
+watch emulated machines, many at once, in one page, sharing code and reading each other's
+memory. Existing software that was never meant to be scripted gets a high-level API by being
+run on one of those machines and wrapped by an angel. The pieces, in `packages/cabinet/src`:
+
+- **One contract per machine.** [`MachineAdapter`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/machine.ts) gives a machine's
+  clock in its own ticks (`now`, `hz`, `wake`), its screens as pictures, named template
+  pictures, text ports by name (`text`, `send`), paced key and pointer drivers, its devices
+  as stream sinks, and `shot`, `save`, `say` and `log`. Anything written against it works on
+  every machine that has an adapter.
+- **Recognition.** [`picture.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/angel/picture.ts) finds and compares regions of a
+  frame buffer (`findPicture`, `mismatch`, `rectHash`), so a step can wait until a picture
+  appears or the screen stops changing.
+- **Expect.** [`expect.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/expect.ts) matches a port's output against exact
+  text, globs or regular expressions, first pattern wins, with captures `${0}`..`${9}`
+  available to later steps.
+- **Programs.** [`program.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/program.ts) plays YAML programs from a fixed
+  vocabulary (`wait` for seconds, a picture, a stable screen or console text; `expect` with
+  cases; `send`; device `event`s; `switch`, `if`, `repeat` and `until` with budgets on
+  iterations and machine seconds; `call`, `mark`, `shot`, `save`). The player is generic
+  over `MachineAdapter`. An angel's continuous states are a `switch` it keeps running.
+- **Streams.** [`stream.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/stream.ts) and [`dialects.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/dialects.ts)
+  carry input as `[t, device, kind, ...args]` in each device's own dialect, with a recorder,
+  a player, transforms (`retime`, `shift`, `select`, `rename`, `merge`) and a patchbay that
+  connects a source in one dialect to a device in another. A light-pen stream recorded on
+  the PDP-7's Type 340 plays into the KA10's 340 unchanged.
+- **Memory.** Angels read emulated memory directly, without side effects: the Apple ][
+  through a `peek` that touches no soft switch, the KA10 through its worker's `peek`
+  message, which reads through ITS's page tables as the running job sees them, and job
+  tables read out of core the way ITS's PEEK and TOPS-10's SYSTAT read them. Machines on the
+  page's thread are read in place; machines in workers answer by message.
+  (`SharedArrayBuffer` would make worker memory directly readable, at the cost of serving
+  every page with cross-origin isolation headers.)
+- **The same code in the page and in Node.** The SPARCstation's recipes run through the
+  same player in the browser and from the command line: `sparc-snap.mjs rebuild garnet`
+  boots SunOS, starts OpenWindows, launches Garnet, waits for its windows, takes the
+  screenshot and saves the snapshot the website serves. The ITS snapshots are built the
+  same way, by command, wait and expect steps.
+
+What an angel exports, as a module and a command, is its adapter, its recognizers and its
+program library for one machine, application or task.
 
 The name below is about this app, the first host for that ecosystem outside the browser.
 
