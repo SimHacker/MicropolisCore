@@ -241,6 +241,18 @@ What the Screen Angel takes from it:
   Clippy had eyebrows, which made it unmistakably somebody else, so you could only ever be
   watched by it. Everyone identifies with the blinking caret completely and nobody has ever found
   it cute.
+- **The body is a cursor.** I-beam has no face, but it has a body: the virtual cursor. When a
+  pie or an angel takes the pointer under pointer lock, the system pointer is hidden and a
+  cursor the page draws comes to life in its place, moved by raw motion, able to warp, park and
+  come back to where the press began. Like a Logo turtle, it has a position, a heading and a
+  pen, so it can walk a path and draw it; and like the turtle, it is the thing you identify
+  with, because it is where you are. The virtual cursor module is I-beam made concrete: it
+  beams you into the world, onto the machine's screen or into the pie, and back out when it
+  lets go. The design is
+  [virtual-cursor-layer.md](https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/virtual-cursor-layer.md); the pie's
+  lock is built in [`@micropolis/pie`](https://github.com/SimHacker/MicropolisCore/blob/main/packages/pie/README.md), and the Machine Room's
+  [input profiles](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/INPUT-PROFILES.md) feed one virtual cursor from the
+  mouse, the keys, a touch pad and tilt.
 
 And the circle closes inside this project's own sources. Clippy became the standing exhibit for
 **Ben Shneiderman's** side of the 1997 agents debate — the proof that interface agents patronize,
@@ -254,10 +266,10 @@ The pun is free, and "load bearing" too. Both are bent metal that holds things t
 paperclip holds a stack of paper, an I-beam holds up a building. Same job description, 
 comically different load rating.
 
-Lineage: `moollm/skills/cursor-mirror/docs/I-BEAM.md` and `characters/I-BEAM-CHARACTER.yml`;
+Lineage: `moollm/skills/cursor-mirror/characters/i-beam/` (`README.md`, `CHARACTER.yml`);
 archetype at `moollm/skills/no-ai-overlord/archetypes/i-beam.yml`. The reasoning behind every
 bullet above, sourced to the 1997 debate and to Selker, Nass, Lanier, Wright and Papert, is
-`moollm/skills/cursor-mirror/docs/I-BEAM-CONSTITUTION.md` — worth reading before designing the
+`moollm/skills/cursor-mirror/characters/i-beam/CONSTITUTION.md` — worth reading before designing the
 [`AGENT.yml`](AGENT.yml) Clippy gate, which is where these rules become code.
 
 ## The lineage this is the third instance of
