@@ -84,7 +84,8 @@ The person clicking and the agent calling the module get the same angel.
 
 The ideal way to make an angel is to show it what to do. Programming by demonstration is an
 old idea: David Canfield Smith's Pygmalion (1975), Daniel Halbert's SmallStar on the Xerox Star
-(1984), Allen Cypher's Eager in HyperCard (1991), Richard Potter's Triggers, collected in
+(1984), Allen Cypher's Eager in HyperCard (1991), and Richard Potter's Triggers at the HCIL,
+which automated Macintosh applications by recognizing what was on the screen, collected in
 Cypher's *Watch What I Do* (1993). Its hard part was always generalization: turning one
 recorded run into a program that does the right thing next time, when the names, positions
 and screens differ. Language models can now do much of that inference, and the parts it
@@ -197,8 +198,16 @@ native APIs exposed to its JavaScript — Don's 2013 Slate hack did it, Simon Sc
 does it now, and Soul Angel's Electron host does it. Three working implementations of the part
 that used to be speculative.
 
-**The recognizer arrived.** Morgan Dixon and James Fogarty's Prefab reverse-engineers a widget
-tree from raw pixels alone, and Don's standing complaint was that *"Prefab isn't built around a
+**The recognizer arrived.** The first half of it came from Ben Shneiderman's Human-Computer
+Interaction Lab at the University of Maryland. Richard Potter's Triggers was a programming by
+demonstration system for the Macintosh that found the data and controls it acted on by
+reading the screen's pixels, and used that to add behaviour applications lacked, such as a
+floating tool palette for MacDraw II
+(["Triggers: Guiding Automation with Pixels to Achieve Data Access"](http://acypher.com/wwid/Chapters/17Triggers.html),
+in Allen Cypher's *Watch What I Do*, 1993; his
+["Just-in-time Programming"](http://acypher.com/wwid/Chapters/27JITP.html) in the same book
+names the obstacles to automating a task while you do it). Morgan Dixon and James Fogarty's
+Prefab reverse-engineers a widget tree from raw pixels alone, and Don's standing complaint was that *"Prefab isn't built around a
 scripting language like dragonfly, NeWS or AJAX."* His own 2026 note is the other half: Prefab
 was pre-LLM pattern recognition, which is much more relevant *with* LLMs. The selector engine and
 the event model were never the blockers. Understanding what a widget is *for* was, and that is
