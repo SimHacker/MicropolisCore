@@ -1,5 +1,6 @@
 {
 	"name": "@micropolis/optical-codec",
+	"license": "MIT",
 	"version": "0.1.0",
 	"description": "The optical channel's reader and its test bench: QR detection via zxing-wasm, egg band codes, a synthetic screenshot renderer, and the degradation suite that decides whether the legibility claims are true.",
 	"type": "module",

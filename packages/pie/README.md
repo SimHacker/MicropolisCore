@@ -177,3 +177,8 @@ const tools = pie({ count: 8, center: { radius: 12, target: true } }, [{ label: 
 ```
 
 `pnpm test` builds and runs the tests with Node's test runner.
+
+## License
+
+MIT ([LICENSE-MIT](../../LICENSE-MIT)), like the rest of the TypeScript in this repository. Only
+the Micropolis engine, the C++ from Maxis and Electronic Arts, is GPL ([LICENSE](../../LICENSE)).

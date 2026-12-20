@@ -1,5 +1,6 @@
 {
   "name": "vitamoo",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "Character animation renderer for Sims 1 meshes/skeletons/skins — TypeScript + WebGPU",
   "type": "module",

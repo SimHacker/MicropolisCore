@@ -1,3 +1,20 @@
+WHICH LICENSE COVERS WHAT
+
+- The Micropolis engine, the C++ code from Maxis and Electronic Arts in
+  packages/micropolis-engine/src, is under the GNU General Public License v3
+  with Electronic Arts' additional terms, below. (The Tcl/Tk code from Maxis
+  and Electronic Arts is in the separate SimHacker/micropolis repository,
+  under the same license.)
+- Everything else written for this repository in TypeScript, JavaScript and
+  Svelte, the reusable packages in packages/ and the apps in apps/, is under
+  the MIT License, in LICENSE-MIT, except as below.
+- Screen Angel (apps/screen-angel/) is source-available under its own license,
+  apps/screen-angel/LICENSE.md.
+- The name "Micropolis" is governed by the Micropolis Public Name License,
+  below, whatever license covers the code.
+
+========================================================================
+
 MICROPOLIS LICENSING
 
 The Micropolis project operates under two important licenses:

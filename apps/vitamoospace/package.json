@@ -1,5 +1,6 @@
 {
   "name": "vitamoospace",
+  "license": "MIT",
   "version": "0.1.0",
   "private": true,
   "description": "VitaMooSpace — SvelteKit app for the VitaMoo character demo",

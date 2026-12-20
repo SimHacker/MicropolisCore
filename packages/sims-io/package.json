@@ -1,5 +1,6 @@
 {
   "name": "@micropolis/sims-io",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "Pure-TypeScript Sims 1 I/O stack: FAR archives, IFF containers, save-data domain (FAMI/NBRS), VitaMoo bridge. No Python, no server.",
   "type": "module",

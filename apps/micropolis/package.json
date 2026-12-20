@@ -1,5 +1,6 @@
 {
 	"name": "micropolis",
+	"license": "MIT",
 	"version": "0.0.1",
 	"scripts": {
 		"dev": "concurrently -n vite,engine \"pnpm run dev:vite\" \"pnpm run dev:engine\"",

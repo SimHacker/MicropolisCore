@@ -1,5 +1,6 @@
 {
   "name": "@micropolis/city",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "SimCity as data, apart from any one SimCity: city files (.cty, .mop) read and written, tiles, analysis, maps as text, game metadata, and the API every SimCity supports. Pure TypeScript for the browser and Node.",
   "type": "module",

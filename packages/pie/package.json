@@ -1,5 +1,6 @@
 {
   "name": "@micropolis/pie",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "Pie menus in layers: a pie's exact shape (slices by direction, subtend and radius, rings, gaps, a centre target), layouts that write it, what is in the slices, a DOM-free tracker, and a Svelte component that draws and tracks it.",
   "type": "module",

@@ -1,5 +1,6 @@
 {
   "name": "mooshow",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "Graphics/runtime layer for VitaMoo — WebGPU rendering, picking, camera, hooks",
   "type": "module",
