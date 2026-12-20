@@ -110,16 +110,18 @@ machine and the person, which is what HyperLook asked of its tools.
 
 ### Driving and monitoring machines
 
-This is a design goal, and most of it already runs in the Machine Room: angels drive and
-watch emulated machines, many at once, in one page, sharing code and reading each other's
-memory. Existing software that was never meant to be scripted gets a high-level API by being
+This is a design goal. Parts of it run in the Machine Room today, in more than one form, and
+the goal is one shared set of modules: angels that drive and watch emulated machines, many at
+once, in one page, sharing code and reading the machines' memory. Existing software that was never meant to be scripted gets a high-level API by being
 run on one of those machines and wrapped by an angel. The pieces, in `packages/cabinet/src`:
 
 - **One contract per machine.** [`MachineAdapter`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/machine.ts) gives a machine's
   clock in its own ticks (`now`, `hz`, `wake`), its screens as pictures, named template
   pictures, text ports by name (`text`, `send`), paced key and pointer drivers, its devices
   as stream sinks, and `shot`, `save`, `say` and `log`. Anything written against it works on
-  every machine that has an adapter.
+  every machine that has an adapter. Today only the SPARCstation has one (`sunAdapter`, used
+  from Node); the Apple ][ angel runs on its own engine, and the PDP-10 pages on their own
+  program table.
 - **Recognition.** [`picture.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/angel/picture.ts) finds and compares regions of a
   frame buffer (`findPicture`, `mismatch`, `rectHash`), so a step can wait until a picture
   appears or the screen stops changing.
@@ -128,9 +130,10 @@ run on one of those machines and wrapped by an angel. The pieces, in `packages/c
   available to later steps.
 - **Programs.** [`program.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/program.ts) plays YAML programs from a fixed
   vocabulary (`wait` for seconds, a picture, a stable screen or console text; `expect` with
-  cases; `send`; device `event`s; `switch`, `if`, `repeat` and `until` with budgets on
-  iterations and machine seconds; `call`, `mark`, `shot`, `save`). The player is generic
-  over `MachineAdapter`. An angel's continuous states are a `switch` it keeps running.
+  cases and `again`; `send`; device `event`s; `repeat`, expanded to a fixed count; calls to
+  definitions; `mark`, `shot`, `check`, `save`). The player is generic over
+  `MachineAdapter`. Branching on what's on screen (`switch`, `if`) and open-ended loops
+  (`until`, with budgets) are designed in EVENT-STREAMS.md and not built.
 - **Streams.** [`stream.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/stream.ts) and [`dialects.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/dialects.ts)
   carry input as `[t, device, kind, ...args]` in each device's own dialect, with a recorder,
   a player, transforms (`retime`, `shift`, `select`, `rename`, `merge`) and a patchbay that
@@ -144,11 +147,12 @@ run on one of those machines and wrapped by an angel. The pieces, in `packages/c
   page's thread are read in place; machines in workers answer by message.
   (`SharedArrayBuffer` would make worker memory directly readable, at the cost of serving
   every page with cross-origin isolation headers.)
-- **The same code in the page and in Node.** The SPARCstation's recipes run through the
-  same player in the browser and from the command line: `sparc-snap.mjs rebuild garnet`
-  boots SunOS, starts OpenWindows, launches Garnet, waits for its windows, takes the
-  screenshot and saves the snapshot the website serves. The ITS snapshots are built the
-  same way, by command, wait and expect steps.
+- **The same code in the page and in Node.** The modules are TypeScript that runs in
+  both. Today the SPARCstation's recipes run from the command line: `sparc-snap.mjs
+  rebuild garnet` boots SunOS, starts OpenWindows, launches Garnet, waits for its windows,
+  takes the screenshot and saves the snapshot the website serves. The browser's SPARC page
+  doesn't run recipes yet. The ITS snapshots are built by their own command, wait and
+  expect steps in `ka10-its.mjs`.
 
 What an angel exports, as a module and a command, is its adapter, its recognizers and its
 program library for one machine, application or task.
