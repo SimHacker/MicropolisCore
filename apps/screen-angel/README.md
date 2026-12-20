@@ -106,8 +106,9 @@ run on one of those machines and wrapped by an angel. The pieces, in `packages/c
 - **Streams.** [`stream.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/stream.ts) and [`dialects.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/dialects.ts)
   carry input as `[t, device, kind, ...args]` in each device's own dialect, with a recorder,
   a player, transforms (`retime`, `shift`, `select`, `rename`, `merge`) and a patchbay that
-  connects a source in one dialect to a device in another. A light-pen stream recorded on
-  the PDP-7's Type 340 plays into the KA10's 340 unchanged.
+  connects a source in one dialect to a device in another. Because a dialect belongs to the
+  device, not the CPU, a light-pen stream recorded on the PDP-7's Type 340 is meant to play
+  into the KA10's 340 unchanged once that display is built.
 - **Memory.** Angels read emulated memory directly, without side effects: the Apple ][
   through a `peek` that touches no soft switch, the KA10 through its worker's `peek`
   message, which reads through ITS's page tables as the running job sees them, and job
