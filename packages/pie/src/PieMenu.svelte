@@ -16,9 +16,12 @@
 	 * measured and given to the tracker as a target, so pointing at a label that reaches into the
 	 * next slice picks that label, and a list inside a slice picks entry by entry.
 	 *
-	 * An item whose submenu is a pie opens it where the pointer is, with a way back pinned
-	 * opposite the direction it was chosen in (withBack), as Kando does; choosing that goes back
-	 * to the parent, again where the pointer is. Only a choice with no submenu reaches `onchoose`.
+	 * An item whose submenu is a pie opens it where the pointer is, laid out as the submenu says,
+	 * whatever parent it was opened from: the same pie wherever it is reused, and dense, with no
+	 * slice given up. Releasing in its centre (choosing nothing) pops it and goes back to the
+	 * parent, again where the pointer is; Escape cancels the whole tree. With `backSlice`, a way
+	 * back is also pinned opposite the direction it was chosen in (withBack), as Kando does. Only a
+	 * choice with no submenu reaches `onchoose`.
 	 */
 	import { onDestroy, untrack } from 'svelte';
 	import { BACK, CENTER, Tracker, angleOf, hitDirection, hitTarget, isPie, itemOf, placeLabel, slicePath, withBack } from '../dist/index.js';
@@ -34,12 +37,13 @@
 	 *   edge?: number,
 	 *   shadow?: { radius?: number, opacity?: number },
 	 *   lock?: boolean,
+	 *   backSlice?: boolean,
 	 *   onchoose?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   oncancel?: () => void,
 	 *   onhighlight?: (id: string | null) => void
 	 * }}
 	 */
-	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, onchoose, oncancel, onhighlight } = $props();
+	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, onchoose, oncancel, onhighlight } = $props();
 
 	/** @type {Tracker | null} */
 	let tracker = null;
@@ -114,7 +118,7 @@
 			}
 			if (item && isPie(item.submenu)) {
 				const slice = shown.shape.slices.find((s) => s.id === id.split('.')[0]);
-				path = [...path, { pie: withBack(item.submenu, slice?.direction ?? 0), at: { ...pointerAt } }];
+				path = [...path, { pie: backSlice ? withBack(item.submenu, slice?.direction ?? 0) : item.submenu, at: { ...pointerAt } }];
 				start(false);
 				return;
 			}

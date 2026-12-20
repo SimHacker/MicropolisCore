@@ -291,8 +291,11 @@ test("withMore: nineteen items become seven and More, and More's seven and More"
 	assert.equal(more.label, "More…");
 	assert.ok(isPie(more.submenu));
 	const second = Object.values(more.submenu.items).filter((x) => x);
-	assert.equal(second.length, 7, "six more and another More, leaving a slice for the way back");
-	assert.equal(withBack(more.submenu, 90).shape.slices.length, 8);
+	assert.equal(second.length, 8, "seven more and another More: the centre is the way back, so no slice is given up");
+	const backed = withMore(items, 8, "More…", undefined, true, true)[7]!;
+	assert.ok(isPie(backed.submenu));
+	assert.equal(Object.values(backed.submenu.items).filter((x) => x).length, 7, "with back slices, six more and another More, leaving a slice for the way back");
+	assert.equal(withBack(backed.submenu, 90).shape.slices.length, 8);
 	assert.equal(withMore(items.slice(0, 8)).length, 8, "eight fit as they are");
 });
 

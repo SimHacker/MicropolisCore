@@ -26,7 +26,7 @@ cascading menus, is summed up for Orion Reed at the end of
 | 1, layouts | `layout.ts` | What writes layer 0: `radial` (eight, the first up), `byDirections` (slices at fixed directions, each reaching halfway to its neighbours), rings; and placement inside a slice (`placeLabel`: justified away from the centre by direction, or turned along the slice). | built: radial, byDirections, labels |
 | 2, contents | `pie.ts` | A pie is a shape and a map from slice id to an item. A slice may be empty and keeps its place. An item is a label, a submenu, an action, any widget, or a linear list drawn inside the slice. `fromList` makes a pie from a plain list. | built |
 | 3, tracking | `tracker.ts` | No DOM: press-drag-release, click mode, mouse-ahead (the menu drawn only once the pointer has been still, within a few pixels, for the delay), selection by angle, by direction of motion, or both; from the keyboard, aim by direction, step through every choice, choose. By angle, the items as drawn are hit first, then the slices. | built |
-| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; submenus open where the pointer is, with their way back; arrows, Tab, Enter and the keypad; what is current spoken to a screen reader; pinned, it stays up and takes clicks on its slices. Drawn so every pixel counts: no outline round the outside (a flick goes as far as it likes), a short line on each boundary out from the inactive centre (`edge`), the current slice lit just outside the centre, and a translucent shadow that starts to fade at `shadow.radius` (the labels' points by default). Too near the window's edge it is drawn moved inward, tracking the opening press by motion as if the pointer had been warped, with a ring where that is; while up, presses and clicks are its own, not the page's under it. | built |
+| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; submenus open where the pointer is, back to the parent from their centre (a back slice too, with `backSlice`); arrows, Tab, Enter and the keypad; what is current spoken to a screen reader; pinned, it stays up and takes clicks on its slices. Drawn so every pixel counts: no outline round the outside (a flick goes as far as it likes), a short line on each boundary out from the inactive centre (`edge`), the current slice lit just outside the centre, and a translucent shadow that starts to fade at `shadow.radius` (the labels' points by default). Too near the window's edge it is drawn moved inward, tracking the opening press by motion as if the pointer had been warped, with a ring where that is; while up, presses and clicks are its own, not the page's under it. | built |
 
 ### Opened from a handle
 
@@ -70,8 +70,9 @@ write it.
 ### Many items
 
 A pie holds eight at most by default. `withMore` keeps a list's first seven and puts the rest
-behind a last item, "More…", that opens them as a submenu, and so on down, each submenu leaving a
-slice for its way back. It groups by position, which is a stand-in: grouping by meaning, by the
+behind a last item, "More…", that opens them as a submenu, and so on down, eight to a submenu,
+since a submenu's centre is its way back (with back slices on, `withMore(…, back = true)` leaves
+one free in each). It groups by position, which is a stand-in: grouping by meaning, by the
 person or by a layout agent, is better wherever the items have one.
 
 ### Checked, and not
@@ -92,9 +93,11 @@ the space left between them, each taking an equal part. Kando pins items by angl
 siblings flow; `byDirections` is the pinned half of that, and the flowing half divides the arcs
 between pinned slices.
 
-**The way back (layers 1 and 3).** A submenu has a slice pinned to the direction opposite the
-one it was opened in from its parent, which goes back to the parent, as in Kando. Going back is
-always the same motion, and the submenu's other items share the rest.
+**The way back (layers 1 and 3).** Releasing in a submenu's centre pops it and goes back to the
+parent; Escape cancels the whole tree. A submenu keeps its own layout whatever item opened it, so
+it stays dense and is the same pie when reused under another parent, a dynamic one, or one a
+person made. Kando's back slice, the direction opposite the way in pinned to the parent
+(`withBack`), is an option: `backSlice` on `PieMenu`, off by default.
 
 **Even-ifiers (layer 1).** A layout can insert empty, disabled slices so the real ones land on
 easy directions: two on E and W (or N and S), four on N, E, S and W, then the diagonals, as the

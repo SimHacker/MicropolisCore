@@ -248,12 +248,13 @@ export function withBack(sub: Pie, fromDirection: number, label = "Back"): Pie {
  * item that opens the rest as a submenu, and so on down: seven and "More…", as Simon
  * Schneegans's Trace-Menu makes artificial submenus past eight entries. The list's order is its
  * order of importance, so the first items stay one stroke away. `make` turns each remaining
- * list into its submenu (`fromList` by default). A submenu gets a way back when it opens
- * (`withBack`), so below the top each pie holds one fewer, and still no more than `max` slices.
+ * list into its submenu (`fromList` by default). Each submenu holds `max` too; its centre is the
+ * way back. With `back`, for menus shown with a back slice (`withBack`), each submenu below the
+ * top holds one fewer, leaving room for it, and still no more than `max` slices.
  */
-export function withMore(items: Item[], max = 8, label = "More…", make: (rest: Item[]) => Pie = (rest) => fromList(rest), top = true): Item[] {
-	const room = top ? max : max - 1;
+export function withMore(items: Item[], max = 8, label = "More…", make: (rest: Item[]) => Pie = (rest) => fromList(rest), top = true, back = false): Item[] {
+	const room = top || !back ? max : max - 1;
 	if (items.length <= room) return items;
 	const rest = items.slice(room - 1);
-	return [...items.slice(0, room - 1), { label, about: rest.map((r) => r.label).filter(Boolean).join(", "), submenu: make(withMore(rest, max, label, make, false)) }];
+	return [...items.slice(0, room - 1), { label, about: rest.map((r) => r.label).filter(Boolean).join(", "), submenu: make(withMore(rest, max, label, make, false, back)) }];
 }

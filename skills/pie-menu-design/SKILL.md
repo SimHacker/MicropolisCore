@@ -88,9 +88,13 @@ other, the section "Weighing" says how to choose, and the person's own placement
 7. **Continue a submenu in its parent's direction.** Put the submenu's most common item in the
    same direction as the item that opened it, so the usual case is one straight stroke ("Move…"
    right, then "unconstrained move" right). Give related submenus similar arrangements.
-8. **The way back is opposite the way in** (Kando): a submenu reserves the direction opposite
-   the one it was opened from for its parent (`withBack`), and releasing in a submenu's centre
-   also goes back (ActiveX `DoSuperPieMenu`).
+8. **The way back is the centre.** Releasing in a submenu's centre, choosing nothing, pops the
+   submenu and goes back to its parent (ActiveX `DoSuperPieMenu`); Escape cancels the whole
+   tree. A submenu keeps its own layout whatever opened it, so it is as dense as it can be, isn't
+   bent into an awkward shape by the item it hangs from, and stays the same pie when it is
+   reused under another parent, a parent built at run time, or one a person made. Kando's back
+   slice, the direction opposite the way in reserved for the parent (`withBack`), is an option
+   (`backSlice`), off by default.
 9. **Pin some, let the rest flow** (Kando's fixed angles): items the person has placed keep their
    directions; the others share the remaining arcs (`flowAround`). Never move a pinned item to
    make room.
@@ -117,7 +121,7 @@ other, the section "Weighing" says how to choose, and the person's own placement
    directions the same as the person pages. Linear lists inside the up and down slices take
    overflow (`Item.list`).
    For a plain list with no groups of its own, `withMore` keeps the first seven and puts the
-   rest behind "More…", each submenu leaving a slice for its way back; group by meaning instead
+   rest behind "More…" (eight to a submenu, since the centre is the way back); group by meaning instead
    wherever the items have one.
    Paging is the weakest of these: Don called his ActiveX paging "a weird way... which I was never
    very happy with". Schneegans's Trace-Menu makes artificial submenus past eight entries, each
@@ -178,6 +182,28 @@ other, the section "Weighing" says how to choose, and the person's own placement
   and move it toward the cursor, "because that's where your eyes are usually looking", shrink the
   others back, and show a line describing the item: "focus and inform instead of dazzle and
   distract".
+
+### Navigating a tree of pies
+
+Every input device should be able to do each of these, and a person should be able to map them to
+buttons, modifier keys or gestures of their choice:
+
+| Command | What it does |
+|---|---|
+| **select** | choose the current slice (release, or click) |
+| **center** | put the pointer back in the centre, to choose again from scratch in another direction |
+| **back** | pop this submenu and return to its parent (releasing in the centre does this) |
+| **cancel** | close the whole tree, choosing nothing (Escape) |
+| **move** | move the pie, without choosing |
+| **pause** | hold the pie still while the pointer rests, so mouse-ahead doesn't take a pause for a choice |
+| **pin** | pin the pie (or a submenu) out, so it stays up as a palette |
+
+NeWS, as Don remembers it, used the middle button to back out: pressing it warped the pointer to
+the centre, so you could reselect in another direction, then choose a slice by moving into it
+and releasing; another button cancelled the whole tree. With fewer buttons (a trackpad, a
+finger, a one-button mouse), the fallback is a small on-screen control beside the pie, about the
+size of an emoji: an OPEN LOOK push pin, drawn as a pin that actually pushes in when pinned, not
+one that only changes colour. Pinning a submenu out leaves it up on its own.
 
 ## Accessibility
 
@@ -270,7 +296,7 @@ menu grows; eight items against a list of nineteen; a submenu continuing its par
 against the way back. Weigh them in this order:
 
 1. What the person pinned or arranged by hand.
-2. Stable directions (rule 2), and the way back (rule 8).
+2. Stable directions (rule 2), and a submenu that is the same pie under any parent (rule 8).
 3. Dangerous items needing a turn (rule 6).
 4. Opposites, orthogonals and spatial meaning (rule 5).
 5. Best directions for the most used items (rule 4).
@@ -281,9 +307,9 @@ Explain the choices made in a short note with the menu, so the person can disagr
 ## Before handing a menu over
 
 - No direction moved that the person had used or pinned.
-- Every submenu's way back is opposite its entry, and releasing in its centre goes back.
-- No more than eight items in a ring without a reason given, a submenu's way back counted among
-  them; odd counts padded.
+- Releasing in every submenu's centre goes back to its parent, and Escape cancels the tree. If
+  back slices are on, each is opposite its submenu's entry and counted among its eight.
+- No more than eight items in a ring without a reason given; odd counts padded.
 - Labels don't overlap at the chosen radius; wide labels at the top and bottom.
 - Dangerous items behind a change of direction.
 - Mouse-ahead works: a flick chooses without the menu being drawn, and the choice is confirmed
