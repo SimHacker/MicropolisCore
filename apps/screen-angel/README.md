@@ -80,6 +80,13 @@ interface:
 
 The person clicking and the agent calling the module get the same angel.
 
+That makes angels a way to wrap existing software, including software that was never meant to
+be scripted, in high-level scriptable APIs. An angel carries as much adapter machinery as the
+job needs (recognizers, state machines, input translation, memory readers, format codecs) to
+offer either generic services, such as "type this", "wait for that" or "save a snapshot", or
+services specific to one program, and to offer them the same way across a wide range of
+emulators, platform APIs and other modules.
+
 The name below is about this app, the first host for that ecosystem outside the browser.
 
 ## The layers
