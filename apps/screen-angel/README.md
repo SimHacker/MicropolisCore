@@ -80,6 +80,33 @@ interface:
 
 The person clicking and the agent calling the module get the same angel.
 
+### Making angels by demonstration
+
+The ideal way to make an angel is to show it what to do. Programming by demonstration is an
+old idea: David Canfield Smith's Pygmalion (1975), Daniel Halbert's SmallStar on the Xerox Star
+(1984), Allen Cypher's Eager in HyperCard (1991), Richard Potter's Triggers, collected in
+Cypher's *Watch What I Do* (1993). Its hard part was always generalization: turning one
+recorded run into a program that does the right thing next time, when the names, positions
+and screens differ. Language models can now do much of that inference, and the parts it
+needs are already in place:
+
+- **The recording.** The stream recorder captures what the person did, as events in each
+  device's dialect stamped with machine time, alongside the screens' pictures and the ports'
+  text. Steps in a program use the same words as the recording, so any recording can be
+  copied into a program and edited ([EVENT-STREAMS.md](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/EVENT-STREAMS.md)).
+- **The inference.** A model reads the recording with what was on screen and on the ports
+  before each action, and proposes the program: which typed text should become a parameter,
+  which picture or console text each step was waiting for (the `wait` and `expect` steps),
+  which repeated actions are a `repeat` or `until`, and which screens are states to `switch`
+  on.
+- **The check.** The proposal is a YAML program in the fixed vocabulary, not JavaScript, so
+  the person can read it, the player can run it against a snapshot of the same machine, and
+  any step that fails or differs from the demonstration is shown where it happened. Where
+  the model can't tell what was meant, it asks.
+
+A demonstration made on the page and the angel made from it live in the same world as the
+machine and the person, which is what HyperLook asked of its tools.
+
 ### Driving and monitoring machines
 
 This is a design goal, and most of it already runs in the Machine Room: angels drive and
