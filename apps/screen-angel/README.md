@@ -227,7 +227,7 @@ The difference isn't politeness, it's **where the agent stands.** Clippy sat bes
 and inferred your intent from outside, so it had to guess, so it interrupted at the wrong moment
 — a watcher adjacent to the work has no way to know when the right moment is. I Beam never
 guesses, because it occupies your position instead of inferring it. Its own one-line summary:
-*"Clippy was an assistant pretending to be an object; I-Beam is an object that turned out to be
+*"Clippy was an assistant pretending to be an object; I Beam is an object that turned out to be
 able to help."*
 
 What the Screen Angel takes from it:
