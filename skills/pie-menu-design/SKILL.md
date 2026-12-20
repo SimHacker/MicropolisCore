@@ -65,7 +65,11 @@ other, the section "Weighing" says how to choose, and the person's own placement
    directions"); eight has the compass, twelve the clock. Kurtenbach and Buxton found eight slices
    faster than seven, with times levelling off between eleven and twelve. Pad an odd count with inactive dummy slices rather than spreading it unevenly (ActiveX
    `MaxSlices`: 3 becomes 4, 5 to 7 become 8). Four and eight also map onto the arrow keys and
-   the numeric keypad. (`fromList` with `evenify`, the `COMPASS` and `CLOCK` dials.)
+   the numeric keypad. One item becomes two, the item one way and a cancel as big as it the
+   other, like an on and off switch, as The Sims did, instead of one item in every direction
+   with cancel only in the tiny centre. Stop evening past a dozen, where an empty slot is a hole
+   rather than a cancel. (The evenizer: `evenify` on `pie` and `fromList`, on by default, up to
+   12, a number for another limit, `false` to turn it off; the `COMPASS` and `CLOCK` dials.)
 4. **The first items get the best directions.** Up and down are the easiest and were picked
    fastest by novices with a mouse (CHI'88); left and right next; the diagonals last. Two fills:
    - Don's fixed compass (2026): N, E, S, W, then the diagonals (`FIXED_ORDER`).

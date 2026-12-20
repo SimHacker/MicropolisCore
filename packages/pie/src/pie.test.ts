@@ -317,3 +317,19 @@ test("from the keyboard: aim by direction, step through every choice, choose", (
 	none.openClicked(0);
 	assert.deepEqual(none.choose(1), { cancelled: true });
 });
+
+test("the evenizer: an odd count gets an empty slice, so one item is an on/off switch", () => {
+	const one = pie({}, [{ label: "Go" }]);
+	assert.equal(one.shape.slices.length, 2, "one item and a cancel as big as it");
+	assert.deepEqual(slots(one), { filled: [one.shape.slices[0]!.id], empty: [one.shape.slices[1]!.id] });
+	assert.equal(hit(one.shape, 0, -50), one.shape.slices[0]!.id, "the item is up");
+	assert.equal(one.items[hit(one.shape, 0, 50)!], undefined, "down is empty: letting go there chooses nothing");
+	assert.equal(pie({}, [{ label: "a" }, { label: "b" }, { label: "c" }]).shape.slices.length, 4);
+	assert.equal(pie({ count: 7 }).shape.slices.length, 8);
+	assert.equal(pie({ count: 8 }).shape.slices.length, 8);
+	assert.equal(pie({ evenify: false }, [{ label: "Go" }]).shape.slices.length, 1, "off, the count is kept");
+	assert.equal(pie({ count: 11 }).shape.slices.length, 12, "eleven become twelve");
+	assert.equal(pie({ count: 13 }).shape.slices.length, 13, "past twelve, no hole is added");
+	assert.equal(pie({ count: 7, evenify: 6 }).shape.slices.length, 7, "a lower limit of its own");
+	assert.equal(fromList([{ label: "Go" }]).shape.slices.length, 2, "fromList evens on the compass too");
+});

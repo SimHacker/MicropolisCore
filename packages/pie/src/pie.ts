@@ -67,18 +67,34 @@ export interface Pie {
 	note?: string;
 }
 
+/** The largest pie the evenizer makes by default: an odd count up to eleven gets an empty slice. */
+export const EVENIFY_UP_TO = 12;
+
 export interface PieSpec extends Partial<RadialSpec> {
 	center?: Center;
 	labels?: Pie["labels"];
 	label?: string;
+	/**
+	 * Round an odd count up to an even one with an empty slice at the end, which chooses nothing
+	 * (the evenizer). One item becomes a pie of two, like an on and off switch: the item one way,
+	 * a cancel as big as it the other, rather than one item in every direction and cancel only in
+	 * the tiny centre, as The Sims' pies did. Three become four, five six, seven eight: opposite
+	 * pairs stay opposite. A number is the largest pie it evens up to: past it, a menu is big
+	 * enough that an empty slot would be a hole, not a cancel. On by default, up to 12; `false`
+	 * keeps the count as given.
+	 */
+	evenify?: boolean | number;
 }
 
 /**
  * A pie with `count` slices (from the spec, or as many as the items) and the items in them in
- * order, the first in the first slice; holes in the list leave slices empty.
+ * order, the first in the first slice; holes in the list leave slices empty. An odd count is
+ * evened with an empty slice unless `evenify` is false.
  */
 export function pie(spec: PieSpec, items: (Item | undefined | null)[] = []): Pie {
-	const count = spec.count ?? items.length;
+	const given = spec.count ?? items.length;
+	const most = spec.evenify === false ? 0 : spec.evenify === true || spec.evenify === undefined ? EVENIFY_UP_TO : spec.evenify;
+	const count = given % 2 === 1 && given + 1 <= most ? given + 1 : given;
 	const slices = radial({ ...spec, count });
 	const map: Record<string, Item | undefined> = {};
 	slices.forEach((s, i) => {

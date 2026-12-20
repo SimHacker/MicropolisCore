@@ -67,6 +67,14 @@ Layer 0 can state any layout exactly (a dial of 36 slices, two rings, a half-pie
 edge, a missing slice where a thumb rests), and the layouts of layer 1 are conveniences that
 write it.
 
+### Odd counts
+
+The evenizer pads an odd count with one empty slice, which chooses nothing, so opposite pairs
+stay opposite and one item becomes an on and off switch: the item one way, a cancel as big as it
+the other, as The Sims' pies did. It is on by default for `pie` and `fromList`, up to pies of
+twelve (`EVENIFY_UP_TO`); past that an empty slot would be a hole in the menu, so the count is
+kept. `evenify: false` turns it off, and a number sets another limit.
+
 ### Many items
 
 A pie holds eight at most by default. `withMore` keeps a list's first seven and puts the rest
