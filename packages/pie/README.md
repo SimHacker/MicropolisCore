@@ -14,6 +14,10 @@ The rules for designing pie menus with it, from Don's writing and implementation
 and from Kando, Blender and Krystian Samp, are written for agents and people alike as a skill:
 [skills/pie-menu-design](../../skills/pie-menu-design/SKILL.md).
 
+Why direction beats distance, and what that saves over the "safe triangle" of linear
+cascading menus, is summed up for Orion Reed at the end of
+[Files, souls and machines](https://github.com/SimHacker/moollm/blob/main/designs/DIGITAL-TOPOLOGY-REPLY.md#postscript-the-time-lost-to-menus).
+
 ## The layers
 
 | Layer | File | What it is | State |
