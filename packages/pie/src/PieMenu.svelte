@@ -68,12 +68,14 @@
 	 * edge out there (a flick goes as far as it likes); a short line on each boundary between
 	 * slices, out from the centre that chooses nothing, because those lines are where moving the
 	 * pointer changes what it chooses; the current slice lit just outside the centre; and a
-	 * translucent shadow under it all that starts to fade at `shadow.radius` (the labels' points,
-	 * unless given) and is gone by the drawing radius.
+	 * dark shadow under it all, solid out past the labels (`shadow.radius`, unless given) so the
+	 * labels stand out against whatever is behind the pie, then fading out over a wider ring.
 	 */
 	const edgeEnd = $derived(edge ?? centerRadius + Math.max(12, (labelRadius - centerRadius) * 0.55));
-	const shadowFrom = $derived(Math.min(shadow.radius ?? labelRadius, drawRadius - 1));
-	const shadowOpacity = $derived(shadow.opacity ?? 0.45);
+	/** How far the shadow reaches before it is gone: well past the drawing radius. */
+	const shadowTo = $derived(drawRadius + 56);
+	const shadowFrom = $derived(Math.min(shadow.radius ?? labelRadius + 24, shadowTo - 1));
+	const shadowOpacity = $derived(shadow.opacity ?? 0.7);
 	/** A point `r` out at `deg` degrees clockwise from up. @param {number} deg @param {number} r */
 	const polar = (deg, r) => {
 		const a = (deg * Math.PI) / 180;
@@ -419,13 +421,13 @@
 	<div class={['pie', { pinned }]} style:left="{o.x}px" style:top="{o.y}px" role="menu" aria-label={shown.label ?? 'Pie menu'} bind:this={root}>
 		<svg width="2" height="2" viewBox="-1 -1 2 2" overflow="visible" aria-hidden="true">
 			<defs>
-				<radialGradient id={shadowId} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={drawRadius}>
+				<radialGradient id={shadowId} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={shadowTo}>
 					<stop offset="0" stop-color="rgb(16 14 11)" stop-opacity={shadowOpacity} />
-					<stop offset={shadowFrom / drawRadius} stop-color="rgb(16 14 11)" stop-opacity={shadowOpacity} />
+					<stop offset={shadowFrom / shadowTo} stop-color="rgb(16 14 11)" stop-opacity={shadowOpacity} />
 					<stop offset="1" stop-color="rgb(16 14 11)" stop-opacity="0" />
 				</radialGradient>
 			</defs>
-			<circle r={drawRadius} fill="url(#{shadowId})" class="shadow" />
+			<circle r={shadowTo} fill="url(#{shadowId})" class="shadow" />
 			{#if pinned}
 				<!-- Pinned, the slices take clicks; they are not drawn. -->
 				{#each shown.shape.slices as s (s.id)}
@@ -486,7 +488,7 @@
 				</div>
 			{/if}
 		{/each}
-		{#if shown.label}<span class="title">{shown.label}</span>{/if}
+		{#if shown.label}<span class="title" style:--c="{centerRadius}px">{shown.label}</span>{/if}
 		{#if about}
 			<span class={['about', { above: aboutAbove }]} style:--r="{drawRadius + 8}px">{about}</span>
 		{:else if shown.note}
@@ -498,11 +500,13 @@
 
 <style>
 	.pie {
-		/* A dark, translucent shadow and light lines, so it reads over a light page or a dark screen alike. */
+		/* A dark shadow, light lines, and black labels on white, so it reads over a light page or a
+		   dark screen alike. */
 		--pie-edge: rgb(245 239 227 / 0.8);
 		--pie-hot: rgb(245 198 106 / 0.7);
-		--pie-label: #f4efe3;
-		--pie-label-bg: rgb(26 24 19 / 0.88);
+		--pie-label: #111;
+		--pie-label-bg: #fff;
+		--pie-label-current-bg: rgb(245 198 106);
 		position: fixed;
 		width: 0;
 		height: 0;
@@ -561,11 +565,12 @@
 		background: var(--pie-label-bg);
 	}
 	.label.current {
-		outline: 2px solid rgb(245 198 106);
+		background: var(--pie-label-current-bg);
+		outline: 2px solid #111;
 	}
 	.label.readout {
-		background: rgb(26 24 19 / 0.6);
-		border: 1px dashed rgb(245 239 227 / 0.35);
+		background: rgb(255 255 255 / 0.8);
+		border: 1px dashed rgb(17 17 17 / 0.5);
 		font-variant-numeric: tabular-nums;
 	}
 	.label.wrap {
@@ -635,7 +640,7 @@
 		text-align: left;
 		line-height: 1.35;
 		max-width: 22rem;
-		border: 1px dashed rgb(245 239 227 / 0.35);
+		border: 1px dashed rgb(17 17 17 / 0.5);
 	}
 	.about.above {
 		top: auto;
@@ -649,13 +654,17 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
+	/* The pie's name, in a label of its own just above the centre circle, so the lines out from
+	   the centre don't run through its text. */
 	.title {
 		position: absolute;
-		translate: -50% calc(-100% - 0.2rem);
+		translate: -50% calc(-100% - var(--c, 12px) - 3px);
 		top: 0;
+		padding: 0 0.35rem;
+		border-radius: 0.3rem;
 		color: var(--pie-label);
+		background: var(--pie-label-bg);
 		font-size: 0.7rem;
-		opacity: 0.8;
 		white-space: nowrap;
 	}
 </style>
