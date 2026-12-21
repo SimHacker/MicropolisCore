@@ -248,6 +248,11 @@ profiles in `colors.ts` and those people make.
 
 ### Planned: pies for choosing along dimensions
 
+Design: [color-and-font-pies.md](../../documentation/designs/color-and-font-pies.md), drawing on UniPress
+Emacs's colour and font pies (1988), with the paint blob palette and the image palette. Links get
+their own: [link-disposition-pie.md](../../documentation/designs/link-disposition-pie.md), from Hyperties'
+window-choosing pie on NeWS.
+
 Colour pies. A pie can map a colour space onto direction and distance: hue round the circle and
 saturation or lightness outward, or any other representation and projection. Each item stands
 for a dimension, and the pie it opens is a slice along that dimension, where you point at the
