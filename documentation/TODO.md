@@ -413,11 +413,11 @@ Drag-drop a `.iff`, see characters, edit fields, write a new `.iff`. The first t
 
 ### F. Micropolis residential zone ↔ Sims neighborhood data contract (Phase 2)
 
-Define the JSON interface: a residential zone position maps to `content/micropolis/cities/<city>/neighborhoods/zone-<row>-<col>.yml` pointing at a parsed `Neighborhood.iff`. The Micropolis engine reads aggregate metrics (budget, population, education, satisfaction) and folds them into tile simulation. Bound neighborhoods read city signals (unemployment, pollution, disasters) back. Small interface, two-way coupling. See [roadmap Phase 2](designs/soul-city-uplift-roadmap.md#phase-2--two-resolution-coupling-micropolis-zone--sims-neighborhood-4-6-weeks).
+Define the JSON interface: a residential zone position maps to `content/micropolis/cities/<city>/neighborhoods/zone-<row>-<col>.yml` pointing at a parsed `Neighborhood.iff`. The Micropolis engine reads aggregate metrics (budget, population, education, satisfaction) and folds them into tile simulation. Bound neighborhoods read city signals (unemployment, pollution, disasters) back. Small interface, two-way coupling. See [roadmap Phase 2](designs/soul-city-uplift-roadmap.md#phase-2-two-resolution-coupling-micropolis-zone--sims-neighborhood-46-weeks).
 
 ### G. Family Album server (Phase 1)
 
-Compatible endpoint for the Steam Sims re-release's upload feature. Receives albums, stores under `content/simopolis/albums/incoming/` with provenance, parses, makes them browsable, makes their characters uplift-able. See [roadmap Phase 1 Track B](designs/soul-city-uplift-roadmap.md#phase-1--moollm-enrichment--family-album-server-3-4-weeks).
+Compatible endpoint for the Steam Sims re-release's upload feature. Receives albums, stores under `content/simopolis/albums/incoming/` with provenance, parses, makes them browsable, makes their characters uplift-able. See [roadmap Phase 1 Track B](designs/soul-city-uplift-roadmap.md#phase-1-moollm-enrichment--family-album-server-34-weeks).
 
 ### G2. Uplifted Computer + custom IFF content (Phase 1C — **the headline demo**)
 
@@ -425,7 +425,7 @@ The first player-visible content artifact: a custom IFF Computer object that "ru
 
 **Headline 2-week demo:** Sim plays Micropolis on a custom PC inside the player's EA-published Sims 1. Finishes Will Wright's 1996 Stanford demo.
 
-Full design: [the-computer-as-portal.md](designs/the-computer-as-portal.md). Concrete tasks: [roadmap Phase 1C](designs/soul-city-uplift-roadmap.md#phase-1c--uplifted-computer--custom-iff-content-3-4-weeks-parallelizable-with-2).
+Full design: [the-computer-as-portal.md](designs/the-computer-as-portal.md). Concrete tasks: [roadmap Phase 1C](designs/soul-city-uplift-roadmap.md#phase-1c-uplifted-computer--custom-iff-content-34-weeks-parallelizable-with-2).
 
 Key sub-items:
 - **`moollm://` URL scheme** in `packages/sims-io/src/l4/moollm-url.ts` + resolver
@@ -440,7 +440,7 @@ The architectural alternative to reimplementing the Sims runtime. Examine a pars
 
 **Headline 1–2-week demo:** Five years pass for the Goth household, in one LLM call, ending in a valid `.iff` the player loads into their EA Sims 1 and a pageable album book on the shelf summarizing the five years in 20 languages.
 
-Full design: [the-imagine-loop.md](designs/the-imagine-loop.md). Concrete tasks: [roadmap Phase 1D](designs/soul-city-uplift-roadmap.md#phase-1d--the-imagine-loop-4-6-weeks-parallelizable-with-1b--1c--2).
+Full design: [the-imagine-loop.md](designs/the-imagine-loop.md). Concrete tasks: [roadmap Phase 1D](designs/soul-city-uplift-roadmap.md#phase-1d-the-imagine-loop-46-weeks-parallelizable-with-1b--1c--2).
 
 Key sub-items:
 - `packages/sims-io/src/l5/` — `examine.ts`, `intent.ts`, `imagine-apply.ts`, `validate.ts`, `compile.ts`, `loop.ts` (valid-or-revise)
@@ -455,7 +455,7 @@ Sims Family Albums become a **branching, merging, geo-tagged graph of scenes** �
 
 **Headline 1–2-week demo:** One user with a small album graph, shares one storyline with one friend via a git remote, both compile to a pageable album book IFF and load it into their EA Sims 1. The smallest visible demo of the StoryMaker reborn.
 
-Full design: [family-album-as-storymaker.md](designs/family-album-as-storymaker.md). Concrete tasks: [roadmap Phase 1E](designs/soul-city-uplift-roadmap.md#phase-1e--family-album-as-storymaker-4-6-weeks-parallelizable-with-1b--1c--1d).
+Full design: [family-album-as-storymaker.md](designs/family-album-as-storymaker.md). Concrete tasks: [roadmap Phase 1E](designs/soul-city-uplift-roadmap.md#phase-1e-family-album-as-storymaker-46-weeks-parallelizable-with-1b--1c--1d).
 
 Key sub-items:
 - `packages/family-album/` — schemas, graph builder, local-FS + git-remote federation, CA biome layer
@@ -470,7 +470,7 @@ Key sub-items:
 
 **Headline 1-week demo:** A Sims streamer drops Soul City overlay URLs into OBS, streams with VOD chapter markers, gives viewers the save file at stream end with full stream-derived provenance trail.
 
-Full design: [designing-inward-miyamoto-principles.md → §8a The Twitch corollary](designs/designing-inward-miyamoto-principles.md#8a-the-twitch-corollary-make-streamers-radically-powerful). Concrete tasks: [roadmap Phase 1F](designs/soul-city-uplift-roadmap.md#phase-1f--twitch-friendly-streaming-features-3-5-weeks-parallelizable-with-1b--1c--1d--1e).
+Full design: [designing-inward-miyamoto-principles.md → §8a The Twitch corollary](designs/designing-inward-miyamoto-principles.md#8a-the-twitch-corollary-make-streamers-radically-powerful). Concrete tasks: [roadmap Phase 1F](designs/soul-city-uplift-roadmap.md#phase-1f-twitch-friendly-streaming-features-35-weeks-parallelizable-with-1b--1c--1d--1e).
 
 Key sub-items:
 - `packages/twitch-bridge/` — IRC integration, EventSub wiring, VOD chapter emission

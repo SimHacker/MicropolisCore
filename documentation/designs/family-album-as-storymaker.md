@@ -228,7 +228,7 @@ No new substrate is introduced — this is a recombination.
 
 ## Build plan
 
-Phased tasks live in the roadmap: [Phase 1E in `soul-city-uplift-roadmap.md`](soul-city-uplift-roadmap.md#phase-1e--family-album-as-storymaker-4-6-weeks-parallelizable-with-1b--1c--1d). Headline first vertical: one user with a small graph, sharing one storyline with one friend via `git remote`, both compiling to a pageable album book IFF and loading it into their EA Sims 1.
+Phased tasks live in the roadmap: [Phase 1E in `soul-city-uplift-roadmap.md`](soul-city-uplift-roadmap.md#phase-1e-family-album-as-storymaker-46-weeks-parallelizable-with-1b--1c--1d). Headline first vertical: one user with a small graph, sharing one storyline with one friend via `git remote`, both compiling to a pageable album book IFF and loading it into their EA Sims 1.
 
 ---
 

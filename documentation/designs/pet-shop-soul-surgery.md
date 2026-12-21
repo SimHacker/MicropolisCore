@@ -45,7 +45,7 @@ we describe what can be checked, which fields change and how, and take no positi
 the guinea pig suffers. Whether the player feels for it is up to the player, and players do. That
 is the question raised in the Seventh Sally of Stanisław Lem's
 [The Cyberiad](https://en.wikipedia.org/wiki/The_Cyberiad) (whether simulated beings can suffer),
-which we leave open as part of the story rather than settling with a disclaimer.
+which we leave open and don't try to settle with a disclaimer.
 
 ## The consultation, in four steps
 
@@ -95,8 +95,8 @@ delegation, which also comes from Self, so the parts correspond directly:
 | Specialized monomorphic path | Your named, healthy guinea pig |
 | The JIT rewriting itself at runtime | The shop generating an object and patching the save |
 
-The difference is that the running system is a twenty-six-year-old game and the specialized
-value is a guinea pig called Nibbles.
+Here the running system is a twenty-six-year-old game, and the specialized value is a guinea
+pig with a name, for example Nibbles.
 
 ## Small pets get fuller character records
 

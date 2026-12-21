@@ -1,56 +1,56 @@
 # The Imagine Loop: LLM-as-Simulator for The Sims
 
-## Examine → Imagine → Edit → Inject — without reimplementing the runtime
+## Examine → Imagine → Edit → Inject, without reimplementing the runtime
 
-**Status:** Active design  
-**Monorepo:** MicropolisCore  
-**Companion documents:** [soul-city.md](soul-city.md) · [moollm-microworld-os.md](moollm-microworld-os.md) · [the-computer-as-portal.md](the-computer-as-portal.md) · [the-tornado-and-the-archives.md](the-tornado-and-the-archives.md) · [family-album-as-storymaker.md](family-album-as-storymaker.md) · [soul-city-uplift-roadmap.md](soul-city-uplift-roadmap.md)
+Status: Active design  
+Monorepo: MicropolisCore  
+Companion documents: [soul-city.md](soul-city.md) · [moollm-microworld-os.md](moollm-microworld-os.md) · [the-computer-as-portal.md](the-computer-as-portal.md) · [the-tornado-and-the-archives.md](the-tornado-and-the-archives.md) · [family-album-as-storymaker.md](family-album-as-storymaker.md) · [soul-city-uplift-roadmap.md](soul-city-uplift-roadmap.md)
 
-> **Trademark notice.** *Micropolis* is used under license from Micropolis GmbH. *SimCity* and *The Sims* are EA Inc. trademarks; references are historical or made in this project's role as a *companion* to the EA-published Sims Legacy Collection. No affiliation with or endorsement by EA or Micropolis GmbH is implied.
+> Trademark notice. Micropolis is used under license from Micropolis GmbH. SimCity and The Sims are EA Inc. trademarks; references are historical or made in this project's role as a companion to the EA-published Sims Legacy Collection. No affiliation with or endorsement by EA or Micropolis GmbH is implied.
 
-> **Scope.** Imagine Loop is a narrative-simulation companion; it produces valid `.iff` save files; the Sims engine remains the runtime. See [soul-city.md → Scope and intent](soul-city.md#scope-and-intent) for the canonical positioning.
+> Scope. Imagine Loop is a narrative-simulation companion; it produces valid `.iff` save files; the Sims engine remains the runtime. See [soul-city.md → Scope and intent](soul-city.md#scope-and-intent) for the canonical positioning.
 
 ---
 
 ## The big idea, in one paragraph
 
-We do not need to reimplement The Sims simulator. Far more exciting: **let an LLM EXAMINE the state of the world** (house, people, objects, relationships, history) parsed from a real save file, **IMAGINE** what might happen — at whatever timescale and under whatever rules, constraints, or cheats the player chooses — **EDIT the high-level YAML representations** to reflect the imagined outcome, **RETAIN the narrative** in those representations (mind-mirror nuance, YAML Jazz comments, family album pages, generated or WebGPU-rendered images), **COMPILE the YAML back down into a valid `.iff` save file**, and **INJECT it into the player's EA-published game so the official Sims simulator can take it from there**. The LLM is the *narrator the Sims never had* — not the *simulator the Sims already is*. The two roles complement each other; they do not compete.
+We do not need to reimplement The Sims simulator. Instead, an LLM can EXAMINE the state of the world (house, people, objects, relationships, history) parsed from a real save file, and IMAGINE what might happen, at whatever timescale and under whatever rules, constraints or cheats the player chooses. It then EDITs the high-level YAML representations to reflect the imagined outcome and keeps the narrative in those representations (mind-mirror nuance, YAML Jazz comments, family album pages, generated or WebGPU-rendered images). The YAML is compiled back down into a valid `.iff` save file and INJECTed into the player's EA-published game, so the official Sims simulator can take it from there. The LLM acts as a narrator, a role the Sims never had, and leaves the simulating to the Sims engine. The two roles complement each other and do not compete.
 
-This is the **Imagine Loop**. It is the single most important architectural commitment in the whole Soul City design after the trademark scope statement.
+This is the Imagine Loop. After the trademark scope statement, it is the most important architectural commitment in the Soul City design. (YAML Jazz is MOOLLM's practice of keeping meaning in YAML comments; the mind-mirror is a MOOLLM personality model; see the `mind-mirror` skill linked at the end.)
 
 ---
 
-## Why this is dramatically better than reimplementing the Sims engine
+## Why not reimplement the Sims engine
 
-The instinctive ask, when someone hears "Sims content tools with an LLM," is: *write a Sims clone in the browser, hook the LLM into the motive engine, have the AI play the game.* Don't.
+The obvious request, when someone hears "Sims content tools with an LLM," is to write a Sims clone in the browser, hook the LLM into the motive engine and have the AI play the game. We do not do that, for the reasons in this table.
 
 | Approach | What it requires | What it gives you | Failure modes |
 |---|---|---|---|
-| Reimplement the Sims simulator | Port SimAntics VM, motive system, BHAV interpreter, animation system, routing — into a browser. Years. Legal exposure (Maxis runtime is EA's). | A second-rate copy of a game EA already sells on Steam. | Engine drift; subtle behavioral differences; trademark/copyright fights; competitive product with EA. |
+| Reimplement the Sims simulator | Port the SimAntics VM, motive system, BHAV interpreter, animation system and routing into a browser. Years. Legal exposure (Maxis runtime is EA's). | A weaker copy of a game EA already sells on Steam. | Engine drift; subtle behavioral differences; trademark/copyright fights; competitive product with EA. |
 | LLM drives a real Sims runtime | A way to make the EA game accept LLM input mid-play. Mostly impossible without modding the EA binary. | Live LLM-driven Sims gameplay. | Modding the EA binary; instability; not a thing the EA game supports. |
-| **The Imagine Loop *(this)*** | A parser that reads `.iff`. A YAML representation. An LLM that edits the YAML coherently. A writer that emits `.iff`. **All of which we already have or will have by Phase 0.** | Narrative simulation at any timescale, what-if branching, retroactive backstory, dream sequences, multi-generation arcs — *and* the result is a save file the player loads into the EA-published Sims 1 (which runs the moment-to-moment simulation natively). | None of the above. The only constraint is "must emit valid `.iff` the game accepts," and we already write to that constraint in `packages/sims-io`. |
+| The Imagine Loop (this design) | A parser that reads `.iff`. A YAML representation. An LLM that edits the YAML coherently. A writer that emits `.iff`. All of which we already have or will have by Phase 0. | Narrative simulation at any timescale, what-if branching, retroactive backstory, dream sequences and multi-generation arcs. The result is also a save file the player loads into the EA-published Sims 1 (which runs the moment-to-moment simulation natively). | None of the failure modes above. The only constraint is "must emit valid `.iff` the game accepts," and we already write to that constraint in `packages/sims-io`. |
 
-Every reason to reimplement disappears under closer inspection. Every reason to use the Imagine Loop is structural.
+On closer inspection, none of the reasons to reimplement holds up, and the reasons to use the Imagine Loop come from its structure.
 
-### What the LLM can simulate that the Sims engine genuinely can't (or does poorly)
+### What the LLM can simulate that the Sims engine can't, or does poorly
 
-The Sims engine excels at moment-to-moment motive-driven simulation. It is terrible at, or simply does not support:
+The Sims engine is good at moment-to-moment motive-driven simulation. It does poorly at the following, or does not support them at all:
 
 | What | Engine capability | Imagine-Loop capability |
 |---|---|---|
-| **Long time skips ("ten years pass")** | None. Game time advances at one of three speeds. | Trivial. LLM narrates a decade of household events; outputs final state. |
-| **What-if branching** | None. Save/reload approximates this clumsily. | Native. Fork a household, imagine the divergent timeline, keep both, merge later. |
-| **Retroactive backstory** | None. New families start with empty memories. | Native. Generate a coherent backstory consistent with current trait values. |
-| **Dream sequences / POV imagination** | None. Sims dream icons are decorative. | Native. Generate a Family Album page that *is* the dream, hand it back as content. |
-| **Multi-generation inheritance arcs** | The engine has aging; it has no coherent inheritance of *narrative*. | Native. Grandchild inherits mind-mirror traits + family memories from grandparent's `CHARACTER.yml`. |
-| **Cross-household plotting** | Limited. Each household sims independently. | Native. LLM holds multiple households in one Speed-of-Light context and synchronizes events between them. |
-| **Cheats with narrative justification** | Cheat codes exist but flatten narrative. | The cheat *is* a narrative event ("a windfall," "a long-lost relative," "a fire that took everything"). The YAML records why. |
-| **Coherent memories of off-screen events** | The Sims has memories but only of in-game events. | The Sims comes home knowing what happened while it was away in MOOLLM, with album pages to prove it. |
-| **Style transfer / re-renders** | None. Sprites are fixed. | Image-gen regenerates skins, paintings, album photos in any style, palette-quantized back to SPR2. |
+| Long time skips ("ten years pass") | None. Game time advances at one of three speeds. | Trivial. LLM narrates a decade of household events; outputs final state. |
+| What-if branching | None. Save/reload approximates this clumsily. | Native. Fork a household, imagine the divergent timeline, keep both, merge later. |
+| Retroactive backstory | None. New families start with empty memories. | Native. Generate a coherent backstory consistent with current trait values. |
+| Dream sequences / POV imagination | None. Sims dream icons are decorative. | Native. Generate a Family Album page that is the dream, hand it back as content. |
+| Multi-generation inheritance arcs | The engine has aging; it has no coherent inheritance of narrative. | Native. Grandchild inherits mind-mirror traits + family memories from grandparent's `CHARACTER.yml`. |
+| Cross-household plotting | Limited. Each household sims independently. | Native. LLM holds multiple households in one Speed-of-Light context and synchronizes events between them. |
+| Cheats with narrative justification | Cheat codes exist but flatten narrative. | The cheat is a narrative event ("a windfall," "a long-lost relative," "a fire that took everything"). The YAML records why. |
+| Coherent memories of off-screen events | The Sims has memories but only of in-game events. | A Sim comes home knowing what happened while away in MOOLLM, with album pages as a record. |
+| Style transfer / re-renders | None. Sprites are fixed. | Image-gen regenerates skins, paintings, album photos in any style, palette-quantized back to SPR2. |
 
-These are not minor edge cases. They are the *long-narrative* dimensions of household simulation that the original Sims engine was never designed to express. The Imagine Loop makes them computable for the first time, while keeping the EA-published game as the moment-to-moment runtime.
+These are not minor edge cases. They are the long-narrative dimensions of household simulation that the original Sims engine was never designed to express. The Imagine Loop makes them computable while keeping the EA-published game as the moment-to-moment runtime.
 
-This is also why it is fundamentally EA-friendly: it produces **more reasons to launch the EA-sold game more often**, not fewer.
+It is also compatible with EA's interests, since it gives players more reasons to launch the EA-sold game.
 
 ---
 
@@ -73,18 +73,18 @@ flowchart TB
 
 | Stage | What it does |
 |---|---|
-| 🔬 **EXAMINE** | Parse `.iff` via `packages/sims-io`; surface as typed YAML |
-| 🧠 **IMAGINE** | LLM Speed-of-Light call with the household as a society; narrative outcome |
-| ✏️ **EDIT** | Write back YAML: traits, `mind_mirror`, memories, family events |
-| 📦 **INJECT** | Compile YAML → `.iff` via the L3 setters + generated album pages |
-| 🎮 **EA Sims 1 plays it** | The Legacy Collection plays the result. *The runtime is theirs, the save state is ours.* |
+| 🔬 EXAMINE | Parse `.iff` via `packages/sims-io`; surface as typed YAML |
+| 🧠 IMAGINE | LLM Speed-of-Light call with the household as a society; narrative outcome |
+| ✏️ EDIT | Write back YAML: traits, `mind_mirror`, memories, family events |
+| 📦 INJECT | Compile YAML → `.iff` via the L3 setters + generated album pages |
+| 🎮 EA Sims 1 plays it | The Legacy Collection plays the result. The runtime is EA's, and the save state is ours. |
 | ⟲ Round-trip | Player plays, saves, re-imports into Soul City → back to EXAMINE |
 
-Each stage is a well-defined transform with a strict invariant.
+Each stage is a defined transform with a strict invariant.
 
-### Stage 1 — EXAMINE: `.iff` → typed YAML
+### Stage 1: EXAMINE, `.iff` to typed YAML
 
-This is `packages/sims-io` L0–L3 *as it exists today*. We already do this end-to-end:
+This is `packages/sims-io` L0–L3 as it exists today. We already do this end to end:
 
 ```ts
 const tree = await VirtualTree.create({ providers: [provider] });
@@ -94,7 +94,7 @@ const neighborhood = await readNeighborhoodFromTree(tree, 'Neighborhood.iff');
 // neighborhood.resolved: ResolvedFamily[]
 ```
 
-The L4 `uplift()` function in [the worked example](moollm-microworld-os.md#a-worked-example-dropping-in-pleasantviewiff) then converts each Sim to a `CHARACTER.yml`. The output of EXAMINE is a directory of YAML files representing the *entire current state* of the household: traits, relationships, gold, jobs, lot layout, recent in-game events. Plus the family album so far.
+The L4 `uplift()` function in [the worked example](moollm-microworld-os.md#a-worked-example-dropping-in-pleasantviewiff) then converts each Sim to a `CHARACTER.yml`. The output of EXAMINE is a directory of YAML files representing the entire current state of the household: traits, relationships, gold, jobs, lot layout, recent in-game events. Plus the family album so far.
 
 ```yaml
 # out/snapshot/CHARACTER.yml (one per Sim)
@@ -114,11 +114,11 @@ character:
     - { day: 12, type: 'kitchen_fire' }
 ```
 
-The EXAMINE output is the *full* current state, deterministic, round-trippable. No information loss versus the binary save (the source-of-truth `.iff` is preserved in `provenance`).
+The EXAMINE output is the full current state, deterministic and round-trippable. Nothing is lost relative to the binary save (the source-of-truth `.iff` is preserved in `provenance`).
 
-### Stage 2 — IMAGINE: the LLM is the narrator the Sims never had
+### Stage 2: IMAGINE, the LLM as narrator
 
-The LLM reads the EXAMINE output. The whole household enters one Speed-of-Light context (see [moollm-microworld-os.md → Speed of Light](moollm-microworld-os.md#speed-of-light-why-this-isnt-an-ai-npc-architecture)). The user provides an *intent*: a timescale, a constraint, a cheat, a what-if, a scenario, a dream.
+The LLM reads the EXAMINE output. The whole household enters one Speed-of-Light context (see [moollm-microworld-os.md → Speed of Light](moollm-microworld-os.md#speed-of-light-why-this-isnt-an-ai-npc-architecture)). The user provides an intent: a timescale, a constraint, a cheat, a what-if, a scenario, a dream.
 
 ```yaml
 # user-intent.yml
@@ -131,29 +131,29 @@ intent: "Five years pass. Cassandra goes to college, becomes a scientist.
          Style: literary, not soap-opera."
 ```
 
-The LLM, with all character `CHARACTER.yml`s in shared context, *narrates* the five years. It outputs:
+The LLM, with all the `CHARACTER.yml` files in shared context, narrates the five years. It outputs:
 
-- **New trait values** (Cassandra's intelligence climbs, Bella's mind-mirror `worldly` ticks up, Mortimer's `proud` softens by 1).
-- **New relationships** (Cassandra meets a roommate; Alexander is born; a deceased grandparent enters memory as `historical`).
-- **New skills** (Cassandra's logic skill maxes; Bella's cooking finally reaches 10).
-- **New memories** with YAML Jazz comments preserving voice: *"the day Cassandra brought home a meteorite she'd cataloged."*
-- **A Family Album page** for each significant event, captioned in the household's voice, image-gen-or-WebGPU rendered.
-- **A revised lot layout** if appropriate (new bedroom for Alexander; the study becomes a nursery for two years and then a study again).
+- New trait values (Cassandra's intelligence climbs, Bella's mind-mirror `worldly` ticks up, Mortimer's `proud` softens by 1).
+- New relationships (Cassandra meets a roommate; Alexander is born; a deceased grandparent enters memory as `historical`).
+- New skills (Cassandra's logic skill maxes; Bella's cooking finally reaches 10).
+- New memories with YAML Jazz comments preserving voice, for example "the day Cassandra brought home a meteorite she'd cataloged."
+- A Family Album page for each significant event, captioned in the household's voice, image-gen-or-WebGPU rendered.
+- A revised lot layout if appropriate (new bedroom for Alexander; the study becomes a nursery for two years and then a study again).
 
-Speed-of-Light keeps the whole household in one LLM call so the narrative is internally consistent — no "Cassandra in the kitchen at midnight" turn coexisting with "Cassandra at college finals" turn from a different call.
+Speed-of-Light keeps the whole household in one LLM call so the narrative is internally consistent. A turn with "Cassandra in the kitchen at midnight" cannot coexist with a turn of "Cassandra at college finals" from a different call.
 
-The IMAGINE stage is also where the **society-of-mind** architecture pays off. Each Sim's `CHARACTER.yml` is read as an agent in the shared workspace. They react to each other. The LLM doesn't tell a story *about* them; it tells the story *as* the society they form. See [moollm-microworld-os.md → Society of Mind](moollm-microworld-os.md#society-of-mind-the-architecture-under-the-architecture).
+The IMAGINE stage is also where the society-of-mind architecture applies. Each Sim's `CHARACTER.yml` is read as an agent in the shared workspace, and the agents react to each other. The LLM tells the story as the society they form, and not as a story about them. See [moollm-microworld-os.md → Society of Mind](moollm-microworld-os.md#society-of-mind-the-architecture-under-the-architecture).
 
-### Stage 3 — EDIT: write back to YAML coherently
+### Stage 3: EDIT, write back to YAML coherently
 
-The LLM's narrative output is structured. It is not free-text. Specifically:
+The LLM's narrative output is structured, not free text. Specifically:
 
-- It produces **diff-shaped output** per character (which fields to change, by how much, with which comment).
-- It produces **album page descriptors** (text + image prompt + provenance — image-gen happens here).
-- It produces **family events** with type tags (`birth`, `death`, `move`, `promote`, `marry`, `divorce`, `friendship`, `fire`, `windfall`, `loss`).
-- It produces **invariants it claims to have preserved** (e.g. "funds in plausible range," "no character's mind-mirror moved by more than ±2 in five years") which a validator can check.
+- It produces diff-shaped output per character (which fields to change, by how much, with which comment).
+- It produces album page descriptors (text, image prompt and provenance; image generation happens here).
+- It produces family events with type tags (`birth`, `death`, `move`, `promote`, `marry`, `divorce`, `friendship`, `fire`, `windfall`, `loss`).
+- It produces invariants it claims to have preserved (e.g. "funds in plausible range," "no character's mind-mirror moved by more than ±2 in five years") which a validator can check.
 
-A small TypeScript module — `packages/sims-io/src/l5/imagine-apply.ts` — applies the diffs to the YAML files. Each file is written with provenance:
+A small TypeScript module, `packages/sims-io/src/l5/imagine-apply.ts`, applies the diffs to the YAML files. Each file is written with provenance:
 
 ```yaml
 character:
@@ -178,25 +178,25 @@ character:
       - "household_funds within ±30%"
 ```
 
-### Stage 4 — INJECT: YAML → `.iff` → loaded into the EA game
+### Stage 4: INJECT, YAML to `.iff` to the EA game
 
-The compiler runs the YAML through the *inverse* of the EXAMINE pipeline:
+The compiler runs the YAML through the inverse of the EXAMINE pipeline:
 
 - Each character's trait/skill/job fields are written back into PersonData via the L3 setters that already exist in `packages/sims-io` (Phase 0 work).
 - New family members get new PersonData arrays and Neighbor records.
 - Lot architecture changes get written into the lot IFF (Phase 2 work).
-- Generated Family Album pages get composed into a custom *pageable album book* IFF object via the Adventure Compiler pattern (see [the-computer-as-portal.md → Foreign Photo Album](the-computer-as-portal.md#4-the-photo-album-with-foreign-pages)).
+- Generated Family Album pages get composed into a custom pageable album book IFF object via the Adventure Compiler pattern (see [the-computer-as-portal.md → Foreign Photo Album](the-computer-as-portal.md#4-the-photo-album-with-foreign-pages)).
 - The result is a new `Neighborhood.iff` (or a delta against the original) the player drops into their EA Sims 1 install.
 
-**The EA-published Sims 1 plays the result normally.** No modding. No code injection. The save file is just a save file. The custom album book is just a custom object. Both use documented Maxis mechanisms.
+The EA-published Sims 1 plays the result normally, with no modding and no code injection. The save file is an ordinary save file, and the custom album book is an ordinary custom object. Both use documented Maxis mechanisms.
 
-The player launches their game. Five years have passed. Cassandra is a scientist. Alexander is a small child. The kitchen has been remodeled (the smoke damage finally addressed). A book on the shelf contains the five years' Family Album, in 20 languages. The Sim picks up where the engine left off, simulating moment-to-moment what happens *next* with all the engine's native fidelity.
+When the player launches the game, five years have passed. Cassandra is a scientist. Alexander is a small child. The kitchen has been remodeled (the smoke damage finally addressed). A book on the shelf contains the five years' Family Album, in 20 languages. The engine then simulates what happens next, moment to moment, with all its native fidelity.
 
 ---
 
 ## The validity constraint: what makes this work
 
-The whole loop only earns its keep if the OUTPUT is a valid save file the EA-published game accepts unchanged. That constraint is what differentiates the Imagine Loop from "an LLM hallucinating about The Sims."
+The loop is useful only if the output is a valid save file that the EA-published game accepts unchanged. That constraint distinguishes the Imagine Loop from an LLM hallucinating about The Sims.
 
 Concretely:
 
@@ -210,9 +210,9 @@ Concretely:
 | Memory references resolve | If a memory references an album page, the album page exists; if it references a Sim by ID, that Sim exists |
 | LLM-claimed invariants hold | Each invariant the LLM asserted ("funds within ±30%") is checked against the actual diff. Failed invariants block the compile and ask the LLM to revise. |
 
-The loop has a **"valid or revise"** discipline: if the LLM's IMAGINE output doesn't produce a valid INJECT, the compiler hands the LLM the failure and asks for a corrected diff. This is the Coherence Engine framing applied at the file-format level: the LLM produces a coherent perspective *constrained by the substrate's invariants*. The substrate is the IFF format and the documented Sims save schema.
+The loop has a "valid or revise" discipline: if the LLM's IMAGINE output doesn't produce a valid INJECT, the compiler hands the LLM the failure and asks for a corrected diff. This is the Coherence Engine framing applied at the file-format level: the LLM produces a coherent account constrained by the substrate's invariants. The substrate is the IFF format and the documented Sims save schema.
 
-This is also why we are not running The Sims simulation: **the validation is shape, not behavior**. We don't need to know that "if Bella's hunger is 0, she will go cook" (that's behavior — the engine knows it). We only need to know that "Bella's hunger is in the range -100..100" (that's shape — we know it).
+We are not running The Sims simulation, because the validation covers the shape of the data and not behavior. We don't need to know that "if Bella's hunger is 0, she will go cook", which is behavior that the engine knows. We only need to know that "Bella's hunger is in the range -100..100", which is shape that we know.
 
 ---
 
@@ -238,12 +238,12 @@ page:
 
 Two rendering paths, picked per-page:
 
-1. **Image-gen** — call an external image generator with the structured prompt. Result is a PNG. Palette-quantize to the Sims-1 album palette via the SPR2 writer (Phase 1C). Embed.
-2. **WebGPU procedural render** — use `packages/mooshow` to render the actual Sims characters (the L4 `ContentIndex` was built for this) in a stage configured to mimic the source-event scene. The result is a "real" Sims screenshot, not a generated one. Same palette path.
+1. Image-gen: call an external image generator with the structured prompt. Result is a PNG. Palette-quantize to the Sims-1 album palette via the SPR2 writer (Phase 1C). Embed.
+2. WebGPU procedural render: use `packages/mooshow` to render the actual Sims characters (the L4 `ContentIndex` was built for this) in a stage configured to mimic the source-event scene. The result is a real Sims screenshot, not a generated one. Same palette path.
 
 Either output is structurally identical: an SPR2-quantized PNG that goes into a pageable album book IFF that the EA Sims 1 displays through documented mechanisms.
 
-The two paths are not exclusive. A *hybrid* page renders the actor characters via WebGPU and uses image-gen for the background. The chooser is per-page metadata.
+The two paths are not exclusive. A hybrid page renders the actor characters via WebGPU and uses image-gen for the background. The chooser is per-page metadata.
 
 ---
 
@@ -265,19 +265,19 @@ Two LLM calls (one per branch) or one call producing both branches in shared con
 
 > "Cassandra's traits and skills suggest a particular childhood. Generate a plausible 0–13 timeline that lands at her current state."
 
-LLM produces a backstory consistent with current data. Result is an additional Family Album appended to Cassandra's record, with imagined photos. PersonData remains current; the *past* is the new content.
+LLM produces a backstory consistent with current data. Result is an additional Family Album appended to Cassandra's record, with imagined photos. PersonData remains current, and the past is the new content.
 
 ### D. Cheat mode with narrative justification
 
 > "Bella needs §50,000 immediately. Justify it narratively. No deus ex machina."
 
-LLM might produce: *Bella's late great-aunt's estate finally cleared probate*. The family album gets a page about the great-aunt (image-gen of an old photograph). Funds rise. The narrative explains the rise. The Sims engine, when the player launches, sees the gold and the game proceeds.
+The LLM might produce this: Bella's late great-aunt's estate finally cleared probate. The family album gets a page about the great-aunt (image-gen of an old photograph). Funds rise. The narrative explains the rise. When the player launches the game, the Sims engine sees the gold and play proceeds.
 
 ### E. Dream sequence
 
 > "Bella's dream tonight: that the kitchen fire never happened."
 
-The LLM produces an alternate-reality album page from Bella's POV. The page goes into her *personal* album, marked `dream: true`. No state changes. The Sims engine plays normally; the dream is a souvenir.
+The LLM produces an alternate-reality album page from Bella's POV. The page goes into her personal album, marked `dream: true`. No state changes. The Sims engine plays normally; the dream is a keepsake.
 
 ### F. Multi-generation inheritance arc
 
@@ -295,59 +295,59 @@ Both households in shared LLM context. The output edits both households' YAMLs; 
 
 > "Recover the [name]-album from archive.org; generate a coherent five-year arc that matches the album's tone."
 
-The Tornado-recovered album seeds the LLM; the imagined arc is the contemporary narrative the original author *might* have written. Respecting living-person policy (see [the-tornado-and-the-archives.md → Ethics](the-tornado-and-the-archives.md#ethics)): if real people are depicted, the LLM operates under the recovered mode's framing constraints and never makes individual predictions about the real referents.
+The Tornado-recovered album seeds the LLM; the imagined arc is the contemporary narrative the original author might have written. Respecting living-person policy (see [the-tornado-and-the-archives.md → Ethics](the-tornado-and-the-archives.md#ethics)): if real people are depicted, the LLM operates under the recovered mode's framing constraints and makes no predictions about the individual real people.
 
-### I. Off-screen job & school narration (the rabbit-hole problem, solved)
+### I. Off-screen job & school narration (the rabbit-hole problem)
 
 > "Bella's at the office (Politics, level 5). Tell me what happened today."  
 > "Alexander's at elementary school. What did he do?"
 
-The Sims has always had a *rabbit-hole problem*: the carpool picks Sims up, they vanish for hours, they come back with a promotion or a demotion or a skill bump — but the player has no narrative for what actually happened off-screen. The Sims 2 added chance cards as a partial fix; The Sims 3 made the rabbit holes literal; none of them ever *showed* what happened in the office or the classroom.
+The Sims has always had a rabbit-hole problem (a rabbit hole is a building a Sim enters and disappears into for hours): the carpool picks Sims up, they vanish for hours, and they come back with a promotion or a demotion or a skill bump, but the player has no account of what happened off-screen. The Sims 2 added chance cards as a partial fix, and The Sims 3 made the rabbit holes literal. None of them showed what happened in the office or the classroom.
 
-The Imagine Loop fills the hole. Each off-screen workday or schoolday is a small IMAGINE call with the character's current job/school context, their personality, their recent in-game events, and any career-relevant relationships in scope. Output: a generated image + a caption written in the household's voice, appended to the Family Album. Two examples:
+The Imagine Loop supplies that account. Each off-screen workday or schoolday is a small IMAGINE call with the character's current job or school context, their personality, their recent in-game events, and any career-relevant relationships in scope. Output: a generated image and a caption written in the household's voice, appended to the Family Album. Two examples:
 
-- *"Bella narrowly avoided a kitchen-fire-related ethics inquiry at the office today. Cassandra Pleasant from Accounting was sympathetic. There was burnt coffee at the meeting."*
-- *"Alexander made a friend named Beatrice today. They traded sandwiches. His sandwich was better. He has decided he will be a chef."*
+- "Bella narrowly avoided a kitchen-fire-related ethics inquiry at the office today. Cassandra Pleasant from Accounting was sympathetic. There was burnt coffee at the meeting."
+- "Alexander made a friend named Beatrice today. They traded sandwiches. His sandwich was better. He has decided he will be a chef."
 
-These are content-only artifacts — they do not alter PersonData beyond what the engine's own promotion/skill mechanics already do. They are *narrative coverage* of in-game time that was previously opaque. The pages compile into pageable Family Album books (the same mechanism as [§4 Foreign Photo Album](the-computer-as-portal.md#4-the-photo-album-with-foreign-pages)) that show up on the Sim's bookshelf when they come home. The player picks up the book, pages through, finds out what happened.
+These are content-only artifacts. They do not alter PersonData beyond what the engine's own promotion and skill mechanics already do. They are narrative coverage of in-game time that was previously opaque. The pages compile into pageable Family Album books (the same mechanism as [§4 Foreign Photo Album](the-computer-as-portal.md#4-the-photo-album-with-foreign-pages)) that show up on the Sim's bookshelf when they come home. The player picks up the book, pages through it and finds out what happened.
 
-This is one of the most player-visible uses of the loop — the kind of thing where someone launches their EA Sims 1 specifically *to see what Bella did at work today*. Auto-internationalized into 20 languages on compile, like every other STR# in the pipeline.
+This is one of the most player-visible uses of the loop, since a player might launch their EA Sims 1 specifically to see what Bella did at work today. Auto-internationalized into 20 languages on compile, like every other STR# in the pipeline.
 
 ### J. Branching and merging Family Album narratives (Bar Karma / Urban Safari / StoryMaker lineage)
 
-> *"Two authors. One shared character. One geo-pin. Three storylines that fork, cross, and merge."*
+> "Two authors. One shared character. One geo-pin. Three storylines that fork, cross, and merge."
 
-The Imagine Loop produces single-author single-household state transitions. The [family-album-as-storymaker.md](family-album-as-storymaker.md) design extends the output into a **branching, merging, geo-tagged graph of scenes** — every scene from every Imagine call is a node, and authors can cross-link, branch, vote, and curate storylines through each other's scenes, in the lineage of Will Wright, Don Hopkins, and the Stupid Fun Club's 2010–11 [Bar Karma](https://en.wikipedia.org/wiki/Bar_Karma), [StoryMaker](https://www.youtube.com/watch?v=Db8KGNoeKHE), [Urban Safari](https://www.youtube.com/watch?v=Db8KGNoeKHE), [MediaGraph](https://www.youtube.com/watch?v=ywNwBLkVB3Q), and [iLoci](https://www.youtube.com/watch?v=qXEXp_NJpQg) prototypes.
+The Imagine Loop produces single-author single-household state transitions. The [family-album-as-storymaker.md](family-album-as-storymaker.md) design extends the output into a branching, merging, geo-tagged graph of scenes. Every scene from every Imagine call is a node, and authors can cross-link, branch, vote on and curate storylines through each other's scenes. This follows the lineage of Will Wright, Don Hopkins and the Stupid Fun Club's 2010–11 [Bar Karma](https://en.wikipedia.org/wiki/Bar_Karma), [StoryMaker](https://www.youtube.com/watch?v=Db8KGNoeKHE), [Urban Safari](https://www.youtube.com/watch?v=Db8KGNoeKHE), [MediaGraph](https://www.youtube.com/watch?v=ywNwBLkVB3Q), and [iLoci](https://www.youtube.com/watch?v=qXEXp_NJpQg) prototypes.
 
-For the Imagine Loop specifically, the network shape unlocks two new call patterns:
+For the Imagine Loop specifically, the network shape allows two new call patterns:
 
-- **Multi-author shared context.** When author A's Imagine call references a scene from author B's published graph (e.g. "Cassandra is at university with Beatrice Pleasant — see scene-X by author B"), the cited scenes enter the Speed-of-Light context. The narrative produced is consistent with B's prior canon, automatically, because B's canon was *read* by the LLM, not paraphrased.
-- **Cross-household character DNA.** Author B's published `character_snippet` (Cassandra's `CHARACTER.yml` + per-scene PersonData) can be loaded into author A's Dream space via the Bifrost merge, with full provenance. Author A's Imagine Loop can then *imagine forward* a household containing Cassandra; the resulting scenes are tagged `character-derived-from: scene-X-by-author-B`, and every storyline that uses them carries the credit.
+- Multi-author shared context. When author A's Imagine call references a scene from author B's published graph (e.g. "Cassandra is at university with Beatrice Pleasant, see scene-X by author B"), the cited scenes enter the Speed-of-Light context. The narrative produced is consistent with B's prior canon, automatically, because the LLM read B's canon and did not work from a paraphrase.
+- Cross-household character DNA. Author B's published `character_snippet` (Cassandra's `CHARACTER.yml` + per-scene PersonData) can be loaded into author A's Dream space via the Bifrost merge, with full provenance. Author A's Imagine Loop can then imagine forward a household containing Cassandra; the resulting scenes are tagged `character-derived-from: scene-X-by-author-B`, and every storyline that uses them carries the credit.
 
-Mechanically, this turns each Imagine call's output from "a chain of scenes appended to one author's album" into "a chain of scenes added to the community graph, linked to whatever prior scenes the call referenced." The validity invariants ([§ The validity constraint](#the-validity-constraint-what-makes-this-work)) extend with two more checks, both implemented by `packages/family-album/`: *referenced scenes resolve in the graph*, and *cited character snippets carry permission-to-repurpose grants compatible with the new use*.
+Mechanically, each Imagine call's output changes from a chain of scenes appended to one author's album into a chain of scenes added to the community graph, linked to whatever prior scenes the call referenced. The validity invariants ([§ The validity constraint](#the-validity-constraint-what-makes-this-work)) extend with two more checks, both implemented by `packages/family-album/`: referenced scenes resolve in the graph, and cited character snippets carry permission-to-repurpose grants compatible with the new use.
 
-See [family-album-as-storymaker.md](family-album-as-storymaker.md) for the full graph design, the five navigation views (Map / Road / Pie-menu / Album / Branching-Story), the DNA semantics, and the federation model (git-remote, optionally backed by a discovery server). This use case is the *narrative-loop end* of that design; the StoryMaker doc is the *graph end*.
+See [family-album-as-storymaker.md](family-album-as-storymaker.md) for the full graph design, the five navigation views (Map / Road / Pie-menu / Album / Branching-Story), the DNA semantics, and the federation model (git-remote, optionally backed by a discovery server). This use case covers the narrative-loop end of that design, and the StoryMaker doc covers the graph end.
 
 ---
 
-## What makes this *Imagine* and not *Simulate*
+## Imagine versus simulate
 
-The terminology matters. We say IMAGINE deliberately, not SIMULATE. The reasons are structural:
+We say IMAGINE and not SIMULATE on purpose, because the two words describe different operations:
 
 | Word | What it implies |
 |---|---|
-| **Simulate** | Run rules forward in time to produce an outcome. Deterministic given the rules. The Sims engine simulates. |
-| **Imagine** | Generate a coherent narrative consistent with constraints. Not deterministic. Not rules-based. Aesthetic + intentful. |
+| Simulate | Run rules forward in time to produce an outcome. Deterministic given the rules. The Sims engine simulates. |
+| Imagine | Generate a coherent narrative consistent with constraints. Not deterministic and not rules-based; guided by aesthetics and the user's intent. |
 
-The Imagine Loop **does not run the Sims rules forward**. It does not compute motive decay. It does not score advertisements. It does not interpret BHAVs. It does not route Sims around furniture. *The EA engine does all of that, when the save file gets loaded.*
+The Imagine Loop does not run the Sims rules forward. It does not compute motive decay. It does not score advertisements. It does not interpret BHAVs. It does not route Sims around furniture. The EA engine does all of that when the save file is loaded.
 
-What the loop does is **narratively coherent state transformation**: starting from a valid state, produce another valid state that the *story* says happened in between, with the story written down.
+What the loop does is narratively coherent state transformation: starting from a valid state, it produces another valid state that the story says happened in between, with the story written down.
 
-The two activities are dual:
+The two activities are complementary:
 
-> **Simulation produces a state trajectory from rules. Imagination produces a state trajectory from intent. Both end at valid states.** The Sims engine does the first. The Imagine Loop does the second. The save file is the handoff between them.
+> Simulation produces a state trajectory from rules. Imagination produces a state trajectory from intent. Both end at valid states. The Sims engine does the first. The Imagine Loop does the second. The save file is the handoff between them.
 
-The cellular-automatist framing (see [moollm-microworld-os.md → The cellular-automatist reading](moollm-microworld-os.md#the-cellular-automatist-reading)) makes this precise: a CA's update rule generates a state trajectory deterministically; an LLM's narrative generates a state trajectory intentionally. Both produce trajectories of metastable patterns. The Sims (CA-ish) and Imagine (LLM-narrative) substrates are compatible *because they both terminate at valid file-shaped states*.
+The cellular-automatist framing (see [moollm-microworld-os.md → The cellular-automatist reading](moollm-microworld-os.md#the-cellular-automatist-reading)) makes this precise: a CA's update rule generates a state trajectory deterministically; an LLM's narrative generates a state trajectory intentionally. Both produce trajectories of metastable patterns. The Sims (CA-ish) and Imagine (LLM-narrative) substrates are compatible because they both end at valid file-shaped states.
 
 ---
 
@@ -382,13 +382,13 @@ The cellular-automatist framing (see [moollm-microworld-os.md → The cellular-a
                                    └──────────────────────────────────────┘
 ```
 
-Three apps. Two trademark-safe names. One vision (Soul City as the umbrella concept). Each app's role is distinct.
+There are three apps and two trademark-safe names, under one umbrella concept (Soul City). Each app has a distinct role.
 
-- **Micropolis City** (`apps/micropolis/`) is the city simulation. It runs the GPL Micropolis engine. It is the visible Micropolis-side of the two-resolution world.
-- **Soul City** (planned `apps/micropolis-home/`, currently scoped as `apps/simopolis/` in earlier docs) is the Sims content tool. It is where the EXAMINE → IMAGINE → EDIT → INJECT loop runs. It hosts the Adventure Compiler, the Family Album server, the Uplifted Computer authoring UI, and the recovered-archive viewer.
-- **EA Sims 1 (Legacy Collection on Steam)** runs the actual Sims simulation. The user's purchase, the user's runtime, the user's data, our content.
+- Micropolis City (`apps/micropolis/`) is the city simulation. It runs the GPL Micropolis engine. It is the visible Micropolis-side of the two-resolution world.
+- Soul City (planned `apps/micropolis-home/`, currently scoped as `apps/simopolis/` in earlier docs) is the Sims content tool. It is where the EXAMINE → IMAGINE → EDIT → INJECT loop runs. It hosts the Adventure Compiler, the Family Album server, the Uplifted Computer authoring UI, and the recovered-archive viewer.
+- EA Sims 1 (Legacy Collection on Steam) runs the actual Sims simulation. The user's purchase, the user's runtime, the user's data, our content.
 
-The naming clarification is significant for legal positioning: *Micropolis City* and *Soul City* both use the trademark we have licensed (Micropolis GmbH); neither uses the trademark we do not (Sims, EA). Where earlier docs say *apps/simopolis*, the intent is to migrate to *apps/micropolis-home* as the production name. *Soul City* is the umbrella / hub name; Marusek's *Wedding Album* still uses the literary place-name *Simopolis*.
+The naming matters for legal positioning: Micropolis City and Soul City both use the trademark we have licensed (Micropolis GmbH), and neither uses a trademark we do not hold (Sims, EA). Where earlier docs say apps/simopolis, the intent is to migrate to apps/micropolis-home as the production name. Soul City is the umbrella and hub name. Marusek's The Wedding Album still uses the literary place-name Simopolis.
 
 ---
 
@@ -411,9 +411,9 @@ The Imagine Loop is mostly composition of pieces that already exist or are in pr
 | L.11 | "What-if" preset: branch + reconcile UX | UI templates | L.9 |
 | L.12 | "Backstory" preset: generate-prior-history flow | UI templates | L.9 |
 
-Roughly **4–6 weeks of work** in series after Phase 0 + Phase 1A complete. The Imagine Loop fits as a **Phase 1D** in the roadmap, parallelizable with Phase 1B (Family Album server) and Phase 1C (Uplifted Computer + custom IFF content).
+Roughly 4–6 weeks of work in series after Phase 0 and Phase 1A are complete. The Imagine Loop fits as a Phase 1D in the roadmap, parallelizable with Phase 1B (Family Album server) and Phase 1C (Uplifted Computer + custom IFF content).
 
-The first vertical (1–2 weeks for the headline demo): **L.1 + L.2 + L.3 + L.4 + L.5 + L.6** = a working time-skip on a single household, producing a valid `.iff` the player loads into their EA-published Sims 1, with one Family Album book of generated pages.
+The first vertical (1–2 weeks for the headline demo): L.1 + L.2 + L.3 + L.4 + L.5 + L.6 = a working time-skip on a single household, producing a valid `.iff` the player loads into their EA-published Sims 1, with one Family Album book of generated pages.
 
 ---
 
@@ -425,11 +425,11 @@ User picks the Goths. UI shows the Goth household: Bella, Mortimer, Cassandra. F
 
 User clicks "Imagine forward." A small textbox. They type:
 
-> *"Five years. Cassandra goes to college, becomes a scientist. Bella and Mortimer reconcile, fragile. New child, Alexander, born to Bella and Mortimer mid-period."*
+> "Five years. Cassandra goes to college, becomes a scientist. Bella and Mortimer reconcile, fragile. New child, Alexander, born to Bella and Mortimer mid-period."
 
 They click "Imagine."
 
-The UI shows progress: *"Speed-of-Light call: 3 characters in shared context, plus 1 new character, 5-year span..."* About 30–60 seconds (LLM-dependent).
+The UI shows progress: "Speed-of-Light call: 3 characters in shared context, plus 1 new character, 5-year span..." About 30–60 seconds (LLM-dependent).
 
 The UI shows the diff:
 
@@ -447,18 +447,18 @@ INJECT: a new `Neighborhood.iff` + a custom Pageable Album Book IFF + 28 SPR2 al
 
 User drops the new `Neighborhood.iff` into their Sims install (the UI tells them where). Drops the album book into `Downloads/`. Launches their EA Sims 1.
 
-Pleasantview is loaded. The Goth lot. The lights are on. Five years have passed. Cassandra is grown. Alexander is a small child. A new book is on the bookshelf. The Sim picks it up. Pages through the five years they were away.
+Pleasantview loads, with the Goth lot and the lights on. Five years have passed. Cassandra is grown and Alexander is a small child. A new book is on the bookshelf, and the Sim picks it up and pages through the five years they were away.
 
-The Sims engine, from this point, *plays normally*. Moment-to-moment motive simulation. Routing. Animation. Sound. The Maxis runtime. Our save state.
+From this point the Sims engine plays normally: moment-to-moment motive simulation, routing, animation and sound. The runtime is Maxis's, and the save state is ours.
 
 ---
 
 ## Notes
 
-- **Time-skipping has always been the missing feature** in retro Sims gameplay. Players have faked it for years. The Imagine Loop solves it without modifying the engine.
-- **Family Album is the engine's narrative output**. The Imagine Loop *feeds it new content* that the engine then displays.
-- **Provenance is preserved**: every imagined state carries a `provenance.imagined_by` record. Every album page carries its image source.
-- The Adventure Compiler is the spiritual successor to Maxis's own Transmogrifier ([VM Design Document](https://donhopkins.com/home/TheSimsDesignDocuments/VMDesign.pdf)); the Imagine Loop is the LLM-era extension of the same authoring lineage.
+- Time-skipping has always been missing from Sims gameplay, and players have faked it for years. The Imagine Loop provides it without modifying the engine.
+- The Family Album is the engine's narrative output. The Imagine Loop feeds it new content that the engine then displays.
+- Provenance is preserved: every imagined state carries a `provenance.imagined_by` record. Every album page carries its image source.
+- The Adventure Compiler is the successor to Maxis's own Transmogrifier ([VM Design Document](https://donhopkins.com/home/TheSimsDesignDocuments/VMDesign.pdf)); the Imagine Loop extends the same authoring lineage with an LLM.
 
 ---
 
@@ -468,40 +468,40 @@ The Sims engine, from this point, *plays normally*. Moment-to-moment motive simu
 |---|---|
 | LLM hallucinates non-existent characters / relationships | Diff validators in L.5 catch references that don't resolve; loop revises |
 | LLM produces out-of-range PersonData | Range validators catch; loop revises |
-| LLM "drifts" personality unrealistically over a long timeline | User-side invariant: LLM declares max drift per period; validator checks; loop revises |
+| LLM drifts the personality unrealistically over a long timeline | User-side invariant: LLM declares max drift per period; validator checks; loop revises |
 | Image-gen produces something that breaks Sims palette | SPR2 writer quantizes to palette; if quantization quality fails a threshold, retry with WebGPU procedural render |
 | User submits intent that asks for something offensive / unsafe | Representation-ethics ambient skill ([moollm-microworld-os.md → Representation Ethics](moollm-microworld-os.md#representation-ethics-activate-traditions-do-not-impersonate)); intents are filtered through it before IMAGINE |
 | User's intent contradicts existing memories | LLM is given memories as immutable history; outputs cannot retcon (unless explicitly intended); validator can compare |
-| Result is "boring" / "wrong tone" | UI provides preview + edit before INJECT; user can revise intent and re-imagine; no commit until user accepts |
-| Long-running households accumulate too much narrative for the engine to load | Imagine outputs can be "consolidated" — earlier memories archived to `provenance/` files; current Sim memory stays under the engine's documented limits |
+| Result is dull or has the wrong tone | UI provides preview + edit before INJECT; user can revise intent and re-imagine; no commit until user accepts |
+| Long-running households accumulate too much narrative for the engine to load | Imagine outputs can be consolidated: earlier memories are archived to `provenance/` files, and current Sim memory stays under the engine's documented limits |
 
-The "valid-or-revise" discipline at L.7 is the structural safety net: nothing reaches INJECT without passing the validators. The user has the final approval gate before any file leaves Soul City for their Sims install.
+The valid-or-revise discipline at L.7 is the safeguard: nothing reaches INJECT without passing the validators. The user has the final approval gate before any file leaves Soul City for their Sims install.
 
 ---
 
 ## What MOOLLM gives the Imagine Loop
 
-- **CHARACTER.yml as the household member representation** — the LLM is reading and writing a format already designed for this kind of edit.
-- **Speed-of-Light context layout** — the whole household in one call.
-- **YAML Jazz comments as narrative carriers** — the memories' flavor lives in comments, not in flat fields.
-- **The Coherence Engine framing** — LLM proposes valid edits; substrate validates; only valid edits land. No ghost actions.
-- **The [Adventure Compiler as LLM peer](moollm-microworld-os.md#the-adventure-compiler-is-a-coherence-engine-partner-not-a-one-shot-compiler)** — the Imagine Loop is one specific shape of the more general validate↔view↔template↔flatten loop. The IMAGINE diff round-trip is the valid-or-revise discipline scoped to a single state transition; the Adventure Compiler is the same discipline scoped to the entire authoring surface.
-- **Representation-ethics ambient skill** — recovered or real-person intents are filtered through it.
-- **Society-of-Mind shape** — characters react to each other in the imagined timeline because they share a context window.
+- CHARACTER.yml as the household member representation: the LLM reads and writes a format already designed for this kind of edit.
+- Speed-of-Light context layout: the whole household in one call.
+- YAML Jazz comments as narrative carriers: the flavor of the memories lives in comments, not in flat fields.
+- The Coherence Engine framing: the LLM proposes edits, the substrate validates them, and only valid edits land, so no action takes effect without validation.
+- The [Adventure Compiler as LLM peer](moollm-microworld-os.md#the-adventure-compiler-is-a-coherence-engine-partner-not-a-one-shot-compiler): the Imagine Loop is one specific shape of the more general validate↔view↔template↔flatten loop. The IMAGINE diff round-trip is the valid-or-revise discipline scoped to a single state transition; the Adventure Compiler is the same discipline scoped to the entire authoring surface.
+- Representation-ethics ambient skill: recovered or real-person intents are filtered through it.
+- Society-of-Mind shape: characters react to each other in the imagined timeline because they share a context window.
 
 See [moollm-microworld-os.md](moollm-microworld-os.md) for the full substrate.
 
 ---
 
-## What this does *not* try to be
+## What this does not try to be
 
-- It is **not** a way to play The Sims without owning The Sims.
-- It is **not** a way to give the LLM continuous control of a Sim during gameplay.
-- It is **not** a deterministic re-simulator that exactly reproduces what the engine would do.
-- It is **not** a way to import non-Sims data and call it Sims content.
-- It is **not** an attempt to predict what *real* people would do in *real* households. It operates only on Sims save data, with the representation-ethics constraints.
+- It is not a way to play The Sims without owning The Sims.
+- It is not a way to give the LLM continuous control of a Sim during gameplay.
+- It is not a deterministic re-simulator that exactly reproduces what the engine would do.
+- It is not a way to import non-Sims data and call it Sims content.
+- It is not an attempt to predict what real people would do in real households. It operates only on Sims save data, with the representation-ethics constraints.
 
-It is **a coherent-state transformer for valid Sims save files, intent-driven by user prompts, that produces save files the EA-published game then plays.** That sentence is the whole feature.
+It is a coherent-state transformer for valid Sims save files, driven by user prompts, that produces save files the EA-published game then plays.
 
 ---
 
@@ -531,4 +531,4 @@ It is **a coherent-state transformer for valid Sims save files, intent-driven by
 | Sims ↔ MOOLLM field mapping (BRIDGE.md) | [`packages/sims-io`](../../packages/sims-io) |
 | SimAntics VM Design Document (Don Hopkins, Maxis) | https://donhopkins.com/home/TheSimsDesignDocuments/VMDesign.pdf |
 | Will Wright, "Interfacing to Microworlds" (Stanford, 1996) | [video](https://www.youtube.com/watch?v=nsxoZXaYJSk) · [Don's notes](https://donhopkins.medium.com/designing-user-interfaces-to-simulation-games-bd7a9d81e62d) |
-| David Marusek, *The Wedding Album* (1999) | [Wikipedia](https://en.wikipedia.org/wiki/The_Wedding_Album_(short_story)) |
+| David Marusek, The Wedding Album (1999) | [Wikipedia](https://en.wikipedia.org/wiki/The_Wedding_Album_(short_story)) |

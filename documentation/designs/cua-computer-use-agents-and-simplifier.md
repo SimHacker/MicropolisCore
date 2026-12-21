@@ -180,4 +180,4 @@ The Soul City-specific work is *not* the agent loop — Cua and its successors w
 | aQuery wiki (archive) | [donhopkins.com/mediawiki/index.php/AQuery](https://web.archive.org/web/20180826132551/http://donhopkins.com/mediawiki/index.php/AQuery) |
 | §8a Twitch / Simplifier reborn | [`designing-inward-miyamoto-principles.md` §8a T.13](designing-inward-miyamoto-principles.md#8a-the-twitch-corollary-make-streamers-radically-powerful) |
 | Sims Content Registry (the semantic layer) | [sims-content-registry.md](sims-content-registry.md) |
-| Build plan (Phase 1F, item 1F.12) | [soul-city-uplift-roadmap.md → Phase 1F](soul-city-uplift-roadmap.md#phase-1f--twitch-friendly-streaming-features-3-5-weeks-parallelizable-with-1b--1c--1d--1e) |
+| Build plan (Phase 1F, item 1F.12) | [soul-city-uplift-roadmap.md → Phase 1F](soul-city-uplift-roadmap.md#phase-1f-twitch-friendly-streaming-features-35-weeks-parallelizable-with-1b--1c--1d--1e) |

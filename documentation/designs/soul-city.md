@@ -474,7 +474,7 @@ The Sims is one such simulator (low-density residential, and apartment buildings
 | Ecology simulator (the *SimEarth* / *SimAnt* genre) | Park, water and agricultural zones | Biodiversity, pollution absorption, food production |
 | Transportation simulator | Road, rail, port and airport tiles | Traffic capacity, network reach |
 
-None of these are committed. They are listed because the architecture supports them: the contract between Micropolis City and any other simulator is small and well defined. Parse a save file, expose totals for the bound tile, and optionally accept city-level signals back. The Sims work we are doing first (file format parsing in [packages/sims-io](../../packages/sims-io), zone↔neighborhood binding in [Phase 2](soul-city-uplift-roadmap.md#phase-2--two-resolution-coupling-micropolis-zone--sims-neighborhood-4-6-weeks), and the data contract for totals) is general infrastructure. The next simulator, when it comes, connects the same way.
+None of these are committed. They are listed because the architecture supports them: the contract between Micropolis City and any other simulator is small and well defined. Parse a save file, expose totals for the bound tile, and optionally accept city-level signals back. The Sims work we are doing first (file format parsing in [packages/sims-io](../../packages/sims-io), zone↔neighborhood binding in [Phase 2](soul-city-uplift-roadmap.md#phase-2-two-resolution-coupling-micropolis-zone--sims-neighborhood-46-weeks), and the data contract for totals) is general infrastructure. The next simulator, when it comes, connects the same way.
 
 ### Example: Micropolis Tower
 

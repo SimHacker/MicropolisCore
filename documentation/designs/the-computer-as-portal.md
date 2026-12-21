@@ -37,8 +37,8 @@ The idea is old. This design continues it.
 
 | Year | Event | Relevance |
 | --- | --- | --- |
-| 1996, Stanford | Will Wright demos Dollhouse. *"I just loaded a SimCity file into here."* Talks about persistent data moving between games as the hobby model. | The two-resolution world (a city and the households inside it). Data portability. The intent was part of The Sims before The Sims existed. |
-| 1996, Stanford | Wright also says: *"I could be in here in a 3D point of view, shooting the person on the toilet if I wanted to. Maybe it's a different game player in a different game, but still running off the same server."* | Different games sharing the same data and server. Worlds embedded in worlds via shared data. |
+| 1996, Stanford | Will Wright demos Dollhouse. "I just loaded a SimCity file into here." Talks about persistent data moving between games as the hobby model. | The two-resolution world (a city and the households inside it). Data portability. The intent was part of The Sims before The Sims existed. |
+| 1996, Stanford | Wright also says: "I could be in here in a 3D point of view, shooting the person on the toilet if I wanted to. Maybe it's a different game player in a different game, but still running off the same server." | Different games sharing the same data and server. Worlds embedded in worlds via shared data. |
 | 2000 | The Sims ships with a Computer object. Real interactions: "Play Game," "Find a Job," "Chat." | The computer as a way into other worlds exists in the EA-shipped game. The runtime is already there. |
 | 2000–2003 | Maxis-supported [Transmogrifier](https://donhopkins.com/home/TheSimsDesignDocuments/VMDesign.pdf) (Don Hopkins, Maxis) ships. Players author custom objects, including custom appliances with custom interactions. Rug-O-Matic, custom tombstones, custom paintings and custom slideshow objects all ship as community content. | Custom IFF content extending the Sims runtime was Maxis policy, not gray-area modding. |
 | 2001 era | A small SimCity runs inside The Sims, in SimAntics: Steve Alvey's [SliceCity](https://web.archive.org/web/20040317155006/http://www.simslice.com/Slicecity.htm#slicecityanchor1) (SimSlice), in the back yard. Don has a working SimCity in a Sims computer object. See [soul-city.md → "The Sims as an ecosystem of tools and content"](soul-city.md#the-sims-as-an-ecosystem-of-tools-and-content). | It has been done before, on the original Sims runtime, by the person who wrote the original Sims VM design doc. |
@@ -234,7 +234,7 @@ The mechanism is the same as the Uplifted Computer's screen: SPR2 sprites made f
 
 This rug is a smaller relative of [SliceCity](https://web.archive.org/web/20040317155006/http://www.simslice.com/Slicecity.htm#slicecityanchor1), Steve Alvey's SimSlice object from the Maxis-era Sims community, which put a small, live SimCity, running in SimAntics, inside a Sims object. SliceCity ran an actual simulation in the object via BHAVs. The Micropolis Rug-O-Matic is simpler in mechanism (it cycles pre-rendered snapshots and runs no simulation in the game) but shows more: a real Micropolis city, with all of Micropolis's cellular-automaton-driven complexity, rendered from Micropolis City and loaded onto the rug as a sequence of views.
 
-In Don's words, *"the floor starts playing, and you can play simcity in the carpet"*:
+In Don's words, "the floor starts playing, and you can play simcity in the carpet":
 
 - The Sim walks across the rug. The rug switches between day and night views of Haight.
 - The Sim sits on the rug. A popup shows a closer view: a fire in downtown Haight is visible in the rug's pattern.
@@ -267,21 +267,20 @@ One recovered 2003 album can become the Uplifted Computer's catalog, a Foreign P
 
 ### 6. WigFabrik / WigOMatic and the Character Customization Studio
 
-These are the most playful tools in Soul City, and deliberately camp. The main shop is the
+These are the most playful tools in Soul City, and are deliberately silly. The main shop is the
 WigFabrik (Dutch for "wig factory", named in the mixed Dutch-English style of the
 Amsterdam-flavored Soul City streets), also called Wig-M-Porium and WigOMatic (a sibling of
 RugOMatic in the tool lineage). It is one store with three names: a silly storefront name, a
-name that continues the catalog, and a name that credits the engine.
+name that continues the product line, and a name that credits the engine.
 
 #### ECG: the blending method behind the wig shop
 
-Under the joke is the main demonstration of our reimplementation of Tom Ngo's Embedded
+The shop is also the main demonstration of our reimplementation of Tom Ngo's Embedded
 Constraint Graphics (ECG) from Interval Research. The patent,
 [US5933150](https://patents.google.com/patent/US5933150), was filed in 1996 and expired around
 2016, so the method is free to rebuild. ECG places example poses (and, here, example wigs) at
 the vertices of a simplicial complex; you drag features on the drawing and the system solves
-for barycentric blend weights instead of making you adjust sliders by hand. That is the right
-math for a wig factory:
+for barycentric blend weights instead of making you adjust sliders by hand. That suits a wig factory:
 
 | Layer | What ECG interpolates | How AI helps |
 |-------|----------------------|--------------|
@@ -293,7 +292,7 @@ math for a wig factory:
 Generating a texture atlas in one step from a prompt remains the fast path, as simple as
 RugOMatic. The ECG path takes more work: author or generate a handful of mesh and texture
 targets, then shape the result in weight space by dragging the wig. We hope to discuss it with
-Tom: it is a public, playful, shippable demonstration of the Interval idea (faces built from
+Tom. It is a public, playful, shippable demonstration of the Interval idea (faces built from
 morph targets, as in Faceball, are the related application). The full history, including the
 2013 Syntertainment multitarget-head pitch (which already disclosed Tom's prior art), is in
 WillWrightShowForFood
@@ -305,17 +304,17 @@ The reimplementation is [`packages/ecg/`](https://github.com/SimHacker/WillWrigh
 #### Player loop
 
 WigFabrik should be one of the first character-editing rooms players use. Pick a Sim and see
-their current head skin. Then either (a) type a wig description, such as *"1950s Hollywood,
-platinum blonde, finger waves"*, *"post-apocalyptic mohawk, three colors"*, *"judicial powdered
-curls"* or *"flame-orange dreadlocks with little brass bells"*, and image generation fills the
+their current head skin. Then either (a) type a wig description, such as "1950s Hollywood,
+platinum blonde, finger waves", "post-apocalyptic mohawk, three colors", "judicial powdered
+curls" or "flame-orange dreadlocks with little brass bells", and image generation fills the
 targets, or (b) drag between multitarget examples until the blend is right. The renderer
 palette-quantizes the result to a Sims-1 head SPR2 atlas, and the output is a new head/skin IFF
 for `Downloads/`. The next time the Legacy Collection loads, the Sim is wearing the wig.
 
-It is meant to be funny. The Sims has always been openly camp: Rug-O-Matic, the deliberately
+It is meant to be funny. The Sims has always been openly silly: Rug-O-Matic, the deliberately
 silly *Hot Date*, *Vacation* and *Superstar* expansions, and, outside The Sims, the
 Bloaty-Head-Machine from Theme Hospital, which Don has cited as an ancestor of character
-caricature tools. WigFabrik continues in that tone. It is also a serious content tool and the
+caricature tools. WigFabrik continues in that tone. It is also a working content tool and the
 ECG teaching demo.
 
 The same pattern extends to a whole Character Customization Studio, each shop a small Adventure-Compiler target:
@@ -328,7 +327,7 @@ The same pattern extends to a whole Character Customization Studio, each shop a 
 | CostumeRack | Body skins / outfits / uniforms / cosplay | Body mesh + SPR2 body texture, occasion-specific generation (formal, work, weekend, era) |
 | MakeupBar | Makeup / tattoos / scars / age effects | Composite layer on existing head/body SPR2 |
 | AccessoryCounter | Glasses, jewelry, prosthetics, pets-as-accessories | Decal layer + custom-object IFFs |
-| BodyMod / FelidaeAtelier | Ear/tail/fur mods for furry-style customization (camp included) | Same atlas pipeline, extended slot table |
+| BodyMod / FelidaeAtelier | Ear/tail/fur mods for furry-style customization (deliberately silly) | Same atlas pipeline, extended slot table |
 
 
 The shops are MOOLLM-aware craft rooms inside Soul City (`pub/wigfabrik/` / `pub/wigomatic/`,
@@ -339,11 +338,11 @@ texture targets) that HeadShop and Faceball also use.
 
 #### The Imagine Loop's style-transfer use case
 
-The [Imagine Loop](the-imagine-loop.md) uses the same machinery for its style-transfer use case at the household level. Imagine an alternate fashion era for the whole Goth household, such as *"the Goths in their 1950s phase"*, *"the Goths in their goth phase"* or *"the Goths in their cyberpunk-fashion phase"*, and the Customization Studio runs on every member. Each character gets a new head and body skin IFF, the album book on the shelf collects before-and-after pictures of the makeover, and the player drops the bundle into their game.
+The [Imagine Loop](the-imagine-loop.md) uses the same machinery for its style-transfer use case at the household level. Imagine an alternate fashion era for the whole Goth household, such as "the Goths in their 1950s phase", "the Goths in their goth phase" or "the Goths in their cyberpunk-fashion phase", and the Customization Studio runs on every member. Each character gets a new head and body skin IFF, the album book on the shelf collects before-and-after pictures of the makeover, and the player drops the bundle into their game.
 
 It is also a good path for content recovery (the [Tornado](the-tornado-and-the-archives.md)): recovered 2003-era custom hair and skin content can be re-rendered through WigOMatic to clean it up, regenerated at higher resolution where the original was low-res, and republished with the original author's attribution kept in `provenance.yml`.
 
-The Maxis precedent is direct: the original HeadShop (a Maxis-era face and head customization tool that existed alongside Transmogrifier in The Sims content ecosystem) was the official content tool for character customization. WigOMatic and the Character Customization Studio follow it, and are browser-based, LLM-assisted, palette-correct, careful about attribution, and much sillier. All of them are built on the Transmoogrifier, our modernized successor to Maxis's TMOG (the Transmogrifier), the general IFF-object editor inside Soul City on which every craft shop in this document is built.
+The Maxis precedent is direct: the original HeadShop (a Maxis-era face and head customization tool that existed alongside Transmogrifier in The Sims content ecosystem) was the official content tool for character customization. WigOMatic and the Character Customization Studio follow it, and are browser-based, LLM-assisted, palette-correct and careful about attribution (and much sillier). All of them are built on the Transmoogrifier, our modernized successor to Maxis's TMOG (the Transmogrifier), the general IFF-object editor inside Soul City on which every craft shop in this document is built.
 
 ```yaml
 # wigfabrik-platinum-finger-waves.yml — Adventure Compiler source
@@ -368,7 +367,7 @@ object:
     # weights solved by drag UI; may also ship a baked preset:
     weights_preset: { finger-waves-A: 0.55, finger-waves-B: 0.25, volume-up: 0.20 }
   generation:
-    method: imagegen                       # also used to *author* ECG targets
+    method: imagegen                       # also used to author ECG targets
     prompt: "1950s Hollywood platinum blonde finger waves, sculpted, slight side-part, period accurate, painterly style consistent with Sims 1 head sprites at 96x96"
     palette_constraint: sims-1-head-palette
     seed: 42
@@ -392,7 +391,7 @@ The companion app uses that metadata to:
 
 - Generate a fuller Family Album page, with an LLM-written caption in the household's voice.
 - Optionally publish the page to the Family Album server.
-- Optionally send it back as a new screen snapshot into the Uplifted Computer's catalog, for example *"The Goths (your friend's family) — recent photos available"*.
+- Optionally send it back as a new screen snapshot into the Uplifted Computer's catalog, for example "The Goths (your friend's family): recent photos available".
 
 This completes the cycle. A Sim takes a photo of a Sim using the PC. The photo goes out to Soul City, and comes back as a new sprite on a different Sim's PC.
 
@@ -481,7 +480,7 @@ moollm://provenance/<id>/                        # a provenance.yml addressable 
 Resolution is local-first:
 
 - If the URL points to something under `content/` in this monorepo, resolve it directly.
-- If the URL points to something published to the federated mirror, resolve it via the mirror's REST interface ([roadmap Phase 5](soul-city-uplift-roadmap.md#phase-5--federated-mirror--recurring-sweep-months-ongoing)).
+- If the URL points to something published to the federated mirror, resolve it via the mirror's REST interface ([roadmap Phase 5](soul-city-uplift-roadmap.md#phase-5-federated-mirror--recurring-sweep-months-ongoing)).
 - If the URL points to recovered archive content, resolve it via `content/simopolis/archives/<source>/<id>/`.
 - If the URL is unresolved, the consumer (Adventure Compiler, companion app) marks it as unresolved and never makes up content in its place.
 
@@ -554,10 +553,10 @@ It is also the most direct demonstration of the line from Maxis's Transmogrifier
 
 | Step | Where | Effort | Depends on |
 | --- | --- | --- | --- |
-| 1. Define `moollm://` URL scheme in TypeScript | `packages/sims-io/src/l4/moollm-url.ts` | 1 day | — |
+| 1. Define `moollm://` URL scheme in TypeScript | `packages/sims-io/src/l4/moollm-url.ts` | 1 day | None |
 | 2. URL resolver: local + monorepo + future federated | `packages/sims-io/src/l4/url-resolver.ts` | 2 days | (1) |
-| 3. Screen-snapshot renderer: `tile-renderer` to PNG at fixed dimensions | `packages/tile-renderer/src/snapshot.ts` | 2 days | — |
-| 4. Screen-snapshot renderer: VitaMoo/mooshow → PNG for character views | `packages/mooshow/src/snapshot.ts` | 3 days | — |
+| 3. Screen-snapshot renderer: `tile-renderer` to PNG at fixed dimensions | `packages/tile-renderer/src/snapshot.ts` | 2 days | None |
+| 4. Screen-snapshot renderer: VitaMoo/mooshow → PNG for character views | `packages/mooshow/src/snapshot.ts` | 3 days | None |
 | 5. SPR2 writer (palette quantize + IFF SPR2 chunk authoring) | `packages/sims-io/src/spr2/writer.ts` | 3–4 days | Phase 0 SPR2 reader |
 | 6. Adventure Compiler core: YAML → IFF object | `tools/adventure-compiler/` | 1 week | (1)–(5) |
 | 7. Compiler target: Uplifted Computer | `tools/adventure-compiler/targets/computer.ts` | 3 days | (6) |
@@ -573,7 +572,7 @@ It is also the most direct demonstration of the line from Maxis's Transmogrifier
 
 Roughly 3–4 weeks of work after Phase 0 ships, producing the first content artifact the player can see. That is Phase 1C as defined above.
 
-The simplest first vertical slice is the Uplifted Computer with only the Micropolis app installed (steps 1, 2, 3, 5, 6, 7). It takes about 2 weeks, and the demonstration is easy to describe: *"a Sim playing Micropolis on a PC, inside the EA-published Sims 1, with no game engine modifications."*
+The simplest first vertical slice is the Uplifted Computer with only the Micropolis app installed (steps 1, 2, 3, 5, 6, 7). It takes about 2 weeks, and the demonstration is easy to describe: "a Sim playing Micropolis on a PC, inside the EA-published Sims 1, with no game engine modifications."
 
 ---
 

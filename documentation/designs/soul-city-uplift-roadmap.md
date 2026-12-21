@@ -1,23 +1,24 @@
-# Soul City Uplift — Phased Roadmap
+# Soul City Uplift: Phased Roadmap
 
-**Status:** Active design  
-**Monorepo:** MicropolisCore  
-**Companion documents:** [soul-city.md](soul-city.md) · [characters-as-hydrogen.md](characters-as-hydrogen.md) · [moollm-microworld-os.md](moollm-microworld-os.md) · [the-tornado-and-the-archives.md](the-tornado-and-the-archives.md) · [the-computer-as-portal.md](the-computer-as-portal.md) · [the-imagine-loop.md](the-imagine-loop.md) · [family-album-as-storymaker.md](family-album-as-storymaker.md) · [federation-peer-games.md](federation-peer-games.md) · [designing-inward-miyamoto-principles.md](designing-inward-miyamoto-principles.md) · [sims-content-registry.md](sims-content-registry.md)
+Status: Active design  
+Monorepo: MicropolisCore  
+Companion documents: [soul-city.md](soul-city.md) · [characters-as-hydrogen.md](characters-as-hydrogen.md) · [moollm-microworld-os.md](moollm-microworld-os.md) · [the-tornado-and-the-archives.md](the-tornado-and-the-archives.md) · [the-computer-as-portal.md](the-computer-as-portal.md) · [the-imagine-loop.md](the-imagine-loop.md) · [family-album-as-storymaker.md](family-album-as-storymaker.md) · [federation-peer-games.md](federation-peer-games.md) · [designing-inward-miyamoto-principles.md](designing-inward-miyamoto-principles.md) · [sims-content-registry.md](sims-content-registry.md)
 
-> **Naming note.** Throughout this roadmap, "Soul City" is the *umbrella concept name* for the integration of two shipping products: **Micropolis City** (the existing `apps/micropolis/`, the GPL city sim) and **Soul City** (planned `apps/micropolis-home/`, currently scaffolded as `apps/simopolis/`). When the docs say `apps/simopolis/`, read it as "the Soul City companion app, pre-rename." See [soul-city.md → Two products, one umbrella](soul-city.md#two-products-one-umbrella).
-**Tracks:** open work in [documentation/TODO.md](../TODO.md) under "Soul City — The Uplift"
+> Naming note. Throughout this roadmap, "Soul City" is the umbrella concept name for the integration of two shipping products: Micropolis City (the existing `apps/micropolis/`, the GPL city sim) and Soul City (planned `apps/micropolis-home/`, currently scaffolded as `apps/simopolis/`). When the docs say `apps/simopolis/`, read it as "the Soul City companion app, pre-rename." See [soul-city.md → Two products, one umbrella](soul-city.md#two-products-one-umbrella).
 
-> **Trademark notice.** *Micropolis* is used under license from Micropolis GmbH. *SimCity* and *The Sims* are EA Inc. trademarks, used historically or in this project's role as a *companion* to the EA-published Sims Legacy Collection. See [MicropolisPublicNameLicense.md](../../MicropolisPublicNameLicense.md) and [MicropolisGPLLicenseNotice.md](../../MicropolisGPLLicenseNotice.md).
+Tracks: open work in [documentation/TODO.md](../TODO.md) under "Soul City — The Uplift"
 
-> **Scope.** Content creation and discovery tooling; the Sims engine remains the runtime. See [soul-city.md → Scope and intent](soul-city.md#scope-and-intent) for the canonical positioning.
+> Trademark notice. *Micropolis* is used under license from Micropolis GmbH. *SimCity* and *The Sims* are EA Inc. trademarks, used historically or in this project's role as a companion to the EA-published Sims Legacy Collection. See [MicropolisPublicNameLicense.md](../../MicropolisPublicNameLicense.md) and [MicropolisGPLLicenseNotice.md](../../MicropolisGPLLicenseNotice.md).
+
+> Scope. Content creation and discovery tooling; the Sims engine remains the runtime. See [soul-city.md → Scope and intent](soul-city.md#scope-and-intent) for the canonical positioning.
 
 ---
 
 ## Purpose
 
-This document is the **build plan** for Soul City. The strategic vision lives in [soul-city.md](soul-city.md); the substrate model in [moollm-microworld-os.md](moollm-microworld-os.md); the archive-recovery pipeline in [the-tornado-and-the-archives.md](the-tornado-and-the-archives.md). This document says **what to actually ship and in what order**.
+This document is the build plan for Soul City. The strategic vision lives in [soul-city.md](soul-city.md); the substrate model in [moollm-microworld-os.md](moollm-microworld-os.md); the archive-recovery pipeline in [the-tornado-and-the-archives.md](the-tornado-and-the-archives.md). This document says what to actually ship and in what order.
 
-The phases are sized so that **each phase is independently shippable** and produces a visible product, not just internal plumbing. We avoid the failure mode of "spend six months on infrastructure with nothing playable."
+The phases are sized so that each phase is independently shippable and produces a visible product, not just internal plumbing. We avoid the failure mode of "spend six months on infrastructure with nothing playable."
 
 ---
 
@@ -39,15 +40,15 @@ The phases are sized so that **each phase is independently shippable** and produ
 | MOOLLM character / mind-mirror / incarnation skills | ✅ (external) | Live in `moollm` sister repo |
 | Bridge field-mapping spec | ✅ (external) | [`packages/sims-io`](../../packages/sims-io) |
 
-This is enough to start shipping. The unshipped work is mostly *gluing* what we have.
+This is enough to start shipping. The work still to do is mostly connecting what we already have.
 
 ---
 
-## Phase 0 — End-to-end uplift of one save file (1–2 weeks)
+## Phase 0: End-to-end uplift of one save file (1–2 weeks)
 
-**The minimum demo.** Drop a `.iff` save (from the player's *own* EA-published Sims 1 install) into the Soul City companion app in a browser tab. Watch one character become a MOOLLM `CHARACTER.yml`. Talk to them. Edit them. Write a new `.iff` back out **for the player to load into their own EA Sims install**.
+The minimum demo: drop a `.iff` save (from the player's own EA-published Sims 1 install) into the Soul City companion app in a browser tab. Watch one character become a MOOLLM `CHARACTER.yml`. Talk to them. Edit them. Write a new `.iff` back out for the player to load into their own EA Sims install.
 
-If we ship nothing else, this is the proof. The proof is also the legal positioning: a companion content-editing tool, in the same lineage as the Maxis-authored Transmogrifier, that makes the EA-published Sims 1 more valuable to its owners.
+If we ship nothing else, this demo is the proof that the approach works. It also fixes our legal position: a companion content-editing tool, in the same lineage as the Maxis-authored Transmogrifier, that makes the EA-published Sims 1 more useful to its owners.
 
 ### Tasks
 
@@ -55,13 +56,13 @@ If we ship nothing else, this is the proof. The proof is also the legal position
 |---|---|---|---|
 | 0.1 | `packages/sims-io/src/l4/content-index.ts`: transform a `NeighborhoodData` (L3 output) into a `ContentIndex` that `createMooShowStage` already consumes | new file | 2–3 days |
 | 0.2 | Map each Sim's character object filename to a vitamoo asset path; provide a fallback default skin where assets are missing | `l4/character-assets.ts` | 1–2 days |
-| 0.3 | `packages/sims-io/src/l4/moollm-character.ts`: emit a MOOLLM-shaped `CHARACTER.yml` per Sim, including `sims_traits`, `relationships`, `gold`, `job`, and **empty `mind_mirror` placeholder** | new file | 2 days |
+| 0.3 | `packages/sims-io/src/l4/moollm-character.ts`: emit a MOOLLM-shaped `CHARACTER.yml` per Sim, including `sims_traits`, `relationships`, `gold`, `job`, and empty `mind_mirror` placeholder | new file | 2 days |
 | 0.4 | A tiny CLI script `pnpm run sims-uplift <path-to-iff>` that runs L3→L4 and writes both the `ContentIndex` (JSON) and the per-character YAML files into a chosen output dir | new file | 1 day |
 | 0.5 | A minimal `apps/simopolis/` SvelteKit app: file-picker, uplift, show characters as cards with traits + family, allow editing the YAML fields, write back | new app | 4–5 days |
 | 0.6 | SPR2 → PNG skin export in TypeScript, called from L4 to populate generated character cards | `packages/sims-io/src/spr2/` | 2–3 days |
 | 0.7 | Download path: re-write modified `sims_traits`, gold, and skill values back into the original `Neighborhood.iff`, save as a new file | extension of L3 setters | 3 days |
-| 0.8 | **Git-managed user Sims directory** (see [soul-city.md → Git-managed user Sims directory](soul-city.md#git-managed-user-sims-directory)): ship platform-specific `.gitignore` templates that exclude EA-shipped binaries; provide an "Initialize git on my Sims directory" one-click action in Soul City; auto-commit on every Micropolis-Home-originated change with structured trailers (`Tool:`, `Prompt:`, `Model:`, `InvariantsClaimed:`); prompt-before-push for any public remote | `apps/micropolis-home/src/lib/git-overlay/` + `assets/gitignore-templates/` | 3–4 days |
-| 0.9 | **Sims Content Registry, first vertical** (see [sims-content-registry.md](sims-content-registry.md)): SQLite schema + `scan` walk over the user's content directories + `validate --strategy=annotate-only` over a save file. Builds on the existing `packages/vitamoo/vitamoo/io/guid-collision.ts` utilities. No repair yet; just inventory and structured warnings. | `tools/content-registry/` + `packages/sims-io/src/l4/registry/` | 3–4 days |
+| 0.8 | Git-managed user Sims directory (see [soul-city.md → Git-managed user Sims directory](soul-city.md#git-managed-user-sims-directory)): ship platform-specific `.gitignore` templates that exclude EA-shipped binaries; provide an "Initialize git on my Sims directory" one-click action in Soul City; auto-commit on every Micropolis-Home-originated change with structured trailers (`Tool:`, `Prompt:`, `Model:`, `InvariantsClaimed:`); prompt-before-push for any public remote | `apps/micropolis-home/src/lib/git-overlay/` + `assets/gitignore-templates/` | 3–4 days |
+| 0.9 | Sims Content Registry, first vertical (see [sims-content-registry.md](sims-content-registry.md)): SQLite schema + `scan` walk over the user's content directories + `validate --strategy=annotate-only` over a save file. Builds on the existing `packages/vitamoo/vitamoo/io/guid-collision.ts` utilities. No repair yet; just inventory and structured warnings. | `tools/content-registry/` + `packages/sims-io/src/l4/registry/` | 3–4 days |
 
 ### Definition of done
 
@@ -79,9 +80,9 @@ If we ship nothing else, this is the proof. The proof is also the legal position
 
 ---
 
-## Phase 1 — MOOLLM enrichment + Family Album server (3–4 weeks)
+## Phase 1: MOOLLM enrichment + Family Album server (3–4 weeks)
 
-Now the characters *speak*. And the world starts collecting albums.
+In this phase the characters can talk, and the project starts collecting albums.
 
 ### Track A: LLM enrichment via MCP
 
@@ -110,9 +111,9 @@ Now the characters *speak*. And the world starts collecting albums.
 
 ---
 
-## Phase 1C — Uplifted Computer + custom IFF content (3–4 weeks, parallelizable with 2)
+## Phase 1C: Uplifted Computer + custom IFF content (3–4 weeks, parallelizable with 2)
 
-The first **player-visible content artifact** in the project. Full design lives in [the-computer-as-portal.md](the-computer-as-portal.md). Five custom IFF object types, all built via the Adventure Compiler, all installable into the player's EA-published Sims 1.
+The first player-visible content artifact in the project. Full design lives in [the-computer-as-portal.md](the-computer-as-portal.md). Five custom IFF object types, all built via the Adventure Compiler, all installable into the player's EA-published Sims 1.
 
 ### Tasks
 
@@ -121,48 +122,48 @@ The first **player-visible content artifact** in the project. Full design lives 
 | 1C.1 | `moollm://` URL scheme + TypeScript resolver | `packages/sims-io/src/l4/moollm-url.ts`, `url-resolver.ts` | 3 days |
 | 1C.2 | Screen-snapshot renderer (Micropolis): `tile-renderer` → PNG at PC-screen dimensions | `packages/tile-renderer/src/snapshot.ts` | 2 days |
 | 1C.3 | Screen-snapshot renderer (Sims): `mooshow` → PNG for character/lot views | `packages/mooshow/src/snapshot.ts` | 3 days |
-| 1C.4 | SPR2 *writer* (palette quantize + IFF SPR2 chunk authoring; complements Phase 0 reader) | `packages/sims-io/src/spr2/writer.ts` | 3–4 days |
+| 1C.4 | SPR2 writer (palette quantize + IFF SPR2 chunk authoring; complements Phase 0 reader) | `packages/sims-io/src/spr2/writer.ts` | 3–4 days |
 | 1C.5 | Adventure Compiler core: YAML → IFF object | `tools/adventure-compiler/` | 1 week |
-| 1C.6 | Compiler target: **Uplifted Computer** (Micropolis app installed as first vertical) | `tools/adventure-compiler/targets/computer.ts` | 3 days |
+| 1C.6 | Compiler target: Uplifted Computer (Micropolis app installed as first vertical) | `tools/adventure-compiler/targets/computer.ts` | 3 days |
 | 1C.7 | Compiler target: CD-ROM (MOOLLM-URL-bearing inventory object) | `tools/adventure-compiler/targets/cd.ts` | 2 days |
 | 1C.8 | Compiler target: Save-Game Disk | `tools/adventure-compiler/targets/savegame-disk.ts` | 1 day |
 | 1C.9 | Compiler target: Foreign Photo Album (pageable book, slideshow pattern) | `tools/adventure-compiler/targets/album.ts` | 4 days |
-| 1C.10 | Compiler target: **Micropolis Rug-O-Matic Rug** (cycling baked city-snapshot SPR2 atlases on rug surface) | `tools/adventure-compiler/targets/rug.ts` | 3 days |
-| 1C.11 | Compiler target: **WigFabrik / WigOMatic** (first character-customization vertical: ECG multitarget mesh+texture blend + image-gen targets → head/wig SPR2 atlas, palette-quantized; aka Wig-M-Porium) | `tools/adventure-compiler/targets/wigomatic.ts` (+ shared `ecg-blend` runtime) | 3 days MVP prompt-path; +1 week ECG blend UI |
+| 1C.10 | Compiler target: Micropolis Rug-O-Matic Rug (cycling baked city-snapshot SPR2 atlases on rug surface) | `tools/adventure-compiler/targets/rug.ts` | 3 days |
+| 1C.11 | Compiler target: WigFabrik / WigOMatic (first character-customization vertical: ECG multitarget mesh+texture blend + image-gen targets → head/wig SPR2 atlas, palette-quantized; aka Wig-M-Porium) | `tools/adventure-compiler/targets/wigomatic.ts` (+ shared `ecg-blend` runtime) | 3 days MVP prompt-path; +1 week ECG blend UI |
 | 1C.11b | Compiler targets: HeadShop, CostumeRack, MakeupBar, AccessoryCounter (the rest of the Character Customization Studio, follow-on after WigOMatic ships) | `tools/adventure-compiler/targets/customization/` | 1 week total |
 | 1C.12 | Compiler target: Screen-Snapshot Camera (back-channel to Family Album) | `tools/adventure-compiler/targets/camera.ts` | 3 days |
 | 1C.13 | Auto-internationalizer pass on STR# output (Phase 1A LLM enrichment reused) | `tools/adventure-compiler/i18n.ts` | 2 days |
-| 1C.14 | Soul City authoring + preview UI for the seven object types (WigOMatic UI is a great first vertical — visible, fun, fast) | `apps/micropolis-home/src/routes/compose/` (currently `apps/simopolis/`) | 1 week core + 3 days per sub-shop UI |
+| 1C.14 | Soul City authoring + preview UI for the seven object types (the WigOMatic UI is a good first vertical: it is visible and quick to build) | `apps/micropolis-home/src/routes/compose/` (currently `apps/simopolis/`) | 1 week core + 3 days per sub-shop UI |
 
 ### Definition of done
 
 - A user can run `pnpm run compile-uplifted-computer --apps micropolis,my-city,goth-album --out out/`, get a `.iff` they drop into their `~/Documents/EA Games/The Sims/Downloads/`, launch the EA-published Sims 1, find the Uplifted PC in Buy Mode, and watch their Sim "play Micropolis" via real screen snapshots cycling on the PC sprite.
 - A CD object exported from one Soul City user's app can be installed into another user's game and registered into their Uplifted Computer's catalog.
 - A Foreign Photo Album exported from a recovered 2003 family album loads in-game and is page-turnable, in any of 20 supported languages.
-- **A WigOMatic-generated wig** (`"1950s Hollywood platinum finger waves"` typed in the UI) compiles to a Sims-1 head skin IFF, drops into `Downloads/`, and appears on the chosen Sim's head in-game.
+- A WigOMatic-generated wig (`"1950s Hollywood platinum finger waves"` typed in the UI) compiles to a Sims-1 head skin IFF, drops into `Downloads/`, and appears on the chosen Sim's head in-game.
 - A Micropolis Rug-O-Matic Rug carrying a `moollm://content/cities/<id>` URL renders the city as cycling SPR2 atlases on the rug surface in-game.
 - Provenance is preserved through the full pipeline; provenance is surfaced in the companion app's preview UI.
 
-### First vertical (2 weeks, the headline demo)
+### First vertical (2 weeks, the main demo)
 
-The minimum slice for the headline screenshot: 1C.1 + 1C.2 + 1C.4 + 1C.5 + 1C.6 = a Sim playing Micropolis on a custom PC inside the EA-published Sims 1, with screen snapshots authored from a real Micropolis city file. Will Wright's 1996 demo, finally lived in. Two weeks of work after Phase 0 ships.
+The smallest slice that produces the main screenshot: 1C.1 + 1C.2 + 1C.4 + 1C.5 + 1C.6 = a Sim playing Micropolis on a custom PC inside the EA-published Sims 1, with screen snapshots authored from a real Micropolis city file. This is Will Wright's 1996 demo, running inside the shipped game. It takes two weeks of work after Phase 0 ships.
 
 ---
 
-## Phase 1D — The Imagine Loop (4–6 weeks, parallelizable with 1B / 1C / 2)
+## Phase 1D: The Imagine Loop (4–6 weeks, parallelizable with 1B / 1C / 2)
 
-The architectural alternative to reimplementing the Sims runtime. Full design lives in [the-imagine-loop.md](the-imagine-loop.md). LLM **examines** a parsed `.iff`, **imagines** an outcome under user-supplied intent (time skip, what-if, retroactive backstory, dream, cheat with narrative), **edits** the YAML representation coherently, and **injects** a valid `.iff` save file back into the player's EA-published Sims 1.
+The architectural alternative to reimplementing the Sims runtime. Full design lives in [the-imagine-loop.md](the-imagine-loop.md). LLM examines a parsed `.iff`, imagines an outcome under user-supplied intent (time skip, what-if, retroactive backstory, dream, cheat with narrative), edits the YAML representation coherently, and injects a valid `.iff` save file back into the player's EA-published Sims 1.
 
 ### Tasks
 
 | # | Task | Where | Effort |
 |---|---|---|---|
-| 1D.1 | `examine()` — full structured snapshot from `NeighborhoodData` | `packages/sims-io/src/l5/examine.ts` | 2 days |
+| 1D.1 | `examine()`, full structured snapshot from `NeighborhoodData` | `packages/sims-io/src/l5/examine.ts` | 2 days |
 | 1D.2 | `intent.yml` schema + parser (time-skip, what-if, backstory, dream, cheat presets) | `packages/sims-io/src/l5/intent.ts` | 2 days |
 | 1D.3 | MOOLLM `imagine-loop` skill: prompt structure, Speed-of-Light layout, output JSON schema | MOOLLM repo, `skills/imagine-loop/` | 4 days |
-| 1D.4 | `applyImagine()` — write back YAML coherently with provenance + invariant claims | `packages/sims-io/src/l5/imagine-apply.ts` | 3 days |
+| 1D.4 | `applyImagine()`, write back YAML coherently with provenance + invariant claims | `packages/sims-io/src/l5/imagine-apply.ts` | 3 days |
 | 1D.5 | Invariant validators: PersonData ranges, GUID collisions, relationship consistency, reference resolution, LLM-claimed invariants | `packages/sims-io/src/l5/validate.ts` | 4 days |
-| 1D.6 | `compile()` — YAML → `.iff` using Phase 0 L3 setters + Phase 1C Adventure Compiler for album books | `packages/sims-io/src/l5/compile.ts` | 4 days |
+| 1D.6 | `compile()`, YAML → `.iff` using Phase 0 L3 setters + Phase 1C Adventure Compiler for album books | `packages/sims-io/src/l5/compile.ts` | 4 days |
 | 1D.7 | Valid-or-revise loop: failed invariants → MOOLLM for corrected diff | `packages/sims-io/src/l5/loop.ts` | 3 days |
 | 1D.8 | Family Album page renderer: WebGPU (`mooshow`) + image-gen integration; both paths palette-quantize to SPR2 | `packages/mooshow/src/album-render.ts` | 5 days |
 | 1D.9 | Soul City UI: intent input, IMAGINE preview, diff review, INJECT confirm | `apps/micropolis-home/src/routes/imagine/` | 1 week |
@@ -175,15 +176,15 @@ The architectural alternative to reimplementing the Sims runtime. Full design li
 - Drop both into the player's EA Sims 1 install. Launch. The Goths are five years older with five years of memories. The album book is on the shelf, readable in-game, in any of 20 supported languages.
 - The valid-or-revise loop catches one synthetic invariant violation in the test suite and round-trips a corrected diff successfully.
 
-### First vertical (1–2 weeks, the second headline demo)
+### First vertical (1–2 weeks, the second main demo)
 
-1D.1 + 1D.2 + 1D.3 + 1D.4 + 1D.5 + 1D.6 = a working time-skip on a single household producing a valid `.iff` for the EA-published Sims 1, with one pageable album book of generated pages. This is the "five years pass" demo: another moment-of-grin for players, after the Uplifted Computer demo from Phase 1C.
+1D.1 + 1D.2 + 1D.3 + 1D.4 + 1D.5 + 1D.6 = a working time-skip on a single household producing a valid `.iff` for the EA-published Sims 1, with one pageable album book of generated pages. This is the "five years pass" demo, a second player-facing demo after the Uplifted Computer from Phase 1C.
 
 ---
 
-## Phase 1E — Family Album as StoryMaker (4–6 weeks, parallelizable with 1B / 1C / 1D)
+## Phase 1E: Family Album as StoryMaker (4–6 weeks, parallelizable with 1B / 1C / 1D)
 
-The 35-year SimCity → DreamScape → The Sims → Bar Karma / StoryMaker / Urban Safari lineage finally reaching its natural shape inside the Micropolis Federation. Full design lives in [family-album-as-storymaker.md](family-album-as-storymaker.md). Sims Family Albums become a **branching, merging, geo-tagged graph of scenes** with five navigation views (Map / Road / Pie-menu / Album / Branching-Story), federated by git, "snippets of DNA" weavable between authors.
+This phase carries the 35-year line of SimCity, DreamScape, The Sims, and Bar Karma / StoryMaker / Urban Safari into the Micropolis Federation (the set of games whose characters can be bridged, see [federation-peer-games.md](federation-peer-games.md)). Full design lives in [family-album-as-storymaker.md](family-album-as-storymaker.md). Sims Family Albums become a branching, merging, geo-tagged graph of scenes with five navigation views (Map / Road / Pie-menu / Album / Branching-Story), federated by git, "snippets of DNA" weavable between authors.
 
 ### Tasks
 
@@ -192,11 +193,11 @@ The 35-year SimCity → DreamScape → The Sims → Bar Karma / StoryMaker / Urb
 | 1E.1 | Scene / Place / Edge / Storyline / Vote / Comment YAML schemas + validators | `packages/family-album/src/schema/` | 2–3 days |
 | 1E.2 | Local-filesystem provider over a user's git-managed Sims directory | `packages/family-album/src/local-provider.ts` | 2 days |
 | 1E.3 | Graph builder: union edges, storyline materializer, cycle detection | `packages/family-album/src/graph.ts` | 2–3 days |
-| 1E.4 | **Map View** (Leaflet + OSM + GeoJSON; KML import/export) | `apps/micropolis-home/src/routes/album/map/` | 4 days |
-| 1E.5 | **Road View** (WebGPU; flick-along-edge gesture; pie-menu wedges) | `apps/micropolis-home/src/routes/album/roads/` | 5 days |
-| 1E.6 | **Pie-menu View** (kiss-to-connect, drag-apart-to-disconnect; iLoci-derived) | `apps/micropolis-home/src/routes/album/pie/` | 3 days |
-| 1E.7 | **Album View** + storyline-to-album-book-IFF compiler | `apps/micropolis-home/src/routes/album/book/` + `packages/sims-io/src/l4/album-book-compile.ts` | 5 days |
-| 1E.8 | **Branching Story View** (WebGPU 3D tree; vote tally overlay; branch / merge UX) | `apps/micropolis-home/src/routes/album/tree/` | 5 days |
+| 1E.4 | Map View (Leaflet + OSM + GeoJSON; KML import/export) | `apps/micropolis-home/src/routes/album/map/` | 4 days |
+| 1E.5 | Road View (WebGPU; flick-along-edge gesture; pie-menu wedges) | `apps/micropolis-home/src/routes/album/roads/` | 5 days |
+| 1E.6 | Pie-menu View (kiss-to-connect, drag-apart-to-disconnect; iLoci-derived) | `apps/micropolis-home/src/routes/album/pie/` | 3 days |
+| 1E.7 | Album View + storyline-to-album-book-IFF compiler | `apps/micropolis-home/src/routes/album/book/` + `packages/sims-io/src/l4/album-book-compile.ts` | 5 days |
+| 1E.8 | Branching Story View (WebGPU 3D tree; vote tally overlay; branch / merge UX) | `apps/micropolis-home/src/routes/album/tree/` | 5 days |
 | 1E.9 | DNA operations: character-snippet extraction, Bifrost-merge, provenance inscription | `packages/family-album/src/dna/` + `packages/sims-io/src/l4/bifrost-merge.ts` | 5 days |
 | 1E.10 | Git-remote federation: add a friend's album as remote; pull; sync; push contributions | `packages/family-album/src/federation/` | 3 days |
 | 1E.11 | Vote / comment append-only log; signature-based authorship | `packages/family-album/src/social/` | 2 days |
@@ -213,30 +214,30 @@ The 35-year SimCity → DreamScape → The Sims → Bar Karma / StoryMaker / Urb
 
 ### First vertical (1–2 weeks)
 
-1E.1 + 1E.2 + 1E.4 + 1E.7 + 1E.10 = one user with a small album graph, sharing one storyline with one friend via a git remote, both compiling to a pageable album book IFF and loading it into their EA Sims 1. The smallest visible demo of the StoryMaker reborn.
+1E.1 + 1E.2 + 1E.4 + 1E.7 + 1E.10 = one user with a small album graph, sharing one storyline with one friend via a git remote, both compiling to a pageable album book IFF and loading it into their EA Sims 1. This is the smallest visible demo of StoryMaker rebuilt on this stack.
 
 ---
 
-## Phase 1F — Twitch-friendly streaming features (3–5 weeks, parallelizable with 1B / 1C / 1D / 1E)
+## Phase 1F: Twitch-friendly streaming features (3–5 weeks, parallelizable with 1B / 1C / 1D / 1E)
 
-The "watching the player IS the game" principle expressed at Twitch scale. Full design in [designing-inward-miyamoto-principles.md → §8a The Twitch corollary](designing-inward-miyamoto-principles.md#8a-the-twitch-corollary-make-streamers-radically-powerful). Thirteen concrete streaming-integration features (T.1–T.13), including a modern-LLM-vision reimplementation of Don's 2003 *Simplifier* (the screen-scraping catalog narrator) that doubles as an accessibility tool and an online-Sims-content-library lookup.
+This phase applies the principle that watching the player is part of the game, at Twitch scale. Full design in [designing-inward-miyamoto-principles.md → §8a The Twitch corollary](designing-inward-miyamoto-principles.md#8a-the-twitch-corollary-make-streamers-radically-powerful). Thirteen concrete streaming-integration features (T.1–T.13), including a reimplementation, using a modern vision LLM, of Don's 2003 *Simplifier* (a program that scrapes the game's catalog screens and narrates them). It also works as an accessibility tool and as a lookup into online Sims content libraries.
 
 ### Tasks
 
 | # | Task | Where | Effort |
 |---|---|---|---|
 | 1F.1 | Twitch IRC integration (read-only first): connect, read chat, expose typed messages to the app | `packages/twitch-bridge/src/irc.ts` | 2 days |
-| 1F.2 | **OBS overlay browser sources** (T.5 in the design doc): household mind-mirror, current scene, vote tally, Family Album live page, motives, city map — drop-in URLs the streamer adds to OBS | `apps/micropolis-home/src/routes/overlays/` | 1 week |
-| 1F.3 | **Chat-as-writers'-room for Imagine Loop** (T.1): chat pitches intents; top-voted feeds the next IMAGINE call; streamer reviews + approves; representation-ethics filter | `apps/micropolis-home/src/routes/twitch/writers-room/` + Imagine Loop wiring | 1 week |
-| 1F.4 | **Bit-cheers as in-narrative events** (T.3) + **Channel-points redemptions** (T.4) | Twitch EventSub wiring + Imagine Loop event table | 4 days |
-| 1F.5 | **Sub-named Sims** (T.2): new sub → new Sim in the streamer's neighborhood with provenance trail | wiring + Sim character generator | 3 days |
-| 1F.6 | **VOD chapter markers** (T.7): emit Twitch-API-compatible chapter markers at story-beat boundaries | `packages/twitch-bridge/src/vod-chapters.ts` | 2 days |
-| 1F.7 | **Save-file giveaway-with-provenance at stream end** (T.8): one-click "publish today's save"; shareable URL with stream-derived provenance trail | UI + federation hooks | 3 days |
-| 1F.8 | **Streamer trust controls** (T.9): per-streamer granular settings for what chat can do; rate limits; sub-only / mod-only gates; banned-keyword filters | UI + config schema | 3 days |
-| 1F.9 | **Multi-streamer crossover** (T.10): two Soul City users running concurrent streams with a household crossover; both chats vote on shared scenes; federated graph records | extends 1E.10 federation + 1F.3 voting | 4 days |
-| 1F.10 | Official **Twitch Extension** for Soul City channels (T.6): published Twitch panel showing household state, soul-files, album sidebar, city map | `apps/twitch-extension/` | 2–3 weeks (separate effort) |
+| 1F.2 | OBS overlay browser sources (T.5 in the design doc): household mind-mirror, current scene, vote tally, Family Album live page, motives, city map, drop-in URLs the streamer adds to OBS | `apps/micropolis-home/src/routes/overlays/` | 1 week |
+| 1F.3 | Chat-as-writers'-room for Imagine Loop (T.1): chat pitches intents; top-voted feeds the next IMAGINE call; streamer reviews + approves; representation-ethics filter | `apps/micropolis-home/src/routes/twitch/writers-room/` + Imagine Loop wiring | 1 week |
+| 1F.4 | Bit-cheers as in-narrative events (T.3) + Channel-points redemptions (T.4) | Twitch EventSub wiring + Imagine Loop event table | 4 days |
+| 1F.5 | Sub-named Sims (T.2): new sub → new Sim in the streamer's neighborhood with provenance trail | wiring + Sim character generator | 3 days |
+| 1F.6 | VOD chapter markers (T.7): emit Twitch-API-compatible chapter markers at story-beat boundaries | `packages/twitch-bridge/src/vod-chapters.ts` | 2 days |
+| 1F.7 | Save-file giveaway-with-provenance at stream end (T.8): one-click "publish today's save"; shareable URL with stream-derived provenance trail | UI + federation hooks | 3 days |
+| 1F.8 | Streamer trust controls (T.9): per-streamer granular settings for what chat can do; rate limits; sub-only / mod-only gates; banned-keyword filters | UI + config schema | 3 days |
+| 1F.9 | Multi-streamer crossover (T.10): two Soul City users running concurrent streams with a household crossover; both chats vote on shared scenes; federated graph records | extends 1E.10 federation + 1F.3 voting | 4 days |
+| 1F.10 | Official Twitch Extension for Soul City channels (T.6): published Twitch panel showing household state, soul-files, album sidebar, city map | `apps/twitch-extension/` | 2–3 weeks (separate effort) |
 | 1F.11 | "Twitch Plays Soul City" mode (T.11): chat directly drives Imagine Loop with rate-limited rounds and stronger filters | opt-in event mode | 3 days |
-| 1F.12 | **Simplifier** (T.13): vision-LLM provider abstraction + screenshot capture of the EA Sims 1 window; catalog scraper extracts name / price / description / visual identity per item, feeds the [Sims Content Registry](sims-content-registry.md), and cross-references online libraries ([Tornado-recovered Sims Exchange](the-tornado-and-the-archives.md), ModTheSims, SimFreaks / ZombieSims, donhopkins.com archive); TTS narration (Web Speech API + MOOLLM `tts` skill); desktop overlay + OBS browser-source variant | `packages/sims-vision/src/simplifier/` + `apps/micropolis-home/src/routes/overlays/catalog/` | 1–2 weeks |
+| 1F.12 | Simplifier (T.13): vision-LLM provider abstraction + screenshot capture of the EA Sims 1 window; catalog scraper extracts name / price / description / visual identity per item, feeds the [Sims Content Registry](sims-content-registry.md), and cross-references online libraries ([Tornado-recovered Sims Exchange](the-tornado-and-the-archives.md), ModTheSims, SimFreaks / ZombieSims, donhopkins.com archive); TTS narration (Web Speech API + MOOLLM `tts` skill); desktop overlay + OBS browser-source variant | `packages/sims-vision/src/simplifier/` + `apps/micropolis-home/src/routes/overlays/catalog/` | 1–2 weeks |
 
 ### Definition of done
 
@@ -248,26 +249,26 @@ The "watching the player IS the game" principle expressed at Twitch scale. Full 
 
 ### First vertical (1 week)
 
-1F.2 + 1F.6 + 1F.7 = overlay sources + VOD chapter markers + save-file giveaway. This is the minimum useful set: every Sims-content streamer gets streamer-grade overlays and at-stream-end-save-sharing for free. Then 1F.3 (chat-as-writers'-room) lands as the headline-grabbing 3–4-week follow-up. 1F.12 (Simplifier reborn) is a strong **second** vertical (~1–2 weeks): accessibility / catalog-narration value lands immediately, and the screenshot-capture + vision-LLM provider abstraction it builds is the foundation 1F.13 and 1F.14 then reuse.
+1F.2 + 1F.6 + 1F.7 = overlay sources + VOD chapter markers + save-file giveaway. This is the minimum useful set: every Sims-content streamer gets stream overlays and end-of-stream save sharing at no extra cost. Then 1F.3 (chat as a writers' room) follows as the 3–4 week item with the most visible effect. 1F.12 (the new Simplifier) is a good second vertical (about 1–2 weeks). Its accessibility and catalog-narration value is available right away, and the screenshot capture and vision-LLM provider abstraction it builds are what 1F.13 and 1F.14 reuse.
 
 ---
 
-## Phase 2 — Two-resolution coupling: Micropolis zone ↔ Sims neighborhood (4–6 weeks)
+## Phase 2: Two-resolution coupling: Micropolis zone ↔ Sims neighborhood (4–6 weeks)
 
-The point at which Soul City stops being two apps and becomes one world.
+In this phase Soul City goes from two apps to one world.
 
 ### Track A: Data contract (three binding patterns)
 
-The zone↔save binding has three canonical patterns — see [soul-city.md → How Sims save files actually bind to Micropolis tiles](soul-city.md#how-sims-save-files-actually-bind-to-micropolis-tiles):
+The zone↔save binding has three canonical patterns, see [soul-city.md → How Sims save files actually bind to Micropolis tiles](soul-city.md#how-sims-save-files-actually-bind-to-micropolis-tiles):
 
-- **`tile-houses`** — low-density res zone with one save per tile-house slot.
-- **`high-rise-tower`** — high-density res zone with the magic 8 households per floor × N floors.
-- **`rendered-lot`** — one Sims save bound to a 3×3 zone, lot rendered semi-iso and sliced into 9 custom Micropolis tiles, with optional rooftop overlay content (The Sims Online's communal-roof-painting pattern, reborn).
+- `tile-houses`, low-density res zone with one save per tile-house slot.
+- `high-rise-tower`, high-density res zone with the magic 8 households per floor × N floors.
+- `rendered-lot`, one Sims save bound to a 3×3 zone, lot rendered semi-iso and sliced into 9 custom Micropolis tiles, with optional rooftop overlay content (the pattern The Sims Online used for communal roof painting).
 
 | # | Task | Where | Effort |
 |---|---|---|---|
 | 2A.1 | Formalize `content/micropolis/cities/<city>/neighborhoods/zone-<row>-<col>.yml`: `binding.pattern` ∈ `{tile-houses, high-rise-tower, rendered-lot}` + per-pattern fields + aggregate metrics + optional `roof_content` overlays | schema doc + JSON schema | 3 days |
-| 2A.2 | Aggregation function: from one *or many* `NeighborhoodData` bound to a single zone (depending on pattern), compute aggregate metrics (population, average income, education, satisfaction, household count). Pattern-aware. Pure TypeScript | `packages/sims-io/src/l4/aggregate.ts` | 4 days |
+| 2A.2 | Aggregation function: from one or many `NeighborhoodData` bound to a single zone (depending on pattern), compute aggregate metrics (population, average income, education, satisfaction, household count). Pattern-aware. Pure TypeScript | `packages/sims-io/src/l4/aggregate.ts` | 4 days |
 | 2A.3 | Zone-binding scanner: build a `CityIndex.json` mapping `(row, col) → binding pattern + bound save(s)` for a given city, dumped from the YAML files. Handles the three patterns and the empty-tile-houses-slot case (vacant lots for sale). | new file | 3 days |
 | 2A.4 | Binding validator (uses the Adventure Compiler's validator surface): every claimed bound save must parse cleanly via `packages/sims-io`; high-rise occupancy claims (`floor × slot`) must be coherent; rendered-lot saves must have a lot the renderer can actually render. | `tools/adventure-compiler/validator/binding.ts` | 3 days |
 
@@ -303,9 +304,9 @@ The zone↔save binding has three canonical patterns — see [soul-city.md → H
 | 2E.2 | Tile slicer: divide a rendered lot into N×M Micropolis-tile-sized fragments; emit per-tile sprite atlases for the city renderer | `packages/tile-renderer/src/lot-slice.ts` | 4 days |
 | 2E.3 | Custom-tile overlay path: Micropolis City's tile renderer reads bound zones' `binding.pattern == 'rendered-lot'` blocks and uses the sliced sprites in place of default residential tile graphics for those tiles | `packages/tile-renderer/src/overlay.ts` + city-map integration | 4 days |
 | 2E.4 | Rooftop-overlay compositor: text and icon overlays read from `roof_content:` blocks composite onto the appropriate tile sprites at the right zoom level; visible on the Micropolis map view, hidden in the lot interior view | `packages/tile-renderer/src/roof-overlay.ts` | 4 days |
-| 2E.5 | Soul City authoring UI for rooftop overlays: pick a lot, type text or pick an icon, preview the resulting tile in context, save to `roof_content:`. Camp-energy welcome. | `apps/micropolis-home/src/routes/rooftop/` | 4 days |
+| 2E.5 | Soul City authoring UI for rooftop overlays: pick a lot, type text or pick an icon, preview the resulting tile in context, save to `roof_content:`. | `apps/micropolis-home/src/routes/rooftop/` | 4 days |
 
-The first vertical for Track E: pick one demo lot, run it through 2E.1 + 2E.2 + 2E.3, and watch the lot appear in semi-iso on the Micropolis city map in place of the generic residential-zone tiles. ~2 weeks. The headline is *"the city map literally shows the lots, like The Sims Online used to."*
+The first vertical for Track E: pick one demo lot, run it through 2E.1 + 2E.2 + 2E.3, and watch the lot appear in semi-iso on the Micropolis city map in place of the generic residential-zone tiles. About 2 weeks. The result is a city map that shows the actual lots, as The Sims Online's map did.
 
 ### Definition of done
 
@@ -315,9 +316,9 @@ The first vertical for Track E: pick one demo lot, run it through 2E.1 + 2E.2 + 
 
 ---
 
-## Phase 3 — Single-source scrape (4–6 weeks)
+## Phase 3: Single-source scrape (4–6 weeks)
 
-The first real tornado. Limit to one source so we learn the legal/ethical/performance shape before we scale.
+The first run of the tornado, the archive-recovery pipeline described in [the-tornado-and-the-archives.md](the-tornado-and-the-archives.md). It is limited to one source, so we learn the legal, ethical and performance requirements before scaling up.
 
 ### Recommended first target: archived Sims Exchange snapshots
 
@@ -333,7 +334,7 @@ The Sims Exchange is the highest-value, lowest-controversy first target: EA's ow
 | 3.4 | Importer: ingests an archived album, runs through L3/L4/L5, produces a candidate `Neighborhood.iff`-shaped bundle even when no `.iff` was attached (procedural fallback) | new file | 5 days |
 | 3.5 | Manual curation UI in `apps/simopolis`: review an imported album, edit, accept-or-reject, bind to a Micropolis lot | UI work | 4–5 days |
 | 3.6 | Takedown workflow: documented path (`content/simopolis/takedowns/`), tooling to remove an artifact and its derivatives by ID | docs + tool | 2 days |
-| 3.7 | Phase 3 ethics review checklist signed off by project lead before any imported neighborhood is published in the federated mirror | process | — |
+| 3.7 | Phase 3 ethics review checklist signed off by project lead before any imported neighborhood is published in the federated mirror | process |, |
 
 ### Definition of done
 
@@ -343,9 +344,9 @@ The Sims Exchange is the highest-value, lowest-controversy first target: EA's ow
 
 ---
 
-## Phase 4 — Multi-source tornado + skin/object recovery (months)
+## Phase 4: Multi-source tornado + skin/object recovery (months)
 
-Now scale, but only across **archive-friendly sources without a live commercial operator** (see [the-tornado-and-the-archives.md → The sources](the-tornado-and-the-archives.md#the-sources-what-the-tornado-picks-up)): preserved Yahoo Groups, Geocities-era story sites, abandoned fan sites snapshotted on `archive.org`. Skin and object recovery in addition to families. Live paid sites (SimSlice, SimFreaks, ZombieSims, TSR, etc.) remain out of scope — players go to those directly.
+Now we scale up, but only across archive-friendly sources without a live commercial operator (see [the-tornado-and-the-archives.md → The sources](the-tornado-and-the-archives.md#the-sources-what-the-tornado-picks-up)): preserved Yahoo Groups, Geocities-era story sites, abandoned fan sites snapshotted on `archive.org`. Skin and object recovery in addition to families. Live paid sites (SimSlice, SimFreaks, ZombieSims, TSR, etc.) remain out of scope, players go to those directly.
 
 ### Highlights
 
@@ -354,13 +355,13 @@ Now scale, but only across **archive-friendly sources without a live commercial 
 - Per-source license profiles: which terms apply, what takedown channels look like.
 - Family Album auto-internationalizer: every imported story available in all 20 Sims-supported languages, generated once on import.
 
-This is where the project becomes a *living* archive — recurring sweeps catch newly snapshotted material, regenerate skins as image-gen quality improves, retranslate stories when better language models arrive.
+From here the archive keeps updating itself: recurring sweeps catch newly snapshotted material, skins are regenerated as image generation improves, and stories are retranslated when better language models arrive.
 
 ---
 
-## Phase 5 — Federated mirror + recurring sweep (months, ongoing)
+## Phase 5: Federated mirror + recurring sweep (months, ongoing)
 
-The cycle closes. Players publish merged albums back out. Future tornadoes pick them up. A character's `CHARACTER.yml` accumulates a chain of authors over time, and the city becomes a multi-generational story space.
+Players publish merged albums back out, and future tornado runs pick them up. A character's `CHARACTER.yml` accumulates a chain of authors over time, and the city becomes a multi-generational story space.
 
 ### Highlights
 
@@ -378,7 +379,7 @@ These tasks support multiple phases and should be picked up opportunistically wh
 | # | Task | Where | Priority |
 |---|---|---|---|
 | X.1 | Adopt `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` package-by-package, starting with `packages/tile-renderer` | repo-wide | low, low risk |
-| X.2 | MCP service for the Micropolis engine itself (`list_commands`, `preview`, `propose`, `apply`) — required for safe LLM↔engine interaction in later phases | `apps/micropolis/src/mcp/` | medium, blocks deep LLM↔engine integration |
+| X.2 | MCP service for the Micropolis engine itself (`list_commands`, `preview`, `propose`, `apply`), required for safe LLM↔engine interaction in later phases | `apps/micropolis/src/mcp/` | medium, blocks deep LLM↔engine integration |
 | X.3 | `parseMSH` for the 1998 prototype content | `packages/vitamoo` | medium |
 | X.4 | VitaMooSpace SQLite persistence (Roots/Catalog tab scan results) | `apps/vitamoospace` | medium |
 | X.5 | WebGPU renderer polish: GPU pass timing, validation UX, automated parity suite, bone-level pick IDs | `packages/vitamoo`, `packages/mooshow` | medium |
@@ -393,15 +394,15 @@ These tasks support multiple phases and should be picked up opportunistically wh
 
 ## Definition of "done" for Soul City as a whole
 
-We stop calling it a roadmap and start calling it a product when:
+We stop calling this a roadmap and start calling it a product when:
 
-1. **A user can drop a `.cty` file in and a `.iff` save file in, and see them as one world.** A Micropolis city map. A Sims neighborhood bound to a residential zone. Click in, walk around. Click out, see the aggregates feed back to the city.
-2. **A user can drop in a single `.iff` save and meet the characters as MOOLLM citizens.** They can talk. They have mind-mirrors. They have memories. They can be sent home changed.
-3. **A Family Album upload from the Steam Sims re-release lands in our server and becomes a browsable, uplift-able neighborhood within minutes.**
-4. **A curated tornado run against `archive.org` has populated at least one Micropolis city with bound neighborhoods recovered from the wider Sims web, with full provenance and takedown support.**
-5. **Every change made by an LLM is an inspectable git commit**, attributable to a specific character or action. No ghost edits.
+1. A user can drop a `.cty` file in and a `.iff` save file in, and see them as one world. A Micropolis city map. A Sims neighborhood bound to a residential zone. Click in, walk around. Click out, see the aggregates feed back to the city.
+2. A user can drop in a single `.iff` save and meet the characters as MOOLLM citizens. They can talk. They have mind-mirrors. They have memories. They can be sent home changed.
+3. A Family Album upload from the Steam Sims re-release lands in our server and becomes a browsable, uplift-able neighborhood within minutes.
+4. A curated tornado run against `archive.org` has populated at least one Micropolis city with bound neighborhoods recovered from the wider Sims web, with full provenance and takedown support.
+5. Every change made by an LLM is an inspectable git commit, attributable to a specific character or action, so there are no unrecorded edits.
 
-When all five of these are reliably true, Soul City is a thing, not a roadmap.
+When all five of these are reliably true, Soul City is a working product and not just a roadmap.
 
 ---
 
@@ -422,10 +423,10 @@ When all five of these are reliably true, Soul City is a thing, not a roadmap.
 
 ## Open questions
 
-1. **MCP server placement.** Does the MOOLLM MCP service live in the MOOLLM repo and get installed as a dev dependency here, or do we publish a thin TypeScript adapter from MicropolisCore? Either works; the choice has cost implications.
-2. **Where do uplifted characters' git histories live?** Their own repo per neighborhood? A monorepo `content/simopolis/characters/`? Per-city subtrees? Open question; current default is per-city.
-3. **How aggressive should the auto-translator be on recovered prose?** Translating every recovered Sims story into all 20 supported languages on import is cheap with current LLMs, but does it materially help, or does it bloat the archive? Worth a small experiment in Phase 4.
-4. **Identifier strategy for recovered Sims.** Use original Sims GUIDs where they exist; mint deterministic IDs from archive URL + family name + slot index where they don't. Document the policy before Phase 3.
+1. MCP server placement. Does the MOOLLM MCP service live in the MOOLLM repo and get installed as a dev dependency here, or do we publish a thin TypeScript adapter from MicropolisCore? Either works; the choice has cost implications.
+2. Where do uplifted characters' git histories live? Their own repo per neighborhood? A monorepo `content/simopolis/characters/`? Per-city subtrees? Open question; current default is per-city.
+3. How aggressive should the auto-translator be on recovered prose? Translating every recovered Sims story into all 20 supported languages on import is cheap with current LLMs, but does it materially help, or does it bloat the archive? Worth a small experiment in Phase 4.
+4. Identifier strategy for recovered Sims. Use original Sims GUIDs where they exist; mint deterministic IDs from archive URL + family name + slot index where they don't. Document the policy before Phase 3.
 
 ---
 

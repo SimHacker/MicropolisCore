@@ -188,7 +188,7 @@ The registry is the substrate that all five flows lean on. Without it, every flo
 
 ## Roadmap placement
 
-A small first vertical fits in [Phase 0](soul-city-uplift-roadmap.md#phase-0--end-to-end-uplift-of-one-save-file-1-2-weeks): scan → validate → annotate-only repair. About 3–4 days on top of the existing GUID-collision utilities. The richer repair strategies, LLM-assisted matching, and UI surfaces land in [Phase 1A/1B](soul-city-uplift-roadmap.md#phase-1--moollm-enrichment--family-album-server-3-4-weeks) and become mandatory before Phase 3 Tornado import.
+A small first vertical fits in [Phase 0](soul-city-uplift-roadmap.md#phase-0-end-to-end-uplift-of-one-save-file-12-weeks): scan → validate → annotate-only repair. About 3–4 days on top of the existing GUID-collision utilities. The richer repair strategies, LLM-assisted matching, and UI surfaces land in [Phase 1A/1B](soul-city-uplift-roadmap.md#phase-1-moollm-enrichment--family-album-server-34-weeks) and become mandatory before Phase 3 Tornado import.
 
 Suggested next task to add to the roadmap:
 

@@ -123,7 +123,7 @@ This is permission, from the most successful video game designer of all time, to
 
 - The walled-garden one-runtime model that EA's Sims has used for 25 years — we subvert by being a *companion* to the EA runtime, not a replacement, and by making the substrate cross-runtime
 - The single-island Tomodachi model — we subvert by making the character substrate the durable thing, with games as ephemeral substrates underneath it
-- The single-player Sims model — we subvert with the [Family Album server](soul-city-uplift-roadmap.md#track-b-family-album-server), [federated mirror](soul-city-uplift-roadmap.md#phase-5--federated-mirror--recurring-sweep-months-ongoing), and [tornado-as-cross-time-community](the-tornado-and-the-archives.md)
+- The single-player Sims model — we subvert with the [Family Album server](soul-city-uplift-roadmap.md#track-b-family-album-server), [federated mirror](soul-city-uplift-roadmap.md#phase-5-federated-mirror--recurring-sweep-months-ongoing), and [tornado-as-cross-time-community](the-tornado-and-the-archives.md)
 
 Will Wright himself was apprenticed in this discipline (Kyoto, 1989). The subversion of *his* previous work — single-runtime, single-platform — is the appropriate next move.
 

@@ -113,7 +113,7 @@ This matters for Micropolis. [Simplifier §8a T.13](designing-inward-miyamoto-pr
 
 The Sims 1 catalog has no API. The recovered [Tornado](the-tornado-and-the-archives.md) family albums are scanned bitmaps. Custom-content mods drop arbitrary files into directories without metadata. Every interaction Soul City wants with the EA Sims 1 window — and with archived community content — is exactly an aQuery-shaped problem.
 
-The minimum viable slice for Phase 1F.12 ([`soul-city-uplift-roadmap.md` Phase 1F](soul-city-uplift-roadmap.md#phase-1f--twitch-friendly-streaming-features-3-5-weeks-parallelizable-with-1b--1c--1d--1e)):
+The minimum viable slice for Phase 1F.12 ([`soul-city-uplift-roadmap.md` Phase 1F](soul-city-uplift-roadmap.md#phase-1f-twitch-friendly-streaming-features-35-weeks-parallelizable-with-1b--1c--1d--1e)):
 
 1. **Selector primitive** over a *very* small accessibility-shaped surface: "the Buy Mode catalog tabs", "the selected item icon", "the description pane". Hand-coded recognisers for now; vision-LLM later.
 2. **Mutation events** — fire when the user changes catalog tabs, hovers an item, switches to Build mode.

@@ -17,8 +17,7 @@ we want to make portable. Afterlife (LucasArts, 1996) is the only one whose basi
 population is already a soul.
 
 The player is a demiurge zoning Heaven and Hell for the dead of a nearby planet. Per the manual
-it is not Earth but a fictional world of EMBOs, "ethically mature biological organisms" (lead
-designer Mike Stemmle marched in the Stanford Band, whose officers have the same initials).
+it is not Earth but a fictional world of EMBOs, "ethically mature biological organisms".
 Zones are sins and virtues. The currency is pennies from heaven, power is Ad Infinitum, crime is
 bad vibes, dissatisfied residents are lost souls, the late-game buildings (the equivalent of
 SimCity's arcologies) are Omnibolges and Love Domes, and the disasters include Heaven's Nose and
@@ -106,7 +105,7 @@ without the audience feeling misled.
 
 ### Where the two gates meet
 
-The most interesting part is what happens after the crowd arrives, because Micropolis zones
+The part we find most useful to show is what happens after the crowd arrives, because Micropolis zones
 already link to Sims neighborhoods through the
 [zone-binding scanner](soul-city.md#how-sims-save-files-actually-bind-to-micropolis-tiles):
 
@@ -129,15 +128,15 @@ other peer game we have looked at sets it up as directly.
 
 Hell is full. Take damned souls out of a Hell save by denomination and create a matching wave of
 undead in a life simulation, with a look per denomination, and credit the outcomes back to the
-Hell count so the trip goes both ways. The comedy is a supply chain: the Hell save is the
-industrial supplier, and a custom content author's set of objects is the small-batch brand on
-the label. Where do the zombies come from: artisanal, farm-grown, soil to spike? The target for
+Hell count so the trip goes both ways. The Hell save would be the bulk supplier, and a custom content author's set of objects would be
+the small-batch brand on the label. The open question for that design is where the zombies come
+from: hand-made, farm-grown, or something else. The target for
 scale is the horde size of [They Are Billions](https://en.wikipedia.org/wiki/They_Are_Billions).
 
 Dezombify. The reverse follows directly: every zombie in that horde was a person. Run the bridge
-as the cure and move the horde into high-rise apartments. A game about sixty thousand bodies
-attacking your walls turns into sixty thousand residents moving into your towers, with success
-measured in occupancy.
+as a cure and move the horde into high-rise apartments. A game about sixty thousand bodies
+attacking your walls becomes one about sixty thousand residents moving into your towers, with
+success measured in occupancy.
 
 Both directions conserve the population, and both use the same three operations in opposite
 directions.
@@ -160,7 +159,7 @@ Everything in this document is the deep kind.
 
 | Aspect | Notes |
 |---|---|
-| Grade | 🟡: an excellent thematic fit, a poor technical fit. The theme is right; the file format is hard. |
+| Grade | Yellow: an excellent thematic fit, a poor technical fit. The theme is right; the file format is hard. |
 | Save format | Undocumented DOS-era binary. No equivalent of SMAPI, ck3-tiger or SimPE (the modding tools for Stardew Valley, Crusader Kings III and The Sims). Reverse engineering starts from nothing, on a set of files nobody has catalogued. |
 | Community tooling | Almost none. A FAQ, some forum posts, one enthusiast's blog. |
 | Runtime | DOS/Windows/Mac, 1996; it runs today under DOSBox or similar. We don't need to run it to bridge it; we need to read and write its saves. |
