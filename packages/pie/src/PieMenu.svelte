@@ -230,6 +230,19 @@
 		if (typeof document !== 'undefined' && document.pointerLockElement === document.documentElement) document.exitPointerLock();
 	}
 
+	/** Under a lock the system's cursor is hidden at once, before any motion: draw the pie's own where the tracker has it. */
+	function showCursor() {
+		const o = drawnAt;
+		if (tracker && o && lockedNow()) virtualAt = { x: o.x + tracker.x, y: o.y + tracker.y };
+	}
+	// The lock comes some time after it is asked for, and the pie may be moved in from an edge once measured.
+	$effect(() => {
+		void drawnAt;
+		untrack(showCursor);
+		document.addEventListener('pointerlockchange', showCursor);
+		return () => document.removeEventListener('pointerlockchange', showCursor);
+	});
+
 	/** @param {PointerEvent} e */
 	function move(e) {
 		pointerAt = { x: e.clientX, y: e.clientY };
@@ -379,6 +392,7 @@
 		if (byPress && !pinned) tracker.press(t);
 		else tracker.openClicked(t);
 		sync();
+		showCursor();
 		window.addEventListener('pointermove', move, true);
 		window.addEventListener('pointerdown', down, true);
 		window.addEventListener('pointerup', up, true);
