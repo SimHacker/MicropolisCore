@@ -13,6 +13,11 @@
 	 * description changes. Near the window's edge it is drawn moved in, or with `edgeSlide` slides
 	 * there, carrying the cursor with it so a gesture begun during the slide is kept.
 	 *
+	 * Choices are rounded white labels; information (an item's `info` or `readout`, the title,
+	 * the description) is square and grey, so it never looks like something to choose. A newline
+	 * in a label breaks it there. A label that opens a submenu ends with a small mark (`marks`:
+	 * 🥧 for a pie, ☰ for a linear menu, nothing for a command by default; `false` for none).
+	 *
 	 * Pinned, it stays up and its slices take clicks themselves, and an empty slice is drawn as a
 	 * dashed outline with `data-slot`, a place for an editor to drop an item.
 	 *
@@ -30,6 +35,8 @@
 	import { onDestroy, untrack } from 'svelte';
 	import { BACK, CENTER, Tracker, angleOf, hitDirection, hitTarget, isPie, itemOf, placeLabel, slicePath, withBack } from '../dist/index.js';
 
+	/** The mark after a label for what letting go on it does; `marks` replaces any of them, `false` drops them all. */
+	const MARKS = { pie: '🥧', menu: '☰', command: '' };
 	/**
 	 * @type {{
 	 *   pie: import('../dist/index.js').Pie,
@@ -45,15 +52,23 @@
 	 *   title?: boolean,
 	 *   describe?: boolean,
 	 *   edgeSlide?: boolean,
+	 *   marks?: false | { pie?: string, menu?: string, command?: string },
 	 *   onchoose?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   oncancel?: () => void,
 	 *   onhighlight?: (id: string | null) => void
 	 * }}
 	 */
-	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, describe = true, edgeSlide = false, onchoose, oncancel, onhighlight } = $props();
+	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, describe = true, edgeSlide = false, marks = MARKS, onchoose, oncancel, onhighlight } = $props();
 
 	/** @type {Tracker | null} */
 	let tracker = null;
+	/** @param {import('../dist/index.js').Item} item */
+	const markOf = (item) => {
+		if (!marks) return '';
+		const m = { ...MARKS, ...marks };
+		if (item.submenu) return isPie(item.submenu) ? m.pie : m.menu;
+		return item.info || item.readout || item.disabled ? '' : m.command;
+	};
 	/** The submenus open, deepest last, each where it was opened. @type {{ pie: import('../dist/index.js').Pie, at: { x: number, y: number } }[]} */
 	let path = $state([]);
 	/** The pie shown: the deepest submenu open, or the menu itself. */
@@ -515,25 +530,25 @@
 					{#if item.label}
 						<!-- svelte-ignore a11y_click_events_have_key_events -->
 						<span
-							class={['label', { current: current === s.id, off: item.disabled, readout: item.readout, wrap: item.wrap }]}
+							class={['label', { current: current === s.id, off: item.disabled, readout: item.readout, info: item.info || item.readout, wrap: item.wrap }]}
 							role="menuitem"
 							tabindex="-1"
 							aria-disabled={item.disabled || undefined}
 							title={item.about}
 							data-target={s.id}
-							onclick={() => pick(s.id)}>{item.label}</span
+							onclick={() => pick(s.id)}>{item.label}{#if markOf(item)}<span class="mark" aria-hidden="true">{markOf(item)}</span>{/if}</span
 						>
 					{/if}
 					{#each item.list ?? [] as entry, i (i)}
 						<!-- svelte-ignore a11y_click_events_have_key_events -->
 						<span
-							class={['label', 'entry', { current: current === `${s.id}.${i}`, off: entry.disabled }]}
+							class={['label', 'entry', { current: current === `${s.id}.${i}`, off: entry.disabled, info: entry.info || entry.readout }]}
 							role="menuitem"
 							tabindex="-1"
 							aria-disabled={entry.disabled || undefined}
 							title={entry.about}
 							data-target="{s.id}.{i}"
-							onclick={() => pick(`${s.id}.${i}`)}>{entry.label}</span
+							onclick={() => pick(`${s.id}.${i}`)}>{entry.label}{#if markOf(entry)}<span class="mark" aria-hidden="true">{markOf(entry)}</span>{/if}</span
 						>
 					{/each}
 				</div>
@@ -556,6 +571,8 @@
 		--pie-label: #111;
 		--pie-label-bg: #fff;
 		--pie-label-current-bg: rgb(245 198 106);
+		--pie-info-bg: rgb(232 230 224);
+		--pie-info-rule: rgb(17 17 17 / 0.55);
 		position: fixed;
 		width: 0;
 		height: 0;
@@ -606,8 +623,10 @@
 	.center.target.current {
 		fill: var(--pie-hot);
 	}
+	/* A newline in a label breaks the line there; nothing else wraps it. */
 	.label {
-		white-space: nowrap;
+		white-space: pre-line;
+		width: max-content;
 		padding: 0.1rem 0.4rem;
 		border-radius: 0.3rem;
 		color: var(--pie-label);
@@ -617,10 +636,22 @@
 		background: var(--pie-label-current-bg);
 		outline: 2px solid #111;
 	}
+	/* Information, not a choice (an `info` or `readout` item, the title, the description): square
+	   corners, grey, a thin rule, beside the rounded white labels that can be chosen. */
+	.label.info,
+	.title,
+	.about {
+		border-radius: 0;
+		background: var(--pie-info-bg);
+		box-shadow: inset 0 0 0 1px var(--pie-info-rule);
+	}
 	.label.readout {
-		background: rgb(255 255 255 / 0.8);
-		border: 1px dashed rgb(17 17 17 / 0.5);
 		font-variant-numeric: tabular-nums;
+	}
+	/* What letting go does: a submenu's mark after its label, small. */
+	.mark {
+		margin-left: 0.35em;
+		font-size: 0.8em;
 	}
 	.label.wrap {
 		white-space: normal;
@@ -680,19 +711,17 @@
 		translate: -50% 0;
 		width: max-content;
 		max-width: min(var(--dw), calc(100vw - 8px));
+		white-space: pre-line;
 		max-height: var(--dh);
 		overflow: hidden;
 		padding: 0.2rem 0.5rem;
-		border-radius: 0.3rem;
 		color: var(--pie-label);
-		background: var(--pie-label-bg);
 		font-size: 0.72rem;
 		line-height: 1.35;
 		text-align: center;
 	}
 	.about.note {
 		text-align: left;
-		border: 1px dashed rgb(17 17 17 / 0.5);
 	}
 	.spoken {
 		position: absolute;
@@ -709,11 +738,10 @@
 		top: var(--t);
 		translate: -50% -100%;
 		padding: 0.15rem 0.55rem;
-		border-radius: 0.35rem;
 		color: var(--pie-label);
-		background: var(--pie-label-bg);
 		font-size: 1.05rem;
 		font-weight: 600;
-		white-space: nowrap;
+		white-space: pre-line;
+		width: max-content;
 	}
 </style>

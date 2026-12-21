@@ -198,7 +198,7 @@ export class Tracker {
 		if (id === null) return false;
 		if (id === CENTER) return !!this.pie.shape.center.target;
 		const item = itemOf(this.pie, id);
-		return item ? !item.disabled && (!item.readout || !!item.submenu) : this.policy.chooseEmpty;
+		return item ? !item.disabled && (!(item.readout || item.info) || !!item.submenu) : this.policy.chooseEmpty;
 	}
 
 	/** The button let go: a choice, a cancel, or null when the menu stays up in click mode. */

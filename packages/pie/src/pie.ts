@@ -29,6 +29,12 @@ export interface Item {
 	 */
 	readout?: boolean;
 	/**
+	 * Information, not a choice: a heading, a note, a hint. Drawn as information is drawn (square
+	 * corners, grey, a thin rule), like the pie's title and description, so it never looks
+	 * selectable; letting go on it chooses nothing, unless it has a `submenu`, which it opens.
+	 */
+	info?: boolean;
+	/**
 	 * The label is text to read, wrapped to a column, not one line: a title, a message, a
 	 * description. Most at home in the bottom slice, where it hangs down from its point; a pie
 	 * can carry a whole card of information this way (Don's Punkemon pie menus, in ActiveX).
