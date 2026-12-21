@@ -112,7 +112,7 @@ Micropolis is structurally in the cozy lineage. We don't need to apologize for t
 
 ## The dollhouse framing (1996)
 
-The most-cited cozy-genre origin story credits Animal Crossing (2001) and the wholesome-direct era (2020). The deeper origin is Will Wright's 1996 Stanford talk *Interfacing to Microworlds*, where the prototype of what became The Sims was demoed under the project name **Dollhouse** (see [soul-city.md → Historical proof](soul-city.md#historical-proof-this-was-always-the-plan) and the [Stanford 1996 video](https://www.youtube.com/watch?v=nsxoZXaYJSk)).
+The most-cited cozy-genre origin story credits Animal Crossing (2001) and the wholesome-direct era (2020). The deeper origin is Will Wright's 1996 Stanford talk *Interfacing to Microworlds*, where the prototype of what became The Sims was demoed under the project name **Dollhouse** (see [soul-city.md → Will Wright's 1996 Dollhouse demo](soul-city.md#will-wrights-1996-dollhouse-demo) and the [Stanford 1996 video](https://www.youtube.com/watch?v=nsxoZXaYJSk)).
 
 "Dollhouse" is a deliberately feminine-coded framing. Will pitched the game as one in 1996, four years before launch, with full awareness of what the gendered connotation meant for who the game was for. That this was the design intent — and the commercial outcome was the best-selling PC game of all time — is a fact worth keeping on the record.
 

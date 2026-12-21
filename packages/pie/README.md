@@ -5,7 +5,7 @@ layout, filled with anything, tracked from any pointer, and drawn by any rendere
 
 The goal is direct manipulation of the menus themselves: pin a pie up and drag items into and
 out of its slices to make new items, submenus (pie, linear, or a mix), and widgets, as Simon
-Schneegans's Kando has done with its WYSIWYG menu editor from its first releases, better with
+Schneegans's Kando (an open source pie menu application for the desktop) has done with its WYSIWYG menu editor from its first releases, better with
 each one, and as Blender's pie menus and its third-party pie menu editor set out to do, though
 that editor edits through forms, not the menus themselves. This package is the groundwork for
 that, built one layer at a time.
@@ -14,8 +14,9 @@ The rules for designing pie menus with it, from Don's writing and implementation
 and from Kando, Blender and Krystian Samp, are written for agents and people alike as a skill:
 [skills/pie-menu-design](../../skills/pie-menu-design/SKILL.md).
 
-Why direction beats distance, and what that saves over the "safe triangle" of linear
-cascading menus, is summed up for Orion Reed at the end of
+Why choosing by direction is faster than choosing by distance, and what that saves over the
+"safe triangle" of linear cascading menus (the region a pointer may cross on its way to a
+submenu without closing it), is summed up for Orion Reed at the end of
 [Files, souls and machines](https://github.com/SimHacker/moollm/blob/main/designs/DIGITAL-TOPOLOGY-REPLY.md#postscript-the-time-lost-to-menus).
 
 ## The layers
@@ -26,7 +27,7 @@ cascading menus, is summed up for Orion Reed at the end of
 | 1, layouts | `layout.ts` | What writes layer 0: `radial` (eight, the first up), `byDirections` (slices at fixed directions, each reaching halfway to its neighbours), rings; and placement inside a slice (`placeLabel`: justified away from the centre by direction, or turned along the slice). | built: radial, byDirections, labels |
 | 2, contents | `pie.ts` | A pie is a shape and a map from slice id to an item. A slice may be empty and keeps its place. An item is a label, a submenu, an action, any widget, or a linear list drawn inside the slice. `fromList` makes a pie from a plain list. | built |
 | 3, tracking | `tracker.ts` | No DOM: press-drag-release, click mode, mouse-ahead (the menu drawn only once the pointer has been still, within a few pixels, for the delay), selection by angle, by direction of motion, or both; from the keyboard, aim by direction, step through every choice, choose. By angle, the items as drawn are hit first, then the slices. | built |
-| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; submenus open where the pointer is, back to the parent from their centre (a back slice too, with `backSlice`); arrows, Tab, Enter and the keypad; what is current spoken to a screen reader; pinned, it stays up and takes clicks on its slices. Drawn so every pixel counts: no outline round the outside (a flick goes as far as it likes), a short line on each boundary out from the inactive centre (`edge`), the current slice lit just outside the centre, and a translucent shadow that starts to fade at `shadow.radius` (the labels' points by default). Too near the window's edge it is drawn moved inward, tracking the opening press by motion as if the pointer had been warped, with a ring where that is; while up, presses and clicks are its own, not the page's under it. | built |
+| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; submenus open where the pointer is, back to the parent from their centre (a back slice too, with `backSlice`); arrows, Tab, Enter and the keypad; what is current spoken to a screen reader; pinned, it stays up and takes clicks on its slices. Drawn with as little as possible: no outline round the outside (a slice extends without limit, so a quick stroke can go as far as it likes), a short line on each boundary out from the inactive centre (`edge`), the current slice lit just outside the centre, and a translucent shadow that starts to fade at `shadow.radius` (the labels' points by default). Too near the window's edge it is drawn moved inward, tracking the opening press by motion as if the pointer had been warped, with a ring where that is; while up, presses and clicks are its own, not the page's under it. | built |
 
 ### Opened from a handle
 
@@ -38,7 +39,7 @@ click.
 ### What is drawn is what is hit
 
 A label often reaches past its slice into the next one, and pointing at the part of it that does
-should pick it: anything else feels broken. So by angle, the tracker first hit-tests the items
+should pick that label; anything else looks like a bug to the person using it. So by angle, the tracker first hit-tests the items
 where they are drawn (`targets`, rectangles the renderer measures: labels, list entries,
 widgets), and only when the pointer is on none of them do the slices decide. The same targets
 make a linear menu inside a slice work entry by entry (`list`, chosen as `S.0`, `S.1`), which is
@@ -46,8 +47,8 @@ where a list's overflow goes, and where an up or down slice can hold a column of
 
 ### Turning a list into a pie
 
-`fromList` is one way, Blender's: items take the compass directions in the order bpy's
-`UILayout.menu_pie` documents, opposite pairs first (W, E, S, N) and then the diagonals, so the
+`fromList` is one way, Blender's: items take the compass directions in the order the
+documentation of `UILayout.menu_pie` in bpy (Blender's Python API) gives, opposite pairs first (W, E, S, N) and then the diagonals, so the
 first and most important items get the easiest directions; slices without an item stay empty in
 their places; items past the eighth go into lists inside the south and north slices rather than
 being dropped. Blender stops at eight; here the order and the overflow slices are parameters,
@@ -83,12 +84,11 @@ since a submenu's centre is its way back (with back slices on, `withMore(…, ba
 one free in each). It groups by position, which is a stand-in: grouping by meaning, by the
 person or by a layout agent, is better wherever the items have one.
 
-### Checked, and not
+### Tests, and what is not handled yet
 
 The layers below the component have unit tests (`pnpm test`). The component is checked through
 the pages that use it, in a headless Chrome (WillWrightShowForFood's
-`apps/ties/scripts/places-pie-check.mjs` and `sparc-input-check.mjs`). Not yet handled: a pie
-opened near the screen's edge (its far labels run off); a pie in a window other than the page's
+`apps/ties/scripts/places-pie-check.mjs` and `sparc-input-check.mjs`). Not yet handled: a pie in a window other than the page's
 own (it listens on the page's window); touch; rings and pull-out in the component (layer 0 has
 them, nothing draws them specially yet).
 
@@ -96,22 +96,18 @@ them, nothing draws them specially yet).
 
 Each of these goes in when it is needed, one step at a time, in the layer it belongs to.
 
-**Pinned and flowing slices (layer 1).** Some slices are pinned to a direction; the rest share
+Pinned and flowing slices (layer 1). Some slices are pinned to a direction; the rest share
 the space left between them, each taking an equal part. Kando pins items by angle and lets their
 siblings flow; `byDirections` is the pinned half of that, and the flowing half divides the arcs
 between pinned slices.
 
-**The way back (layers 1 and 3).** Releasing in a submenu's centre pops it and goes back to the
+The way back (layers 1 and 3). Releasing in a submenu's centre pops it and goes back to the
 parent; Escape cancels the whole tree. A submenu keeps its own layout whatever item opened it, so
 it stays dense and is the same pie when reused under another parent, a dynamic one, or one a
 person made. Kando's back slice, the direction opposite the way in pinned to the parent
 (`withBack`), is an option: `backSlice` on `PieMenu`, off by default.
 
-**Even-ifiers (layer 1).** A layout can insert empty, disabled slices so the real ones land on
-easy directions: two on E and W (or N and S), four on N, E, S and W, then the diagonals, as the
-count grows to eight. On by default; off for a dial or anything that wants its own spacing.
-
-**Guides, not limits.** Blender's built-in pies stop at eight items, a sound default. Here the
+Guides rather than limits. Blender's built-in pies stop at eight items, a sound default. Here the
 count is unlimited, so a 360-degree dial of 36 slices, or a menu of 10 or 12, can be made; the
 constraints that help people who are not HCI researchers make good menus are guides, on by
 default and each one able to be turned off or tuned: at most eight items before the layout says
@@ -119,28 +115,28 @@ so; a smallest subtend; labels that don't overlap; targets sized and placed for 
 (distance and width, with the open outer edge of a slice making its target as wide as the
 screen); keeping the easy directions for the common items.
 
-**Pull-out (layers 0, 2 and 3).** Distance from the centre is a value as well as a threshold: a
+Pull-out (layers 0, 2 and 3). Distance from the centre is a value as well as a threshold: a
 slice can take a parameter from how far out the pointer is (a repeat rate, a size, an angle), or
 open the next ring or a submenu past a distance. Rings are layer 0 already.
 
-**Anything in a slice (layers 1, 2 and 4).** Labels first; then icons, sliders (turned to run
+Anything in a slice (layers 1, 2 and 4). Labels first; then icons, sliders (turned to run
 along the slice or not), banks of sliders, swatches, any widget, placed by layer 1 at a distance
 and anchored along the slice's edge by its direction, as Blender's pies place their widgets. A
 renderer draws what it knows and shows the rest by its label.
 
-**Editing by direct manipulation (layer 4 and above).** Pinned up, a pie's empty slots are drop
+Editing by direct manipulation (layer 4 and above). Pinned up, a pie's empty slots are drop
 targets (`data-slot`) already. Next: drag an item out of a slice, into another or into an empty
 one; drop on the centre to make a submenu; change the count, the first direction, a slice's
 subtend or a ring's radius by dragging its edges, with the guides showing as you go.
 
-**A layout agent, someday.** The heuristics pull against each other: opposite pairs first, the
+A layout agent, later. The heuristics pull against each other: opposite pairs first, the
 easy directions for the common items, related items together, the way back opposite where a
 submenu was opened, labels that fit, at most eight before a list or a ring, what the person
 asked for and what they have learned. A layout agent, a language model in the stack with these
 heuristics and the guides as its tools, could weigh them for each menu, respect what the person
 pinned, and explain its choices, with the person's hand always winning.
 
-**Menus written as text.** HyperLook made nested menus from a nested outline typed in a text
+Menus written as text. HyperLook made nested menus from a nested outline typed in a text
 editor. That is easy for anyone and good for linear menus, but it says nothing about an item's
 action, layout or overrides without a language of its own. YAML can say everything, with
 comments, but asks people to know a file format. Both, then:
@@ -152,13 +148,14 @@ comments, but asks people to know a file format. Both, then:
 - the outline is also the menu tree's table of contents: select a line and the editor shows that
   menu, open at that item.
 
-The outline never states the whole picture, and isn't meant to.
+The outline alone never describes a menu completely, and isn't meant to; the YAML fills in the rest.
 
 ## Where it is used
 
 - WillWrightShowForFood's machine pages: the pie on each button of the mouse on the page, which
   drives an emulated machine's mouse ([INPUT-PROFILES.md](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/INPUT-PROFILES.md));
-  next, a pie on every key on the page, and the angel's context pie.
+  next, a pie on every key on the page, and the context pie of Screen Angel (the overlay that
+  operates applications through their own interface).
 - Micropolis, as the consumer of the virtual pointer
   ([virtual-pointer-and-pie-cursors.md](../../documentation/designs/virtual-pointer-and-pie-cursors.md)),
   in place of `apps/micropolis/src/lib/PieMenu.svelte`.
