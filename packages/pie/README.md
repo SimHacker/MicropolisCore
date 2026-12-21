@@ -104,14 +104,25 @@ What is built:
   list away from the centre: leftward in a row on the left, rightward on the right, up at the
   top, down at the bottom, tidy for square icons and short labels. The defaults (`"first"`,
   `"rows"`) keep the first line level with the point and stack lists in rows.
-- A linear menu as a pie (`dropdown(items, { toward })`): two slices, the items as a list in the
-  one pointing `toward` (down, up, left, right, or degrees), the other empty. Pointing at an entry
-  chooses it, as in any dropdown; the rest of the list's slice chooses nothing, and so does the
-  empty slice and the centre. Any slice whose item is a list with no label works the same way.
+- Linear menus (a pie's `linear` flag). Only the items' own boxes choose, as in a dropdown; the
+  slices and the centre choose nothing and aren't drawn; the menu shows at once (there is no
+  flick to make); the arrow keys step through the items; each list is drawn as a panel, with
+  the title just above and the description just below. The slices still place the lists, so one
+  slice pointing down is a pulldown menu (`dropdown(items, { toward })` makes one: down, up,
+  left, right, or degrees), and lists in several directions are linear menus round the pointer.
+  In a pie that isn't linear, a slice whose item is a list with no label also chooses only by
+  its entries.
 - Kinds of item: a command (the default), information (`info`, `readout`), a checkbox (`checked`,
   drawn ☑ or ☐, `menuitemcheckbox`) and a radio button (`radio`, the group's name, with `checked`
   on the one set: ◉ or ○, `menuitemradio`). Choosing a checkbox or radio button is a choice like
   any other; the page changes the value, and the pie shows it when next drawn.
+- Colour profiles (`colors.ts`). A profile names a pie's colours (`shadow`, `line`, `lit`,
+  `text`, `back`, `currentText`, `currentBack`, `infoText`, `infoBack`, `infoRule`), each any CSS
+  colour, rgba included. It can be given to `PieMenu` as `colors` (every pie it draws), to a pie
+  (`colors`, a tinted submenu) or to an item (`colors`, a colour coded item paired with the
+  submenu it opens), each filling in only what it names. `COLOR_PROFILES` has noir (the
+  default: a dark shadow, black on white), paper (a light shadow), pastel, and deep. A colour
+  profile viewer, picker and editor, shared with the rest of the page, is planned.
 
 ## Where it is going
 
