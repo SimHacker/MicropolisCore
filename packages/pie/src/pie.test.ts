@@ -91,15 +91,23 @@ test("press, drag and release chooses; released where it began, the menu stays u
 	assert.deepEqual(t.release(220), { chosen: "s0" });
 });
 
-test("a readout is not a choice, unless it opens a submenu to look deeper", () => {
+test("information (a readout or info) is read, not chosen, and the menu stays up; with a submenu it opens", () => {
 	const p = eight();
-	const t = new Tracker({ ...p, items: { ...p.items, s2: { label: "Speed 1.0x", readout: true }, s0: { label: "Disk", readout: true, submenu: eight() } } });
+	const items = { ...p.items, s2: { label: "Speed 1.0x", readout: true }, s4: { label: "About", info: true, about: "What this is" }, s0: { label: "Disk", readout: true, submenu: eight() } };
+	const t = new Tracker({ ...p, items });
 	t.press(0);
 	t.pointer(40, 0, 10);
-	assert.deepEqual(t.release(20), { cancelled: true });
-	t.press(100);
-	t.pointer(0, -40, 110);
-	assert.deepEqual(t.release(120), { chosen: "s0" });
+	assert.deepEqual(t.release(20), { read: "s2" });
+	assert.equal(t.phase, "clicked");
+	assert.equal(t.visible, true);
+	const i = new Tracker({ ...p, items });
+	i.press(0);
+	i.pointer(0, 40, 10);
+	assert.deepEqual(i.release(20), { read: "s4" });
+	const d = new Tracker({ ...p, items });
+	d.press(100);
+	d.pointer(0, -40, 110);
+	assert.deepEqual(d.release(120), { chosen: "s0" });
 });
 
 test("letting go over an empty slice or in the centre chooses nothing", () => {

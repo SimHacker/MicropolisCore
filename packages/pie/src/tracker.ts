@@ -44,7 +44,11 @@ export const DEFAULT_POLICY: Policy = { selectBy: "angle", smoothing: 0.75, minM
 
 export type Phase = "closed" | "pressed" | "clicked";
 
-export type Outcome = { chosen: string } | { cancelled: true } | null;
+/**
+ * What a release, a click or Enter came to: a choice; a cancel; or `read`, an information item
+ * (`info` or `readout`, with no submenu) to be read aloud, the menu staying up to browse on.
+ */
+export type Outcome = { chosen: string } | { read: string } | { cancelled: true } | null;
 
 export class Tracker {
 	phase: Phase = "closed";
@@ -167,6 +171,7 @@ export class Tracker {
 		if (this.phase === "closed") return null;
 		this.clock(t);
 		const id = this.current;
+		if (this.readable(id)) return this.stayToRead(id!);
 		this.close();
 		return this.choosable(id) ? { chosen: id! } : { cancelled: true };
 	}
@@ -212,8 +217,23 @@ export class Tracker {
 			return null;
 		}
 		const id = this.current;
+		if (this.readable(id)) return this.stayToRead(id!);
 		this.close();
 		return this.choosable(id) ? { chosen: id! } : { cancelled: true };
+	}
+
+	/** An information item, to read rather than choose: `info` or `readout`, enabled, with no submenu. */
+	readable(id: string | null): boolean {
+		if (id === null || id === CENTER) return false;
+		const item = itemOf(this.pie, id);
+		return !!item && !item.disabled && !!(item.info || item.readout) && !item.submenu;
+	}
+
+	/** Stay up, as after a click, with the information item to be read. */
+	private stayToRead(id: string): Outcome {
+		this.phase = "clicked";
+		this.visible = true;
+		return { read: id };
 	}
 
 	cancel(): Outcome {

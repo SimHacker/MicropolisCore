@@ -13,6 +13,10 @@
 	 * description changes. Near the window's edge it is drawn moved in, or with `edgeSlide` slides
 	 * there, carrying the cursor with it so a gesture begun during the slide is kept.
 	 *
+	 * Letting go on information (or clicking it, or Enter) reads the whole of it aloud through a
+	 * polite live region and `onread`, and the menu stays up, so a person listening can browse it
+	 * item by item; submenus are marked `aria-haspopup`, information `aria-roledescription`.
+	 *
 	 * Choices are rounded white labels; information (an item's `info` or `readout`, the title,
 	 * the description) is square and grey, so it never looks like something to choose. A newline
 	 * in a label breaks it there. A label that opens a submenu ends with a small mark (`marks`:
@@ -54,11 +58,12 @@
 	 *   edgeSlide?: boolean,
 	 *   marks?: false | { pie?: string, menu?: string, command?: string },
 	 *   onchoose?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
+	 *   onread?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   oncancel?: () => void,
 	 *   onhighlight?: (id: string | null) => void
 	 * }}
 	 */
-	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, describe = true, edgeSlide = false, marks = MARKS, onchoose, oncancel, onhighlight } = $props();
+	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, describe = true, edgeSlide = false, marks = MARKS, onchoose, onread, oncancel, onhighlight } = $props();
 
 	/** @type {Tracker | null} */
 	let tracker = null;
@@ -140,6 +145,10 @@
 	function settle(outcome, byKey = false) {
 		sync();
 		if (!outcome) return;
+		if ('read' in outcome) {
+			readAloud(outcome.read);
+			return;
+		}
 		if ('cancelled' in outcome && !byKey && path.length) outcome = { chosen: BACK };
 		if ('chosen' in outcome) {
 			const id = outcome.chosen;
@@ -474,11 +483,31 @@
 	/** A slice, or an entry of its list, is the current one. @param {string} id */
 	const lit = (id) => current === id || (!!current && current.startsWith(`${id}.`));
 
-	/** A pinned slice or entry clicked. @param {string} id */
+	/** A pinned slice or entry clicked: a choice, or an information item read aloud. @param {string} id */
 	function pick(id) {
 		const item = itemOf(shown, id);
 		if (!pinned || !item || item.disabled) return;
-		onchoose?.(id, item);
+		if ((item.info || item.readout) && !item.submenu) readAloud(id);
+		else onchoose?.(id, item);
+	}
+
+	/** A label as spoken: its line breaks are only for the eye. @param {string | undefined} text */
+	const said = (text) => (text ?? '').replace(/\s*\n\s*/g, ' ');
+	/** What kind of item a screen reader is told it is on, after its label. @param {import('../dist/index.js').Item | undefined} item */
+	const kindOf = (item) => (!item ? '' : item.submenu ? ', submenu' : item.info || item.readout ? ', information' : item.disabled ? ', unavailable' : '');
+	/** What is read aloud when an information item is let go on: the whole of it, label and description. */
+	let reading = $state('');
+	/**
+	 * Read an information item aloud, all of it, through a live region (a screen reader, or the
+	 * browser's own reader), and tell the page (`onread`), which can speak it its own way. The menu
+	 * stays up, to go on browsing. @param {string} id
+	 */
+	function readAloud(id) {
+		const item = itemOf(shown, id);
+		const text = [said(item?.label), item?.about].filter(Boolean).join('. ');
+		// The same text twice in a row is not announced again; a trailing space that alternates makes it new.
+		reading = reading === text ? `${text} ` : text;
+		onread?.(id, item);
 	}
 </script>
 
@@ -534,6 +563,8 @@
 							role="menuitem"
 							tabindex="-1"
 							aria-disabled={item.disabled || undefined}
+							aria-haspopup={item.submenu ? 'menu' : undefined}
+							aria-roledescription={item.info || item.readout ? 'information' : undefined}
 							title={item.about}
 							data-target={s.id}
 							onclick={() => pick(s.id)}>{item.label}{#if markOf(item)}<span class="mark" aria-hidden="true">{markOf(item)}</span>{/if}</span
@@ -546,6 +577,8 @@
 							role="menuitem"
 							tabindex="-1"
 							aria-disabled={entry.disabled || undefined}
+							aria-haspopup={entry.submenu ? 'menu' : undefined}
+							aria-roledescription={entry.info || entry.readout ? 'information' : undefined}
 							title={entry.about}
 							data-target="{s.id}.{i}"
 							onclick={() => pick(`${s.id}.${i}`)}>{entry.label}{#if markOf(entry)}<span class="mark" aria-hidden="true">{markOf(entry)}</span>{/if}</span
@@ -558,7 +591,8 @@
 		{#if describe && description}
 			<span class={['about', { note: !about }]} style:--d="{ring.bottom + GAP}px" style:--dw="{DESC_MAX_W}px" style:--dh="{DESC_MAX_H}px">{description}</span>
 		{/if}
-		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? `${itemOf(shown, current)?.label ?? ''}${about ? `. ${about}` : ''}` : ''}</span>
+		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? `${said(itemOf(shown, current)?.label)}${kindOf(itemOf(shown, current))}${about ? `. ${about}` : ''}` : ''}</span>
+		<span class="spoken" aria-live="polite">{reading}</span>
 	</div>
 {/if}
 
