@@ -816,6 +816,7 @@
 	/* Linear menus: each list a panel, its items full width and left aligned, a soft drop shadow
 	   in the profile's shadow colour in place of the pie's round one. */
 	.linear .group {
+		width: max-content;
 		gap: 0;
 		padding: 3px;
 		border-radius: 0.35rem;

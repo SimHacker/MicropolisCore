@@ -238,6 +238,14 @@ comments, but asks people to know a file format. Both, then:
 
 The outline alone never describes a menu completely, and isn't meant to; the YAML fills in the rest.
 
+### Planned: where the title and description go
+
+Today the title is above the menu and the description below it, in a pie and in a linear menu
+alike. Later layers of configuration, hooks and code can put them elsewhere: the description
+under the title, or beside the current item and moving with it. A colour profile viewer, picker,
+editor, maker and deleter, shared by every part of the page that has colours, will edit the
+profiles in `colors.ts` and those people make.
+
 ### Planned: speech
 
 Today a pie speaks through the browser's accessibility layer: a live region a screen reader
