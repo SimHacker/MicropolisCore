@@ -6,8 +6,12 @@
 	 * lock its raw motion. From the keyboard: the arrows aim (two held together aim between them),
 	 * Tab and Shift-Tab step through every choice, list entries too, Enter or Space chooses, the
 	 * keypad picks by direction at once (8 up, 5 the centre), and Escape cancels. What is current
-	 * is spoken to a screen reader, and its `about`, when it has one, is shown beside the pie:
-	 * below it, or above when there is no room below, so the menu explains itself as it is read.
+	 * is spoken to a screen reader, and its `about`, when it has one, is shown below the pie (the
+	 * pie's `note` while nothing is current), so the menu explains itself as it is read. From top to
+	 * bottom: the pie's name (`title`, on by default), the pie, the description. The pie keeps all
+	 * three on screen, with the description's whole room reserved, so it never moves as the
+	 * description changes. Near the window's edge it is drawn moved in, or with `edgeSlide` slides
+	 * there, carrying the cursor with it so a gesture begun during the slide is kept.
 	 *
 	 * Pinned, it stays up and its slices take clicks themselves, and an empty slice is drawn as a
 	 * dashed outline with `data-slot`, a place for an editor to drop an item.
@@ -38,12 +42,14 @@
 	 *   shadow?: { radius?: number, opacity?: number },
 	 *   lock?: boolean,
 	 *   backSlice?: boolean,
+	 *   title?: boolean,
+	 *   edgeSlide?: boolean,
 	 *   onchoose?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   oncancel?: () => void,
 	 *   onhighlight?: (id: string | null) => void
 	 * }}
 	 */
-	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, onchoose, oncancel, onhighlight } = $props();
+	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, edgeSlide = false, onchoose, oncancel, onhighlight } = $props();
 
 	/** @type {Tracker | null} */
 	let tracker = null;
@@ -72,10 +78,20 @@
 	 * labels stand out against whatever is behind the pie, then fading out over a wider ring.
 	 */
 	const edgeEnd = $derived(edge ?? centerRadius + Math.max(12, (labelRadius - centerRadius) * 0.55));
-	/** How far the shadow reaches before it is gone: well past the drawing radius. */
-	const shadowTo = $derived(drawRadius + 56);
-	const shadowFrom = $derived(Math.min(shadow.radius ?? labelRadius + 24, shadowTo - 1));
-	const shadowOpacity = $derived(shadow.opacity ?? 0.7);
+	/**
+	 * The shadow: solid out past most labels (`shadow.radius`, unless given), then fading out over
+	 * a wide ring, so labels stand out deep in the dark and only the ends of long ones reach past it.
+	 */
+	const shadowFrom = $derived(shadow.radius ?? labelRadius + 64);
+	const shadowTo = $derived(shadowFrom + 96);
+	const shadowOpacity = $derived(shadow.opacity ?? 0.78);
+	/** The gap between the labels and the title above them, and the description below. */
+	const GAP = 10;
+	/** The description's most height and width: room for it is kept on screen even while it is shorter. */
+	const DESC_MAX_H = 96;
+	const DESC_MAX_W = 416;
+	/** Where the labels' ring ends, above and below the centre, once measured. */
+	let ring = $state({ top: -(labelRadius + 24), bottom: labelRadius + 24 });
 	/** A point `r` out at `deg` degrees clockwise from up. @param {number} deg @param {number} r */
 	const polar = (deg, r) => {
 		const a = (deg * Math.PI) / 180;
@@ -374,10 +390,22 @@
 		const origin = drawnAt ?? at;
 		const f = requestAnimationFrame(() => {
 			if (!tracker) return;
-			// Inside the window: the labels' extent, moved in by what sticks out, once.
-			const rects = [...el.querySelectorAll('.group, .about, .title')].map((t) => t.getBoundingClientRect());
-			if (rects.length && !shift.x && !shift.y && typeof innerWidth === 'number') {
+			// The labels' ring: the title goes above it and the description below.
+			const groups = [...el.querySelectorAll('.group')].map((t) => t.getBoundingClientRect());
+			if (groups.length) {
+				const top = Math.round(Math.min(...groups.map((r) => r.top)) - origin.y);
+				const bottom = Math.round(Math.max(...groups.map((r) => r.bottom)) - origin.y);
+				if (top !== ring.top || bottom !== ring.bottom) ring = { top, bottom };
+			}
+			// Inside the window, once: the labels, the title above them, and the description's whole
+			// room below them, whether or not it is showing, so a description appearing while the
+			// pointer moves never needs the pie moved again.
+			if (groups.length && !shift.x && !shift.y && !sliding && typeof innerWidth === 'number') {
 				const m = 4;
+				const t = el.querySelector('.title')?.getBoundingClientRect();
+				const descW = Math.min(DESC_MAX_W, innerWidth - 2 * m);
+				const rects = [...groups, { left: origin.x - descW / 2, right: origin.x + descW / 2, top: origin.y + ring.bottom + GAP, bottom: origin.y + ring.bottom + GAP + DESC_MAX_H }];
+				if (t) rects.push({ left: origin.x - t.width / 2, right: origin.x + t.width / 2, top: origin.y + ring.top - GAP - t.height, bottom: origin.y + ring.top - GAP });
 				const left = Math.min(...rects.map((r) => r.left));
 				const right = Math.max(...rects.map((r) => r.right));
 				const top = Math.min(...rects.map((r) => r.top));
@@ -385,7 +413,9 @@
 				const dx = left < m ? m - left : right > innerWidth - m ? innerWidth - m - right : 0;
 				const dy = top < m ? m - top : bottom > innerHeight - m ? innerHeight - m - bottom : 0;
 				if (dx || dy) {
-					shift = { x: Math.round(dx), y: Math.round(dy) };
+					const to = { x: Math.round(dx), y: Math.round(dy) };
+					if (edgeSlide) slideTo(to);
+					else shift = to;
 					return;
 				}
 			}
@@ -397,13 +427,33 @@
 		return () => cancelAnimationFrame(f);
 	});
 
+	/**
+	 * `edgeSlide`: instead of appearing moved in from the edge, the pie slides there. The tracker
+	 * measures the pointer from the drawn centre, so the cursor slides with the pie, and motion
+	 * made during the slide is kept: when it settles, the gesture is where the hand left it.
+	 */
+	let sliding = false;
+	/** @param {{ x: number, y: number }} to */
+	function slideTo(to) {
+		sliding = true;
+		const t0 = performance.now();
+		const ms = 180;
+		const step = (/** @type {number} */ now) => {
+			const k = Math.min(1, (now - t0) / ms);
+			const e = 1 - (1 - k) ** 3;
+			shift = { x: Math.round(to.x * e), y: Math.round(to.y * e) };
+			const o = drawnAt;
+			if (tracker && o && (opening || lockedNow())) virtualAt = { x: o.x + tracker.x, y: o.y + tracker.y };
+			if (k < 1 && tracker) requestAnimationFrame(step);
+			else sliding = false;
+		};
+		requestAnimationFrame(step);
+	}
+
 	/** What the current item says about itself. */
 	const about = $derived(current && current !== CENTER ? (itemOf(shown, current)?.about ?? '') : '');
-	/** The note goes under the pie unless that would run off the window. */
-	const aboutAbove = $derived.by(() => {
-		const o = drawnAt;
-		return !!o && typeof innerHeight === 'number' && o.y + drawRadius + 70 > innerHeight;
-	});
+	/** What the description shows: the current item's, or the pie's note while nothing is current. */
+	const description = $derived(about || (!current ? (shown.note ?? '') : ''));
 
 	/** A slice, or an entry of its list, is the current one. @param {string} id */
 	const lit = (id) => current === id || (!!current && current.startsWith(`${id}.`));
@@ -488,11 +538,9 @@
 				</div>
 			{/if}
 		{/each}
-		{#if shown.label}<span class="title" style:--c="{centerRadius}px">{shown.label}</span>{/if}
-		{#if about}
-			<span class={['about', { above: aboutAbove }]} style:--r="{drawRadius + 8}px">{about}</span>
-		{:else if shown.note}
-			<span class={['about', 'note', { above: aboutAbove }]} style:--r="{drawRadius + 8}px">{shown.note}</span>
+		{#if title && shown.label}<span class="title" style:--t="{ring.top - GAP}px">{shown.label}</span>{/if}
+		{#if description}
+			<span class={['about', { note: !about }]} style:--d="{ring.bottom + GAP}px" style:--dw="{DESC_MAX_W}px" style:--dh="{DESC_MAX_H}px">{description}</span>
 		{/if}
 		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? `${itemOf(shown, current)?.label ?? ''}${about ? `. ${about}` : ''}` : ''}</span>
 	</div>
@@ -622,29 +670,28 @@
 		pointer-events: auto;
 		cursor: pointer;
 	}
+	/* The description, below the labels: smaller than the title, wide, and never taller than the
+	   room kept for it on screen. */
 	.about {
 		position: absolute;
 		left: 0;
-		top: var(--r);
+		top: var(--d);
 		translate: -50% 0;
 		width: max-content;
-		max-width: 20rem;
+		max-width: min(var(--dw), calc(100vw - 8px));
+		max-height: var(--dh);
+		overflow: hidden;
 		padding: 0.2rem 0.5rem;
 		border-radius: 0.3rem;
 		color: var(--pie-label);
 		background: var(--pie-label-bg);
-		font-size: 0.75rem;
+		font-size: 0.72rem;
+		line-height: 1.35;
 		text-align: center;
 	}
 	.about.note {
 		text-align: left;
-		line-height: 1.35;
-		max-width: 22rem;
 		border: 1px dashed rgb(17 17 17 / 0.5);
-	}
-	.about.above {
-		top: auto;
-		bottom: var(--r);
 	}
 	.spoken {
 		position: absolute;
@@ -654,17 +701,18 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
-	/* The pie's name, in a label of its own just above the centre circle, so the lines out from
-	   the centre don't run through its text. */
+	/* The pie's name (`title`), large, above the top label with a gap, clear of the centre and its lines. */
 	.title {
 		position: absolute;
-		translate: -50% calc(-100% - var(--c, 12px) - 3px);
-		top: 0;
-		padding: 0 0.35rem;
-		border-radius: 0.3rem;
+		left: 0;
+		top: var(--t);
+		translate: -50% -100%;
+		padding: 0.15rem 0.55rem;
+		border-radius: 0.35rem;
 		color: var(--pie-label);
 		background: var(--pie-label-bg);
-		font-size: 0.7rem;
+		font-size: 1.05rem;
+		font-weight: 600;
 		white-space: nowrap;
 	}
 </style>

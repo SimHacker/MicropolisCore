@@ -27,7 +27,7 @@ submenu without closing it), is summed up for Orion Reed at the end of
 | 1, layouts | `layout.ts` | What writes layer 0: `radial` (eight, the first up), `byDirections` (slices at fixed directions, each reaching halfway to its neighbours), rings; and placement inside a slice (`placeLabel`: justified away from the centre by direction, or turned along the slice). | built: radial, byDirections, labels |
 | 2, contents | `pie.ts` | A pie is a shape and a map from slice id to an item. A slice may be empty and keeps its place. An item is a label, a submenu, an action, any widget, or a linear list drawn inside the slice. `fromList` makes a pie from a plain list. | built |
 | 3, tracking | `tracker.ts` | No DOM: press-drag-release, click mode, mouse-ahead (the menu drawn only once the pointer has been still, within a few pixels, for the delay), selection by angle, by direction of motion, or both; from the keyboard, aim by direction, step through every choice, choose. By angle, the items as drawn are hit first, then the slices. | built |
-| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; submenus open where the pointer is, back to the parent from their centre (a back slice too, with `backSlice`); arrows, Tab, Enter and the keypad; what is current spoken to a screen reader; pinned, it stays up and takes clicks on its slices. Drawn with as little as possible: no outline round the outside (a slice extends without limit, so a quick stroke can go as far as it likes), a short line on each boundary out from the inactive centre (`edge`), the current slice lit just outside the centre, black labels on white, and a dark shadow (0.7 opacity by default) that stays solid out past the labels (`shadow.radius`) and then fades over a wider ring, so the labels stand out against any background. Too near the window's edge it is drawn moved inward, tracking the opening press by motion as if the pointer had been warped, with a ring where that is; while up, presses and clicks are its own, not the page's under it. | built |
+| 4, drawing | `PieMenu.svelte` | Draws and tracks a pie at a place on the screen, measuring what it drew as the tracker's targets; submenus open where the pointer is, back to the parent from their centre (a back slice too, with `backSlice`); arrows, Tab, Enter and the keypad; what is current spoken to a screen reader; pinned, it stays up and takes clicks on its slices. Drawn with as little as possible: no outline round the outside (a slice extends without limit, so a quick stroke can go as far as it likes), a short line on each boundary out from the inactive centre (`edge`), the current slice lit just outside the centre, black labels on white with the current one gold, and a dark shadow (0.78 opacity by default) solid out past most of the labels (`shadow.radius`, the label radius plus 64 unless given) and then fading over a wide ring, so the labels stand out against any background and only the ends of long ones reach past it. From top to bottom: the pie's name in a large label above the top item (`title`, on by default), the pie, and the current item's description (or the pie's `note` while nothing is current) in smaller text below, wide and at most 96 pixels tall. Too near the window's edge it is drawn moved inward so all three fit, with the description's whole room reserved so a description appearing while tracking never moves it; it tracks the opening press by motion as if the pointer had been warped, with a ring where that is. With `edgeSlide` it slides there instead of appearing there, carrying the cursor with it, so a gesture made during the slide is kept; while up, presses and clicks are its own, not the page's under it. | built |
 
 ### Opened from a handle
 
@@ -95,6 +95,44 @@ them, nothing draws them specially yet).
 ## Where it is going
 
 Each of these goes in when it is needed, one step at a time, in the layer it belongs to.
+
+### Planned: options, slices with several items, and default items
+
+These are plans, not built yet. They are written down now so the layers stay ready for them.
+
+Every feature an option, every option a parameter. Each behaviour is switched on or off by an
+option with its parameters, and options come from two places that agree: `PieMenu`'s Svelte
+properties (bindable, so a page can change them live), and a plain options object that can be
+loaded from a config file (JSON or YAML) and passed as one property, with individual properties
+overriding it. The options already built (`title`, `edgeSlide`, `backSlice`, `shadow`, `radius`,
+`edge`, `lock`, `pinned`, the evenizer's limit, the tracker's `policy`) move into that object.
+
+The description follows what is current. With nothing selected it describes the whole menu (the
+pie's `about`, now its `note`). With an item selected it describes that item, including the
+parameters of the selection: the distance pulled out, the amount of twist, and which item of a
+pull-out slice is selected.
+
+Slices with several items (layer 2 contents, layer 3 tracking, layer 4 drawing). A slice can hold
+a short list of items, compatible with a drop-down menu's list, up to eight slices to a pie (or
+twelve if wanted), each holding a list. Item ids are already `${sliceId}.${index}` for the
+entries of a slice's `list`, so the contents need only these additions:
+
+- `selected`: the index of the item currently selected in the slice. The pie keeps it as state
+  per slice, so the slice reopens with the same item selected, like a drop-down showing its
+  current value.
+- `default`: the index of the slice's default item (see below).
+- `layout`: how the slice draws and tracks its items, one of:
+  - `pull`: one label at a time. Pulling out further along the slice steps through its items, so
+    the distance picks the item; layer 0's rings already describe distance bands within a slice.
+  - `all`: every item drawn at once, each with its own label box as a target (as `list` entries
+    are now), with the slice's background choosing the first item, typically the most important.
+
+Default items, from OPEN LOOK. In OPEN LOOK, a pinnable menu marked one item as its default with a
+ring around it; holding Control while choosing an item made it the default. A button with a menu
+(a command menu, radio buttons, a selector of options) then did its default item when clicked,
+without opening the menu. Here a slice's `default` index plays that part: a click where the pie
+would open can do the default at once, Control while choosing sets it, and the default is drawn
+with a ring. A drop-down's list with its default becomes a slice's items with a `default` index.
 
 Pinned and flowing slices (layer 1). Some slices are pinned to a direction; the rest share
 the space left between them, each taking an equal part. Kando pins items by angle and lets their
