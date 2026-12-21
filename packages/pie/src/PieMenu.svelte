@@ -43,13 +43,14 @@
 	 *   lock?: boolean,
 	 *   backSlice?: boolean,
 	 *   title?: boolean,
+	 *   describe?: boolean,
 	 *   edgeSlide?: boolean,
 	 *   onchoose?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   oncancel?: () => void,
 	 *   onhighlight?: (id: string | null) => void
 	 * }}
 	 */
-	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, edgeSlide = false, onchoose, oncancel, onhighlight } = $props();
+	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, describe = true, edgeSlide = false, onchoose, oncancel, onhighlight } = $props();
 
 	/** @type {Tracker | null} */
 	let tracker = null;
@@ -539,7 +540,7 @@
 			{/if}
 		{/each}
 		{#if title && shown.label}<span class="title" style:--t="{ring.top - GAP}px">{shown.label}</span>{/if}
-		{#if description}
+		{#if describe && description}
 			<span class={['about', { note: !about }]} style:--d="{ring.bottom + GAP}px" style:--dw="{DESC_MAX_W}px" style:--dh="{DESC_MAX_H}px">{description}</span>
 		{/if}
 		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? `${itemOf(shown, current)?.label ?? ''}${about ? `. ${about}` : ''}` : ''}</span>
