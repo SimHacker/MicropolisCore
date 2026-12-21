@@ -246,6 +246,22 @@ under the title, or beside the current item and moving with it. A colour profile
 editor, maker and deleter, shared by every part of the page that has colours, will edit the
 profiles in `colors.ts` and those people make.
 
+### Planned: pies for choosing along dimensions
+
+Colour pies. A pie can map a colour space onto direction and distance: hue round the circle and
+saturation or lightness outward, or any other representation and projection. Each item stands
+for a dimension, and the pie it opens is a slice along that dimension, where you point at the
+colour you want. Dragging a pie's edge outward makes it bigger, for finer choices. One kind
+shows the colours of an image, each taking an area in proportion to how much of the image it
+covers, clustered by use in a stable radial projection that can follow a video smoothly, without
+jitter.
+
+Exploring, not only choosing. A font pie tree (family, style, size and the other attributes) is
+one to move around in, trying changes along different dimensions before letting go: going
+between pies, turning knobs, moving through it without changing anything, and undoing any
+change. This is direct manipulation, in Shneiderman's sense, applied to exploring a space of
+parameters along several dimensions, some of them computed.
+
 ### Planned: speech
 
 Today a pie speaks through the browser's accessibility layer: a live region a screen reader
