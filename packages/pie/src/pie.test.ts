@@ -377,3 +377,26 @@ test("dropdown: a linear menu as a pie; entries chosen by pointing at them, the 
 	const r = dropdown([{ label: "A" }], { toward: "right" });
 	assert.equal(r.shape.slices[1]!.direction, 90);
 });
+
+test("linear: drawn at once, only the items' boxes choose, no centre", () => {
+	const d = dropdown([{ label: "Cut" }, { label: "Copy" }]);
+	assert.equal(d.linear, true);
+	const down = d.shape.slices[1]!.id;
+	const t = new Tracker(d);
+	t.targets = [{ id: `${down}.0`, x: -30, y: 6, w: 60, h: 18 }];
+	t.press(0);
+	assert.equal(t.visible, true, "a pulldown shows at once");
+	assert.equal(t.current, null);
+	t.pointer(0, 60, 10);
+	assert.equal(t.current, null, "below the items, in their slice: nothing");
+	t.pointer(0, 12, 20);
+	assert.equal(t.current, `${down}.0`);
+	assert.deepEqual(t.release(30), { chosen: `${down}.0` });
+});
+
+test("colorVars: a profile as CSS custom properties, only what it names", async () => {
+	const { colorVars, COLOR_PROFILES, COLOR_KEYS } = await import("./index.js");
+	assert.equal(colorVars({ back: "red", currentText: "rgb(0 0 0 / 0.5)" }), "--pie-label-bg:red;--pie-label-current:rgb(0 0 0 / 0.5)");
+	assert.equal(colorVars(undefined), "");
+	for (const p of Object.values(COLOR_PROFILES)) assert.deepEqual(Object.keys(p).sort(), [...COLOR_KEYS].sort());
+});

@@ -10,6 +10,7 @@
 import { byDirections, flowAround, radial, type LabelPolicy, type RadialSpec } from "./layout.js";
 import { norm } from "./shape.js";
 import type { Center, Shape } from "./shape.js";
+import type { ColorProfile } from "./colors.js";
 
 export interface Item {
 	label?: string;
@@ -57,6 +58,8 @@ export interface Item {
 	 * ○. Choosing one is a choice; the page sets it and clears the others.
 	 */
 	radio?: string;
+	/** This item's own colours, over its pie's: a colour coded item, paired with the tint of the submenu it opens. */
+	colors?: ColorProfile;
 	/** How this slice's group is laid out, over the pie's `labels` and the renderer's default. */
 	layout?: LabelPolicy;
 	/** Anything else a renderer can draw in a slice: a slider, a bank of sliders, a swatch. */
@@ -89,6 +92,16 @@ export interface Pie {
 	 * description takes its place): a message, a description, a whole card of information.
 	 */
 	note?: string;
+	/** This pie's colours, over the renderer's: a tinted submenu, say. */
+	colors?: ColorProfile;
+	/**
+	 * Linear menus, not a pie: only the items' own boxes choose (as in a dropdown), the slices and
+	 * the centre choose nothing and are not drawn, the arrow keys step through the items, and the
+	 * title, the items and the description are laid out close together. Its slices still place
+	 * its lists: one slice down is a pulldown menu; lists in several directions are menus round
+	 * the pointer. `dropdown` makes one.
+	 */
+	linear?: boolean;
 }
 
 /** The largest pie the evenizer makes by default: an odd count up to eleven gets an empty slice. */
@@ -129,18 +142,18 @@ export function pie(spec: PieSpec, items: (Item | undefined | null)[] = []): Pie
 }
 
 /**
- * A linear menu as a pie: two slices, the `items` as a list in the one pointing `toward` (down by
- * default, like a dropdown), the opposite slice empty. Pointing at an entry chooses it, as in any
- * dropdown; the rest of the list's slice chooses nothing, and the empty slice and the centre
- * cancel. `toward` is a direction in degrees clockwise from up, or a compass name.
+ * A pulldown menu: a `linear` pie of two slices, the `items` as a list in the one pointing
+ * `toward` (down by default), the other empty. Pointing at an item chooses it, as in any
+ * dropdown, and nothing else does. `toward` is a direction in degrees clockwise from up, or a
+ * compass name.
  */
 export function dropdown(items: Item[], spec: Omit<PieSpec, "count" | "first" | "evenify"> & { toward?: number | "down" | "up" | "left" | "right" } = {}): Pie {
 	const { toward = "down", ...rest } = spec;
 	const dir = typeof toward === "number" ? toward : { up: 0, right: 90, down: 180, left: 270 }[toward];
 	// The list starts just past the centre, close to the pointer, as a dropdown's does.
-	const labels = rest.labels ?? { radius: (rest.center?.radius ?? 12) + 14 };
+	const labels = rest.labels ?? { radius: 6 };
 	const p = pie({ ...rest, labels, count: 2, first: (dir + 180) % 360, evenify: false }, [undefined, { list: items }]);
-	return { ...p, keepShape: true };
+	return { ...p, keepShape: true, linear: true };
 }
 
 /** The slices with something in them, and the empty ones, by id. */

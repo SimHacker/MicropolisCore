@@ -37,7 +37,7 @@
 	 * choice with no submenu reaches `onchoose`.
 	 */
 	import { onDestroy, untrack } from 'svelte';
-	import { BACK, CENTER, Tracker, angleOf, hitDirection, hitTarget, isPie, itemOf, placeLabel, slicePath, withBack } from '../dist/index.js';
+	import { BACK, CENTER, Tracker, colorVars, angleOf, hitDirection, hitTarget, isPie, itemOf, placeLabel, slicePath, withBack } from '../dist/index.js';
 
 	/** The mark after a label for what letting go on it does; `marks` replaces any of them, `false` drops them all. */
 	const MARKS = { pie: '🥧', menu: '☰', command: '' };
@@ -58,13 +58,14 @@
 	 *   edgeSlide?: boolean,
 	 *   marks?: false | { pie?: string, menu?: string, command?: string },
 	 *   layout?: import('../dist/index.js').LabelPolicy,
+	 *   colors?: import('../dist/index.js').ColorProfile,
 	 *   onchoose?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   onread?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   oncancel?: () => void,
 	 *   onhighlight?: (id: string | null) => void
 	 * }}
 	 */
-	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, describe = true, edgeSlide = false, marks = MARKS, layout = {}, onchoose, onread, oncancel, onhighlight } = $props();
+	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, describe = true, edgeSlide = false, marks = MARKS, layout = {}, colors, onchoose, onread, oncancel, onhighlight } = $props();
 
 	/** @type {Tracker | null} */
 	let tracker = null;
@@ -108,7 +109,9 @@
 	const shadowTo = $derived(shadowFrom + 96);
 	const shadowOpacity = $derived(shadow.opacity ?? 0.78);
 	/** The gap between the labels and the title above them, and the description below. */
-	const GAP = 10;
+	const GAP = $derived(shown.linear ? 4 : 10);
+	/** Linear menus: no slices or centre drawn, and only the items' boxes choose. */
+	const linear = $derived(!!shown.linear);
 	/** The description's most height and width: room for it is kept on screen even while it is shorter. */
 	const DESC_MAX_H = 96;
 	const DESC_MAX_W = 416;
@@ -309,6 +312,14 @@
 			settle(tracker.cancel(), true);
 			return;
 		}
+		if (ARROWS[e.key] && linear) {
+			// Linear menus: the arrows step through the items, down and right on, up and left back.
+			e.preventDefault();
+			e.stopPropagation();
+			tracker.step(e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1, e.timeStamp);
+			sync();
+			return;
+		}
 		if (ARROWS[e.key]) {
 			e.preventDefault();
 			e.stopPropagation();
@@ -422,8 +433,9 @@
 			const groups = [...el.querySelectorAll('.group')].map((t) => t.getBoundingClientRect());
 			if (groups.length) {
 				// Never inside the centre and its lines, even with nothing above or below them (a dropdown).
-				const top = Math.round(Math.min(-edgeEnd, ...groups.map((r) => r.top - origin.y)));
-				const bottom = Math.round(Math.max(edgeEnd, ...groups.map((r) => r.bottom - origin.y)));
+				const clear = linear ? -Infinity : edgeEnd;
+				const top = Math.round(Math.min(-clear, ...groups.map((r) => r.top - origin.y)));
+				const bottom = Math.round(Math.max(clear, ...groups.map((r) => r.bottom - origin.y)));
 				if (top !== ring.top || bottom !== ring.bottom) ring = { top, bottom };
 			}
 			// Inside the window, once: the labels, the title above them, and the description's whole
@@ -543,17 +555,17 @@
 
 {#if at && visible}
 	{@const o = drawnAt ?? at}
-	<div class={['pie', { pinned }]} style:left="{o.x}px" style:top="{o.y}px" role="menu" aria-label={shown.label ?? 'Pie menu'} bind:this={root}>
+	<div class={['pie', { pinned, linear }]} style={colorVars({ ...colors, ...shown.colors })} style:left="{o.x}px" style:top="{o.y}px" role="menu" aria-label={shown.label ?? 'Pie menu'} bind:this={root}>
 		<svg width="2" height="2" viewBox="-1 -1 2 2" overflow="visible" aria-hidden="true">
 			<defs>
 				<radialGradient id={shadowId} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={shadowTo}>
-					<stop offset="0" stop-color="rgb(16 14 11)" stop-opacity={shadowOpacity} />
-					<stop offset={shadowFrom / shadowTo} stop-color="rgb(16 14 11)" stop-opacity={shadowOpacity} />
-					<stop offset="1" stop-color="rgb(16 14 11)" stop-opacity="0" />
+					<stop offset="0" style:stop-color="var(--pie-shadow)" stop-opacity={shadowOpacity} />
+					<stop offset={shadowFrom / shadowTo} style:stop-color="var(--pie-shadow)" stop-opacity={shadowOpacity} />
+					<stop offset="1" style:stop-color="var(--pie-shadow)" stop-opacity="0" />
 				</radialGradient>
 			</defs>
-			<circle r={shadowTo} fill="url(#{shadowId})" class="shadow" />
-			{#if pinned}
+			{#if !linear}<circle r={shadowTo} fill="url(#{shadowId})" class="shadow" />{/if}
+			{#if pinned && !linear}
 				<!-- Pinned, the slices take clicks; they are not drawn. -->
 				{#each shown.shape.slices as s (s.id)}
 					{@const item = shown.items[s.id]}
@@ -561,15 +573,15 @@
 					<path d={slicePath(shown.shape, s, drawRadius)} data-slot={s.id} class={['hit', { off: !item || s.enabled === false || item?.disabled }]} onclick={() => pick(s.id)} />
 				{/each}
 			{/if}
-			{#if litSlice}
+			{#if litSlice && !linear}
 				<path d={slicePath(shown.shape, litSlice, edgeEnd)} class="lit" />
 			{/if}
-			{#each edges as deg, i (i)}
+			{#each linear ? [] : edges as deg, i (i)}
 				{@const a = polar(deg, centerRadius)}
 				{@const b = polar(deg, edgeEnd)}
 				<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="edge" />
 			{/each}
-			<circle r={centerRadius} class={['center', { current: current === CENTER, target: shown.shape.center.target }]} />
+			<circle r={linear ? 0 : centerRadius} class={['center', { current: current === CENTER, target: shown.shape.center.target }]} />
 			{#if virtualAt}
 				<circle cx={virtualAt.x - o.x} cy={virtualAt.y - o.y} r="5" class="virtual" />
 				<circle cx={virtualAt.x - o.x} cy={virtualAt.y - o.y} r="1.5" class="virtual-dot" />
@@ -587,7 +599,7 @@
 					style:top="{p.y}px"
 					style:translate={g.translate}
 					style:transform-origin={g.origin}
-					style:align-items={g.align}
+					style:align-items={linear ? 'stretch' : g.align}
 					style:transform={p.rotate ? `rotate(${p.rotate}deg)` : undefined}
 				>
 					{#if item.label}{@render choice(item, s.id, false)}{/if}
@@ -613,6 +625,7 @@
 		role={kind}
 		tabindex="-1"
 		aria-checked={kind === 'menuitem' ? undefined : !!it.checked}
+		style={colorVars(it.colors)}
 		aria-disabled={it.disabled || undefined}
 		aria-haspopup={it.submenu ? 'menu' : undefined}
 		aria-roledescription={it.info || it.readout ? 'information' : undefined}
@@ -627,11 +640,15 @@
 	.pie {
 		/* A dark shadow, light lines, and black labels on white, so it reads over a light page or a
 		   dark screen alike. */
+		/* The noir profile (COLOR_PROFILES.noir); `colors` replaces any of them. */
+		--pie-shadow: rgb(16 14 11);
 		--pie-edge: rgb(245 239 227 / 0.8);
 		--pie-hot: rgb(245 198 106 / 0.7);
 		--pie-label: #111;
 		--pie-label-bg: #fff;
+		--pie-label-current: #111;
 		--pie-label-current-bg: rgb(245 198 106);
+		--pie-info: #111;
 		--pie-info-bg: rgb(232 230 224);
 		--pie-info-rule: rgb(17 17 17 / 0.55);
 		position: fixed;
@@ -694,8 +711,9 @@
 		background: var(--pie-label-bg);
 	}
 	.label.current {
+		color: var(--pie-label-current);
 		background: var(--pie-label-current-bg);
-		outline: 2px solid #111;
+		outline: 2px solid var(--pie-label);
 	}
 	/* Information, not a choice (an `info` or `readout` item, the title, the description): square
 	   corners, grey, a thin rule, beside the rounded white labels that can be chosen. */
@@ -703,6 +721,7 @@
 	.title,
 	.about {
 		border-radius: 0;
+		color: var(--pie-info);
 		background: var(--pie-info-bg);
 		box-shadow: inset 0 0 0 1px var(--pie-info-rule);
 	}
@@ -793,5 +812,23 @@
 		font-weight: 600;
 		white-space: pre-line;
 		width: max-content;
+	}
+	/* Linear menus: each list a panel, its items full width and left aligned, a soft drop shadow
+	   in the profile's shadow colour in place of the pie's round one. */
+	.linear .group {
+		gap: 0;
+		padding: 3px;
+		border-radius: 0.35rem;
+		background: var(--pie-label-bg);
+		box-shadow: 0 6px 24px color-mix(in srgb, var(--pie-shadow) 55%, transparent);
+	}
+	.linear .label {
+		width: auto;
+		text-align: left;
+		padding: 0.2rem 0.6rem;
+		font-size: 0.85rem;
+	}
+	.linear .label.current {
+		outline: none;
 	}
 </style>

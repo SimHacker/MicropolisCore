@@ -101,7 +101,9 @@ export class Tracker {
 		this.movedAt = t;
 		this.visible = false;
 		this.x = this.y = this.sx = this.sy = this.furthest = this.restX = this.restY = 0;
-		this.current = this.pie.shape.center.target ? CENTER : null;
+		this.current = this.pie.shape.center.target && !this.pie.linear ? CENTER : null;
+		// A linear menu is drawn at once, as a pulldown is: there is no direction to flick.
+		if (this.pie.linear) this.visible = true;
 		this.clock(t);
 	}
 
@@ -182,6 +184,8 @@ export class Tracker {
 	}
 
 	private pick(): string | null {
+		// Linear menus: only an item's own box chooses.
+		if (this.pie.linear) return hitTarget(this.targets, this.x, this.y);
 		const shape = this.pie.shape;
 		const byDirection = () => (Math.hypot(this.sx, this.sy) >= this.policy.minMotion ? hitDirection(shape, angleOf(this.sx, this.sy)) : this.current);
 		switch (this.policy.selectBy) {
