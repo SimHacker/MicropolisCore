@@ -92,6 +92,27 @@ the pages that use it, in a headless Chrome (WillWrightShowForFood's
 own (it listens on the page's window); touch; rings and pull-out in the component (layer 0 has
 them, nothing draws them specially yet).
 
+### Slices, layouts and kinds of item
+
+What is built:
+
+- Layout policy (`LabelPolicy`), set as `PieMenu`'s `layout` (the default for every pie it
+  draws), a pie's `labels`, or one slice's `layout`, each over the one before. `justify: "away"`
+  justifies each slice's group by compass direction so it grows away from the centre: north-west
+  and north-east stand on their point, south-west and south-east hang from it, west and east are
+  centred on it, north stands on it and south hangs from it, both centred. `flow: "away"` runs a
+  list away from the centre: leftward in a row on the left, rightward on the right, up at the
+  top, down at the bottom, tidy for square icons and short labels. The defaults (`"first"`,
+  `"rows"`) keep the first line level with the point and stack lists in rows.
+- A linear menu as a pie (`dropdown(items, { toward })`): two slices, the items as a list in the
+  one pointing `toward` (down, up, left, right, or degrees), the other empty. Pointing at an entry
+  chooses it, as in any dropdown; the rest of the list's slice chooses nothing, and so does the
+  empty slice and the centre. Any slice whose item is a list with no label works the same way.
+- Kinds of item: a command (the default), information (`info`, `readout`), a checkbox (`checked`,
+  drawn ☑ or ☐, `menuitemcheckbox`) and a radio button (`radio`, the group's name, with `checked`
+  on the one set: ◉ or ○, `menuitemradio`). Choosing a checkbox or radio button is a choice like
+  any other; the page changes the value, and the pie shows it when next drawn.
+
 ## Where it is going
 
 Each of these goes in when it is needed, one step at a time, in the layer it belongs to.
@@ -104,7 +125,7 @@ Every feature an option, every option a parameter. Each behaviour is switched on
 option with its parameters, and options come from two places that agree: `PieMenu`'s Svelte
 properties (bindable, so a page can change them live), and a plain options object that can be
 loaded from a config file (JSON or YAML) and passed as one property, with individual properties
-overriding it. The options already built (`title`, `marks`, `edgeSlide`, `backSlice`, `shadow`, `radius`,
+overriding it. The options already built (`title`, `marks`, `layout`, `edgeSlide`, `backSlice`, `shadow`, `radius`,
 `edge`, `lock`, `pinned`, the evenizer's limit, the tracker's `policy`) move into that object.
 
 The description follows what is current. With nothing selected it describes the whole menu (the
@@ -121,7 +142,7 @@ entries of a slice's `list`, so the contents need only these additions:
   per slice, so the slice reopens with the same item selected, like a drop-down showing its
   current value.
 - `default`: the index of the slice's default item (see below).
-- `layout`: how the slice draws and tracks its items, one of:
+- `show`: how the slice draws and tracks its items, one of:
   - `pull`: one label at a time. Pulling out further along the slice steps through its items, so
     the distance picks the item; layer 0's rings already describe distance bands within a slice.
   - `all`: every item drawn at once, each with its own label box as a target (as `list` entries
@@ -157,15 +178,33 @@ Pull-out (layers 0, 2 and 3). Distance from the centre is a value as well as a t
 slice can take a parameter from how far out the pointer is (a repeat rate, a size, an angle), or
 open the next ring or a submenu past a distance. Rings are layer 0 already.
 
-Anything in a slice (layers 1, 2 and 4). Labels first; then icons, sliders (turned to run
-along the slice or not), banks of sliders, swatches, any widget, placed by layer 1 at a distance
-and anchored along the slice's edge by its direction, as Blender's pies place their widgets. A
-renderer draws what it knows and shows the rest by its label.
+Anything in a slice (layers 1, 2 and 4). Commands, information, checkboxes and radio buttons are
+built (below); then icons, sliders, banks of sliders, swatches, any widget (`widget: { type, ... }`),
+placed by layer 1 at a distance and justified by direction like any group, as Blender's pies place
+their widgets. A slider either turns to run along its slice's axis (`orient: "slice"`) or sits
+level in a row like the rest (`orient: "rows"`). A renderer draws what it knows and shows the rest
+by its label. Every slice is then some combination of: empty, one item, or several; several shown
+all at once or one at a time (`show`); each item a command, information, a checkbox, a radio
+button or a widget; laid out by `layout`. All of it is data, so a menu like Blender's richest is
+written and edited, not programmed: no special-purpose code per menu.
 
-Editing by direct manipulation (layer 4 and above). Pinned up, a pie's empty slots are drop
-targets (`data-slot`) already. Next: drag an item out of a slice, into another or into an empty
+Editing by direct manipulation (layer 4 and above): a WYSIWYG pie editor, in the line of
+HyperLook's editing of live interfaces, where the menu being edited is the menu in use. Since a
+pie is only data (slices, items, layouts, kinds), the editor writes the same data a config file
+holds, and a person can change any menu they use. Pinned up, a pie's empty slots are drop
+targets (`data-slot`) already. Next: a property sheet for the selected slice or item (its kind,
+`layout`, `show`, `default`, its widget's parameters); drag an item out of a slice, into another or into an empty
 one; drop on the centre to make a submenu; change the count, the first direction, a slice's
 subtend or a ring's radius by dragging its edges, with the guides showing as you go.
+
+Items that become tabs (layer 4 and above, with the webtop). An item can stand for a panel. Choosing
+it pops the pie down but leaves that item up, now a tab, and opens its panel beside it with the
+tab as the panel's title. The tab stays attached to the panel but can be moved to any position
+along any of its edges, as NeWS tabbed windows' tabs could. From there a tab snaps into an outline,
+onto a stack (a spike of tabs), or into another window's edges and plugs. A tab carries a richer
+interface than a menu item: its own panels, buttons, pie menus and live displays, pulled out of
+the pie onto the desktop, into the outline, or into the chat log. Until then an item stays light
+and menu-shaped (a label, a kind, a few flags), with nothing in it that a tab would need to undo.
 
 A layout agent, later. The heuristics pull against each other: opposite pairs first, the
 easy directions for the common items, related items together, the way back opposite where a

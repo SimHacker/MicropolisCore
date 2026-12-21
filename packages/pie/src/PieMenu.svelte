@@ -57,13 +57,14 @@
 	 *   describe?: boolean,
 	 *   edgeSlide?: boolean,
 	 *   marks?: false | { pie?: string, menu?: string, command?: string },
+	 *   layout?: import('../dist/index.js').LabelPolicy,
 	 *   onchoose?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   onread?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   oncancel?: () => void,
 	 *   onhighlight?: (id: string | null) => void
 	 * }}
 	 */
-	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, describe = true, edgeSlide = false, marks = MARKS, onchoose, onread, oncancel, onhighlight } = $props();
+	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, describe = true, edgeSlide = false, marks = MARKS, layout = {}, onchoose, onread, oncancel, onhighlight } = $props();
 
 	/** @type {Tracker | null} */
 	let tracker = null;
@@ -380,6 +381,8 @@
 		tracker = null;
 		current = null;
 		visible = false;
+		// Also run on the server, when a page rendered there is done with it: nothing to stop there.
+		if (typeof window === 'undefined') return;
 		cancelAnimationFrame(frame);
 		window.removeEventListener('pointermove', move, true);
 		window.removeEventListener('pointerdown', down, true);
@@ -418,8 +421,9 @@
 			// The labels' ring: the title goes above it and the description below.
 			const groups = [...el.querySelectorAll('.group')].map((t) => t.getBoundingClientRect());
 			if (groups.length) {
-				const top = Math.round(Math.min(...groups.map((r) => r.top)) - origin.y);
-				const bottom = Math.round(Math.max(...groups.map((r) => r.bottom)) - origin.y);
+				// Never inside the centre and its lines, even with nothing above or below them (a dropdown).
+				const top = Math.round(Math.min(-edgeEnd, ...groups.map((r) => r.top - origin.y)));
+				const bottom = Math.round(Math.max(edgeEnd, ...groups.map((r) => r.bottom - origin.y)));
 				if (top !== ring.top || bottom !== ring.bottom) ring = { top, bottom };
 			}
 			// Inside the window, once: the labels, the title above them, and the description's whole
@@ -491,10 +495,36 @@
 		else onchoose?.(id, item);
 	}
 
+	/**
+	 * Where a slice's group sits on its point, as placeLabel says: across by its anchor, up and
+	 * down by its justification, turning (when rotated) about the point; its items lined up
+	 * along their flow. @param {import('../dist/index.js').Placement} p
+	 */
+	function groupStyle(p) {
+		const x = { start: ['0', '0'], middle: ['-50%', '50%'], end: ['-100%', '100%'] }[p.anchor];
+		const y = { first: ['-0.7em', '0.7em'], top: ['0', '0'], middle: ['-50%', '50%'], bottom: ['-100%', '100%'] }[p.justify];
+		const rows = p.flow === 'up' || p.flow === 'down';
+		const align = rows ? { start: 'flex-start', middle: 'center', end: 'flex-end' }[p.anchor] : { first: 'flex-start', top: 'flex-start', middle: 'center', bottom: 'flex-end' }[p.justify];
+		return { translate: `${x[0]} ${y[0]}`, origin: `${x[1]} ${y[1]}`, align };
+	}
+
 	/** A label as spoken: its line breaks are only for the eye. @param {string | undefined} text */
 	const said = (text) => (text ?? '').replace(/\s*\n\s*/g, ' ');
 	/** What kind of item a screen reader is told it is on, after its label. @param {import('../dist/index.js').Item | undefined} item */
-	const kindOf = (item) => (!item ? '' : item.submenu ? ', submenu' : item.info || item.readout ? ', information' : item.disabled ? ', unavailable' : '');
+	const kindOf = (item) =>
+		!item
+			? ''
+			: item.submenu
+				? ', submenu'
+				: item.info || item.readout
+					? ', information'
+					: item.disabled
+						? ', unavailable'
+						: item.radio || item.checked !== undefined
+							? item.checked
+								? ', checked'
+								: ', not checked'
+							: '';
 	/** What is read aloud when an information item is let go on: the whole of it, label and description. */
 	let reading = $state('');
 	/**
@@ -548,42 +578,20 @@
 		{#each shown.shape.slices as s (s.id)}
 			{@const item = shown.items[s.id]}
 			{#if item && (item.label || item.list?.length)}
-				{@const p = placeLabel(s.direction, labelRadius, shown.labels?.rotate)}
-				<!-- The label, then the slice's list, stacked away from the centre. -->
+				{@const p = placeLabel(s.direction, labelRadius, shown.labels?.rotate, { ...layout, ...shown.labels, ...item.layout })}
+				{@const g = groupStyle(p)}
+				<!-- The label, then the slice's list, laid out away from the centre. -->
 				<div
-					class={['group', p.anchor, p.baseline]}
+					class={['group', `flow-${p.flow}`]}
 					style:left="{p.x}px"
 					style:top="{p.y}px"
+					style:translate={g.translate}
+					style:transform-origin={g.origin}
+					style:align-items={g.align}
 					style:transform={p.rotate ? `rotate(${p.rotate}deg)` : undefined}
 				>
-					{#if item.label}
-						<!-- svelte-ignore a11y_click_events_have_key_events -->
-						<span
-							class={['label', { current: current === s.id, off: item.disabled, readout: item.readout, info: item.info || item.readout, wrap: item.wrap }]}
-							role="menuitem"
-							tabindex="-1"
-							aria-disabled={item.disabled || undefined}
-							aria-haspopup={item.submenu ? 'menu' : undefined}
-							aria-roledescription={item.info || item.readout ? 'information' : undefined}
-							title={item.about}
-							data-target={s.id}
-							onclick={() => pick(s.id)}>{item.label}{#if markOf(item)}<span class="mark" aria-hidden="true">{markOf(item)}</span>{/if}</span
-						>
-					{/if}
-					{#each item.list ?? [] as entry, i (i)}
-						<!-- svelte-ignore a11y_click_events_have_key_events -->
-						<span
-							class={['label', 'entry', { current: current === `${s.id}.${i}`, off: entry.disabled, info: entry.info || entry.readout }]}
-							role="menuitem"
-							tabindex="-1"
-							aria-disabled={entry.disabled || undefined}
-							aria-haspopup={entry.submenu ? 'menu' : undefined}
-							aria-roledescription={entry.info || entry.readout ? 'information' : undefined}
-							title={entry.about}
-							data-target="{s.id}.{i}"
-							onclick={() => pick(`${s.id}.${i}`)}>{entry.label}{#if markOf(entry)}<span class="mark" aria-hidden="true">{markOf(entry)}</span>{/if}</span
-						>
-					{/each}
+					{#if item.label}{@render choice(item, s.id, false)}{/if}
+					{#each item.list ?? [] as entry, i (i)}{@render choice(entry, `${s.id}.${i}`, true)}{/each}
 				</div>
 			{/if}
 		{/each}
@@ -595,6 +603,25 @@
 		<span class="spoken" aria-live="polite">{reading}</span>
 	</div>
 {/if}
+
+<!-- One label or list entry: a command, information, a checkbox or a radio button, by its item. -->
+{#snippet choice(/** @type {import('../dist/index.js').Item} */ it, /** @type {string} */ id, /** @type {boolean} */ entry)}
+	{@const kind = it.radio ? 'menuitemradio' : it.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
+	<span
+		class={['label', { entry, current: current === id, off: it.disabled, readout: it.readout, info: it.info || it.readout, wrap: it.wrap }]}
+		role={kind}
+		tabindex="-1"
+		aria-checked={kind === 'menuitem' ? undefined : !!it.checked}
+		aria-disabled={it.disabled || undefined}
+		aria-haspopup={it.submenu ? 'menu' : undefined}
+		aria-roledescription={it.info || it.readout ? 'information' : undefined}
+		title={it.about}
+		data-target={id}
+		onclick={() => pick(id)}
+		>{#if kind !== 'menuitem'}<span class="state" aria-hidden="true">{it.radio ? (it.checked ? '◉' : '○') : it.checked ? '☑' : '☐'}</span>{/if}{it.label}{#if markOf(it)}<span class="mark" aria-hidden="true">{markOf(it)}</span>{/if}</span
+	>
+{/snippet}
 
 <style>
 	.pie {
@@ -696,38 +723,27 @@
 	.label.off {
 		opacity: 0.5;
 	}
-	/* Justified by direction (placeLabel): each group grows away from the centre from its point,
-	   and turns, when rotated, about that point. At the top the list stacks upward, past the
-	   label; elsewhere downward. */
+	/* Justified by direction (placeLabel, groupStyle): each group grows away from the centre from
+	   its point, and turns, when rotated, about that point. Its list runs down in rows, up at the
+	   top, or with `flow: "away"` left or right in a row. */
 	.group {
 		position: absolute;
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
 	}
-	.group.start {
-		align-items: flex-start;
-	}
-	.group.end {
-		align-items: flex-end;
-	}
-	.group.middle {
-		align-items: center;
-	}
-	.group.start.middle {
-		translate: 0 -0.7em;
-		transform-origin: 0 0.7em;
-	}
-	.group.end.middle {
-		translate: -100% -0.7em;
-		transform-origin: 100% 0.7em;
-	}
-	.group.middle.auto {
+	.group.flow-up {
 		flex-direction: column-reverse;
-		translate: -50% -100%;
 	}
-	.group.middle.hanging {
-		translate: -50% 0;
+	.group.flow-right {
+		flex-direction: row;
+	}
+	.group.flow-left {
+		flex-direction: row-reverse;
+	}
+	/* A checkbox's or radio button's state, before its label. */
+	.state {
+		margin-right: 0.35em;
 	}
 	.label.entry {
 		font-size: 0.75rem;

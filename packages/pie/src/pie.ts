@@ -7,7 +7,7 @@
  * renderer knows (`widget: { type: "slider", ... }`). What a renderer doesn't know it shows by
  * its label.
  */
-import { byDirections, flowAround, radial, type RadialSpec } from "./layout.js";
+import { byDirections, flowAround, radial, type LabelPolicy, type RadialSpec } from "./layout.js";
 import { norm } from "./shape.js";
 import type { Center, Shape } from "./shape.js";
 
@@ -42,9 +42,23 @@ export interface Item {
 	wrap?: boolean;
 	/**
 	 * A linear menu drawn inside the slice, past its label: each entry a target of its own, chosen
-	 * as `${sliceId}.${index}`. Where overflow goes when a list has more items than slices.
+	 * as `${sliceId}.${index}`. Where overflow goes when a list has more items than slices. A list
+	 * with no label is a plain linear menu in the slice: its entries are chosen as in a dropdown,
+	 * by pointing at them, and the rest of the slice chooses nothing (see `dropdown`).
 	 */
 	list?: Item[];
+	/**
+	 * A checkbox: on or off, drawn ☑ or ☐ before the label. Choosing it is a choice like any
+	 * other; the page flips the value and the pie shows it the next time it is drawn.
+	 */
+	checked?: boolean;
+	/**
+	 * A radio button in the named group: the one of the group with `checked` is drawn ◉, the rest
+	 * ○. Choosing one is a choice; the page sets it and clears the others.
+	 */
+	radio?: string;
+	/** How this slice's group is laid out, over the pie's `labels` and the renderer's default. */
+	layout?: LabelPolicy;
 	/** Anything else a renderer can draw in a slice: a slider, a bank of sliders, a swatch. */
 	widget?: { type: string; [key: string]: unknown };
 	[key: string]: unknown;
@@ -62,8 +76,12 @@ export interface Pie {
 	shape: Shape;
 	/** By slice id; a slice not here, or undefined, is empty. */
 	items: Record<string, Item | undefined>;
-	/** How far from the centre labels sit, and whether they turn to run along their slices. */
-	labels?: { radius: number; rotate?: boolean };
+	/**
+	 * How far from the centre labels sit, whether they turn to run along their slices, and how
+	 * each slice's group is justified and its list laid out (LabelPolicy; the renderer's default
+	 * where not given).
+	 */
+	labels?: { radius: number; rotate?: boolean } & LabelPolicy;
 	/** Its shape was stated by hand: as a submenu, keep it and add no way back. */
 	keepShape?: boolean;
 	/**
@@ -108,6 +126,21 @@ export function pie(spec: PieSpec, items: (Item | undefined | null)[] = []): Pie
 		if (it) map[s.id] = it;
 	});
 	return { kind: "pie", label: spec.label, shape: { center: spec.center ?? { radius: 12 }, slices }, items: map, labels: spec.labels ?? { radius: 60 } };
+}
+
+/**
+ * A linear menu as a pie: two slices, the `items` as a list in the one pointing `toward` (down by
+ * default, like a dropdown), the opposite slice empty. Pointing at an entry chooses it, as in any
+ * dropdown; the rest of the list's slice chooses nothing, and the empty slice and the centre
+ * cancel. `toward` is a direction in degrees clockwise from up, or a compass name.
+ */
+export function dropdown(items: Item[], spec: Omit<PieSpec, "count" | "first" | "evenify"> & { toward?: number | "down" | "up" | "left" | "right" } = {}): Pie {
+	const { toward = "down", ...rest } = spec;
+	const dir = typeof toward === "number" ? toward : { up: 0, right: 90, down: 180, left: 270 }[toward];
+	// The list starts just past the centre, close to the pointer, as a dropdown's does.
+	const labels = rest.labels ?? { radius: (rest.center?.radius ?? 12) + 14 };
+	const p = pie({ ...rest, labels, count: 2, first: (dir + 180) % 360, evenify: false }, [undefined, { list: items }]);
+	return { ...p, keepShape: true };
 }
 
 /** The slices with something in them, and the empty ones, by id. */

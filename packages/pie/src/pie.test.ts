@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BACK, BLENDER_ORDER, withMore, isPie, CLOCK, CLOCK_ORDER, FIXED_ORDER, packArc, readingOrder, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
+import { dropdown, BACK, BLENDER_ORDER, withMore, isPie, CLOCK, CLOCK_ORDER, FIXED_ORDER, packArc, readingOrder, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
 
 const eight = () => pie({ count: 8, center: { radius: 10 } }, [{ label: "N" }, { label: "NE" }, { label: "E" }]);
 
@@ -340,4 +340,40 @@ test("the evenizer: an odd count gets an empty slice, so one item is an on/off s
 	assert.equal(pie({ count: 13 }).shape.slices.length, 13, "past twelve, no hole is added");
 	assert.equal(pie({ count: 7, evenify: 6 }).shape.slices.length, 7, "a lower limit of its own");
 	assert.equal(fromList([{ label: "Go" }]).shape.slices.length, 2, "fromList evens on the compass too");
+});
+
+test("placeLabel with justify and flow away: each group grows away from the centre by its compass direction", () => {
+	const at = (d: number) => {
+		const p = placeLabel(d, 100, false, { justify: "away", flow: "away" });
+		return `${p.anchor} ${p.justify} ${p.flow}`;
+	};
+	assert.equal(at(0), "middle bottom up", "north stands on its point, centred, stacking up");
+	assert.equal(at(45), "start bottom right", "north-east stands on it, running right");
+	assert.equal(at(90), "start middle right", "east is centred on it");
+	assert.equal(at(135), "start top right", "south-east hangs from it");
+	assert.equal(at(180), "middle top down", "south hangs from it, centred, stacking down");
+	assert.equal(at(225), "end top left");
+	assert.equal(at(270), "end middle left");
+	assert.equal(at(315), "end bottom left");
+	assert.equal(placeLabel(45, 100).justify, "first", "by default the first line is level with the point");
+});
+
+test("dropdown: a linear menu as a pie; entries chosen by pointing at them, the rest of their slice and the empty slice choose nothing", () => {
+	const d = dropdown([{ label: "Cut" }, { label: "Copy" }, { label: "Paste" }]);
+	assert.equal(d.shape.slices.length, 2);
+	const [up, down] = d.shape.slices;
+	assert.equal(up!.direction, 0);
+	assert.equal(down!.direction, 180);
+	assert.equal(d.items[up!.id], undefined);
+	const t = new Tracker(d);
+	t.targets = [{ id: `${down!.id}.1`, x: -20, y: 80, w: 40, h: 16 }];
+	t.press(0);
+	t.pointer(0, 88, 10);
+	assert.deepEqual(t.release(20), { chosen: `${down!.id}.1` });
+	const bare = new Tracker(d);
+	bare.press(0);
+	bare.pointer(30, 40, 10);
+	assert.deepEqual(bare.release(20), { cancelled: true }, "the list's slice outside its entries");
+	const r = dropdown([{ label: "A" }], { toward: "right" });
+	assert.equal(r.shape.slices[1]!.direction, 90);
 });

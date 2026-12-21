@@ -67,6 +67,32 @@ export interface Placement {
 	baseline: "auto" | "middle" | "hanging";
 	/** Degrees to rotate about (x, y); 0 unless asked to follow the slice. */
 	rotate: number;
+	/**
+	 * Which part of the slice's group (its label and list) sits level with the point: its top
+	 * (the group hangs down), its middle, its bottom (it stands up), or `first`, the middle of its
+	 * first line, so the label is level with the point and a list hangs below it.
+	 */
+	justify: "first" | "top" | "middle" | "bottom";
+	/** Which way the group's items follow one another from the label: down or up in rows, or left or right in a row. */
+	flow: "down" | "up" | "left" | "right";
+}
+
+/**
+ * How a slice's group is laid out, as a pie's own `labels` or a default for every pie.
+ *
+ * `justify: "away"` justifies each group by its compass direction, so it grows away from the
+ * centre: north-west and north-east stand on their point (bottom), south-west and south-east hang
+ * from it (top), west and east are centred on it, north stands on it centred, south hangs from it
+ * centred. `"first"` (the default) keeps every side group's first line level with its point, a
+ * list hanging below.
+ *
+ * `flow: "away"` lays a list out away from the centre: on the left (north-west, west, south-west)
+ * leftward in a row, on the right rightward, north upward, south downward; tidy for square icons
+ * and short labels. `"rows"` (the default) stacks a list in rows, upward only at the top.
+ */
+export interface LabelPolicy {
+	justify?: "first" | "away";
+	flow?: "rows" | "away";
 }
 
 /** Within this many degrees of straight up or down, a label is centred over or under its point. */
@@ -76,24 +102,27 @@ export const VERTICAL_SLOP = 10;
  * Where a label goes for a slice at `direction`, `radius` from the centre: on the right it starts
  * at its point, on the left it ends there, at the top it sits on it and at the bottom hangs from
  * it, so labels grow away from the centre and never cover it. With `rotate`, it turns to run
- * along the slice, kept right side up.
+ * along the slice, kept right side up. `policy` says how a slice's whole group (label and list)
+ * is justified and which way its list runs (LabelPolicy).
  */
-export function placeLabel(direction: number, radius: number, rotate = false): Placement {
+export function placeLabel(direction: number, radius: number, rotate = false, policy: LabelPolicy = {}): Placement {
 	const a = norm(direction);
 	const v = vectorOf(a);
 	const nearUp = a <= VERTICAL_SLOP || a >= 360 - VERTICAL_SLOP;
 	const nearDown = Math.abs(a - 180) <= VERTICAL_SLOP;
 	if (rotate) {
 		const right = a < 180;
-		return { x: v.x * radius, y: v.y * radius, anchor: right ? "start" : "end", baseline: "middle", rotate: right ? a - 90 : a + 90 };
+		return { x: v.x * radius, y: v.y * radius, anchor: right ? "start" : "end", baseline: "middle", rotate: right ? a - 90 : a + 90, justify: "first", flow: "down" };
 	}
-	return {
-		x: v.x * radius,
-		y: v.y * radius,
-		anchor: nearUp || nearDown ? "middle" : a < 180 ? "start" : "end",
-		baseline: nearUp ? "auto" : nearDown ? "hanging" : "middle",
-		rotate: 0
-	};
+	const at = { x: v.x * radius, y: v.y * radius, rotate: 0 };
+	if (nearUp) return { ...at, anchor: "middle", baseline: "auto", justify: "bottom", flow: "up" };
+	if (nearDown) return { ...at, anchor: "middle", baseline: "hanging", justify: "top", flow: "down" };
+	const right = a < 180;
+	const side = Math.abs(a - 90) <= 22.5 || Math.abs(a - 270) <= 22.5;
+	const upper = a < 90 || a > 270;
+	const justify = policy.justify === "away" ? (side ? "middle" : upper ? "bottom" : "top") : "first";
+	const flow = policy.flow === "away" ? (right ? "right" : "left") : justify === "bottom" ? "up" : "down";
+	return { ...at, anchor: right ? "start" : "end", baseline: "middle", justify, flow };
 }
 
 /**

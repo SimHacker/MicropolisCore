@@ -203,6 +203,7 @@ export class Tracker {
 		if (id === null) return false;
 		if (id === CENTER) return !!this.pie.shape.center.target;
 		const item = itemOf(this.pie, id);
+		if (item && item.list && !item.label) return false;
 		return item ? !item.disabled && (!(item.readout || item.info) || !!item.submenu) : this.policy.chooseEmpty;
 	}
 
