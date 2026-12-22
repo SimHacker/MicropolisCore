@@ -85,6 +85,10 @@
 	let pointerAt = { x: 0, y: 0 };
 	let current = $state(/** @type {string | null} */ (null));
 	let visible = $state(false);
+	/** How many notches the current item is pulled out. */
+	let pulled = $state(0);
+	/** Where its notches begin, along its slice. */
+	let pullFrom = $state(0);
 	let frame = 0;
 	/** @type {HTMLElement | undefined} */
 	let root = $state();
@@ -132,8 +136,29 @@
 	/** Keypad digits as directions, 5 the centre. @type {Record<string, number | 'center'>} */
 	const KEYPAD = { Numpad8: 0, Numpad9: 45, Numpad6: 90, Numpad3: 135, Numpad2: 180, Numpad1: 225, Numpad4: 270, Numpad7: 315, Numpad5: 'center' };
 
+	/** The item now showing what choosing it would do. @type {{ item: import('../dist/index.js').Item, n: number } | null} */
+	let previewing = null;
+	/** Show what an item would do, putting back what another did. @param {import('../dist/index.js').Item | undefined} item @param {number} n */
+	function preview(item, n) {
+		if (previewing && previewing.item !== item) unpreview();
+		if (!item?.preview || item.disabled || previewing?.n === n) return;
+		previewing = { item, n };
+		item.preview(n);
+	}
+	function unpreview() {
+		const was = previewing;
+		previewing = null;
+		was?.item.preview?.(null);
+	}
+
 	function sync() {
 		if (!tracker) return;
+		pulled = tracker.pulled;
+		if (tracker.open) {
+			const item = tracker.current && tracker.current !== CENTER ? itemOf(shown, tracker.current) : undefined;
+			if (item?.pull) pullFrom = tracker.pullFrom(/** @type {string} */ (tracker.current));
+			preview(item, pulled);
+		}
 		if (tracker.current !== current) {
 			current = tracker.current;
 			onhighlight?.(current);
@@ -157,6 +182,11 @@
 		if ('chosen' in outcome) {
 			const id = outcome.chosen;
 			const item = id === CENTER ? undefined : itemOf(shown, id);
+			// What it shows is what was chosen: it stays. The keypad chooses one it has not shown.
+			if (item?.preview) {
+				if (previewing?.item !== item) preview(item, 1);
+				previewing = null;
+			}
 			if (id === BACK && path.length) {
 				path = path.slice(0, -1).map((p, i, all) => (i === all.length - 1 ? { ...p, at: { ...pointerAt } } : p));
 				if (!path.length) reopenRootAt = { ...pointerAt };
@@ -360,6 +390,13 @@
 			settle(tracker.choose(e.timeStamp), true);
 			return;
 		}
+		if ((e.key === '+' || e.key === '=' || e.key === '-') && current && itemOf(shown, current)?.pull) {
+			e.preventDefault();
+			e.stopPropagation();
+			tracker.nudge(e.key === '-' ? -1 : 1);
+			sync();
+			return;
+		}
 		const d = KEYPAD[e.code];
 		if (d === undefined) return;
 		e.preventDefault();
@@ -403,8 +440,10 @@
 	}
 
 	function stop() {
+		unpreview();
 		tracker = null;
 		current = null;
+		pulled = 0;
 		visible = false;
 		// Also run on the server, when a page rendered there is done with it: nothing to stop there.
 		if (typeof window === 'undefined') return;
@@ -505,6 +544,30 @@
 		requestAnimationFrame(step);
 	}
 
+	/** An item's label: a pull-out's says how far it is pulled. @param {import('../dist/index.js').Item | undefined} item @param {string} id */
+	const labelOf = (item, id) => (item?.pull?.text && current === id && pulled ? item.pull.text(pulled) : item?.label);
+	/** The current pull-out's notches, along its slice: those passed, and those still to come that are near. */
+	const notches = $derived.by(() => {
+		const item = current && current !== CENTER ? itemOf(shown, current) : undefined;
+		const slice = item?.pull && shown.shape.slices.find((s) => s.id === current?.split('.')[0]);
+		if (!item?.pull || !slice) return [];
+		const { step, most = Infinity } = item.pull;
+		return Array.from({ length: Math.max(0, Math.min(most, Math.floor(pulled) + Math.ceil(120 / step), 400) - 1) }, (_, i) => {
+			const p = polar(slice.direction, pullFrom + (i + 1) * step);
+			const [dx, dy] = [polar(slice.direction + 90, 1).x, polar(slice.direction + 90, 1).y];
+			const w = (i + 2) % 10 && step < 10 ? 4 : 9;
+			return { x1: p.x - dx * w, y1: p.y - dy * w, x2: p.x + dx * w, y2: p.y + dy * w, passed: i + 2 <= pulled };
+		});
+	});
+
+	/** How far a smooth pull-out is out, drawn as a rod from the centre. */
+	const rod = $derived.by(() => {
+		const item = current && current !== CENTER ? itemOf(shown, current) : undefined;
+		const slice = item?.pull?.smooth && shown.shape.slices.find((s) => s.id === current?.split('.')[0]);
+		if (!item?.pull || !slice) return null;
+		return { a: polar(slice.direction, centerRadius), b: polar(slice.direction, pulled <= 1 ? centerRadius + (pullFrom - centerRadius) * pulled : pullFrom + (pulled - 1) * item.pull.step) };
+	});
+
 	/** What the current item says about itself. */
 	const about = $derived(current && current !== CENTER ? (itemOf(shown, current)?.about ?? '') : '');
 	/** What the description shows: the current item's, or the pie's note while nothing is current. */
@@ -595,6 +658,8 @@
 				{@const b = polar(deg, edgeEnd)}
 				<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="edge" />
 			{/each}
+			{#each notches as n, i (i)}<line x1={n.x1} y1={n.y1} x2={n.x2} y2={n.y2} class={['notch', { passed: n.passed }]} />{/each}
+			{#if rod}<line x1={rod.a.x} y1={rod.a.y} x2={rod.b.x} y2={rod.b.y} class="notch passed" />{/if}
 			<circle r={linear ? 0 : centerRadius} class={['center', { current: current === CENTER, target: shown.shape.center.target }]} />
 			{#if virtualAt}
 				<circle cx={virtualAt.x - o.x} cy={virtualAt.y - o.y} r="5" class="virtual" />
@@ -625,7 +690,7 @@
 		{#if describe && description}
 			<span class={['about', { note: !about }]} style:--d="{ring.bottom + GAP}px" style:--dw="{DESC_MAX_W}px" style:--dh="{DESC_MAX_H}px">{description}</span>
 		{/if}
-		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? `${said(itemOf(shown, current)?.label)}${kindOf(itemOf(shown, current))}${about ? `. ${about}` : ''}` : ''}</span>
+		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? `${said(labelOf(itemOf(shown, current), current))}${kindOf(itemOf(shown, current))}${about ? `. ${about}` : ''}` : ''}</span>
 		<span class="spoken" aria-live="polite">{reading}</span>
 	</div>
 {/if}
@@ -646,7 +711,7 @@
 		title={it.about}
 		data-target={id}
 		onclick={() => pick(id)}
-		>{#if kind !== 'menuitem'}<span class="state" aria-hidden="true">{it.radio ? (it.checked ? '◉' : '○') : it.checked ? '☑' : '☐'}</span>{/if}{it.label}{#if markOf(it)}<span class="mark" aria-hidden="true">{markOf(it)}</span>{/if}</span
+		>{#if kind !== 'menuitem'}<span class="state" aria-hidden="true">{it.radio ? (it.checked ? '◉' : '○') : it.checked ? '☑' : '☐'}</span>{/if}{labelOf(it, id)}{#if markOf(it)}<span class="mark" aria-hidden="true">{markOf(it)}</span>{/if}</span
 	>
 {/snippet}
 
@@ -688,6 +753,16 @@
 		stroke: var(--pie-edge);
 		stroke-width: 1.5;
 		stroke-linecap: round;
+	}
+	.notch {
+		stroke: var(--pie-edge);
+		stroke-width: 1.5;
+		opacity: 0.45;
+	}
+	.notch.passed {
+		stroke: var(--pie-hot);
+		stroke-width: 3;
+		opacity: 1;
 	}
 	.lit {
 		fill: var(--pie-hot);

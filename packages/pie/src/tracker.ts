@@ -82,6 +82,46 @@ export class Tracker {
 	/** Where the pointer was when it last came to rest, for `stillRadius`. */
 	private restX = 0;
 	private restY = 0;
+	/** Notches added from the keyboard to the current pull-out. */
+	private nudged = 0;
+
+	/**
+	 * How many notches the current item is pulled out: 1 on its label or nearer, and one more for
+	 * each `step` past the label's far end, measured along its slice, so straying to the side
+	 * changes nothing. A `smooth` one gives every distance its own amount, from 0 at the centre.
+	 * 0 when nothing is current.
+	 */
+	get pulled(): number {
+		const id = this.current;
+		if (id === null || id === CENTER) return 0;
+		const pull = itemOf(this.pie, id)?.pull;
+		if (!pull) return 1;
+		const slice = this.pie.shape.slices.find((s) => s.id === id.split(".")[0]);
+		const a = ((slice?.direction ?? 0) * Math.PI) / 180;
+		const along = (x: number, y: number) => x * Math.sin(a) - y * Math.cos(a);
+		const most = pull.most ?? Infinity;
+		const [from, r] = [this.pullFrom(id), this.pie.shape.center.radius];
+		// Before the menu is drawn, or picked by an arrow key with the pointer still in the centre: once.
+		const past = this.visible && Math.hypot(this.x, this.y) >= r ? along(this.x, this.y) - from : 0;
+		if (pull.smooth) return Math.min(most, Math.max(0, 1 + past / (past > 0 ? pull.step : Math.max(1, from - r)) + this.nudged / 10));
+		return Math.min(most, Math.max(1, 1 + Math.max(0, Math.floor(past / pull.step)) + this.nudged));
+	}
+
+	/** Where an item's notches begin, from the centre along its slice: its label's far end. */
+	pullFrom(id: string): number {
+		const slice = this.pie.shape.slices.find((s) => s.id === id.split(".")[0]);
+		const a = ((slice?.direction ?? 0) * Math.PI) / 180;
+		const t = this.targets.find((t) => t.id === id);
+		if (!t) return (this.pie.labels?.radius ?? 60) + 40;
+		return Math.max(...[t.x, t.x + t.w].flatMap((x) => [t.y, t.y + t.h].map((y) => x * Math.sin(a) - y * Math.cos(a))));
+	}
+
+	/** Pull the current item a notch further out, or in, from the keyboard: a tenth of one when it is `smooth`. */
+	nudge(by: 1 | -1): void {
+		const before = this.pulled;
+		this.nudged += by;
+		if (this.pulled === before) this.nudged -= by;
+	}
 
 	/** The time is `t`: note whether the menu has now waited long enough to be drawn. */
 	private clock(t: number): void {
@@ -100,6 +140,7 @@ export class Tracker {
 		this.phase = "pressed";
 		this.movedAt = t;
 		this.visible = false;
+		this.nudged = 0;
 		this.x = this.y = this.sx = this.sy = this.furthest = this.restX = this.restY = 0;
 		this.current = this.pie.shape.center.target && !this.pie.linear ? CENTER : null;
 		// A linear menu is drawn at once, as a pulldown is: there is no direction to flick.
@@ -134,13 +175,17 @@ export class Tracker {
 		const k = this.policy.smoothing;
 		this.sx = this.sx * k + dx * (1 - k);
 		this.sy = this.sy * k + dy * (1 - k);
+		const was = this.current;
 		this.current = this.pick();
+		if (this.current !== was) this.nudged = 0;
 	}
 
 	/** Aim at a direction, from the keyboard: the slice there becomes the current one, and the menu is drawn. */
 	aim(direction: number, t: number): void {
 		if (this.phase === "closed") return;
+		const was = this.current;
 		this.current = hitDirection(this.pie.shape, direction) ?? this.current;
+		if (this.current !== was) this.nudged = 0;
 		this.visible = true;
 		this.clock(t);
 	}
@@ -164,6 +209,7 @@ export class Tracker {
 		if (!ids.length) return;
 		const i = this.current === null ? -1 : ids.indexOf(this.current);
 		this.current = ids[(i + by + ids.length) % ids.length] ?? this.current;
+		this.nudged = 0;
 		this.visible = true;
 		this.clock(t);
 	}

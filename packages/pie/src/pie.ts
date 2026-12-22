@@ -23,6 +23,20 @@ export interface Item {
 	submenu?: Pie | LinearMenu;
 	disabled?: boolean;
 	/**
+	 * A pull-out: choosing it does it once, and pulling on out past its label does it again at
+	 * each notch, `step` pixels apart, up to `most` times. `text` is its label at `n` notches. A
+	 * flick made before the menu is drawn is one notch, however far it goes. `smooth`, it is a
+	 * continuous amount and not a count: from 0 at the centre to 1 at the label's far end, then on
+	 * by 1 for each `step`.
+	 */
+	pull?: { step: number; most?: number; smooth?: boolean; text?: (n: number) => string };
+	/**
+	 * Shows what choosing it would do while it is current: called with how far it is pulled (1 when
+	 * it has no `pull`), again as they change, and with null to put everything back when it is
+	 * left or the menu is cancelled. Chosen, what it last showed stays, and is not put back.
+	 */
+	preview?: (n: number | null) => void;
+	/**
 	 * Shows state rather than doing anything: a value, a status, a graph (a `widget`). Drawn as
 	 * plainly as a label, it is not a choice, so letting go on it chooses nothing; with a
 	 * `submenu` it opens that, to look deeper. A pie of readouts is a way to peek at a panel

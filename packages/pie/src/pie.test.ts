@@ -400,3 +400,47 @@ test("colorVars: a profile as CSS custom properties, only what it names", async 
 	assert.equal(colorVars(undefined), "");
 	for (const p of Object.values(COLOR_PROFILES)) assert.deepEqual(Object.keys(p).sort(), [...COLOR_KEYS].sort());
 });
+
+test("a pull-out: once on its label, again at each notch past it, along its slice, up to its most", () => {
+	const p = pie({ count: 4, center: { radius: 10 } }, [{ label: "up" }, { label: "right", pull: { step: 20, most: 4 } }]);
+	const t = new Tracker(p, { showDelay: 0 });
+	t.openClicked(0);
+	t.targets = [{ id: "s1", x: 60, y: -10, w: 40, h: 20 }];
+	const at = (x: number, y: number) => (t.pointer(x, y, 1), t.pulled);
+	assert.equal(at(0, 0), 0, "nothing is current in the centre");
+	assert.equal(at(30, 0), 1);
+	assert.equal(at(95, 5), 1, "anywhere on the label");
+	assert.equal(at(121, 0), 2);
+	assert.equal(at(121, 60), 2, "straying to the side changes nothing");
+	assert.equal(at(161, 0), 4);
+	assert.equal(at(900, 0), 4, "no further than its most");
+	assert.equal(at(0, -200), 1, "an item that doesn't pull is itself, once");
+	t.aim(90, 2);
+	t.pointer(30, 0, 3);
+	t.nudge(1);
+	assert.equal(t.pulled, 2, "from the keyboard");
+	t.nudge(-1);
+	t.nudge(-1);
+	assert.equal(t.pulled, 1, "and no less than once");
+	assert.deepEqual(t.release(4), { chosen: "s1" });
+});
+
+test("a smooth pull-out: every distance its own amount, from the centre out", () => {
+	const t = new Tracker(pie({ count: 4, center: { radius: 10 } }, [{ label: "up" }, { label: "right", pull: { step: 50, most: 3, smooth: true } }]), { showDelay: 0 });
+	t.openClicked(0);
+	t.targets = [{ id: "s1", x: 60, y: -10, w: 50, h: 20 }];
+	const at = (x: number) => (t.pointer(x, 0, 1), +t.pulled.toFixed(3));
+	assert.deepEqual([10, 60, 110, 135, 160, 500].map(at), [0, 0.5, 1, 1.5, 2, 3]);
+	t.pointer(0, 0, 2);
+	t.aim(90, 3);
+	assert.equal(t.pulled, 1, "from the keyboard, once");
+	t.nudge(1);
+	assert.equal(+t.pulled.toFixed(3), 1.1);
+});
+
+test("a flick before the menu is drawn is one notch, however far", () => {
+	const t = new Tracker(pie({ count: 4 }, [{ label: "up", pull: { step: 10 } }]), { showDelay: 250 });
+	t.press(0);
+	t.pointer(0, -400, 20);
+	assert.equal(t.pulled, 1);
+});

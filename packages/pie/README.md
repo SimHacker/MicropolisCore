@@ -89,8 +89,8 @@ person or by a layout agent, is better wherever the items have one.
 The layers below the component have unit tests (`pnpm test`). The component is checked through
 the pages that use it, in a headless Chrome (WillWrightShowForFood's
 `apps/ties/scripts/places-pie-check.mjs` and `sparc-input-check.mjs`). Not yet handled: a pie in a window other than the page's
-own (it listens on the page's window); touch; rings and pull-out in the component (layer 0 has
-them, nothing draws them specially yet).
+own (it listens on the page's window); touch; rings in the component (layer 0 has them, nothing draws
+them specially yet).
 
 ### Slices, layouts and kinds of item
 
@@ -116,6 +116,20 @@ What is built:
   drawn ☑ or ☐, `menuitemcheckbox`) and a radio button (`radio`, the group's name, with `checked`
   on the one set: ◉ or ○, `menuitemradio`). Choosing a checkbox or radio button is a choice like
   any other; the page changes the value, and the pie shows it when next drawn.
+- Pull-outs (an item's `pull: { step, most, text }`). Choosing the item does it once; pulling on
+  out past its label does it again at each notch, `step` pixels apart, up to `most`. The notches are
+  drawn along the slice, and the label says where it has got to (`text(n)`). Distance is measured
+  along the slice, so straying sideways changes nothing. From the keyboard, + and - pull it out and
+  in. A flick made before the menu is drawn is one notch, however far it goes. `smooth: true` makes
+  it continuous: every distance has its own amount, 0 at the centre, 1 at the label's far end, and 1
+  more for each `step`, drawn as a rod from the centre. So one menu can have items of any grain:
+  one shot, counted in large or small notches, or continuous.
+- Previews (an item's `preview(n)`), for any item. While it is current, the thing itself shows
+  what choosing it would do, at the notch it is pulled to; leaving it or cancelling the menu calls
+  `preview(null)`, which puts everything back; choosing it keeps what is shown. Sketchpad's Turn and
+  Resize pies (WillWrightShowForFood, `apps/ties/src/lib/sketchpad/pies.js`) are the example: turns
+  of 1°, 10°, 45° and 90° clockwise down the right and anticlockwise down the left, and 180°, which
+  is the same both ways, at the bottom where they meet.
 - Colour profiles (`colors.ts`). A profile names a pie's colours (`shadow`, `line`, `lit`,
   `text`, `back`, `currentText`, `currentBack`, `infoText`, `infoBack`, `infoRule`), each any CSS
   colour, rgba included. It can be given to `PieMenu` as `colors` (every pie it draws), to a pie
@@ -186,8 +200,8 @@ so; a smallest subtend; labels that don't overlap; targets sized and placed for 
 screen); keeping the easy directions for the common items.
 
 Pull-out (layers 0, 2 and 3). Distance from the centre is a value as well as a threshold: a
-slice can take a parameter from how far out the pointer is (a repeat rate, a size, an angle), or
-open the next ring or a submenu past a distance. Rings are layer 0 already.
+slice can take a parameter from how far out the pointer is (a repeat rate, a size, an angle: built,
+in notches, as an item's `pull`), or open the next ring or a submenu past a distance. Rings are layer 0 already.
 
 Anything in a slice (layers 1, 2 and 4). Commands, information, checkboxes and radio buttons are
 built (below); then icons, sliders, banks of sliders, swatches, any widget (`widget: { type, ... }`),
