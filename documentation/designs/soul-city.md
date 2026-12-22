@@ -436,7 +436,7 @@ Soul City's web tools are for that family. The granddaughter should be able to o
 
 What the grandmother got out of it matters as much as the furniture. The Sims gave many kids, adults and elders a reason to learn Photoshop, Paint Shop Pro, GIMP or Windows Paint, because there was somebody they wanted to make something for. AI tools are the next ones worth having such a reason to learn. So are git and GitHub, which are good for much more than developing software: keeping a family's objects and albums safe, playing games, and making content and artwork together.
 
-She was not the only one. James Paul Gee and Elisabeth Hayes tell the story of Tabby Lou, a homebound retired woman whose granddaughter wanted a purple potty for her Sims house. She learned to make one, and went on to make things that were downloaded more than 13 million times. (Gee, [The Purple Potty Theory of Passion](https://joanganzcooneycenter.org/2009/10/01/the-purple-potty-theory-of-passion/), 2009.)
+She was not the only one. James Paul Gee and Elisabeth Hayes tell the story of Tabby Lou, a homebound retired woman whose granddaughter wanted a purple potty for her Sims houses. She learned to make one, and kept going. By 2009, over 13 million people had downloaded her designs. (Gee, [The Purple Potty Theory of Passion](https://joanganzcooneycenter.org/2009/10/01/the-purple-potty-theory-of-passion/), 2009.)
 
 ### What made it possible
 
