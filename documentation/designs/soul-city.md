@@ -426,6 +426,20 @@ The bridge works in both directions, but play always happens in The Sims. Soul C
 
 ## The Sims as an ecosystem of tools and content
 
+### The grandmother who made furniture for The Sims
+
+Don Hopkins knew a grandmother who used [Transmogrifier](https://www.thesimstransmogrifier.com/), his tool for making custom Sims objects. She learned Photoshop, and to edit XML, so she could make furniture for her grandchildren to play with, and then she played The Sims together with them. She liked it better than knitting them scarves.
+
+A sweater is outgrown. The objects she made can still be loaded into the game, and Don hopes her granddaughter kept them all, to play with together with children of her own.
+
+Soul City's web tools are for that family. The granddaughter should be able to open her grandmother's objects in a browser, see how they were made, change them, and make new ones for her own children and grandchildren, with nothing to install but her own copy of The Sims.
+
+What the grandmother got out of it matters as much as the furniture. The Sims gave many kids, adults and elders a reason to learn Photoshop, Paint Shop Pro, GIMP or Windows Paint, because there was somebody they wanted to make something for. AI tools are the next ones worth having such a reason to learn. So are git and GitHub, which are good for much more than developing software: keeping a family's objects and albums safe, playing games, and making content and artwork together.
+
+She was not the only one. James Paul Gee and Elisabeth Hayes tell the story of Tabby Lou, a homebound retired woman whose granddaughter wanted a purple potty for her Sims house. She learned to make one, and went on to make things that were downloaded more than 13 million times. (Gee, [The Purple Potty Theory of Passion](https://joanganzcooneycenter.org/2009/10/01/the-purple-potty-theory-of-passion/), 2009.)
+
+### What made it possible
+
 The Sims succeeded because of its object model and extensibility as well as the quality of its simulation:
 
 - Objects expose affordances that behaviors read
