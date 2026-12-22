@@ -124,8 +124,8 @@
 	};
 	/** The boundaries between slices: each slice's leading edge, unless it is the only one. */
 	const edges = $derived(shown.shape.slices.length < 2 ? [] : shown.shape.slices.map((s) => s.direction - s.subtend / 2));
-	/** The current slice, lit from the centre out to the end of the edges. */
-	const litSlice = $derived(current && current !== CENTER ? shown.shape.slices.find((s) => s.id === current || current.startsWith(`${s.id}.`)) : undefined);
+	/** The current slice, lit from the centre out to the end of the edges. One with nothing in it stays dark: there is nothing there to choose. */
+	const litSlice = $derived(current && current !== CENTER ? shown.shape.slices.find((s) => (s.id === current || current.startsWith(`${s.id}.`)) && !!shown.items[s.id]) : undefined);
 	/** A unique id for this pie's shadow gradient. */
 	const shadowId = `pie-shadow-${Math.random().toString(36).slice(2, 9)}`;
 
