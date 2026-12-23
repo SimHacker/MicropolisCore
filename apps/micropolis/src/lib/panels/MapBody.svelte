@@ -18,6 +18,7 @@
 	import PieMenu from '@hyperties/pie/PieMenu.svelte';
 	import { pie, type Item } from '@hyperties/pie';
 	import { pieCancelled, pieChosen, pieHighlight } from '$lib/micropolisSound.svelte';
+	import { pieLock, pieOpen } from '$lib/piePointer.svelte';
 
 	/**
 	 * The same ten choices as the menu beside it, as a pie: None straight down, the overlays round
@@ -29,9 +30,24 @@
 		...OVERLAYS.slice(5).map((o): Item => ({ label: o.label, action: o.id })),
 	]);
 	let pieAt = $state<{ x: number; y: number } | null>(null);
+	// The pointer is drawn above this pie while it is up (piePointer.svelte.ts).
+	$effect(() => {
+		if (pieAt) return pieOpen();
+	});
 	let piePressed = $state(true);
 
+	/**
+	 * The overlay before the pie opened. While the pie tracks, the overlay (and the menu beside it)
+	 * shows whichever item is pointed at, live; letting go keeps it, cancelling puts this back.
+	 */
+	let beforePie = '';
+	function previewOverlay(item: Item | undefined) {
+		pieHighlight(item);
+		setMapOverlay(typeof item?.action === 'string' ? item.action : beforePie);
+	}
+
 	function openOverlayPie(e: PointerEvent) {
+		beforePie = mapOverlay.id;
 		e.preventDefault();
 		// Every move and the release come here, wherever the pointer goes, for the pie.
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -42,6 +58,7 @@
 		if (e.key !== 'Enter' && e.key !== ' ') return;
 		e.preventDefault();
 		const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+		beforePie = mapOverlay.id;
 		piePressed = false;
 		pieAt = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 	}
@@ -52,6 +69,7 @@
 	}
 	function cancelledOverlay() {
 		pieAt = null;
+		setMapOverlay(beforePie);
 		pieCancelled();
 	}
 
@@ -345,7 +363,7 @@
 </div>
 
 {#if pieAt}
-	<PieMenu pie={overlayPie} at={pieAt} pressed={piePressed} onchoose={choseOverlay} oncancel={cancelledOverlay} onhighlight={(_id, item) => pieHighlight(item)} />
+	<PieMenu pie={overlayPie} at={pieAt} pressed={piePressed} lock={pieLock && piePressed} onchoose={choseOverlay} oncancel={cancelledOverlay} onhighlight={(_id, item) => previewOverlay(item)} />
 {/if}
 
 <style>

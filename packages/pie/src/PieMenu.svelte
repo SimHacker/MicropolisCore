@@ -281,16 +281,13 @@
 		lastPointer = { x: e.clientX, y: e.clientY };
 		if (!tracker || !o) return;
 		const isLocked = !!document.pointerLockElement;
+		// Under a lock, pure motion from the drawn centre, with the pie's own cursor (the system's is
+		// hidden): the pie can be anywhere and the motion never meets the screen's edge. Without one,
+		// the real pointer, wherever the pie is drawn: one cursor, never two.
 		if (isLocked) tracker.motion(e.movementX, e.movementY, e.timeStamp);
-		else if ((shift.x || shift.y) && opening && last) tracker.motion(e.clientX - last.x, e.clientY - last.y, e.timeStamp);
 		else tracker.pointer(e.clientX - o.x, e.clientY - o.y, e.timeStamp);
-		// The pie's own cursor: always under a lock (the system's is hidden), else only while shifted.
-		virtualAt = isLocked || ((shift.x || shift.y) && opening) ? { x: o.x + tracker.x, y: o.y + tracker.y } : null;
-		// Shifted, a label the real pointer is on wins: someone aiming at what is drawn gets it.
-		if (virtualAt && !isLocked) {
-			const over = hitTarget(tracker.targets, e.clientX - o.x, e.clientY - o.y);
-			if (over) tracker.current = over;
-		}
+		virtualAt = isLocked ? { x: o.x + tracker.x, y: o.y + tracker.y } : null;
+		void last;
 		sync();
 	}
 
@@ -541,7 +538,7 @@
 			const e = 1 - (1 - k) ** 3;
 			shift = { x: Math.round(to.x * e), y: Math.round(to.y * e) };
 			const o = drawnAt;
-			if (tracker && o && (opening || lockedNow())) virtualAt = { x: o.x + tracker.x, y: o.y + tracker.y };
+			if (tracker && o && lockedNow()) virtualAt = { x: o.x + tracker.x, y: o.y + tracker.y };
 			if (k < 1 && tracker) requestAnimationFrame(step);
 			else sliding = false;
 		};
@@ -687,10 +684,7 @@
 			{#each notches as n, i (i)}<line x1={n.x1} y1={n.y1} x2={n.x2} y2={n.y2} class={['notch', { passed: n.passed }]} />{/each}
 			{#if rod}<line x1={rod.a.x} y1={rod.a.y} x2={rod.b.x} y2={rod.b.y} class="notch passed" />{/if}
 			<circle r={linear ? 0 : centerRadius} class={['center', { current: current === CENTER, target: shown.shape.center.target }]} />
-			{#if virtualAt}
-				<circle cx={virtualAt.x - o.x} cy={virtualAt.y - o.y} r="5" class="virtual" />
-				<circle cx={virtualAt.x - o.x} cy={virtualAt.y - o.y} r="1.5" class="virtual-dot" />
-			{/if}
+
 		</svg>
 		{#each shown.shape.slices as s (s.id)}
 			{@const item = shown.items[s.id]}
@@ -740,6 +734,13 @@
 		>{#if kind !== 'menuitem'}<span class="state" aria-hidden="true">{it.radio ? (it.checked ? '◉' : '○') : it.checked ? '☑' : '☐'}</span>{/if}{labelOf(it, id)}{#if markOf(it)}<span class="mark" aria-hidden="true">{markOf(it)}</span>{/if}</span
 	>
 {/snippet}
+
+<!-- Under a pointer lock the system's cursor is hidden: the pie's own, an arrow above everything. -->
+{#if virtualAt}
+	<svg class="virtual-pointer" width="13" height="20" viewBox="0 0 13 20" style:left="{virtualAt.x}px" style:top="{virtualAt.y}px" aria-hidden="true">
+		<path d="M1 1 L1 16 L5 12 L8 19 L10 18 L7 11 L12 11 Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" />
+	</svg>
+{/if}
 
 <style>
 	.pie {
@@ -793,13 +794,10 @@
 	.lit {
 		fill: var(--pie-hot);
 	}
-	.virtual {
-		fill: none;
-		stroke: var(--pie-hot);
-		stroke-width: 2;
-	}
-	.virtual-dot {
-		fill: var(--pie-hot);
+	.virtual-pointer {
+		position: fixed;
+		z-index: 2147483647;
+		pointer-events: none;
 	}
 	.hit {
 		fill: transparent;

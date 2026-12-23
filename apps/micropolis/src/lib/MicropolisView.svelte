@@ -13,6 +13,7 @@
   import { makeToolPies } from '$lib/toolPies';
   import { shakeAll } from '$lib/shake';
   import { registerToolPie } from '$lib/toolPalette.svelte';
+  import { pieLock, pieOpen, piePointer } from '$lib/piePointer.svelte';
   import { pieCancelled, pieChosen, pieHighlight, startSound } from '$lib/micropolisSound.svelte';
   import TiledStack from '$lib/panels/TiledStack.svelte';
   import { startBudget } from '$lib/panels/budget.svelte';
@@ -50,7 +51,11 @@
    * While a pie is up, the pointer the GPU draws would be under it (the pie is drawn in the page,
    * above the canvas), so it is lifted out of the GPU layer into an SVG layer above the pie.
    */
-  const liftedPointer = $derived(toolPieAt !== null && (tileView?.drawsPointer() ?? false));
+  const liftedPointer = $derived(piePointer.open > 0 && (tileView?.drawsPointer() ?? false));
+  // The tool pie is one of the pies the pointer stands aside for.
+  $effect(() => {
+    if (toolPieAt) return pieOpen();
+  });
   $effect(() => {
     tileView?.liftPointer(liftedPointer);
     document.body.classList.toggle('pointer-lifted', liftedPointer);
@@ -229,16 +234,18 @@
       <ZoneStatusPanel />
       <HelpModal />
       {#if toolPieAt}
-        <PieMenu pie={toolPie} at={toolPieAt} pressed onchoose={choseTool} oncancel={cancelledPie} onhighlight={(_id, item) => pieHighlight(item)} />
-        {#if liftedPointer && !pointerLocked}
-          <SvgPointer rows={POINTER_ARROW.rows} hotX={POINTER_ARROW.hotX} hotY={POINTER_ARROW.hotY} at={toolPieAt} />
-        {/if}
+        <PieMenu pie={toolPie} at={toolPieAt} pressed lock={pieLock} onchoose={choseTool} oncancel={cancelledPie} onhighlight={(_id, item) => pieHighlight(item)} />
+
       {/if}
     </div>
 
     <MessageOverlay />
   </div>
   <TiledStack />
+  <!-- Above every pie and panel, wherever the pie was opened from. -->
+  {#if liftedPointer && !pointerLocked}
+    <SvgPointer rows={POINTER_ARROW.rows} hotX={POINTER_ARROW.hotX} hotY={POINTER_ARROW.hotY} at={{ x: piePointer.x, y: piePointer.y }} />
+  {/if}
 </div>
 
 <style>

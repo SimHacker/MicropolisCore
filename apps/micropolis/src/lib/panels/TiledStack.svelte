@@ -9,6 +9,7 @@
 	import PieMenu from '@hyperties/pie/PieMenu.svelte';
 	import { pie, type Item, type Pie } from '@hyperties/pie';
 	import { pieCancelled, pieChosen, pieHighlight } from '$lib/micropolisSound.svelte';
+	import { pieLock, pieOpen } from '$lib/piePointer.svelte';
 	import type { PanelId } from './panelIds';
 	import { budgetWaiting } from './budget.svelte';
 	import { PANELS } from './registry';
@@ -58,6 +59,11 @@
 			item('Top', 'top', first, 'To the top of the stack'),
 		]);
 	}
+
+	// The pointer is drawn above this pie while it is up (piePointer.svelte.ts).
+	$effect(() => {
+		if (panelPie) return pieOpen();
+	});
 
 	function openPanelPie(event: PointerEvent, id: PanelId) {
 		if (event.button !== 0 && event.button !== 2) return;
@@ -285,6 +291,7 @@
 		pie={panelPie.pie}
 		at={panelPie.at}
 		pressed={panelPie.pressed}
+		lock={pieLock && panelPie.pressed}
 		onchoose={chosePanelAction}
 		oncancel={cancelledPanelPie}
 		onhighlight={(_id, item) => pieHighlight(item)}

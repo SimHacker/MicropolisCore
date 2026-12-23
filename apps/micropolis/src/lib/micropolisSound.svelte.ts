@@ -152,62 +152,13 @@ export function tryVoice(): void {
 let lastSaid = { token: '', at: 0, heard: false };
 const REPEAT_MS = 2000;
 
-/**
- * Whether this browser's synthesizer is known not to speak: it has no voices, or it took an
- * utterance and never started it, twice. Some browsers (an editor's built-in browser, say) offer
- * speechSynthesis and say nothing. Then names are spoken with the recordings where there are
- * some, whatever the speech source.
- */
-let synthMute = false;
-function noteSynthMute(): void {
-	if (synthMute) return;
-	synthMute = true;
-	speechStatus.last = "This browser's synthesizer does not speak: using the recordings instead";
-}
-
-/**
- * Find out, at the first press or key, whether the synthesizer speaks at all: a silent word, which
- * a working one starts and ends at once. One that does neither in two seconds, or refuses, is
- * mute, and names are spoken with the recordings from then on.
- */
-let probed = false;
-function probeSynth(): void {
-	const synth = globalThis.speechSynthesis;
-	if (probed || !synth) return;
-	probed = true;
-	if (!synth.getVoices().length && voiceListLoaded()) return noteSynthMute();
-	const u = new SpeechSynthesisUtterance('.');
-	u.volume = 0;
-	let answered = false;
-	u.onstart = u.onend = () => {
-		answered = true;
-	};
-	u.onerror = (e) => {
-		answered = true;
-		if (e.error !== 'interrupted' && e.error !== 'canceled') noteSynthMute();
-	};
-	probeUtterance = u;
-	synth.speak(u);
-	setTimeout(() => {
-		if (!answered) {
-			synth.cancel();
-			noteSynthMute();
-		}
-		probeUtterance = null;
-	}, 2000);
-}
-/** Held until the probe is answered, so it is not collected first. */
-let probeUtterance: SpeechSynthesisUtterance | null = null;
-
 /** Say a name: its recording if the source is custom and it has one, else the synthesizer. */
 function say(token: string | null, text: string, loudness = 1): void {
 	if (!soundPrefs.speech || !text) return;
 	voicePlayer.stopCut();
 	const asked = { token: token ?? text, at: performance.now(), heard: false };
 	lastSaid = asked;
-	if (!synthMute && globalThis.speechSynthesis && voiceListLoaded() && speechSynthesis.getVoices().length === 0) noteSynthMute();
-	const useRecording = (soundPrefs.speechSource === 'custom' || synthMute) && token;
-	const recording = useRecording ? recordingOf(token) : null;
+	const recording = soundPrefs.speechSource === 'custom' && token ? recordingOf(token) : null;
 	if (!recording) return synthesize(text, loudness, asked);
 	hushSynth();
 	void voicePlayer.play(recording, { cut: true, volume: voice.volume * loudness }).then((played) => {
@@ -236,7 +187,7 @@ function hushSynth(): boolean {
 function synthesize(text: string, loudness: number, asked: typeof lastSaid): void {
 	const synth = globalThis.speechSynthesis;
 	if (!synth) return;
-	const speak = (retry = true) => {
+	const speak = () => {
 		if (lastSaid !== asked) return;
 		const u = utterance(text);
 		// Held until it is done: Chrome drops an utterance collected before it starts.
@@ -255,14 +206,6 @@ function synthesize(text: string, loudness: number, asked: typeof lastSaid): voi
 		};
 		if (synth.paused) synth.resume();
 		synth.speak(u);
-		// Chrome's synthesizer can stick, taking utterances and never starting them: if this one
-		// has not started in a moment, clear it out and say it once more.
-		setTimeout(() => {
-			if (lastSaid !== asked || asked.heard) return;
-			synth.cancel();
-			if (retry) setTimeout(() => speak(false), 30);
-			else noteSynthMute();
-		}, 900);
 	};
 	if (hushSynth()) setTimeout(() => speak(), 30);
 	else speak();
@@ -295,7 +238,6 @@ export function startSound(): () => void {
 	const unlock = () => {
 		player.unlock();
 		voicePlayer.unlock();
-		probeSynth();
 	};
 	addEventListener('pointerdown', unlock, { capture: true });
 	addEventListener('keydown', unlock, { capture: true });
@@ -348,17 +290,6 @@ export function pieHighlight(item: Item | null | undefined): void {
 	const label = item.label ?? '';
 	// A disabled item is named quietly: it is there, but not to be chosen.
 	say(pieItemToken(item), item.submenu && label ? `${label}?` : label, item.disabled ? soundPrefs.disabledVolume : 1);
-}
-
-/** Voices load a moment after the page: before then, an empty list means nothing. */
-let voicesSeen = false;
-function voiceListLoaded(): boolean {
-	return voicesSeen || performance.now() > 3000;
-}
-if (globalThis.speechSynthesis) {
-	speechSynthesis.addEventListener?.('voiceschanged', () => {
-		voicesSeen = true;
-	});
 }
 
 /** The utterance being spoken, held so Chrome does not collect it before it starts. */

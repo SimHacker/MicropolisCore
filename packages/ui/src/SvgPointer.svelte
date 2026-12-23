@@ -70,7 +70,8 @@
 <style>
 	.svg-pointer {
 		position: fixed;
-		z-index: 1001;
+		/* Above everything: pies, panels, dialogs. */
+		z-index: 2147483647;
 		pointer-events: none;
 	}
 </style>
