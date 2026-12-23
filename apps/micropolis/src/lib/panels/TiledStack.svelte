@@ -39,6 +39,58 @@
 		});
 	});
 
+	/**
+	 * The strip of panel buttons can be dragged shorter by the edge under it, down to hidden: the
+	 * buttons scroll in what room is left, and the » stays in its corner. Double-click the edge
+	 * for the strip's own height. Kept across visits.
+	 */
+	const STRIP_KEY = 'micropolis-strip-height';
+	function savedStrip(): number | null {
+		try {
+			const n = Number(localStorage.getItem(STRIP_KEY));
+			return localStorage.getItem(STRIP_KEY) !== null && Number.isFinite(n) && n >= 0 ? n : null;
+		} catch {
+			return null;
+		}
+	}
+	let stripHeight = $state<number | null>(savedStrip());
+	let strip = $state<HTMLElement | null>(null);
+	let stripHeld = $state(false);
+	function setStrip(h: number | null) {
+		stripHeight = h === null ? null : Math.max(0, Math.round(h));
+		try {
+			if (stripHeight === null) localStorage.removeItem(STRIP_KEY);
+			else localStorage.setItem(STRIP_KEY, String(stripHeight));
+		} catch {
+			/* private mode */
+		}
+	}
+	function startStrip(e: PointerEvent) {
+		if (e.button !== 0 || !strip) return;
+		e.preventDefault();
+		const edge = e.currentTarget as HTMLElement;
+		edge.setPointerCapture(e.pointerId);
+		stripHeld = true;
+		const startY = e.clientY;
+		const from = strip.getBoundingClientRect().height;
+		// Its own height: as tall as its buttons need, and no taller.
+		const own = strip.scrollHeight;
+		const move = (m: PointerEvent) => {
+			const h = from + (m.clientY - startY);
+			setStrip(h >= own ? null : h);
+		};
+		const up = () => {
+			stripHeld = false;
+			edge.removeEventListener('pointermove', move);
+			edge.removeEventListener('pointerup', up);
+			edge.removeEventListener('pointercancel', up);
+		};
+		edge.addEventListener('pointermove', move);
+		edge.addEventListener('pointerup', up);
+		edge.addEventListener('pointercancel', up);
+	}
+	const stripLow = $derived(stripHeight !== null && stripHeight < 30);
+
 	// The column's scroll, for a peek to put back; a scroll by hand forgets the peek.
 	let panelsBox = $state<HTMLElement | null>(null);
 	$effect(() => {
@@ -244,12 +296,22 @@
 			aria-label="Resize panels"
 			onpointerdown={startResize}
 		></div>
-		<nav class="strip" aria-label="Panels" data-shake>
+		<nav class="strip" class:hidden={stripHeight === 0} aria-label="Panels" data-shake bind:this={strip} style:height={stripHeight !== null ? `${stripHeight}px` : null}>
 			{#each stack.entries as e (e.panel)}
 				<button type="button" class="chip" aria-pressed={e.open} onclick={() => toggleOpen(e.panel)}>{PANELS[e.panel].title}</button>
 			{/each}
 		</nav>
-		<div class="panels" bind:this={panelsBox} onwheel={forgetPeek}>
+		<div
+			class="strip-edge"
+			class:active={stripHeld}
+			role="separator"
+			aria-orientation="horizontal"
+			aria-label="Make the panel buttons shorter or taller"
+			title="Drag up to make the panel buttons shorter, all the way to hidden; double-click for their own height"
+			onpointerdown={startStrip}
+			ondblclick={() => setStrip(null)}
+		></div>
+		<div class="panels" class:strip-low={stripLow} bind:this={panelsBox} onwheel={forgetPeek}>
 			{#each stack.entries as e, i (e.panel)}
 				{#if e.open}
 					{@const info = PANELS[e.panel]}
@@ -383,11 +445,38 @@
 		touch-action: none;
 	}
 	.strip {
+		flex: none;
 		display: flex;
 		flex-wrap: wrap;
+		align-content: flex-start;
 		gap: 0.25rem;
 		padding: 0.4rem 2.6rem 0.4rem 0.4rem;
+		box-sizing: border-box;
+		overflow-y: auto;
 		border-bottom: 1px solid var(--mp-panel-border, #3a3a52);
+	}
+	.strip.hidden {
+		padding: 0;
+		border-bottom: 0;
+	}
+	/* The edge under the strip: drag it to make the strip shorter or taller. */
+	.strip-edge {
+		flex: none;
+		height: 7px;
+		margin: -3px 0 -4px;
+		position: relative;
+		z-index: 2;
+		cursor: ns-resize;
+		touch-action: none;
+	}
+	.strip-edge:hover,
+	.strip-edge.active {
+		background: linear-gradient(to bottom, transparent, rgba(138, 184, 255, 0.95) 40%, rgba(138, 184, 255, 0.95) 60%, transparent);
+		box-shadow: 0 0 10px 2px rgba(91, 146, 255, 0.5);
+	}
+	/* With the strip pulled low, the first panel's title bar leaves the » its corner. */
+	.panels.strip-low > :global(.panel:first-child header) {
+		padding-right: 2.6rem;
 	}
 	.chip {
 		padding: 0.15rem 0.45rem;

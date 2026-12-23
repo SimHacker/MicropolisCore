@@ -8,6 +8,8 @@ import type { Micropolis } from '../types/micropolisengine.d.js';
 
 export interface CityOption {
 	id: string;
+	/** Its value when the engine starts a city: what Reset Options puts back. */
+	normal: boolean;
 	label: string;
 	about: string;
 	get(m: Micropolis): boolean;
@@ -15,14 +17,14 @@ export interface CityOption {
 }
 
 export const OPTIONS: readonly CityOption[] = [
-	{ id: 'auto-budget', label: 'Auto Budget', about: 'The city sets its own funding each year', get: (m) => m.autoBudget, set: (m, v) => m.setAutoBudget(v) },
-	{ id: 'auto-bulldoze', label: 'Auto Bulldoze', about: 'Building clears trees and rubble in the way', get: (m) => m.autoBulldoze, set: (m, v) => m.setAutoBulldoze(v) },
-	{ id: 'auto-goto', label: 'Auto Goto', about: 'The map slides to where something happens', get: (m) => m.autoGoto, set: (m, v) => m.setAutoGoto(v) },
-	{ id: 'disasters', label: 'Disasters', about: 'Disasters happen on their own', get: (m) => m.enableDisasters, set: (m, v) => m.setEnableDisasters(v) },
-	{ id: 'sound', label: 'City Sounds', about: 'The city makes its own sounds: sirens, horns, explosions', get: (m) => m.enableSound, set: (m, v) => m.setEnableSound(v) },
-	{ id: 'animation', label: 'Animation', about: 'Tiles animate: traffic, smoke, water', get: (m) => m.doAnimation, set: (m, v) => m.setDoAnimation(v) },
-	{ id: 'messages', label: 'Messages', about: 'The city tells you what it needs', get: (m) => m.doMessages, set: (m, v) => m.setDoMessages(v) },
-	{ id: 'notices', label: 'Notices', about: 'Important events are announced', get: (m) => m.doNotices, set: (m, v) => m.setDoNotices(v) },
+	{ id: 'auto-budget', normal: true, label: 'Auto Budget', about: 'The city sets its own funding each year', get: (m) => m.autoBudget, set: (m, v) => m.setAutoBudget(v) },
+	{ id: 'auto-bulldoze', normal: true, label: 'Auto Bulldoze', about: 'Building clears trees and rubble in the way', get: (m) => m.autoBulldoze, set: (m, v) => m.setAutoBulldoze(v) },
+	{ id: 'auto-goto', normal: false, label: 'Auto Goto', about: 'The map slides to where something happens', get: (m) => m.autoGoto, set: (m, v) => m.setAutoGoto(v) },
+	{ id: 'disasters', normal: true, label: 'Disasters', about: 'Disasters happen on their own', get: (m) => m.enableDisasters, set: (m, v) => m.setEnableDisasters(v) },
+	{ id: 'sound', normal: false, label: 'City Sounds', about: 'The city makes its own sounds: sirens, horns, explosions', get: (m) => m.enableSound, set: (m, v) => m.setEnableSound(v) },
+	{ id: 'animation', normal: true, label: 'Animation', about: 'Tiles animate: traffic, smoke, water', get: (m) => m.doAnimation, set: (m, v) => m.setDoAnimation(v) },
+	{ id: 'messages', normal: true, label: 'Messages', about: 'The city tells you what it needs', get: (m) => m.doMessages, set: (m, v) => m.setDoMessages(v) },
+	{ id: 'notices', normal: true, label: 'Notices', about: 'Important events are announced', get: (m) => m.doNotices, set: (m, v) => m.setDoNotices(v) },
 ];
 
 export const OPTION_BY_ID: Record<string, CityOption> = Object.fromEntries(OPTIONS.map((o) => [o.id, o]));

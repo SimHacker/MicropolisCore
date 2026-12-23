@@ -46,6 +46,18 @@
         <script src="https://snap.berkeley.edu/snap/src/sha512.js?version=2019-06-27"></script>
         <script src="https://snap.berkeley.edu/snap/src/FileSaver.min.js?version=2019-06-27"></script>
 -->
+		<script>
+			// ?reset: start the interface fresh (settingsReset.ts keeps the same list of keys).
+			(function () {
+				var q = new URLSearchParams(location.search);
+				if (!q.has('reset')) return;
+				var keys = ['micropolis-sound', 'micropolis-stack', 'micropolis-tools-shown', 'micropolis-tools-width', 'micropolis-map-overlay', 'micropolis-tile-set', 'micropolis-strip-height', 'cabinet-voice', 'cabinet-voice-you', 'cabinet-voice-volume', 'cabinet-voice-rate', 'cabinet-voice-pitch'];
+				try { keys.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+				q.delete('reset');
+				var rest = q.toString();
+				history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover" tabindex="-1">

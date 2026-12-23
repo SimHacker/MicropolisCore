@@ -21,6 +21,39 @@
 	/** The edge is held: pressed on it or the background, or pulled from the screen's side. */
 	let edgeHeld = $state(false);
 	let palette = $state<HTMLElement | null>(null);
+	let toolsList = $state<HTMLElement | null>(null);
+	/**
+	 * At its own width the palette is as wide as its tools need, and, when the list scrolls, its
+	 * scrollbar as well, so the bar never covers the prices. (The browser sizes it from the tools
+	 * alone.) Sized by hand, it is the width given, and the prices give way first.
+	 */
+	let ownWidth = $state<number | null>(null);
+	let overlayBar = $state(false);
+	/** The list has scrolled up under the title: a quiet edge under the title says so. */
+	let scrolledUnder = $state(false);
+	$effect(() => {
+		const list = toolsList;
+		if (!list) return;
+		const measure = () => {
+			const bar = list.offsetWidth - list.clientWidth;
+			// A bar drawn over the list (an overlay scrollbar) takes no room: keep room for it.
+			overlayBar = bar <= 0 && list.scrollHeight > list.clientHeight;
+			if (bar <= 0) {
+				ownWidth = null;
+				return;
+			}
+			// The tools' full width: the list laid out as wide as its content, for a moment.
+			const was = list.style.width;
+			list.style.width = 'max-content';
+			const full = list.getBoundingClientRect().width;
+			list.style.width = was;
+			ownWidth = Math.ceil(full + bar);
+		};
+		const ro = new ResizeObserver(measure);
+		ro.observe(list);
+		measure();
+		return () => ro.disconnect();
+	});
 
 	/**
 	 * Drag the palette's right edge (or its background) to set its width, as the panels' left edge
@@ -112,7 +145,7 @@
 
 {#if toolPalette.shown}
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<nav onpointerdown={grabBackground} class="toolbar" class:closing={releaseTo === 'close'} class:opening={releaseTo === 'open'} class:sized={toolPalette.width !== null} style:width={toolPalette.width !== null ? `${toolPalette.width}px` : null} aria-label="City tools" data-shake bind:this={palette}>
+<nav onpointerdown={grabBackground} class="toolbar" class:closing={releaseTo === 'close'} class:opening={releaseTo === 'open'} class:sized={toolPalette.width !== null} style:width={toolPalette.width !== null ? `${toolPalette.width}px` : null} style:min-width={toolPalette.width === null && ownWidth ? `${ownWidth}px` : null} aria-label="City tools" data-shake bind:this={palette}>
 	{#if releaseTo}<div class="release" role="status">Release<br />to<br />{releaseTo === 'open' ? 'Open' : 'Close'}</div>{/if}
 	<div
 		class="resize"
@@ -124,7 +157,7 @@
 		onpointerdown={startResize}
 		ondblclick={() => setToolPaletteWidth(null)}
 	></div>
-	<h2 class="title">
+	<h2 class="title" class:under={scrolledUnder}>
 		<button
 			type="button"
 			class="pie-button"
@@ -146,7 +179,7 @@
 		>
 		Tools
 	</h2>
-	<div class="tools">
+	<div class="tools" class:overlay-bar={overlayBar} bind:this={toolsList} onscroll={(e) => (scrolledUnder = e.currentTarget.scrollTop > 0)}>
 	{#each GAME_TOOL_GROUPS as group (group.id)}
 		{#if group.label}
 			<div class="tool-group-label">{group.label}</div>
@@ -210,6 +243,7 @@
 
 	/* Beside the toggle, on its line. */
 	.title {
+		flex: none;
 		margin: -0.2rem 0 0;
 		height: 2.6rem;
 		padding: 0.4rem 0.3rem 0.4rem 2.4rem;
@@ -226,6 +260,17 @@
 		user-select: none;
 	}
 
+	/* Room on the right for a scrollbar drawn over the list, so it covers no price. */
+	.tools.overlay-bar {
+		padding-right: 12px;
+	}
+
+	.title.under {
+		box-shadow: 0 6px 6px -6px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08);
+		position: relative;
+		z-index: 1;
+	}
+
 	.toolbar {
 		position: relative;
 		flex-shrink: 0;
@@ -238,8 +283,9 @@
 		align-items: stretch;
 		margin: 0;
 		padding: 0.2rem 0;
-		overflow-x: hidden;
-		overflow-y: auto;
+		/* The palette itself does not scroll: its title stays beside the « at the top, and the
+		   support buttons stay at the bottom; only the tools between them scroll. */
+		overflow: hidden;
 		background: rgba(26, 26, 46, 0.94);
 		border: none;
 		border-right: 1px solid #5a5a78;
@@ -256,6 +302,11 @@
 	 * columns (subgrid), so every key, name and price sits in the same column as the others.
 	 */
 	.tools {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		overflow-x: hidden;
+		align-content: start;
 		display: grid;
 		grid-template-columns: auto 1fr auto;
 		column-gap: 0.3rem;
@@ -419,6 +470,7 @@
 	   palette, never wider. Its own text does not count toward the palette's width (inline-size
 	   containment), so it wraps to fit instead. */
 	.support {
+		flex: none;
 		display: block;
 		contain: inline-size;
 		margin: auto 0.35rem 0.3rem;
@@ -437,6 +489,7 @@
 
 	/* Two small buttons under it, side by side, splitting its width. */
 	.info {
+		flex: none;
 		display: flex;
 		gap: 0.3rem;
 		margin: 0 0.35rem 0.35rem;

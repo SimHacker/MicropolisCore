@@ -7,7 +7,23 @@
 	import { commandBus } from '$lib/commands';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { GAME_LEVELS, OPTIONS } from '$lib/options';
-	import { TILE_SETS } from '$lib/tileSets';
+	import { TILE_SETS, saveTileSet } from '$lib/tileSets';
+	import { resetInterface, resetOptions } from '$lib/settingsReset';
+
+	/** The city's options to their starting values, and the tile set to Classic. */
+	function onResetOptions() {
+		const s = micropolisReactive.attachedSimulator;
+		if (!s?.micropolis) return;
+		resetOptions(s.micropolis);
+		s.setTileSet(0);
+		saveTileSet(0);
+		micropolisReactive.bumpOptions();
+	}
+
+	/** Everything this browser keeps for you, cleared, after asking; saved games are kept. */
+	function onResetInterface() {
+		if (confirm('Reset the interface? The panels, the tool palette, the overlay, sound and the voice go back to how a new player finds them. Your saved games are kept.')) resetInterface();
+	}
 
 	const state = $derived.by(() => {
 		void micropolisReactive.optionsRevision;
@@ -69,9 +85,22 @@
 			{/each}
 		</div>
 	</section>
+
+	<section class="group">
+		<h3 class="group-title">Start fresh</h3>
+		<div class="indent resets">
+			<button type="button" onclick={onResetOptions} title="The options above to their starting values, and the tile set to Classic; the level stays">Reset Options</button>
+			<button type="button" onclick={onResetInterface} title="Panels, tool palette, overlay, sound and voice as a new player finds them; saved games are kept. Adding ?reset to the address does the same.">Reset Interface</button>
+		</div>
+	</section>
 </div>
 
 <style>
+	.resets {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
 	.list {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
