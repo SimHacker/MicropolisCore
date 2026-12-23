@@ -19135,7 +19135,13 @@ ${t.comment}` : t.comment;
         var $ = L(D, 2);
         let Z;
         var de = L($, 2), xe = I(de);
-        yr(xe, (se, ve) => br == null ? void 0 : br(se, ve), () => "The tool pie: every tool in a ring around the pointer, quicker than this list. Press the right mouse button anywhere on the map and it pops up right there: flick toward a tool and let go. Once your hand knows the way, drag this palette's edge closed and give the whole screen to your city."), In(), P(de);
+        yr(xe, (se, ve) => br == null ? void 0 : br(se, ve), () => `The tool pie: every tool around the pointer. Press the right button anywhere on the map, flick toward a tool, let go.
+\u2022 Shift-drag (or middle-drag) moves the map.
+\u2022 Hold Ctrl to draw straight.
+\u2022 Wheel zooms.
+\u2022 Space pauses, 1 to 9 set the speed.
+\u2022 - and = change the tile set.
+\u2022 Know the pie? Drag this palette's edge closed for more map. Press ? for every key.`), In(), P(de);
         var H = L(de, 2);
         dt(H, 21, () => dl, (se) => se.id, (se, ve) => {
           var Ae = m1(), Se = ut(Ae);
