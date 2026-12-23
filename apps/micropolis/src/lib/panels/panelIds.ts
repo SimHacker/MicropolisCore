@@ -1,5 +1,5 @@
 /** The panels a stack can hold, by id, in their usual order. */
-export const PANEL_IDS = ['city', 'speed', 'demand', 'budget', 'evaluation', 'graph', 'messages', 'options', 'disasters', 'sound'] as const;
+export const PANEL_IDS = ['map', 'city', 'speed', 'demand', 'budget', 'evaluation', 'graph', 'messages', 'options', 'disasters', 'sound'] as const;
 
 export type PanelId = (typeof PANEL_IDS)[number];
 

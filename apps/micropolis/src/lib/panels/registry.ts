@@ -12,6 +12,7 @@ import DemandBody from './DemandBody.svelte';
 import EvaluationBody from './EvaluationBody.svelte';
 import GraphBody from './GraphBody.svelte';
 import MessagesBody from './MessagesBody.svelte';
+import MapBody from './MapBody.svelte';
 import SoundSettings from '$lib/SoundSettings.svelte';
 import type { PanelId } from './panelIds';
 
@@ -24,6 +25,7 @@ export interface PanelInfo {
 }
 
 export const PANELS: Record<PanelId, PanelInfo> = {
+	map: { id: 'map', title: 'Map', body: MapBody },
 	city: { id: 'city', title: 'City', body: CityBody },
 	speed: { id: 'speed', title: 'Speed', body: SpeedBody },
 	demand: { id: 'demand', title: 'Demand', body: DemandBody as Component },

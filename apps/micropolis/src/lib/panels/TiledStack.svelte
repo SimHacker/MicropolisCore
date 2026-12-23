@@ -229,7 +229,6 @@
 		pie={panelPie.pie}
 		at={panelPie.at}
 		pressed={panelPie.pressed}
-		lock={panelPie.pressed}
 		onchoose={chosePanelAction}
 		oncancel={cancelledPanelPie}
 		onhighlight={(_id, item) => pieHighlight(item)}

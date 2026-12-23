@@ -81,6 +81,11 @@ Each panel can be opened and closed from the row of buttons at the top of the co
 
 The panels and their order are remembered for your next visit.
 
+### Map
+
+The whole city, small. The white rectangle is what the big map shows. Press or drag in it to move
+the big map there. Drag the panel's bottom edge to make it bigger or smaller.
+
 ### City
 
 Save the city in this browser, under a name, and load it again later. Download it as a `.cty`

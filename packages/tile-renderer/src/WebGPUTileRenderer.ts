@@ -87,6 +87,9 @@ function tileSetInfoForLayer(layer: ResolvedTileLayerSpec, textureWidth: number,
 }
 
 class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
+	/** Zoomed out, move each pixel's sample within its footprint every frame, against moiré. */
+	dither = true;
+	private ditherFrame = 0;
 	private device?: GPUDevice;
 	private pipeline?: GPURenderPipeline;
 	private sampler?: GPUSampler;
@@ -289,7 +292,7 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 			tileLayer.info.tilesPerRow, tileLayer.info.tilesPerSet, tileLayer.info.rowsPerSet, tileLayer.info.setsPerTexture,
 			tileLayer.layer.atlasX, tileLayer.layer.atlasY, tileLayer.layer.atlasWidth ?? tileLayer.width - tileLayer.layer.atlasX, tileLayer.layer.atlasHeight ?? tileLayer.height - tileLayer.layer.atlasY,
 			tileLayer.info.tileCount, tileLayer.layer.wrap === 'repeat' ? 1 : 0, tileLayer.layer.opacity, 0,
-			4 * this.zoom, this.tileRotate, 0, 0
+			4 * this.zoom, this.tileRotate, this.dither ? 1 : 0, (this.ditherFrame = (this.ditherFrame + 1) % 65536)
 		]);
 		this.device!.queue.writeBuffer(this.uniformBuffer!, 0, uniformData);
 	}
@@ -343,6 +346,15 @@ fn vs(@builtin(vertex_index) vertexIndex: u32) -> VertexOut {
 	return out;
 }
 
+/** Two numbers in [0, 1) from a pixel and a frame (PCG3D, Jarzynski and Olano 2020). */
+fn hash2(seed: vec3<u32>) -> vec2<f32> {
+	var v = seed * 1664525u + 1013904223u;
+	v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+	v ^= v >> vec3<u32>(16u);
+	v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+	return vec2<f32>(v.xy) / 4294967296.0;
+}
+
 @fragment
 fn fs(input: VertexOut) -> @location(0) vec4<f32> {
 	let map = uniforms.map;
@@ -351,7 +363,17 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
 	let atlasRect = uniforms.atlasRect;
 	let policy = uniforms.policy;
 	let params = uniforms.params;
-	let tileCoord = floor(input.screenTile);
+	// Zoomed out, a screen pixel covers more of a tile than one texel, and sampling one point of it
+	// beats against the pixel grid: moving traffic throbs as moiré. Then the point sampled moves
+	// within the pixel's footprint in the map, by a different random amount each frame, so the
+	// pixel shows the footprint's average over time instead. It grows with the footprint and is
+	// off where a pixel is a texel or smaller.
+	let footprint = 1.0 / (params.x * map.z);
+	let texelsPerPixel = footprint * atlas.x;
+	let ditherAmount = params.z * footprint * smoothstep(0.75, 1.5, texelsPerPixel);
+	let seed = vec3<u32>(vec2<u32>(input.position.xy), u32(params.w));
+	let screenTile = input.screenTile + (hash2(seed) - vec2<f32>(0.5, 0.5)) * ditherAmount;
+	let tileCoord = floor(screenTile);
 	// Past the map's edge is bare ground: one solid colour, the middle texel of tile 0 (dirt), so
 	// the view may be centred on any point of the map at any zoom.
 	let outside = tileCoord.x < 0.0 || tileCoord.y < 0.0 || tileCoord.x >= map.x || tileCoord.y >= map.y;
@@ -370,7 +392,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
 	let tileValue = select(mapTileValue, 0, outside);
 	let tileCol = tileValue % tilesPerRow;
 	let tileRow = (tileValue / tilesPerRow) + ((tileSet % setsPerTexture) * rowsPerSet);
-	let positionInTile = select(fract(input.screenTile), vec2<f32>(0.5, 0.5), outside);
+	let positionInTile = select(fract(screenTile), vec2<f32>(0.5, 0.5), outside);
 	let tilePixel = atlasRect.xy + vec2<f32>(f32(tileCol), f32(tileRow)) * atlas.zw + positionInTile * atlas.xy;
 	let tileUv = tilePixel / vec2<f32>(textureDimensions(tilesTexture));
 	return textureSampleLevel(tilesTexture, tilesSampler, tileUv, 0.0);

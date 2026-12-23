@@ -330,6 +330,8 @@
     const key = `${vp.panX},${vp.panY},${vp.zoom},${vp.screenWidth},${vp.screenHeight},${vp.screenZoomFactor}`;
     if (key === lastCameraKey) return;
     lastCameraKey = key;
+    const ppt = tileRenderer ? cssPixelsPerTile(tileRenderer) : 0;
+    if (ppt > 0) micropolisReactive.setMapView(vp.panX, vp.panY, vp.screenWidth / ppt, vp.screenHeight / ppt);
     micropolisReactive.bumpMapCameraRevision();
   }
 

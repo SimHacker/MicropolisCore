@@ -46,6 +46,8 @@ let tileSet = $state(0);
 let cityTax = $state(0);
 let mapRevision = $state(0);
 let mapCameraRevision = $state(0);
+/** What the main map view shows, in tiles: its centre and its size. Views like the minimap read it. */
+let mapView = $state({ x: 0, y: 0, w: 0, h: 0 });
 let budgetRevision = $state(0);
 let evaluationRevision = $state(0);
 let historyRevision = $state(0);
@@ -705,6 +707,12 @@ export const micropolisReactive = {
 	},
 	bumpMapCameraRevision() {
 		mapCameraRevision++;
+	},
+	get mapView(): { x: number; y: number; w: number; h: number } {
+		return mapView;
+	},
+	setMapView(x: number, y: number, w: number, h: number): void {
+		mapView = { x, y, w, h };
 	},
 	get budgetRevision() {
 		return budgetRevision;

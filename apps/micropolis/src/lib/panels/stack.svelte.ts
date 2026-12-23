@@ -41,6 +41,7 @@ export function defaultStack(): Stack {
 		shown: true,
 		width: 300,
 		entries: [
+			{ panel: 'map', open: true },
 			{ panel: 'city', open: false },
 			{ panel: 'speed', open: true },
 			{ panel: 'demand', open: true },
