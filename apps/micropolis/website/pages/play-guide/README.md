@@ -25,9 +25,9 @@ click the **?** in the top left, for the list of keys.
   what you are building underneath; only the part you point at keeps its own.
 
   Its parts are controls: the money opens the Budget, the date the Graphs, the city's name its
-  City panel and Evaluation, and the demand bars the Demand panel. Press the **Tax** or the speed
-  and drag left or right: a slider comes up and the value changes as you drag. Click instead and
-  the slider stays up, to drag or step with the arrow keys.
+  City panel and Evaluation, and the demand bars the Demand panel; click again to put them away.
+  Press the **Tax** or the speed and drag left or right: a slider comes up and the value changes
+  as you drag. Click either without dragging to see the Budget or the Speed panel.
 - **The panels** are in a column on the right. The **»** button in the top right corner hides
   them, and **«** brings them back. The button never moves.
 

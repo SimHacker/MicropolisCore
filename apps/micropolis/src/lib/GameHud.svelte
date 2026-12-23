@@ -47,8 +47,8 @@
 	/**
 	 * The tax and the speed are each a slider that pops up under them, placed to fit on the screen
 	 * with the current value under the pointer. Press and drag: right is more, left is less, the
-	 * value changes as you drag, and letting go keeps it. A click without a drag leaves the slider
-	 * up to drag or step with the arrow keys; Escape or a click elsewhere puts it away.
+	 * value changes as you drag, and letting go keeps it. A click without a drag brings up the
+	 * panel that sets it (the Budget, the Speed panel), and a second click puts it back.
 	 */
 	const SCRUB_WIDTH = 240;
 	type ScrubKind = 'tax' | 'speed';
@@ -86,10 +86,12 @@
 		const v = Math.max(min, Math.min(max, Math.round(scrub.start + ((e.clientX - scrub.startX) / SCRUB_WIDTH) * (max - min))));
 		apply(scrub.kind, v);
 	}
+	/** Let go: a drag has set the value; a click without one peeks at the panel that sets it. */
 	function endScrub() {
 		if (!scrub) return;
-		if (scrub.moved) scrub = null;
-		else scrub.dragging = false;
+		const { kind, moved } = scrub;
+		scrub = null;
+		if (!moved) open(kind === 'tax' ? 'budget' : 'speed');
 	}
 	function closeScrub(e: Event) {
 		if (!scrub || scrub.dragging) return;
@@ -124,8 +126,8 @@
 	</div>
 	<div class="hud-row hud-meta">
 		<button type="button" class="hot hud-rci" use:instantTip={"Demand for residential, commercial and industrial zones: click to see the Demand panel"} onclick={() => open('demand')}><DemandBody compact /></button>
-		<button type="button" class="hot hud-tax" use:instantTip={"Tax: press and drag right for higher, left for lower; click to keep the slider up"} onpointerdown={(e) => startScrub(e, 'tax')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{taxLabel}</button>
-		<button type="button" class="hot hud-speed" class:paused={micropolisReactive.simPaused} use:instantTip={"Speed: press and drag right for faster, left for slower; click to keep the slider up"} onpointerdown={(e) => startScrub(e, 'speed')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{simLabel}</button>
+		<button type="button" class="hot hud-tax" use:instantTip={"Tax: press and drag right for higher, left for lower. Click to see the Budget; click again to put it away"} onpointerdown={(e) => startScrub(e, 'tax')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{taxLabel}</button>
+		<button type="button" class="hot hud-speed" class:paused={micropolisReactive.simPaused} use:instantTip={"Speed: press and drag right for faster, left for slower. Click to see the Speed panel; click again to put it away"} onpointerdown={(e) => startScrub(e, 'speed')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{simLabel}</button>
 		<button bind:this={helpButton} type="button" class="hot hud-help" use:instantTip={"Keys and help (or press ?)"} aria-label="Keys and help" onclick={toggleHelp}>?</button>
 	</div>
 	{#if scrub}
