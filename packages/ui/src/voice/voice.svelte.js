@@ -28,9 +28,15 @@ const PREFERRED = [
 const NOVELTY =
 	/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Junior|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Ralph|Fred|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley)\b/;
 
+/**
+ * Voices on this computer before network ones: Chrome's network voices (Google's) go silent
+ * without a word of error, most of all after an utterance is cancelled, which pie menus do all the
+ * time. A network voice is the default only where there is no local one.
+ */
 const rank = (/** @type {SpeechSynthesisVoice} */ v) => {
 	const i = PREFERRED.findIndex((p) => p.test(v.name));
-	return i < 0 ? PREFERRED.length + (NOVELTY.test(v.name) ? 1 : 0) : i;
+	const r = i < 0 ? PREFERRED.length + (NOVELTY.test(v.name) ? 1 : 0) : i;
+	return (v.localService === false ? 1000 : 0) + r;
 };
 
 /**
@@ -112,6 +118,12 @@ export function chooseVoice(name) {
 export function currentVoice() {
 	startVoices();
 	return voice.voices.find((v) => v.name === voice.name) ?? voice.voices[0] ?? null;
+}
+
+/** The best voice on this computer, for when a network voice does not speak. */
+export function localVoice() {
+	startVoices();
+	return voice.voices.find((v) => v.localService !== false) ?? null;
 }
 
 /** The default's name, for the picker's first option. */

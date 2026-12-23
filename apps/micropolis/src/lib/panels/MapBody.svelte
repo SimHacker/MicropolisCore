@@ -25,9 +25,11 @@
 	 * the rest, clockwise from the top. Both side by side, so the pie can be compared with the list.
 	 */
 	const overlayPie = pie({ count: 10, first: 0, clockwise: true, label: 'Overlay' }, [
-		...OVERLAYS.slice(0, 5).map((o): Item => ({ label: o.label, action: o.id })),
-		{ label: 'None', action: '' },
-		...OVERLAYS.slice(5).map((o): Item => ({ label: o.label, action: o.id })),
+		// Each action is overlay:<id>, so no overlay's id is mistaken for a tool's (fire, police) and
+		// spoken with that tool's recording.
+		...OVERLAYS.slice(0, 5).map((o): Item => ({ label: o.label, action: `overlay:${o.id}` })),
+		{ label: 'None', action: 'overlay:' },
+		...OVERLAYS.slice(5).map((o): Item => ({ label: o.label, action: `overlay:${o.id}` })),
 	]);
 	let pieAt = $state<{ x: number; y: number } | null>(null);
 	// The pointer is drawn above this pie while it is up (piePointer.svelte.ts).
@@ -43,7 +45,7 @@
 	let beforePie = '';
 	function previewOverlay(item: Item | undefined) {
 		pieHighlight(item);
-		setMapOverlay(typeof item?.action === 'string' ? item.action : beforePie);
+		setMapOverlay(typeof item?.action === 'string' ? item.action.replace(/^overlay:/, '') : beforePie);
 	}
 
 	function openOverlayPie(e: PointerEvent) {
@@ -65,7 +67,7 @@
 	function choseOverlay(_id: string, item: Item | undefined) {
 		pieAt = null;
 		pieChosen();
-		if (typeof item?.action === 'string') setMapOverlay(item.action);
+		if (typeof item?.action === 'string') setMapOverlay(item.action.replace(/^overlay:/, ''));
 	}
 	function cancelledOverlay() {
 		pieAt = null;

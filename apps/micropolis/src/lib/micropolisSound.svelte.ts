@@ -17,7 +17,7 @@
  * with the shared voice picker (@hyperties/ui VoicePicker). Preferences are kept.
  */
 import { SamplePlayer } from '@hyperties/ui';
-import { startVoices, utterance, voice } from '@hyperties/ui/voice.svelte.js';
+import { localVoice, startVoices, utterance, voice } from '@hyperties/ui/voice.svelte.js';
 import { micropolisReactive } from './MicropolisReactive.svelte';
 import type { Item } from '@hyperties/pie';
 import { TOOL_BY_ID, type ToolId } from './gameTools';
@@ -187,9 +187,9 @@ function hushSynth(): boolean {
 function synthesize(text: string, loudness: number, asked: typeof lastSaid): void {
 	const synth = globalThis.speechSynthesis;
 	if (!synth) return;
-	const speak = () => {
+	const speak = (fallback = false) => {
 		if (lastSaid !== asked) return;
-		const u = utterance(text);
+		const u = fallback ? utterance(text, localVoice() ?? undefined) : utterance(text);
 		// Held until it is done: Chrome drops an utterance collected before it starts.
 		speaking = u;
 		u.onend = () => {
@@ -206,6 +206,14 @@ function synthesize(text: string, loudness: number, asked: typeof lastSaid): voi
 		};
 		if (synth.paused) synth.resume();
 		synth.speak(u);
+		// A network voice (Google's, in Chrome) can take the word and never say it. If this one has
+		// not started in a second, say the word again in a voice on this computer.
+		if (!fallback && u.voice && u.voice.localService === false && localVoice())
+			setTimeout(() => {
+				if (lastSaid !== asked || asked.heard) return;
+				synth.cancel();
+				setTimeout(() => speak(true), 30);
+			}, 1000);
 	};
 	if (hushSynth()) setTimeout(() => speak(), 30);
 	else speak();

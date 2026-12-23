@@ -29,6 +29,8 @@ export function pieOpen(): () => void {
 
 /**
  * Whether pies take the browser's pointer lock as they open by a press: the mouse is the pie's
- * until it closes, its motion never stopped by the screen's edge. On unless the URL says ?lock=0.
+ * until it closes, its motion never stopped by the screen's edge. Off unless the URL says ?lock=1:
+ * in Chrome on the Mac a lock taken during the press left pies unhighlighted and silent, and it
+ * cannot be tried headless, so it stays an experiment until it is shown to work.
  */
-export const pieLock: boolean = typeof location === 'undefined' ? false : new URLSearchParams(location.search).get('lock') !== '0';
+export const pieLock: boolean = typeof location === 'undefined' ? false : new URLSearchParams(location.search).get('lock') === '1';
