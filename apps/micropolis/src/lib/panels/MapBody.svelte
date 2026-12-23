@@ -32,7 +32,6 @@
 	let piePressed = $state(true);
 
 	function openOverlayPie(e: PointerEvent) {
-		if (e.button !== 0) return;
 		e.preventDefault();
 		piePressed = true;
 		pieAt = { x: e.clientX, y: e.clientY };
@@ -307,7 +306,7 @@
 <div data-panel-body="map" class="map-panel">
 	<label class="choose">
 		<span>Overlay:</span>
-		<button type="button" class="pie-button" title="Choose an overlay from a pie menu" aria-label="Choose an overlay from a pie menu" onpointerdown={openOverlayPie} onkeydown={keyOverlayPie}>🥧</button>
+		<button type="button" class="pie-button" title="Choose an overlay from a pie menu" aria-label="Choose an overlay from a pie menu" onpointerdown={openOverlayPie} oncontextmenu={(e) => e.preventDefault()} onkeydown={keyOverlayPie}>🥧</button>
 		<select value={mapOverlay.id} onchange={(e) => setMapOverlay(e.currentTarget.value)}>
 			<option value="">None</option>
 			{#each OVERLAYS as o (o.id)}
@@ -394,18 +393,19 @@
 		min-width: 0;
 		font: inherit;
 	}
+	/* A pie button: the pie icon, big and bold enough to read at a glance. */
 	.pie-button {
 		flex: none;
-		padding: 0 0.2rem;
-		font-size: 0.95rem;
-		line-height: 1.2;
+		padding: 0 0.1rem;
+		font-size: 1.3rem;
+		line-height: 1;
 		background: none;
-		border: 1px solid rgba(255, 255, 255, 0.15);
-		border-radius: 4px;
+		border: 0;
 		cursor: pointer;
+		filter: saturate(1.4) drop-shadow(0 0 2px rgba(255, 200, 64, 0.45));
 	}
 	.pie-button:hover {
-		background: rgba(255, 255, 255, 0.08);
+		filter: saturate(1.6) drop-shadow(0 0 4px rgba(255, 200, 64, 0.8));
 	}
 	.swatch {
 		width: 0.7rem;

@@ -12,6 +12,7 @@
   import { POINTER_ARROW } from '@micropolis/tile-renderer';
   import { makeToolPies } from '$lib/toolPies';
   import { shakeAll } from '$lib/shake';
+  import { registerToolPie } from '$lib/toolPalette.svelte';
   import { pieCancelled, pieChosen, pieHighlight, startSound } from '$lib/micropolisSound.svelte';
   import TiledStack from '$lib/panels/TiledStack.svelte';
   import { startBudget } from '$lib/panels/budget.svelte';
@@ -58,6 +59,8 @@
   function openToolPie(x: number, y: number): void {
     toolPieAt = { x, y };
   }
+  // The tool palette's pie button opens the same pie.
+  registerToolPie(openToolPie);
 
   function choseTool(_id: string, item: Item | undefined): void {
     pieChosen();
@@ -199,6 +202,7 @@
     stopBudget?.();
     micropolisReactive.registerMapPan(null);
     micropolisReactive.registerMapCamera(null);
+    registerToolPie(null);
     micropolisReactive.registerEarthquake(null);
     micropolisReactive.detach();
     releaseSharedSimulator(viewRenderRef || undefined);

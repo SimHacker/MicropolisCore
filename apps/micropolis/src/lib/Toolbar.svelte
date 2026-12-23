@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { GAME_TOOL_GROUPS, toolMenuLabel, toolPrice, type ToolId } from '$lib/gameTools';
 	import { toolState } from '$lib/ToolState.svelte';
-	import { PALETTE_MIN, setToolPaletteWidth, toggleToolPalette, toolPalette } from '$lib/toolPalette.svelte';
+	import { PALETTE_MIN, openToolPie, setToolPaletteWidth, toggleToolPalette, toolPalette } from '$lib/toolPalette.svelte';
 	import { sayThanks } from '$lib/micropolisSound.svelte';
 
 	function selectTool(id: ToolId) {
@@ -99,7 +99,26 @@
 		onpointerdown={startResize}
 		ondblclick={() => setToolPaletteWidth(null)}
 	></div>
-	<h2 class="title">Tools</h2>
+	<h2 class="title">
+		<button
+			type="button"
+			class="pie-button"
+			title="The tool pie: every tool, round the pointer. Hold the right button anywhere on the map to pop it up there."
+			aria-label="Open the tool pie"
+			onpointerdown={(e) => {
+				e.preventDefault();
+				openToolPie(e.clientX, e.clientY);
+			}}
+			oncontextmenu={(e) => e.preventDefault()}
+			onkeydown={(e) => {
+				if (e.key !== 'Enter' && e.key !== ' ') return;
+				e.preventDefault();
+				const r = e.currentTarget.getBoundingClientRect();
+				openToolPie(r.left + r.width / 2, r.top + r.height / 2);
+			}}>🥧</button
+		>
+		Tools
+	</h2>
 	<div class="tools">
 	{#each GAME_TOOL_GROUPS as group (group.id)}
 		{#if group.label}
@@ -145,6 +164,21 @@
 		font-size: 1rem;
 		line-height: 1;
 		cursor: pointer;
+	}
+
+	/* A pie button: the pie icon, big and bold enough to read at a glance. */
+	.pie-button {
+		margin-right: 0.35rem;
+		padding: 0 0.15rem;
+		font-size: 1.3rem;
+		line-height: 1;
+		background: none;
+		border: 0;
+		cursor: pointer;
+		filter: saturate(1.4) drop-shadow(0 0 2px rgba(255, 200, 64, 0.45));
+	}
+	.pie-button:hover {
+		filter: saturate(1.6) drop-shadow(0 0 4px rgba(255, 200, 64, 0.8));
 	}
 
 	/* Beside the toggle, on its line. */

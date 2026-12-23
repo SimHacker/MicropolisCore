@@ -47,3 +47,12 @@ export function toggleToolPalette(): void {
 		/* private mode */
 	}
 }
+
+/** The map's tool pie, opened at a point on the page: the play view registers how (MicropolisView). */
+let toolPieOpener: ((x: number, y: number) => void) | null = null;
+export function registerToolPie(open: ((x: number, y: number) => void) | null): void {
+	toolPieOpener = open;
+}
+export function openToolPie(x: number, y: number): void {
+	toolPieOpener?.(x, y);
+}
