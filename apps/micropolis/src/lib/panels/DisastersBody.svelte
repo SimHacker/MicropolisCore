@@ -55,7 +55,7 @@
 
 <div data-panel-body="disasters">
 	<section class="group">
-		<h3 class="group-title">Make one happen</h3>
+		<h3 class="group-title">Do not click!</h3>
 		<div class="indent buttons">
 			{#each DISASTERS as d (d.id)}
 				<button type="button" onclick={() => make(d.id)}>{d.label}</button>

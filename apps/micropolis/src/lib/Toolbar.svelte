@@ -11,8 +11,8 @@
 	// Its toggle stays in the top left corner, the same size open or closed, as the panels' does in
 	// the top right; only its arrow turns.
 
-	/** How far past its narrowest the palette is crushed before letting go closes it. */
-	const CLOSE_PAST = 60;
+	/** Past its narrowest by this much, letting go closes it: it says so at once. */
+	const CLOSE_PAST = 4;
 	let closing = $state(false);
 	let palette = $state<HTMLElement | null>(null);
 

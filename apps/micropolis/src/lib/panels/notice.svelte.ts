@@ -1,9 +1,9 @@
 /**
  * Notices: the important messages (disasters, crashes, milestones), one shown at a time. < and >
- * step back through earlier ones; a new one is always shown as it comes.
+ * step through them. A new disaster or crash takes over as it comes; other news waits at the end.
  */
 import { micropolisReactive, type LoggedMessage } from '$lib/MicropolisReactive.svelte';
-import { DISASTER_MESSAGES } from '$lib/engineMessages';
+import { DISASTER_MESSAGES, UNMARKED_DISASTERS } from '$lib/engineMessages';
 
 /** Engine sprite types (sprite.h): the helicopter, the monster and the tornado. */
 export const SPRITE = { helicopter: 2, monster: 5, tornado: 6 } as const;
@@ -17,8 +17,11 @@ const FOLLOWS: Record<number, number> = {
 
 export const followsSprite = (m: LoggedMessage): number | null => FOLLOWS[m.index] ?? null;
 
-/** Whether a message is a notice: important, or a disaster. */
-export const isNotice = (m: { index: number; important: boolean }): boolean => m.important || DISASTER_MESSAGES.has(m.index);
+/** Whether a message is a notice: one the engine marks important, or a disaster it does not. */
+export const isNotice = (m: { index: number; important: boolean }): boolean => m.important || UNMARKED_DISASTERS.has(m.index);
+
+/** Whether a notice takes over the panel when it comes: a disaster or a crash, not everyday news. */
+export const takesOver = (m: { index: number }): boolean => DISASTER_MESSAGES.has(m.index);
 
 export const notices = (): LoggedMessage[] => micropolisReactive.messageLog.filter(isNotice);
 
@@ -51,6 +54,10 @@ export const notice = {
 	},
 	newest(): void {
 		state.at = null;
+	},
+	/** Keep showing the notice at this index, whatever comes after it. */
+	hold(index: number): void {
+		if (index >= 0) state.at = index;
 	},
 	/** Show the latest notice with this message number; the newest is shown as following. */
 	show(index: number): boolean {

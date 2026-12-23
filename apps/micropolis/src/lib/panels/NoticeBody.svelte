@@ -18,7 +18,7 @@
 	import { allSpriteInstances } from '$lib/sprites/spriteRegistry.svelte';
 	import { syncViewportScreenScale } from '$lib/input/viewportSync';
 	import { monthYear } from './format';
-	import { followsSprite, notice, SPRITE } from './notice.svelte';
+	import { followsSprite, notice, SPRITE, takesOver } from './notice.svelte';
 
 	const TILE_PX = 16;
 	/** CSS pixels a tile is drawn at, to start with. */
@@ -99,12 +99,14 @@
 		} as unknown as MapViewport;
 	}
 
-	// A new notice is shown as it comes, even while stepping back through earlier ones.
+	// A new disaster or crash is shown as it comes, even while stepping back through earlier
+	// notices or following the monster; other news joins the list without taking over.
 	let seen = notice.list.length;
 	$effect(() => {
-		const n = count;
-		if (n > seen) notice.newest();
-		seen = n;
+		const list = notice.list;
+		if (list.length > seen && list.slice(seen).some(takesOver)) notice.newest();
+		else if (list.length > seen && notice.following) notice.hold(seen - 1);
+		seen = list.length;
 	});
 
 	// An earthquake shakes this view too.

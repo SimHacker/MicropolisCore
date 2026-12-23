@@ -165,6 +165,40 @@ function noteSynthMute(): void {
 	speechStatus.last = "This browser's synthesizer does not speak: using the recordings instead";
 }
 
+/**
+ * Find out, at the first press or key, whether the synthesizer speaks at all: a silent word, which
+ * a working one starts and ends at once. One that does neither in two seconds, or refuses, is
+ * mute, and names are spoken with the recordings from then on.
+ */
+let probed = false;
+function probeSynth(): void {
+	const synth = globalThis.speechSynthesis;
+	if (probed || !synth) return;
+	probed = true;
+	if (!synth.getVoices().length && voiceListLoaded()) return noteSynthMute();
+	const u = new SpeechSynthesisUtterance('.');
+	u.volume = 0;
+	let answered = false;
+	u.onstart = u.onend = () => {
+		answered = true;
+	};
+	u.onerror = (e) => {
+		answered = true;
+		if (e.error !== 'interrupted' && e.error !== 'canceled') noteSynthMute();
+	};
+	probeUtterance = u;
+	synth.speak(u);
+	setTimeout(() => {
+		if (!answered) {
+			synth.cancel();
+			noteSynthMute();
+		}
+		probeUtterance = null;
+	}, 2000);
+}
+/** Held until the probe is answered, so it is not collected first. */
+let probeUtterance: SpeechSynthesisUtterance | null = null;
+
 /** Say a name: its recording if the source is custom and it has one, else the synthesizer. */
 function say(token: string | null, text: string, loudness = 1): void {
 	if (!soundPrefs.speech || !text) return;
@@ -261,6 +295,7 @@ export function startSound(): () => void {
 	const unlock = () => {
 		player.unlock();
 		voicePlayer.unlock();
+		probeSynth();
 	};
 	addEventListener('pointerdown', unlock, { capture: true });
 	addEventListener('keydown', unlock, { capture: true });

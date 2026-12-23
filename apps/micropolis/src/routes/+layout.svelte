@@ -11,7 +11,8 @@
 	//   DESIGN: virtual-cursor-layer.md §7; map-compositing-and-measurement.md §3.2
 	//   CursorLayer coordinates WebGPU plugins + conditional DOM (not cursor pixels in DOM).
 
-	const isPlayRoute = $derived(page.url.pathname.startsWith('/play/'));
+	// The game takes the whole page: at /play/..., and at the front page, which is the game.
+	const isPlayRoute = $derived(page.url.pathname.startsWith('/play/') || page.url.pathname === '/');
 
 	const currentNodeData = $derived(findNodeByUrl(page.url.pathname));
 	const currentPath = $derived(currentNodeData?.fullPath ?? []);

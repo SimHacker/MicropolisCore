@@ -65,7 +65,11 @@ export function messageText(index: number): string {
 }
 
 /**
- * Disasters and crashes: news whether or not the engine marks them important (it sends a fire, a
- * flood or an earthquake as plain messages). They are notices, and auto-goto slides to them.
+ * The start of a disaster or a crash. These, and only these, take over the notice when they come
+ * and slide the map there with auto-goto: everyday news (traffic, a demand for parks) and the
+ * explosions a disaster sets off as it goes do not.
  */
-export const DISASTER_MESSAGES: ReadonlySet<number> = new Set([20, 21, 22, 23, 24, 25, 26, 27, 30, 32, 42, 43]);
+export const DISASTER_MESSAGES: ReadonlySet<number> = new Set([20, 21, 22, 23, 24, 25, 26, 27, 30, 42, 43]);
+
+/** Disaster starts the engine sends as plain messages: notices all the same. */
+export const UNMARKED_DISASTERS: ReadonlySet<number> = new Set([20, 23, 42]);

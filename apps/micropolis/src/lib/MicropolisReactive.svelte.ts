@@ -211,8 +211,8 @@ class MicropolisReactiveCallback {
 		if (index > 0 && !(last && last.index === index && last.year === cityYear && last.month === cityMonth)) {
 			messageLog.push({ index, x, y, picture, important, year: cityYear, month: cityMonth });
 			// Auto-goto: the engine has the option but never acts on it, so the page does. News about a
-			// place slides the map there: an important message, or a disaster.
-			if (x >= 0 && y >= 0 && (important || DISASTER_MESSAGES.has(index)) && attachedSimulator?.micropolis?.autoGoto) {
+			// disaster or crash slides the map there (DISASTER_MESSAGES); everyday news does not.
+			if (x >= 0 && y >= 0 && DISASTER_MESSAGES.has(index) && attachedSimulator?.micropolis?.autoGoto) {
 				mapPanHandler?.(x, y, true);
 			}
 			if (messageLog.length > MESSAGE_LOG_LENGTH) messageLog.splice(0, messageLog.length - MESSAGE_LOG_LENGTH);
