@@ -69,19 +69,34 @@ export type CursorToolId =
 /** A tool's two colours: the first for the colour line, the second alternating with it in dashes. */
 export type ToolColors = readonly [X11ColorName, X11ColorName];
 
-export interface CursorPalette {
-	id: string;
-	/** Light and dark of the bevel. */
+/** The bevel's two knives, black and white by default, in some other pair for a mood. */
+export interface BevelColors {
 	light: Rgba;
 	dark: Rgba;
-	tools: Record<CursorToolId, ToolColors>;
 }
+
+/** Moods change only the bevel, never the tool's colour line. */
+export type CursorMood = 'blocked' | 'dim';
+
+export interface CursorPalette extends BevelColors {
+	id: string;
+	tools: Record<CursorToolId, ToolColors>;
+	/** The bevel in each mood: `blocked` is "don't draw me here". */
+	moods: Record<CursorMood, BevelColors>;
+}
+
+/** Shared by the palettes: blood red and pastel pink say "not here"; dim greys say "not now". */
+const MOODS: Record<CursorMood, BevelColors> = {
+	blocked: { light: [1, 0.72, 0.78, 1], dark: [0.45, 0, 0.04, 1] },
+	dim: { light: [0.62, 0.62, 0.62, 1], dark: [0.18, 0.18, 0.18, 1] },
+};
 
 /** The X11 / Tcl-Tk version's toolColors (w_tool.c): fg in the low byte, bg in the high. */
 export const PALETTE_X11: CursorPalette = {
 	id: 'x11',
 	light: X11_COLORS.white,
 	dark: X11_COLORS.black,
+	moods: MOODS,
 	tools: {
 		res: ['lightgreen', 'lightgreen'],
 		com: ['lightblue', 'lightblue'],
@@ -110,6 +125,7 @@ export const PALETTE_NEWS: CursorPalette = {
 	id: 'news',
 	light: X11_COLORS.white,
 	dark: X11_COLORS.black,
+	moods: MOODS,
 	tools: {
 		query: ['lightgray', 'lightgray'],
 		bulldoze: ['brown', 'brown'],
@@ -195,16 +211,57 @@ export interface TileCursor {
 	opacity?: number;
 	/** Crawling ants, to draw attention: cursor line units per second, clockwise round the frame. */
 	march?: number;
-	/** The tool cannot act here: mixed over the frame (rgb, and a as how much). */
-	tint?: Rgba;
-	/** 0 to 1: towards grey. */
-	desaturate?: number;
-	/** 0 to 1: towards black. */
-	dim?: number;
+	/** The bevel's mood: `blocked` (blood red and pink: don't draw me here) or `dim`. */
+	mood?: CursorMood;
+	/** Throb the frame's width outward while drawing: extra units at the peak. The inside stays put. */
+	throb?: number;
+	/** Overrides of the bevel's colours, after the mood. */
+	bevel?: Partial<BevelColors>;
 }
 
-/** How a cursor looks where its tool cannot act: reddened and greyed. */
-export const CURSOR_BLOCKED: Pick<TileCursor, 'tint' | 'desaturate'> = { tint: [1, 0, 0, 0.45], desaturate: 0.5 };
+/** How a cursor looks where its tool cannot act. */
+export const CURSOR_BLOCKED: Pick<TileCursor, 'mood'> = { mood: 'blocked' };
+
+/** The six colours a frame is drawn in, and whether its colour line dashes. */
+export interface FrameColors {
+	innerTL: Rgba;
+	innerBR: Rgba;
+	code1: Rgba;
+	code2: Rgba;
+	outerTL: Rgba;
+	outerBR: Rgba;
+	dashed: boolean;
+}
+
+/**
+ * Every colour decision for a tool cursor, in one place: the palette's tool colours on the code
+ * line; the bevel from the palette, its mood, any override, swapped while pressed, flat or not;
+ * a player's colour on the outer line; opacity on all. Renderers just draw what this returns.
+ */
+export function cursorFrameColors(
+	cursor: Pick<TileCursor, 'tool' | 'pressed' | 'playerColor' | 'opacity' | 'mood' | 'bevel' | 'march'>,
+	palette: CursorPalette = PALETTE_X11,
+	look: 'bevel' | 'flat' = 'bevel',
+): FrameColors {
+	const a = cursor.opacity ?? 1;
+	const [c1, c2] = palette.tools[cursor.tool] ?? palette.tools.query;
+	const base = cursor.mood ? palette.moods[cursor.mood] : palette;
+	let light = cursor.bevel?.light ?? base.light;
+	let dark = cursor.bevel?.dark ?? base.dark;
+	if (cursor.pressed) [light, dark] = [dark, light];
+	const flat = look === 'flat';
+	const twoColours = c1 !== c2;
+	return {
+		innerTL: withAlpha(dark, a),
+		innerBR: withAlpha(flat ? dark : light, a),
+		code1: withAlpha(X11_COLORS[c1], a),
+		// A one-colour tool that marches alternates its colour with the dark knife.
+		code2: withAlpha(twoColours ? X11_COLORS[c2] : cursor.march ? dark : X11_COLORS[c2], a),
+		outerTL: withAlpha(cursor.playerColor ?? light, a),
+		outerBR: withAlpha(cursor.playerColor ?? (flat ? light : dark), a),
+		dashed: twoColours || Boolean(cursor.march),
+	};
+}
 
 function withAlpha(c: Rgba, a: number): Rgba {
 	return a >= 1 ? c : [c[0], c[1], c[2], c[3] * a];
@@ -229,7 +286,7 @@ function ring(l: number, t: number, r: number, b: number, w: number) {
  */
 export function tileCursorRects(
 	box: { l: number; t: number; r: number; b: number },
-	cursor: Pick<TileCursor, 'tool' | 'pressed' | 'playerColor' | 'opacity'>,
+	cursor: Pick<TileCursor, 'tool' | 'pressed' | 'playerColor' | 'opacity' | 'mood' | 'bevel' | 'march'>,
 	style: TileCursorStyle,
 	palette: CursorPalette = PALETTE_X11,
 ): OverlayRect[] {
@@ -238,20 +295,10 @@ export function tileCursorRects(
 	const wc = (style.color ?? 1) * u;
 	const wo = (style.outer ?? 1) * u;
 	const dash = (style.dash ?? 4) * u;
-	const alpha = cursor.opacity ?? 1;
-	const [fgName, bgName] = palette.tools[cursor.tool] ?? palette.tools.query;
-	const fg = withAlpha(X11_COLORS[fgName], alpha);
-	const bg = withAlpha(X11_COLORS[bgName], alpha);
-	let light = palette.light;
-	let dark = palette.dark;
-	if (cursor.pressed) [light, dark] = [dark, light];
-	const flat = style.look === 'flat';
-	// Bevel: inner line dark on top/left, light on bottom/right; outer the reverse.
-	const innerTL = withAlpha(dark, alpha);
-	const innerBR = withAlpha(flat ? dark : light, alpha);
-	const outerTL = withAlpha(cursor.playerColor ?? light, alpha);
-	const outerBR = withAlpha(cursor.playerColor ?? (flat ? light : dark), alpha);
-
+	const fc = cursorFrameColors(cursor, palette, style.look);
+	const { innerTL, innerBR, outerTL, outerBR } = fc;
+	const fg = fc.code1;
+	const bg = fc.code2;
 	const { l, t, r, b } = box;
 	const out: OverlayRect[] = [];
 	const inner = ring(l, t, r, b, wi);
@@ -260,7 +307,7 @@ export function tileCursorRects(
 
 	const cl = l - wi, ct = t - wi, cr = r + wi, cb = b + wi;
 	const colour = ring(cl, ct, cr, cb, wc);
-	const dashed = fgName !== bgName;
+	const dashed = fc.dashed;
 	const offset = style.dashOffset ?? 0;
 	const along = (axis: 'x' | 'y'): Partial<OverlayRect> =>
 		dashed ? { color2: bg, dash, axis, origin: axis === 'x' ? cl - wc : ct - wc, offset } : {};

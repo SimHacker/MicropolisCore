@@ -138,3 +138,26 @@ describe('sprite sheet background', () => {
 		expect(px[7]).toBe(255);
 	});
 });
+
+import { cursorFrameColors } from './cursorGeometry';
+
+describe('cursor moods', () => {
+	it('turns only the bevel blood red and pink when blocked; the code line keeps the tool colours', () => {
+		const ok = cursorFrameColors({ tool: 'road' });
+		const no = cursorFrameColors({ tool: 'road', mood: 'blocked' });
+		expect(no.code1).toEqual(ok.code1);
+		expect(no.code2).toEqual(ok.code2);
+		expect(no.innerTL).toEqual(PALETTE_X11.moods.blocked.dark);
+		expect(no.outerTL).toEqual(PALETTE_X11.moods.blocked.light);
+		expect(no.innerTL).not.toEqual(ok.innerTL);
+	});
+	it('swaps the bevel while pressed, in any mood', () => {
+		const no = cursorFrameColors({ tool: 'res', mood: 'blocked', pressed: true });
+		expect(no.innerTL).toEqual(PALETTE_X11.moods.blocked.light);
+	});
+	it('marches a one-colour tool against the dark knife', () => {
+		const c = cursorFrameColors({ tool: 'res', march: 8 });
+		expect(c.dashed).toBe(true);
+		expect(c.code2).toEqual(PALETTE_X11.dark);
+	});
+});

@@ -2,6 +2,7 @@
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { toolState } from '$lib/ToolState.svelte';
 	import DateAfterimage from '@micropolis/ui/DateAfterimage.svelte';
+	import Afterimage from '@micropolis/ui/Afterimage.svelte';
 
 	const funds = $derived(micropolisReactive.totalFunds);
 	const dateLabel = $derived(
@@ -19,7 +20,7 @@
 
 <div class="game-hud" aria-live="polite">
 	<div class="hud-row hud-row-primary">
-		<span class="hud-funds">${funds.toLocaleString()}</span>
+		<span class="hud-funds"><Afterimage value={`$${funds.toLocaleString()}`} /></span>
 		<span class="hud-date" title={dateLabel}>
 			<DateAfterimage month={micropolisReactive.cityMonth} year={micropolisReactive.cityYear} />
 			· {micropolisReactive.cityName || 'Micropolis'}
@@ -27,9 +28,9 @@
 	</div>
 	<div class="hud-row hud-meta">
 		<span class="hud-rci">
-			<span class="rci-item"><span class="rci-letter">R</span> {micropolisReactive.demandR}</span>
-			<span class="rci-item"><span class="rci-letter">C</span> {micropolisReactive.demandC}</span>
-			<span class="rci-item"><span class="rci-letter">I</span> {micropolisReactive.demandI}</span>
+			<span class="rci-item"><span class="rci-letter">R</span> <Afterimage value={String(micropolisReactive.demandR)} /></span>
+			<span class="rci-item"><span class="rci-letter">C</span> <Afterimage value={String(micropolisReactive.demandC)} /></span>
+			<span class="rci-item"><span class="rci-letter">I</span> <Afterimage value={String(micropolisReactive.demandI)} /></span>
 		</span>
 		<span class="hud-tax">{taxLabel}</span>
 		<span class="hud-speed" class:paused={micropolisReactive.simPaused}>{simLabel}</span>

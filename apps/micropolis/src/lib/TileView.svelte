@@ -465,7 +465,7 @@
       const blocked = cost > micropolisReactive.totalFunds ? CURSOR_BLOCKED : {};
       o.tileCursors = [
         ...remoteCursors,
-        { tileX: f.x, tileY: f.y, tilesW: f.w, tilesH: f.h, tool: toolId, pressed: toolPressed, ...(crawlingAnts ? { march: 8 } : {}), ...blocked },
+        { tileX: f.x, tileY: f.y, tilesW: f.w, tilesH: f.h, tool: toolId, pressed: toolPressed, ...(toolPressed ? { throb: 1 } : {}), ...(crawlingAnts ? { march: 8 } : {}), ...blocked },
       ];
     } else {
       o.tileCursors = [...remoteCursors];

@@ -2,11 +2,11 @@
 
 import { TileRenderer, type ResolvedTileLayerSpec, type TileLayerSource } from './TileRenderer';
 import { OverlayGpu, type Quad, type QuadLayer } from './overlay/overlayGpu';
-import { TileCursorGpu, type TileCursorDraw } from './overlay/tileCursorGpu';
+import { FrameGpu, type FrameDraw } from './overlay/frameGpu';
 import {
 	CURSOR_PALETTES,
 	DEFAULT_CURSOR_SCALE_STEPS,
-	X11_COLORS,
+	cursorFrameColors,
 	cursorLineWidth,
 	pointerRects,
 	tileEdgeToPixel,
@@ -96,7 +96,7 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 	private tileLayersGpu: Array<TileLayerGpu | null> = [];
 	private presentationFormat: GPUTextureFormat = 'bgra8unorm';
 	private overlayGpu?: OverlayGpu;
-	private tileCursorGpu?: TileCursorGpu;
+	private frameGpu?: FrameGpu;
 	/** The layers over the tiles. */
 	overlays: MapOverlays = defaultMapOverlays();
 	/** Called when something loaded late (a sprite sheet) and the frame should be drawn again. */
@@ -139,7 +139,7 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		this.mopTexture = this.createUint16Texture(this.mapHeight, this.mapWidth);
 		this.pipeline = this.createPipeline();
 		this.overlayGpu = new OverlayGpu(this.device, this.presentationFormat);
-		this.tileCursorGpu = new TileCursorGpu(this.device, this.presentationFormat);
+		this.frameGpu = new FrameGpu(this.device, this.presentationFormat);
 		this.overlayGpu.onSheetLoaded = () => this.onNeedsRender?.();
 		this.tileLayersGpu = await Promise.all(this.tileLayers.map((layer) => (layer.url ? this.loadTileLayer(layer) : null)));
 	}
@@ -190,7 +190,8 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		const W = this.canvas.width;
 		const H = this.canvas.height;
 		this.overlayGpu?.encode(pass, W, H, [{ name: 'sprites', quads: o.show.sprites ? o.sprites : [] }, ...o.extra], 0);
-		if (o.show.tileCursors) this.tileCursorGpu?.encode(pass, W, H, performance.now() / 1000, this.tileCursorLayer());
+		const seconds = performance.now() / 1000;
+		if (o.show.tileCursors) this.frameGpu?.encode(pass, W, H, seconds, this.tileCursorLayer(seconds));
 		this.overlayGpu?.encode(pass, W, H, [{ name: 'pointers', quads: o.show.pointers ? this.pointerLayer() : [] }], 1);
 		pass.end();
 		this.device.queue.submit([encoder.finish()]);
@@ -205,41 +206,35 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 
 	/** True while something is animated (crawling ants): draw again on the next frame. */
 	animating(): boolean {
-		return this.overlays.show.tileCursors && this.overlays.tileCursors.some((c) => (c.march ?? 0) !== 0);
+		return this.overlays.show.tileCursors && this.overlays.tileCursors.some((c) => Boolean(c.march) || Boolean(c.throb));
 	}
 
-	private tileCursorLayer(): TileCursorDraw[] {
+	/** Seconds per throb: the frame swells outward and back while a tool draws. */
+	throbPeriod = 0.6;
+
+	private tileCursorLayer(seconds: number): FrameDraw[] {
 		const o = this.overlays;
 		const palette = CURSOR_PALETTES[o.palette] ?? CURSOR_PALETTES.x11;
 		const u = this.cursorUnit();
 		const st = o.cursorStyle;
+		const swell = 0.5 - 0.5 * Math.cos((2 * Math.PI * seconds) / this.throbPeriod);
 		return o.tileCursors.map((c) => {
 			const [l, t] = this.worldTileToDevice(c.tileX, c.tileY);
 			const [r, b] = this.worldTileToDevice(c.tileX + c.tilesW, c.tileY + c.tilesH);
-			const [fgName, bgName] = palette.tools[c.tool] ?? palette.tools.query;
-			const dashed = fgName !== bgName;
+			// Throbbing widens the line unit; the bands lie outside the box, so its inside stays put.
+			const unit = u + Math.round((c.throb ?? 0) * u * swell);
+			const colors = cursorFrameColors(c, palette, st.look ?? 'bevel');
 			return {
 				l: tileEdgeToPixel(l),
 				t: tileEdgeToPixel(t),
 				r: tileEdgeToPixel(r),
 				b: tileEdgeToPixel(b),
-				inner: (st.inner ?? 1) * u,
-				color: (st.color ?? 1) * u,
-				outer: (st.outer ?? 1) * u,
-				// A one-colour tool marches only if asked: its dashes are both the same colour.
-				dash: dashed || c.march ? (st.dash ?? 4) * u : 0,
-				fg: X11_COLORS[fgName],
-				bg: dashed ? X11_COLORS[bgName] : c.march ? palette.dark : X11_COLORS[bgName],
-				light: palette.light,
-				dark: palette.dark,
-				playerColor: c.playerColor,
-				pressed: c.pressed,
-				flat: st.look === 'flat',
+				inner: (st.inner ?? 1) * unit,
+				code: (st.color ?? 1) * unit,
+				outer: (st.outer ?? 1) * unit,
+				dash: colors.dashed ? (st.dash ?? 4) * u : 0,
 				march: (c.march ?? 0) * u,
-				tint: c.tint,
-				desaturate: c.desaturate,
-				dim: c.dim,
-				opacity: c.opacity,
+				...colors,
 			};
 		});
 	}
