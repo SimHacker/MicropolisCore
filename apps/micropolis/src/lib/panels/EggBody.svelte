@@ -98,8 +98,13 @@
 			<span class="about">The monster, fire, flood, meltdown, tornado and earthquake, at once</span>
 		</div>
 		<div class="row">
-			<button type="button" class={['mega', { quaking: egg.quaking }]} onclick={() => run('egg.mega-quake')}>Mega Earthquake</button>
-			<span class="about">Rises, pounds and falls, scattering fires as it shakes; at full energy nothing solid is left</span>
+			<!-- Pressed again while it shakes, it stops at once: short shots of quake. -->
+			<button
+				type="button"
+				class={['mega', { quaking: egg.quaking }]}
+				title={'Stopping an earthquake halfway is physically impossible, and that is the joke. Ming the Merciless promises total annihilation, starts it, and calls it off in the middle; a president declares a war won the moment he stops it. Press it again while it shakes and it stops at once, as if nothing had happened, except for everything it broke and set on fire.'}
+				onclick={() => run(egg.quaking ? 'egg.stop-quake' : 'egg.mega-quake')}>Mega Earthquake</button>
+			<span class="about">Rises, pounds and falls, scattering fires as it shakes; at full energy nothing solid is left. Press it again to stop it at once</span>
 		</div>
 		<div class="quake">
 			<label class="slider">

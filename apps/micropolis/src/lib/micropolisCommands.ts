@@ -7,7 +7,7 @@ import { GAME_TOOLS, overlapsSameKind, resolveEditingTool, toolResultMessage, ty
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import type { TileRenderer } from '@micropolis/tile-renderer';
 import { cssPixelsPerTile, syncViewportScreenScale } from './input/viewportSync';
-import { EDGES, RULES, addFunds, fund, megaQuake, melt, setQuakeEnergy, setQuakeSeconds, setEdges, setFlow, setOffset, setSteps, stopMelt, type MeltEdges, type MeltRule } from './egg';
+import { EDGES, RULES, addFunds, fund, megaQuake, stopQuake, melt, setQuakeEnergy, setQuakeSeconds, setEdges, setFlow, setOffset, setSteps, stopMelt, type MeltEdges, type MeltRule } from './egg';
 
 export interface MicropolisCommandContext extends CommandContext {
   simulator?: MicropolisSimulator | null;
@@ -321,6 +321,19 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
       enabled: hasMicropolis,
       run: (context) => ({ handled: true, message: `${megaQuake(context.simulator!).toLocaleString()} tiles going` }),
+    },
+    {
+      id: 'egg.stop-quake',
+      label: 'Stop Mega Earthquake',
+      description: 'Stop the mega earthquake at once; what it broke stays broken',
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      policy: { risk: 'safe', allowLLM: true },
+      enabled: hasMicropolis,
+      run: () => {
+        stopQuake();
+        return { handled: true, message: 'The earthquake stops, as earthquakes never do. Victory.' };
+      },
     },
     {
       id: 'egg.quake-energy',

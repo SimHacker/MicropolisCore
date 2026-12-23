@@ -179,6 +179,17 @@ export function setQuakeSeconds(seconds: number): void {
 	egg.quakeSeconds = clamp(seconds, 3, 30);
 	changed();
 }
+/** How to stop the mega earthquake shaking now, while one is. */
+let ending: (() => void) | null = null;
+
+/**
+ * Stop the mega earthquake at once, as if it had never been, except for what it has already
+ * broken and set on fire: so it can be given in short shots.
+ */
+export function stopQuake(): void {
+	ending?.();
+}
+
 /** The mega earthquake's strength for its energy: past MEGA_QUAKE in shake.ts, up to 6000. */
 export const megaStrength = (energy: number): number => 2000 + 400 * energy;
 const LOMASK = 0x3ff;
@@ -213,10 +224,18 @@ export function megaQuake(
 	m.makeEarthquake();
 	quakeListeners.forEach((fn) => fn(megaStrength(egg.quakeEnergy)));
 	if (!map) {
-		setTimeout(() => {
+		const t = setTimeout(() => {
+			ending = null;
 			egg.quaking = false;
 			changed();
 		}, seconds * 1000);
+		ending = () => {
+			clearTimeout(t);
+			ending = null;
+			egg.quaking = false;
+			quakeListeners.forEach((fn) => fn(0));
+			changed();
+		};
 		return 0;
 	}
 	// The solid tiles, in a random order: the order they fall in.
@@ -236,6 +255,15 @@ export function megaQuake(
 	};
 	const begun = now();
 	let done = 0;
+	let timer: unknown;
+	// Stopped early (stopQuake): no more falls, no more shaking, and what fell stays fallen.
+	ending = () => {
+		stop(timer);
+		ending = null;
+		egg.quaking = false;
+		quakeListeners.forEach((fn) => fn(0));
+		changed();
+	};
 	const fall = () => {
 		const t = (now() - begun) / 1000;
 		const want = Math.floor(solid.length * fallen(t));
@@ -250,10 +278,11 @@ export function megaQuake(
 		sim.render();
 		if (t >= seconds) {
 			stop(timer);
+			ending = null;
 			egg.quaking = false;
 			changed();
 		}
 	};
-	const timer = every(fall, 100);
+	timer = every(fall, 100);
 	return Math.floor(solid.length * share);
 }

@@ -203,7 +203,10 @@ Hidden things. Most of them change the city for good, so save it first.
   The other buttons just add money.
 - **Mayhem:** **All Disasters** at once, and the **Mega Earthquake**, which rises, pounds and
   falls, scattering fires as it shakes. Its energy says how hard and how much falls (at 10,
-  nothing solid is left), its duration how long. No key starts any of these.
+  nothing solid is left), its duration how long. It blinks yellow under the pointer and red while
+  it shakes; press it again and it stops at once, which no earthquake can, and what it broke stays
+  broken. The Eggs panel holds still while everything else shakes, so its buttons stay under your
+  hand. No key starts any of these.
 
 ### About
 

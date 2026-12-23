@@ -460,7 +460,8 @@
 			{#each stack.entries as e, i (e.panel)}
 				{#if e.open}
 					{@const info = PANELS[e.panel]}
-					<section class="panel" data-shake class:flash={flashing === e.panel} data-stack-panel={e.panel} aria-label={info.title}>
+					<!-- Every panel shakes in an earthquake but Eggs, which holds still under the hand that is making the quake, as a pie does. -->
+					<section class="panel" data-shake={e.panel !== 'egg' || undefined} class:flash={flashing === e.panel} data-stack-panel={e.panel} aria-label={info.title}>
 						<header
 							role="button"
 							tabindex="0"

@@ -107,6 +107,7 @@
   }
 
   // The Eggs' mega earthquake shakes every view as an engine quake does, only far harder and longer.
+  // Stopped early, it comes as strength 0, which stops every view's shake at once.
   $effect(() => onMegaQuake((strength) => micropolisReactive.shakeFor(strength)));
 
   // An earthquake shakes the whole interface, each panel, bar and overlay its own way: everything

@@ -560,6 +560,11 @@
 
   /** Start shaking. `strength` is the engine's (earthquakes are 300 to 1000). */
   export function shake(strength = 600): void {
+    // A strength of 0 stops a shake at once (the Eggs' mega earthquake, stopped).
+    if (strength <= 0) {
+      shakeStart = 0;
+      return;
+    }
     shakeStart = performance.now();
     shakeAmount = shakeStrength(strength);
     shakeLength = shakeSeconds(strength);
