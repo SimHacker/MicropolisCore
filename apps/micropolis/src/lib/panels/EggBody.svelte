@@ -18,6 +18,14 @@
 	$effect(() => readEgg(micropolisReactive.simulator));
 
 	let said = $state('');
+
+	/** The mega earthquake's tooltip: the browser's own, slow to appear, which the slow rise gives it time to. */
+	const MEGA_APOLOGY = [
+		'An apology.',
+		'Nothing in physics can stop an earthquake halfway, and we regret any impression to the contrary. Press this button again while it shakes and the earthquake stops at once, as if nothing had happened, except for everything it broke and set on fire.',
+		'We make this concession to reality for the sake of usability and accessibility. As Will Wright said of SimCity, "I just kind of optimized for game play."',
+		"Any suggestion that a ruler who promises total annihilation, starts it, calls it off halfway and declares a great victory has anything to do with President Trump's war in Iran is fake news. Totally false. Very unfair. Many people are saying so. Nobody has ever stopped an earthquake better.",
+	].join('\n\n');
 	const run = async (id: string, args: Record<string, unknown> = {}) => {
 		const r = await commandBus.dispatch(id, { source: 'panel', args });
 		said = r.message ?? '';
@@ -102,7 +110,7 @@
 			<button
 				type="button"
 				class={['mega', { quaking: egg.quaking }]}
-				title={'Stopping an earthquake halfway is physically impossible, and that is the joke. Ming the Merciless promises total annihilation, starts it, and calls it off in the middle; a president declares a war won the moment he stops it. Press it again while it shakes and it stops at once, as if nothing had happened, except for everything it broke and set on fire.'}
+				title={MEGA_APOLOGY}
 				onclick={() => run(egg.quaking ? 'egg.stop-quake' : 'egg.mega-quake')}>Mega Earthquake</button>
 			<span class="about">Rises, pounds and falls, scattering fires as it shakes; at full energy nothing solid is left. Press it again to stop it at once</span>
 		</div>

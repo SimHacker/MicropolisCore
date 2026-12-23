@@ -12,9 +12,11 @@ export const MEGA_QUAKE = 2000;
 export const shakeStrength = (engineStrength: number): number =>
 	engineStrength >= MEGA_QUAKE ? Math.min(10, engineStrength / 600) : Math.max(0.4, Math.min(1.5, engineStrength / 600));
 
-/** How long a mega earthquake shakes by default: two seconds rising, four pounding, two falling. */
-export const MEGA_SECONDS = 8;
-const MEGA_RAMP = 2;
+/** How long a mega earthquake shakes by default: a slow rise, a pounding, a smooth fall. */
+export const MEGA_SECONDS = 10;
+/** Its rise, up to four seconds, and its fall, up to two. */
+const MEGA_RISE = 4;
+const MEGA_FALL = 2;
 let megaSeconds = MEGA_SECONDS;
 /** How long the next mega earthquake shakes (the Eggs panel's duration), 3 to 30 seconds. */
 export function setMegaSeconds(seconds: number): void {
@@ -32,13 +34,15 @@ const smooth = (x: number): number => {
 
 /**
  * How hard a shake is at `t` seconds, 0 to 1: the engine's rise and fall in one sine; a mega
- * earthquake's theatrical one, a smooth rise, full force held, a smooth fall.
+ * earthquake's theatrical one: a rumble that starts barely there and builds slowly (smootherstep,
+ * squared, so most of the rise comes at its end), full force held, a smooth fall.
  */
 export function shakeEnvelope(t: number, seconds = SHAKE_SECONDS): number {
 	if (t < 0 || t >= seconds) return 0;
 	if (seconds <= SHAKE_SECONDS) return Math.sin((Math.PI * t) / seconds);
-	const ramp = Math.min(MEGA_RAMP, seconds / 4);
-	return Math.min(smooth(t / ramp), smooth((seconds - t) / ramp));
+	const rise = Math.min(MEGA_RISE, seconds * 0.4);
+	const fall = Math.min(MEGA_FALL, seconds * 0.25);
+	return Math.min(smooth(t / rise) ** 2, smooth((seconds - t) / fall));
 }
 
 /**

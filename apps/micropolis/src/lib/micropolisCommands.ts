@@ -315,7 +315,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
     {
       id: 'egg.mega-quake',
       label: 'Mega Earthquake',
-      description: 'Rises, pounds and falls for eight seconds, scattering fires as it shakes, and leaves nothing solid: rubble and embers',
+      description: 'Rises slowly, pounds and falls, scattering fires as it shakes, and leaves nothing solid: rubble and embers',
       group: 'Egg',
       context: ['panel', 'llm'],
       policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
