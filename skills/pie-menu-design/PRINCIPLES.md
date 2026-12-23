@@ -102,9 +102,13 @@ they control) and **constraints** (making the wrong action impossible or obvious
 
 ## Focus and inform, instead of dazzle and distract
 
-Don's phrase for in-menu feedback. Highlight what is pointed at, bring its label toward the
-pointer where the eyes are, say what it does in a line, and draw nothing that pulls attention
-away from the choice or from the world behind it. Animation that tells the person something
+Don's phrase for in-menu feedback. Highlight what is pointed at, say what it does in a line, and
+draw nothing that pulls attention away from the choice or from the world behind it.
+
+Motion draws the eye, wherever it is. David Ungar criticized Don's Unity3D pie menus for
+shrinking the unselected items when one was pointed at: the shrinking was movement, so it pulled
+the eyes to the items being left, away from the one chosen. The rule he drew: if something has to
+be hidden, don't animate it away; fade it smoothly, without moving it. Animation that tells the person something
 (a panel swelling as it is revealed, the city shaking in an earthquake) is information;
 animation for its own sake is noise. The pie itself stays still while the world under it moves,
 because it is the person's instrument, not part of the scene.

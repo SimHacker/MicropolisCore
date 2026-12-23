@@ -192,10 +192,12 @@ Two companions go with this file:
   the page's text while tracking). SimCity's tool pies also spoke the tool's name. In The Sims,
   the selected Sim's head at the centre looks at the item under the cursor, and straight at you
   when nothing is selected; first of all it shows which character the menu will affect.
-- **In the menu: focus and inform.** Highlight the slice and its label; grow the selected label
-  and move it toward the cursor, "because that's where your eyes are usually looking", shrink the
-  others back, and show a line describing the item: "focus and inform instead of dazzle and
-  distract".
+- **In the menu: focus and inform.** Highlight the slice and its label, and show a line
+  describing the item: "focus and inform instead of dazzle and distract". Don't move or resize the
+  items that are not pointed at. David Ungar's criticism of Don's Unity pie menus, which shrank
+  the unselected labels as the pointer moved: motion draws the eye, so the shrinking pulled
+  attention to the items the person was leaving. To hide something, fade it in place without
+  moving it.
 
 ### Navigating a tree of pies
 
