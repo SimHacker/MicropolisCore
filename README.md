@@ -118,8 +118,11 @@ agents learned to place power plants, cluster zones, and lay out roads that avoi
 
 ## License
 
-- Code: [GPL-3.0](LICENSE) ([notice](MicropolisGPLLicenseNotice.md)), except Screen Angel, which
-  has [its own license](apps/screen-angel/LICENSE.md).
+- The simulator (`packages/micropolis-engine`, based on the SimCity source code):
+  [GPL-3.0](LICENSE), with Electronic Arts' [additional terms](MicropolisGPLLicenseNotice.md).
+- Everything else, the user interface, the web site and the `@hyperties` packages:
+  [MIT](LICENSE-MIT). A program that includes the simulator is shared as a whole under the GPL.
+- Screen Angel has [its own license](apps/screen-angel/LICENSE.md).
 - Name: [Micropolis Public Name License](MicropolisPublicNameLicense.md). "Micropolis" is a
   registered trademark of [Micropolis GmbH](https://www.micropolis.com), licensed as a courtesy.
 

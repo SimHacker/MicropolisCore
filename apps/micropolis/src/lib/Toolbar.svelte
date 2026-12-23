@@ -93,6 +93,10 @@
 	{/each}
 	</div>
 	<a class="support" onclick={sayThanks} href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Don Hopkins on Patreon: Micropolis is free software"><span aria-hidden="true">🙏</span> Please Support<br />Free Software <span class="heart" aria-hidden="true">♥</span></a>
+	<div class="info">
+		<a href="/about.html" target="_blank" rel="noopener">About</a>
+		<a href="/license.html" target="_blank" rel="noopener">License</a>
+	</div>
 </nav>
 {/if}
 
@@ -307,6 +311,29 @@
 		text-align: center;
 		color: #ffd166;
 		text-decoration: none;
+	}
+
+	/* Two small buttons under it, side by side, splitting its width. */
+	.info {
+		display: flex;
+		gap: 0.3rem;
+		margin: 0 0.35rem 0.35rem;
+		contain: inline-size;
+	}
+	.info a {
+		flex: 1 1 0;
+		padding: 0.15rem 0.2rem;
+		border-radius: 4px;
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		font-family: system-ui, sans-serif;
+		font-size: 0.55rem;
+		text-align: center;
+		color: #b8c4e0;
+		text-decoration: none;
+	}
+	.info a:hover {
+		background: rgba(46, 46, 80, 0.85);
+		color: #fff;
 	}
 
 	.heart {

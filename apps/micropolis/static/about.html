@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>About Micropolis</title>
+<link rel="icon" href="/favicon.png" />
+<style>
+	:root { color-scheme: dark; }
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: #12141f;
+		color: #dfe4f2;
+		font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+	}
+	main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+	h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.25rem; color: #fff; }
+	h2 { font-size: 1.3rem; margin: 2.5rem 0 0.75rem; color: #fff; border-bottom: 1px solid #2c3048; padding-bottom: 0.3rem; }
+	h3 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; color: #fff; }
+	p { margin: 0 0 1rem; }
+	a { color: #8ab8ff; }
+	a:hover { color: #b8d4ff; }
+	.lede { font-size: 1.1rem; color: #b8c4e0; margin-bottom: 1.5rem; }
+	nav.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 1.5rem 0; }
+	.support {
+		display: inline-block;
+		margin: 0.5rem 0 1rem;
+		padding: 0.55rem 1rem;
+		border-radius: 6px;
+		border: 1px solid rgba(255, 200, 64, 0.45);
+		background: rgba(255, 200, 64, 0.1);
+		color: #ffd166;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.support:hover { background: rgba(255, 200, 64, 0.2); color: #ffe9a8; }
+	.heart { color: #ff6b8a; }
+	.fine { font-size: 0.85rem; color: #98a2c0; }
+	pre {
+		white-space: pre-wrap;
+		font: 0.8rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+		color: #c8d0e6;
+		background: #0c0e17;
+		border: 1px solid #2c3048;
+		border-radius: 6px;
+		padding: 1rem;
+		max-height: 32rem;
+		overflow: auto;
+	}
+	ul.contents { padding-left: 1.2rem; }
+	code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; color: #e8eeff; }
+</style>
+</head>
+<body>
+<main>
+<h1>Micropolis</h1>
+<p class="lede">The city simulator SimCity, as free software, in your browser.</p>
+<p>Will Wright designed SimCity, and Maxis published it in 1989. Don Hopkins ported it to Unix, first for the NeWS window system and then for X11 with Tcl/Tk, where several people could build one city together. That Unix version was adapted for the One Laptop per Child project, and Electronic Arts released its source code under the GNU General Public License, with the name Micropolis.</p>
+<p>This version runs the same simulation, in C++ compiled to WebAssembly, with a new interface: the map is drawn with WebGPU, every tool is in a pie menu, and the panels beside the map show the budget, the city's graphs, its news, and a live view of each disaster as it happens.</p>
+<nav class="links">
+	<a href="/">Play</a>
+	<a href="/pages/play-guide">How to play</a>
+	<a href="/manual/index.html">The manual</a>
+	<a href="https://github.com/SimHacker/MicropolisCore">Source code</a>
+	<a href="/license.html">Licenses</a>
+</nav>
+<p><strong>Pie menus are free.</strong> Don Hopkins, who developed them, never patented them, and anyone may use them. The ones here are in the MIT-licensed <code>@hyperties/pie</code> package, for any program. See the <a href="/license.html">licenses</a>.</p>
+<p>Micropolis is free software, made by people in their own time. If you enjoy it, please support its development.</p>
+<a class="support" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer">🙏 Please Support Free Software <span class="heart">♥</span></a>
+<h2>Trademarks</h2>
+<p class="fine">Micropolis is a registered trademark of Micropolis Corporation (Micropolis GmbH) and is licensed here as a courtesy of the owner under the <a href="/license.html#name">Micropolis Public Name License</a>. See <a href="https://www.micropolis.com">micropolis.com</a>.</p>
+<p class="fine">SimCity is a trademark of Electronic Arts. Micropolis is not affiliated with or endorsed by Electronic Arts.</p>
+
+</main>
+</body>
+</html>
