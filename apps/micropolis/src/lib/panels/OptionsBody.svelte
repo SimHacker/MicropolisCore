@@ -57,16 +57,17 @@
 <style>
 	.list {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
 		gap: 0.15rem 0.6rem;
 	}
 	.levels {
 		display: flex;
-		gap: 0.9rem;
+		flex-wrap: wrap;
+		gap: 0.2rem 0.9rem;
 	}
 	.check {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		gap: 0.35rem;
 	}
 </style>

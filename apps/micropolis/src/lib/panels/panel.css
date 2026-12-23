@@ -72,3 +72,11 @@
 	opacity: 0.65;
 	font-style: italic;
 }
+
+/* A checkbox or radio sits on its label's first line, however many lines the label wraps to. */
+[data-panel-body] input[type='checkbox'],
+[data-panel-body] input[type='radio'] {
+	flex: none;
+	margin-top: 0.15em;
+	margin-bottom: 0;
+}

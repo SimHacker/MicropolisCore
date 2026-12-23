@@ -43,7 +43,7 @@
 	.pause {
 		display: grid;
 		grid-template-columns: auto 1fr auto 1.2rem;
-		align-items: center;
+		align-items: start;
 		gap: 0.45rem;
 	}
 	.pause {

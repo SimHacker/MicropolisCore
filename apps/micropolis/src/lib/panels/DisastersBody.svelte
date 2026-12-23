@@ -40,7 +40,7 @@
 <style>
 	.buttons {
 		display: grid;
-		grid-template-columns: 1fr 1fr 1fr;
+		grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr));
 		gap: 0.3rem;
 	}
 	button {
@@ -57,7 +57,7 @@
 	}
 	.check {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		gap: 0.4rem;
 		margin-left: 0.5rem;
 	}
