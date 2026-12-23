@@ -19,6 +19,7 @@ export const HELP_SECTIONS: HelpSection[] = [
 		title: 'View',
 		rows: [
 			{ keys: 'Right button', action: 'Tool pie: Zone and Build open from it' },
+			{ keys: 'Panel title', action: 'Press for the panel pie: up, down, top, bottom, fit, close' },
 			{ keys: 'Middle drag', action: 'Pan map' },
 			{ keys: 'Shift+drag', action: 'Pan map' },
 			{ keys: 'Wheel', action: 'Zoom in / out' },
@@ -29,7 +30,7 @@ export const HELP_SECTIONS: HelpSection[] = [
 	{
 		title: 'Simulation',
 		rows: [
-			{ keys: '0', action: 'Pause / resume' },
+			{ keys: 'Space or 0', action: 'Pause / resume' },
 			{ keys: '1–6', action: 'Speed: Super Slow, Slow, Normal, Fast, Super Fast, Flat Out' },
 			{ keys: '[ ]', action: 'Lower / raise tax rate' },
 		],
@@ -37,14 +38,14 @@ export const HELP_SECTIONS: HelpSection[] = [
 	{
 		title: 'Appearance',
 		rows: [
-			{ keys: '= −', action: 'Next / previous tile set' },
-			{ keys: '+ _', action: 'Next / previous tile layer' },
+			{ keys: '= −', action: 'Next / previous tile set (also in Options)' },
 		],
 	},
 	{
 		title: 'Other',
 		rows: [
-			{ keys: '\\', action: 'Generate random city' },
+			{ keys: 'Ctrl+\\', action: 'New random city (replaces this one)' },
+			{ keys: 'Ctrl+Space', action: 'Cellular automata toy (rewrites the map)' },
 			{ keys: '?', action: 'Show / hide this help' },
 			{ keys: 'Esc', action: 'Close this help' },
 		],

@@ -4,7 +4,7 @@
  * pie's -initialangle; @hyperties/pie measures clockwise from north, so `first` is 90 minus the Tk
  * angle and the slices run counterclockwise.
  *
- * Tool (from east): Road E, Bulldoze NE, Zone N, Wire NW, Rail W, Ink SW, Build S, Eraser SE.
+ * Tool (from east): Road E, Bulldozer NE, Zone N, Wire NW, Rail W, Ink SW, Build S, Eraser SE.
  * Zone (from south): Query, Police, Industrial, Commercial, Residential, Fire.
  * Build (from south): Airport, Nuclear, Seaport, Park, Stadium, Coal.
  */
@@ -30,11 +30,11 @@ export function makeToolPies(): Pie {
 	return pie({ count: 8, first: fromTk(0), clockwise: false, label: 'Tool' }, [
 		toolItem('road'),
 		toolItem('bulldoze'),
-		{ label: 'Zone', submenu: zone },
+		{ label: 'Zone', about: 'Zones and services: residential, commercial, industrial, police, fire, query', submenu: zone },
 		toolItem('wire'),
 		toolItem('rail'),
 		toolItem('chalk'),
-		{ label: 'Build', submenu: build },
+		{ label: 'Build', about: 'Buildings: power plants, seaport, airport, stadium, park', submenu: build },
 		toolItem('eraser'),
 	]);
 }

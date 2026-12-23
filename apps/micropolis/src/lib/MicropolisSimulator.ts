@@ -85,6 +85,10 @@ export class MicropolisSimulator {
     ];
     /** The speed chosen, from SPEEDS: it sets the engine's speed, its passes and the tick rate together. */
     speed: SpeedSetting = speedById(DEFAULT_SPEED_ID);
+    /** The tile set every tile is drawn from (tileSets.ts). */
+    tileSet = 0;
+    /** Told whenever the tile set changes. */
+    onTileSetChange: ((index: number) => void) | null = null;
     /** Told whenever the speed changes, so views can show it. */
     onSpeedChange: ((speed: SpeedSetting) => void) | null = null;
     tickIntervalId: number | NodeJS.Timeout | null = null;
@@ -198,6 +202,14 @@ export class MicropolisSimulator {
         }
     }
     
+    /** Draw every tile from one tile set. */
+    setTileSet(index: number) {
+        this.tileSet = index;
+        this.fillMopTiles(index);
+        this.render();
+        this.onTileSetChange?.(index);
+    }
+
     /** Go at a speed: the engine's speed and passes, and the page's tick rate, all at once. */
     setSpeed(speed: SpeedSetting) {
         this.speed = speed;

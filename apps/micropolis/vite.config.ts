@@ -31,6 +31,11 @@ export default defineConfig({
           src: "../../content/micropolis/sounds/*.mp3",
           dest: "sounds",
         },
+        {
+          // The Micropolis manual (introduction, tutorial, reference), linked from the help.
+          src: "../../documentation/manual/*.html",
+          dest: "manual",
+        },
       ]
     }),
   ],

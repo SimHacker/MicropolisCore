@@ -36,6 +36,13 @@
   /** The tool pie, laid out as the Tcl/Tk version's; open while the right button is down. */
   const toolPie = makeToolPies();
   let toolPieAt = $state<{ x: number; y: number } | null>(null);
+  /** A pie holds the pointer lock and draws its own cursor: the lifted SVG pointer stands aside. */
+  let pointerLocked = $state(false);
+  $effect(() => {
+    const onLock = () => (pointerLocked = !!document.pointerLockElement);
+    document.addEventListener('pointerlockchange', onLock);
+    return () => document.removeEventListener('pointerlockchange', onLock);
+  });
 
   /**
    * While a pie is up, the pointer the GPU draws would be under it (the pie is drawn in the page,
@@ -145,6 +152,7 @@
     stopSound?.();
     stopBudget?.();
     micropolisReactive.registerMapPan(null);
+    micropolisReactive.registerEarthquake(null);
     micropolisReactive.detach();
     releaseSharedSimulator(viewRenderRef || undefined);
   });
@@ -168,8 +176,8 @@
       <ZoneStatusPanel />
       <HelpModal />
       {#if toolPieAt}
-        <PieMenu pie={toolPie} at={toolPieAt} pressed onchoose={choseTool} oncancel={cancelledPie} onhighlight={(_id, item) => pieHighlight(item)} />
-        {#if liftedPointer}
+        <PieMenu pie={toolPie} at={toolPieAt} pressed lock onchoose={choseTool} oncancel={cancelledPie} onhighlight={(_id, item) => pieHighlight(item)} />
+        {#if liftedPointer && !pointerLocked}
           <SvgPointer rows={POINTER_ARROW.rows} hotX={POINTER_ARROW.hotX} hotY={POINTER_ARROW.hotY} at={toolPieAt} />
         {/if}
       {/if}

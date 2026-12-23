@@ -12,7 +12,7 @@
 	import type { PanelId } from './panelIds';
 	import { budgetWaiting } from './budget.svelte';
 	import { PANELS } from './registry';
-	import { MIN_WIDTH, attention, move, moveTo, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
+	import { MIN_WIDTH, attention, move, moveTo, openNeighbour, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
 
 	let column = $state<HTMLElement | null>(null);
 
@@ -39,17 +39,23 @@
 	let panelPie = $state<{ id: PanelId; pie: Pie; at: { x: number; y: number }; pressed: boolean } | null>(null);
 
 	function piePosition(id: PanelId): Pie {
+		const first = openNeighbour(id, -1) < 0;
+		const last = openNeighbour(id, 1) < 0;
 		const i = stack.entries.findIndex((e) => e.panel === id);
-		const first = i === 0;
-		const last = i === stack.entries.length - 1;
-		const item = (label: string, action: string, off = false): Item => ({ label, action, ...(off ? { disabled: true } : {}) });
+		const item = (label: string, action: string, off = false, about?: string): Item => ({
+			label,
+			action,
+			...(about ? { about } : {}),
+			...(off ? { disabled: true } : {}),
+		});
+		// Clockwise from north: Up with Top beside it above, Down with Bottom beside it below.
 		return pie({ count: 6, first: 0, clockwise: true, label: PANELS[id].title }, [
-			item('Up', 'up', first),
-			item('Top', 'top', first),
-			item('Fit', 'fit', stack.entries[i]?.height === undefined),
-			item('Down', 'down', last),
-			item('Bottom', 'bottom', last),
-			item('Close', 'close'),
+			item('Up', 'up', first, 'Up past the panel above'),
+			item('Close', 'close', false, 'Close this panel'),
+			item('Fit', 'fit', stack.entries[i]?.height === undefined, 'Back to its own height'),
+			item('Down', 'down', last, 'Down past the panel below'),
+			item('Bottom', 'bottom', last, 'To the bottom of the stack'),
+			item('Top', 'top', first, 'To the top of the stack'),
 		]);
 	}
 
@@ -223,6 +229,7 @@
 		pie={panelPie.pie}
 		at={panelPie.at}
 		pressed={panelPie.pressed}
+		lock={panelPie.pressed}
 		onchoose={chosePanelAction}
 		oncancel={cancelledPanelPie}
 		onhighlight={(_id, item) => pieHighlight(item)}
@@ -348,9 +355,11 @@
 		display: flex;
 		flex-direction: column;
 	}
-	/* A sized body's content fills it: the graph grows, the message list stops at the panel. */
+	/* A sized body's content fills it and may shrink with it: the graph and the demand bars grow
+	   and shrink, the message list stops at the panel; what cannot shrink scrolls. */
 	.body.sized > :global([data-panel-body]) {
-		flex: 1 0 auto;
+		flex: 1 1 auto;
+		min-height: 0;
 	}
 	.body.sized > :global([data-panel-body='messages']) {
 		max-height: none;

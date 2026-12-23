@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "ship",
   "engineType": 4,
-  "sheet": "classic-sprite-ship.png",
+  "sheet": "x11-sprite-ship.png",
   "frameWidth": 48,
   "frameHeight": 48,
   "defaultMeasurements": {

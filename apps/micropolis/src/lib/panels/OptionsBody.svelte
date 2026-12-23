@@ -7,6 +7,7 @@
 	import { commandBus } from '$lib/commands';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { GAME_LEVELS, OPTIONS } from '$lib/options';
+	import { TILE_SETS } from '$lib/tileSets';
 
 	const state = $derived.by(() => {
 		void micropolisReactive.optionsRevision;
@@ -42,6 +43,22 @@
 		</div>
 	</section>
 	<section class="group">
+		<h3 class="group-title">Tile set</h3>
+		<div class="indent">
+			<select
+				aria-label="Tile set"
+				value={TILE_SETS[micropolisReactive.tileSet]?.id}
+				onchange={(e) => void commandBus.dispatch('tile-set.set', { source: 'panel', args: { set: e.currentTarget.value } })}
+			>
+				{#each TILE_SETS as t (t.id)}
+					<option value={t.id}>{t.label}</option>
+				{/each}
+			</select>
+			<span class="keys"><kbd>-</kbd> <kbd>=</kbd></span>
+		</div>
+	</section>
+
+	<section class="group">
 		<h3 class="group-title">Game level</h3>
 		<div class="indent levels" role="radiogroup" aria-label="Game level">
 			{#each GAME_LEVELS as l (l.value)}
@@ -64,6 +81,25 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.2rem 0.9rem;
+	}
+	select {
+		font: inherit;
+		color: inherit;
+		background: rgba(0, 0, 0, 0.25);
+		border: 1px solid var(--mp-panel-border, #4a4a66);
+		border-radius: 4px;
+		padding: 0.15rem 0.3rem;
+	}
+	.keys {
+		margin-left: 0.4rem;
+		opacity: 0.6;
+		font-size: 0.7rem;
+	}
+	kbd {
+		font: inherit;
+		padding: 0 0.25rem;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		border-radius: 3px;
 	}
 	.check {
 		display: flex;

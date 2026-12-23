@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "tornado",
   "engineType": 6,
-  "sheet": "classic-sprite-tornado.png",
+  "sheet": "x11-sprite-tornado.png",
   "frameWidth": 48,
   "frameHeight": 48,
   "defaultMeasurements": {

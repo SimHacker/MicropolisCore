@@ -2,6 +2,7 @@ import type { Command, CommandContext } from '@hyperties/commands';
 import { commandBus } from './commands';
 import { DISASTERS, GAME_LEVELS, OPTIONS, OPTION_BY_ID } from './options';
 import { SPEEDS, stepsPerSecond } from './speeds';
+import { TILE_SETS } from './tileSets';
 import { GAME_TOOLS, overlapsSameKind, resolveEditingTool, toolResultMessage, type ToolId } from './gameTools';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import type { TileRenderer } from '@micropolis/tile-renderer';
@@ -64,7 +65,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       label: 'Pause / Resume',
       icon: 'pause',
       context: ['simulator', 'keyboard', 'pie-menu', 'chat', 'llm'],
-      shortcut: '0',
+      shortcut: ['0', 'space'],
       policy: { risk: 'safe', allowLLM: true },
       enabled: hasSimulator,
       preview: ({ simulator }) => ({
@@ -147,7 +148,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       label: 'Generate Random City',
       icon: 'random',
       context: ['simulator', 'keyboard', 'pie-menu', 'chat', 'llm'],
-      shortcut: '\\',
+      shortcut: 'control+\\',
       policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
       enabled: hasMicropolis,
       preview: () => ({
@@ -171,10 +172,9 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       shortcut: '=',
       policy: { risk: 'safe', allowLLM: true },
       enabled: hasView,
-      run: ({ simulator, tileRenderer, tileLayersLength }) => {
-        if (!simulator || !tileRenderer || !tileLayersLength) return;
-        simulator.fillMopTiles((tileRenderer.tileLayer + 1) % tileLayersLength);
-        simulator.render();
+      run: ({ simulator }) => {
+        if (!simulator) return;
+        simulator.setTileSet((simulator.tileSet + 1) % TILE_SETS.length);
       },
     },
     {
@@ -185,10 +185,25 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       shortcut: '-',
       policy: { risk: 'safe', allowLLM: true },
       enabled: hasView,
-      run: ({ simulator, tileRenderer, tileLayersLength }) => {
-        if (!simulator || !tileRenderer || !tileLayersLength) return;
-        simulator.fillMopTiles((tileRenderer.tileLayer + tileLayersLength - 1) % tileLayersLength);
-        simulator.render();
+      run: ({ simulator }) => {
+        if (!simulator) return;
+        simulator.setTileSet((simulator.tileSet + TILE_SETS.length - 1) % TILE_SETS.length);
+      },
+    },
+    {
+      id: 'tile-set.set',
+      label: 'Tile Set',
+      description: 'Draw the city in one of its tile sets',
+      group: 'Options',
+      icon: 'tiles',
+      context: ['view', 'pie-menu', 'chat', 'llm'],
+      args: [{ name: 'set', about: 'The tile set', oneOf: TILE_SETS.map((t) => t.id) }],
+      policy: { risk: 'safe', allowLLM: true },
+      enabled: hasSimulator,
+      run: (context) => {
+        const i = TILE_SETS.findIndex((t) => t.id === (context.args as { set: string }).set);
+        if (!context.simulator || i < 0) return { handled: false, message: 'No such tile set' };
+        context.simulator.setTileSet(i);
       },
     },
     {
@@ -224,7 +239,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       label: 'Toggle Cellular Automata',
       icon: 'heat',
       context: ['view', 'keyboard', 'pie-menu', 'llm'],
-      shortcut: ' ',
+      shortcut: 'control+space',
       policy: { risk: 'reversible', allowLLM: true, requiresApproval: true },
       enabled: hasView,
       preview: ({ simulator }) => ({

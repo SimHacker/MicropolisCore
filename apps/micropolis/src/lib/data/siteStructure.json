@@ -16,6 +16,15 @@
     "tooltip": "Play Micropolis City"
   },
   {
+    "comment": "Play guide — how to play the full-screen game",
+    "url": "/pages/play-guide",
+    "title": "Playing Micropolis",
+    "header": "Playing Micropolis",
+    "contentSlug": "play-guide",
+    "description": "How to play Micropolis in the browser: the screen, building, panels, time and keys.",
+    "tooltip": "How to play Micropolis in the browser"
+  },
+  {
     "comment": "Play — The Sims (VitaMoo)",
     "url": "/play/sims",
     "title": "The Sims",

@@ -2,15 +2,15 @@
 	import { onMount } from 'svelte';
 	import { HELP_SECTIONS } from '$lib/helpShortcuts';
 
-	let open = $state(false);
+	import { help, toggleHelp } from '$lib/help.svelte';
+
+	const open = $derived(help.open);
 
 	function close() {
-		open = false;
+		help.open = false;
 	}
 
-	function toggle() {
-		open = !open;
-	}
+	const toggle = toggleHelp;
 
 	function isHelpKey(event: KeyboardEvent): boolean {
 		return event.key === '?' || (event.key === '/' && event.shiftKey);
@@ -63,6 +63,18 @@
 			{/each}
 		</div>
 
+		<section class="help-section help-more">
+			<h3>Read more</h3>
+			<ul>
+				<li><a href="/pages/play-guide" target="_blank" rel="noopener">Playing Micropolis</a>: this screen, its panels and keys</li>
+				<li><a href="/manual/tutorial.html" target="_blank" rel="noopener">Tutorial</a>: build a city step by step</li>
+				<li><a href="/manual/reference.html" target="_blank" rel="noopener">Reference</a>: every tool, window and menu</li>
+				<li><a href="/manual/inside.html" target="_blank" rel="noopener">Inside the simulator</a>: how the city works</li>
+				<li><a href="/manual/index.html" target="_blank" rel="noopener">The whole manual</a></li>
+				<li><a href="/pages/about" target="_blank" rel="noopener">About Micropolis</a></li>
+			</ul>
+		</section>
+
 		<p class="help-footer">
 			Micropolis in WebAssembly — classic SimCity lineage, ported by Don Hopkins.
 			<a href="https://github.com/SimHacker/MicropolisCore" target="_blank" rel="noopener noreferrer"
@@ -73,6 +85,14 @@
 {/if}
 
 <style>
+	.help-more ul {
+		margin: 0.2rem 0 0;
+		padding-left: 1.1rem;
+		line-height: 1.6;
+	}
+	.help-more a {
+		color: #9cc4ff;
+	}
 	.help-backdrop {
 		position: fixed;
 		inset: 0;

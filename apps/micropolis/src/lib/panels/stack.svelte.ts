@@ -123,11 +123,19 @@ export function toggleOpen(id: PanelId): void {
 	if (e) setOpen(id, !e.open);
 }
 
-/** Move a panel up (-1) or down (+1) the stack. */
+/** The open panel next to this one up (-1) or down (+1) the stack, by index, or -1 for none. */
+export function openNeighbour(id: PanelId, by: -1 | 1): number {
+	const i = stack.entries.findIndex((e) => e.panel === id);
+	if (i < 0) return -1;
+	for (let j = i + by; j >= 0 && j < stack.entries.length; j += by) if (stack.entries[j]!.open) return j;
+	return -1;
+}
+
+/** Move a panel up (-1) or down (+1), past any closed panels, to the next open one's place. */
 export function move(id: PanelId, by: -1 | 1): void {
 	const i = stack.entries.findIndex((e) => e.panel === id);
-	const j = i + by;
-	if (i < 0 || j < 0 || j >= stack.entries.length) return;
+	const j = openNeighbour(id, by);
+	if (i < 0 || j < 0) return;
 	const [e] = stack.entries.splice(i, 1);
 	stack.entries.splice(j, 0, e!);
 	save();

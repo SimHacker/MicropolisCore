@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "airplane",
   "engineType": 3,
-  "sheet": "classic-sprite-plane.png",
+  "sheet": "x11-sprite-plane.png",
   "frameWidth": 48,
   "frameHeight": 48,
   "defaultMeasurements": {

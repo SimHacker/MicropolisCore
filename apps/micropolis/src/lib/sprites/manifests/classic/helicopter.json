@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "helicopter",
   "engineType": 2,
-  "sheet": "classic-sprite-chopper.png",
+  "sheet": "x11-sprite-chopper.png",
   "frameWidth": 32,
   "frameHeight": 32,
   "defaultMeasurements": {

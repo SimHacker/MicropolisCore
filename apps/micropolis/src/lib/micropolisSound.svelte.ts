@@ -35,10 +35,12 @@ interface SoundPrefs {
 	speech: boolean;
 	/** Custom recordings where a name has one, else the synthesizer; or the synthesizer only. */
 	speechSource: SpeechSource;
+	/** 0 to 1: how loud a disabled item's name is, against an enabled one's. */
+	disabledVolume: number;
 }
 
 function load(): SoundPrefs {
-	const fallback: SoundPrefs = { effects: true, volume: 0.7, speech: true, speechSource: 'custom' };
+	const fallback: SoundPrefs = { effects: true, volume: 0.7, speech: true, speechSource: 'custom', disabledVolume: 0.3 };
 	try {
 		const saved = JSON.parse(globalThis.localStorage?.getItem(KEY) ?? '{}');
 		if (typeof saved.speakPies === 'boolean' && saved.speech === undefined) saved.speech = saved.speakPies;
@@ -125,23 +127,25 @@ let lastSaid = { token: '', at: 0 };
 const REPEAT_MS = 2000;
 
 /** Say a name: its recording if the source is custom and it has one, else the synthesizer. */
-function say(token: string | null, text: string): void {
+function say(token: string | null, text: string, loudness = 1): void {
 	if (!soundPrefs.speech || !text) return;
 	globalThis.speechSynthesis?.cancel();
 	voicePlayer.stopCut();
 	lastSaid = { token: token ?? text, at: performance.now() };
 	const recording = soundPrefs.speechSource === 'custom' && token ? recordingOf(token) : null;
-	if (!recording) return synthesize(text);
+	if (!recording) return synthesize(text, loudness);
 	const asked = lastSaid;
-	void voicePlayer.play(recording, { cut: true, volume: voice.volume }).then((played) => {
-		if (!played && lastSaid === asked) synthesize(text);
+	void voicePlayer.play(recording, { cut: true, volume: voice.volume * loudness }).then((played) => {
+		if (!played && lastSaid === asked) synthesize(text, loudness);
 	});
 }
 
-function synthesize(text: string): void {
+function synthesize(text: string, loudness = 1): void {
 	if (!globalThis.speechSynthesis) return;
 	speechSynthesis.cancel();
-	speechSynthesis.speak(utterance(text));
+	const u = utterance(text);
+	u.volume *= loudness;
+	speechSynthesis.speak(u);
 }
 
 function apply(): void {
@@ -217,7 +221,8 @@ export function pieHighlight(item: Item | null | undefined): void {
 	// A submenu's title asks, rising as the Tk recordings of "Zone" and "Build" rise, so the item
 	// chosen in it answers.
 	const label = item.label ?? '';
-	say(pieItemToken(item), item.submenu && label ? `${label}?` : label);
+	// A disabled item is named quietly: it is there, but not to be chosen.
+	say(pieItemToken(item), item.submenu && label ? `${label}?` : label, item.disabled ? soundPrefs.disabledVolume : 1);
 }
 
 /** A pie item was chosen: a short click, before the tool's name (if spoken). */

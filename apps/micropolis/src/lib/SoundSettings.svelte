@@ -40,6 +40,19 @@
 				<input type="checkbox" checked={soundPrefs.speech} onchange={(e) => setSoundPrefs({ speech: e.currentTarget.checked })} />
 				Speak names of tools and pie items
 			</label>
+			<label class="slider" class:off={!soundPrefs.speech}>
+				<span>Disabled items:</span>
+				<input
+					type="range"
+					min="0"
+					max="1"
+					step="0.05"
+					value={soundPrefs.disabledVolume}
+					disabled={!soundPrefs.speech}
+					title="How loud the names of items you cannot choose are"
+					oninput={(e) => setSoundPrefs({ disabledVolume: Number(e.currentTarget.value) })}
+				/>
+			</label>
 			<fieldset class="source" disabled={!soundPrefs.speech}>
 				<legend>Spoken with:</legend>
 				<label class="check indent">

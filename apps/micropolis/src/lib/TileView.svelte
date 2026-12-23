@@ -24,6 +24,7 @@
   import { allSpriteInstances } from '$lib/sprites/spriteRegistry.svelte';
   import { toolRefused, toolUsed } from '$lib/micropolisSound.svelte';
   import { strokeTiles } from '$lib/toolStroke';
+  import { savedTileSet } from '$lib/tileSets';
   import { spriteDraws } from '$lib/sprites/gpuSprites';
   import { MicropolisSimulator } from '$lib/MicropolisSimulator';
   import { shortcutFromKeyboardEvent } from '@hyperties/commands';
@@ -429,8 +430,9 @@
     tileRenderer.zoomTo(1.0);
     tileRenderer.tileLayer = 0;
 
-    micropolisSimulator.fillMopTiles(tileSet);
+    micropolisSimulator.setTileSet(savedTileSet());
 
+    micropolisReactive.registerEarthquake((strength) => shake(strength));
     micropolisReactive.registerMapPan((x, y) => {
       tileRenderer?.panTo(x, y);
       render();
@@ -492,7 +494,17 @@
     tileRenderer.mopData = micropolisSimulator.mopData!;
     if (tileRenderer instanceof WebGPUTileRenderer) updateGpuOverlays(tileRenderer);
     try {
+      // An earthquake shakes the picture: the pan is offset for this frame only and put back.
+      const shake = shakeOffset();
+      if (shake) {
+        tileRenderer.panX += shake[0];
+        tileRenderer.panY += shake[1];
+      }
       tileRenderer.render();
+      if (shake) {
+        tileRenderer.panX -= shake[0];
+        tileRenderer.panY -= shake[1];
+      }
       syncCameraRevision();
       // Crawling ants: keep drawing frames while anything moves, and only then.
       if (tileRenderer instanceof WebGPUTileRenderer && tileRenderer.animating() && !animationFrame) {
@@ -504,6 +516,45 @@
     } catch (e) {
       console.warn('TileView.svelte: render failed:', e);
     }
+  }
+
+  // Earthquake: the view shakes for a few seconds, rising then falling. The shake is in screen
+  // pixels, so it looks the same at any zoom, and is two sines at different rates so it does not
+  // look like a single wobble.
+  const SHAKE_SECONDS = 3;
+  const SHAKE_PIXELS = 9;
+  let shakeStart = 0;
+  let shakeStrength = 0;
+  let shakeFrame = 0;
+
+  /** Start shaking. `strength` is the engine's (earthquakes are 300 to 1000). */
+  export function shake(strength = 600): void {
+    shakeStart = performance.now();
+    shakeStrength = Math.max(0.4, Math.min(1.5, strength / 600));
+    if (!shakeFrame) shakeFrame = requestAnimationFrame(shakeStep);
+  }
+
+  function shakeStep(): void {
+    shakeFrame = 0;
+    render();
+    if (performance.now() - shakeStart < SHAKE_SECONDS * 1000) shakeFrame = requestAnimationFrame(shakeStep);
+  }
+
+  /** This frame's shake, in tiles, or null when still. */
+  function shakeOffset(): [number, number] | null {
+    if (!shakeStart || !tileRenderer) return null;
+    const t = (performance.now() - shakeStart) / 1000;
+    if (t >= SHAKE_SECONDS) {
+      shakeStart = 0;
+      return null;
+    }
+    const ppt = cssPixelsPerTile(tileRenderer);
+    if (ppt <= 0) return null;
+    const envelope = Math.sin((Math.PI * t) / SHAKE_SECONDS);
+    const amp = (SHAKE_PIXELS * shakeStrength * envelope) / ppt;
+    const x = 0.6 * Math.sin(2 * Math.PI * 13 * t) + 0.4 * Math.sin(2 * Math.PI * 21 * t + 1.3);
+    const y = 0.6 * Math.sin(2 * Math.PI * 11 * t + 0.7) + 0.4 * Math.sin(2 * Math.PI * 17 * t + 2.1);
+    return [amp * x, amp * y];
   }
 
   /** Viewport for cursor DOM frames — scale synced on read; pan bounds only on resize/zoom. */
@@ -562,7 +613,7 @@
     }
     const scale = gpu.backingStoreScale();
     const others = remotePointers.map((p) => ({ ...p, x: p.x * scale, y: p.y * scale }));
-    o.pointers = showGpuPointer && tile && !pointerLifted ? [...others, { x: screenPos[0] * scale, y: screenPos[1] * scale, shape: 'arrow' }] : others;
+    o.pointers = showGpuPointer && tile && !pointerLifted ? [...others, { x: screenPos[0] * scale, y: screenPos[1] * scale, shape: panning ? 'hand' : 'arrow' }] : others;
   }
 
   // Sprites move every frame; the GPU path draws them, so draw again when they change.
@@ -943,9 +994,7 @@
     if (!micropolisSimulator) return;
 
     tileSet = index;
-    micropolisSimulator.fillMopTiles(tileSet);
-
-    micropolisSimulator.render();
+    micropolisSimulator.setTileSet(index);
   }
   
   export function setTileLayer(index: number) {

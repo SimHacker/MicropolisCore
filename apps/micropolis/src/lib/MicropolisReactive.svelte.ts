@@ -12,6 +12,7 @@ import type { EditingTool, GameLevel, Micropolis, JSCallback, ToolResult } from 
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import { heapU16FromEmscriptenModule } from './wasm/heap';
 import { DEFAULT_SPEED_ID } from './speeds';
+import { saveTileSet } from './tileSets';
 
 // --- Attached simulator (not exported; drives sync + optional actions) ---
 let attachedSimulator = $state<MicropolisSimulator | null>(null);
@@ -40,6 +41,8 @@ let simPaused = $state(false);
 /** The speed chosen (speeds.ts), by id. */
 let speedId = $state(DEFAULT_SPEED_ID);
 let optionsRevision = $state(0);
+/** The tile set the city is drawn in (tileSets.ts). */
+let tileSet = $state(0);
 let cityTax = $state(0);
 let mapRevision = $state(0);
 let mapCameraRevision = $state(0);
@@ -105,6 +108,7 @@ let mapPanHandler = $state<((x: number, y: number) => void) | null>(null);
 /** Who plays the engine's sounds (micropolisSound.svelte.ts), if anyone. */
 let soundHandler: ((channel: string, sound: string, x: number, y: number) => void) | null = null;
 let budgetWaitHandler: (() => void) | null = null;
+let earthquakeHandler: ((strength: number) => void) | null = null;
 
 /** A message the engine sent, kept for the messages panel: newest last. */
 export interface LoggedMessage {
@@ -244,8 +248,9 @@ class MicropolisReactiveCallback {
 		_churchNumber: number
 	): void {}
 
-	startEarthquake(_micropolis: Micropolis | null, _callbackVal: unknown, _strength: number): void {
+	startEarthquake(_micropolis: Micropolis | null, _callbackVal: unknown, strength: number): void {
 		mapRevision++;
+		earthquakeHandler?.(strength);
 	}
 
 	startGame(_micropolis: Micropolis | null, _callbackVal: unknown): void {
@@ -440,6 +445,11 @@ export const micropolisReactive = {
 		sim.onSpeedChange = (speed) => {
 			speedId = speed.id;
 		};
+		sim.onTileSetChange = (index) => {
+			tileSet = index;
+			saveTileSet(index);
+		};
+		tileSet = sim.tileSet ?? 0;
 		speedId = sim.speed?.id ?? DEFAULT_SPEED_ID;
 		syncFromEngine();
 	},
@@ -448,6 +458,7 @@ export const micropolisReactive = {
 		if (attachedSimulator) {
 			attachedSimulator.onPausedChange = null;
 			attachedSimulator.onSpeedChange = null;
+			attachedSimulator.onTileSetChange = null;
 		}
 		attachedSimulator = null;
 	},
@@ -600,6 +611,10 @@ export const micropolisReactive = {
 	},
 
 	/** The engine's sounds (explosions, sirens, horns, the monster) go to this handler. */
+	/** Called when an earthquake starts, with its strength, so views can shake. */
+	registerEarthquake(handler: ((strength: number) => void) | null): void {
+		earthquakeHandler = handler;
+	},
 	/** Called when the engine asks for the year's budget (showBudgetAndWait). */
 	registerBudgetWait(handler: (() => void) | null): void {
 		budgetWaitHandler = handler;
@@ -667,6 +682,10 @@ export const micropolisReactive = {
 	/** The speed chosen, by id from SPEEDS. */
 	get speedId() {
 		return speedId;
+	},
+	/** The tile set the city is drawn in, by index into TILE_SETS. */
+	get tileSet() {
+		return tileSet;
 	},
 	/** Bumped when the city's options change. */
 	get optionsRevision() {

@@ -59,6 +59,10 @@
 		gap: 0.3rem;
 		font-size: 0.75rem;
 	}
+	.scales,
+	.legend {
+		flex: none;
+	}
 	.scales {
 		display: flex;
 		gap: 0.8rem;
@@ -69,10 +73,11 @@
 		align-items: center;
 		gap: 0.3rem;
 	}
+	/* The graph gives way first when the panel is made short; the choices and legend keep theirs. */
 	svg {
 		width: 100%;
 		flex: 1 1 8rem;
-		min-height: 3rem;
+		min-height: 1.5rem;
 		border: 1px solid var(--mp-panel-border, #5a5a78);
 		border-radius: 3px;
 	}

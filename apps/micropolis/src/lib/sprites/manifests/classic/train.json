@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "train",
   "engineType": 1,
-  "sheet": "classic-sprite-train.png",
+  "sheet": "x11-sprite-train.png",
   "frameWidth": 32,
   "frameHeight": 32,
   "defaultMeasurements": {

@@ -49,7 +49,7 @@ export const GAME_TOOL_GROUPS: ToolGroup[] = [
 	},
 	{
 		id: 'clear',
-		tools: [{ id: 'bulldoze', label: 'Bulldoze', shortcut: 'B', cost: 1 }],
+		tools: [{ id: 'bulldoze', label: 'Bulldozer', shortcut: 'B', cost: 1 }],
 	},
 	{
 		id: 'transport',

@@ -417,9 +417,32 @@ export const POINTER_CROSSHAIR: PointerShape = {
 	],
 };
 
+/** A closed hand, gripping the map while it is dragged. */
+export const POINTER_HAND: PointerShape = {
+	id: 'hand',
+	hotX: 7,
+	hotY: 7,
+	rows: [
+		'    XX XX XX',
+		'   X..X..X..XX',
+		'   X..X..X..X.X',
+		'  XX..........X',
+		' X.X..........X',
+		' X............X',
+		'  X...........X',
+		'  X..........X',
+		'   X.........X',
+		'    X.......X',
+		'     X......X',
+		'     X......X',
+		'     XXXXXXXX',
+	],
+};
+
 export const POINTER_SHAPES: Record<string, PointerShape> = {
 	arrow: POINTER_ARROW,
 	crosshair: POINTER_CROSSHAIR,
+	hand: POINTER_HAND,
 };
 
 export interface Pointer {

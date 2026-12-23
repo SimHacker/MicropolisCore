@@ -8,22 +8,26 @@ import monster from './manifests/classic/monster.json';
 import tornado from './manifests/classic/tornado.json';
 import explosion from './manifests/classic/explosion.json';
 
-import sheetAirplane from '$lib/images/tilesets/classic-sprite-plane.png';
-import sheetHelicopter from '$lib/images/tilesets/classic-sprite-chopper.png';
-import sheetTrain from '$lib/images/tilesets/classic-sprite-train.png';
-import sheetShip from '$lib/images/tilesets/classic-sprite-ship.png';
-import sheetMonster from '$lib/images/tilesets/classic-sprite-monster.png';
-import sheetTornado from '$lib/images/tilesets/classic-sprite-tornado.png';
-import sheetExplosion from '$lib/images/tilesets/classic-sprite-explode.png';
+/**
+ * The sheets are the Tcl/Tk SimCity's sprites (micropolis-activity/images/objN-F.xpm), one row of
+ * frames each with transparency, in the frame order the manifests and the engine use.
+ */
+import sheetAirplane from '$lib/images/tilesets/x11-sprite-plane.png';
+import sheetHelicopter from '$lib/images/tilesets/x11-sprite-chopper.png';
+import sheetTrain from '$lib/images/tilesets/x11-sprite-train.png';
+import sheetShip from '$lib/images/tilesets/x11-sprite-ship.png';
+import sheetMonster from '$lib/images/tilesets/x11-sprite-monster.png';
+import sheetTornado from '$lib/images/tilesets/x11-sprite-tornado.png';
+import sheetExplosion from '$lib/images/tilesets/x11-sprite-explode.png';
 
 const SHEET_URLS: Record<string, string> = {
-	'classic-sprite-plane.png': sheetAirplane,
-	'classic-sprite-chopper.png': sheetHelicopter,
-	'classic-sprite-train.png': sheetTrain,
-	'classic-sprite-ship.png': sheetShip,
-	'classic-sprite-monster.png': sheetMonster,
-	'classic-sprite-tornado.png': sheetTornado,
-	'classic-sprite-explode.png': sheetExplosion,
+	'x11-sprite-plane.png': sheetAirplane,
+	'x11-sprite-chopper.png': sheetHelicopter,
+	'x11-sprite-train.png': sheetTrain,
+	'x11-sprite-ship.png': sheetShip,
+	'x11-sprite-monster.png': sheetMonster,
+	'x11-sprite-tornado.png': sheetTornado,
+	'x11-sprite-explode.png': sheetExplosion,
 };
 
 const CLASSIC_MANIFESTS: SpriteAtlasManifest[] = [

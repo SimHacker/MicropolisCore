@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { toolState } from '$lib/ToolState.svelte';
+	import { zoneKind, zoneLevel } from '$lib/zoneQuery';
 
 	const zs = $derived(micropolisReactive.zoneStatus);
 
@@ -10,36 +11,32 @@
 </script>
 
 {#if zs.visible && toolState.activeToolId === 'query'}
-	<div class="zone-panel" role="dialog" aria-label="Zone query">
+	<div class="zone-panel" role="dialog" aria-label="Zone query: {zoneKind(zs.tileCategory)}">
 		<div class="zone-header">
-			<span class="zone-title">Zone query</span>
+			<span class="zone-title">{zoneKind(zs.tileCategory)}</span>
 			<span class="zone-tile">Tile {zs.x}, {zs.y}</span>
 			<button type="button" class="zone-close" onclick={close}>Close</button>
 		</div>
 		<dl class="zone-stats">
 			<div class="stat">
-				<dt>Category</dt>
-				<dd>{zs.tileCategory}</dd>
-			</div>
-			<div class="stat">
 				<dt>Density</dt>
-				<dd>{zs.populationDensity}</dd>
+				<dd>{zoneLevel(zs.populationDensity)}</dd>
 			</div>
 			<div class="stat">
 				<dt>Land value</dt>
-				<dd>{zs.landValue}</dd>
+				<dd>{zoneLevel(zs.landValue)}</dd>
 			</div>
 			<div class="stat">
 				<dt>Crime</dt>
-				<dd>{zs.crimeRate}</dd>
+				<dd>{zoneLevel(zs.crimeRate)}</dd>
 			</div>
 			<div class="stat">
 				<dt>Pollution</dt>
-				<dd>{zs.pollution}</dd>
+				<dd>{zoneLevel(zs.pollution)}</dd>
 			</div>
 			<div class="stat">
 				<dt>Growth</dt>
-				<dd>{zs.growthRate}</dd>
+				<dd>{zoneLevel(zs.growthRate)}</dd>
 			</div>
 		</dl>
 	</div>

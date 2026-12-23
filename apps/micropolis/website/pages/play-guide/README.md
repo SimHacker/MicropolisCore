@@ -1,0 +1,166 @@
+---
+title: Playing Micropolis
+slug: play-guide
+path: /play-guide
+header: Playing Micropolis
+description: How to play Micropolis in your browser, at /play/micropolis.
+nav:
+  order: 15
+  tooltip: "How to play Micropolis in the browser"
+---
+
+This guide is for the full-screen game at [/play/micropolis](/play/micropolis). Press **?** while
+playing, or click the **?** in the top left, for the list of keys.
+
+## The screen
+
+- **The map** fills most of the window.
+- **The tool palette** runs down the left edge. Each tool shows its price and its key.
+- **The heads-up display** is in the top left corner. It shows:
+  - your money, the date and the city's name;
+  - the demand bars for residential (R), commercial (C) and industrial (I);
+  - the tax rate and the speed.
+
+  Clicks pass through it to the map. When you point at it, its background clears so you can see
+  what you are building underneath.
+- **The panels** are in a column on the right. The **»** button in the top right corner hides
+  them, and **«** brings them back. The button never moves.
+
+## Building
+
+Choose a tool from the palette, by its key, or from the tool pie. Then click or drag on the map.
+
+- **Roads, rails and wires** follow your drag tile by tile, so they always join up, however fast
+  you move.
+- **Zones and buildings** are placed side by side as you drag.
+- **A refused tool** says so in the HUD and plays "Sorry". The bulldozer is quiet when there is
+  nothing for it to do. Dragging a zone over one of its own kind is quiet too.
+- **The bulldozer** clears a building from its centre tile.
+- **The query tool** opens a report on the tile you click: what kind of tile or zone it is, and
+  its density, land value, crime, pollution and growth.
+
+### The tool pie
+
+Hold the right mouse button on the map and a pie menu opens around the pointer. Move toward a
+tool and let go to choose it. Zone and Build open smaller pies with the zones and the larger
+buildings. The layout is the one the X11 version of SimCity used, so your hand learns where each
+tool is.
+
+## Moving around
+
+- **Pan:** drag with the middle button, or hold Shift and drag. The pointer becomes a hand.
+- **Zoom:** the mouse wheel, or the `,` and `.` keys.
+- **Arrow keys** pan, faster the longer you hold them.
+- **Edge scrolling:** hold the pointer near the edge of the map while drawing and the map scrolls
+  that way, faster nearer the edge. While panning it scrolls the other way, so the drag carries
+  on. Zoomed out, the same speed on screen covers more of the city.
+
+## Time
+
+The **Speed** panel and the keys **1** to **6** choose a speed: Super Slow, Slow, Normal, Fast,
+Super Fast and Flat Out. **Space** or **0** pauses and resumes; the city resumes at the speed you
+chose.
+
+## Panels
+
+Each panel can be opened and closed from the row of buttons at the top of the column.
+
+- **Panel pie:** press on a panel's title bar for its pie.
+  - Up and Down move it past the next open panel.
+  - Top and Bottom move it to either end.
+  - Fit returns it to its own height.
+  - Close closes it.
+  - The choices that do not apply are greyed out.
+- **Resizing:**
+  - Drag a panel's bottom edge to make it taller or shorter. Double-click the edge to give it
+    back its own height.
+  - Drag the column's left edge to make it wider or narrower.
+  - Drag the column's edge well past its narrowest and it reads "Release to close". Let go to
+    close it, or drag back out to keep it.
+
+The panels and their order are remembered for your next visit.
+
+### City
+
+Save the city in this browser, under a name, and load it again later. Download it as a `.cty`
+file, or open one. Start one of the scenarios, load one of the bundled cities, or make a new
+random city.
+
+### Speed
+
+The six speeds, how fast each one runs, its key, and Pause.
+
+### Demand
+
+The residential, commercial and industrial demand bars. A bar up from the middle line means
+people want more of that kind of zone. A bar down means there is too much.
+
+### Graphs
+
+The city's history over 10 or 120 years: residential, commercial and industrial population, cash
+flow, crime and pollution. Click the legend to show or hide each line.
+
+### Evaluation
+
+What the people think of the mayor, the problems they complain about most, and the city's
+statistics and score.
+
+### Budget
+
+The tax rate and the funding for transportation, police and fire, with the year's taxes, cash
+flow and funds.
+
+- **Auto-budget** lets the city set its own funding each year.
+- **Without auto-budget,** the city pauses at the end of each year and the Budget panel opens.
+  Adjust the sliders, then choose **Accept and continue**, or **Cancel** to keep last year's
+  budget.
+- **Pause** stops the city. The large **Continue** button resumes it.
+
+### Messages
+
+What the city has told you, newest first, with the month. Click a message about a place to go
+there.
+
+### Options
+
+- **The city's options:** auto budget, auto bulldoze, auto goto, disasters, the city's own
+  sounds, animation, messages and notices.
+- **The tile set:** ten looks for the same city. You can also step through them with `-` and `=`.
+- **The game level.**
+
+### Disasters
+
+Make a monster, fire, flood, meltdown, tornado or earthquake happen now, and choose whether
+disasters also happen on their own.
+
+### Sound
+
+- **Effects:** sound effects and their volume.
+- **Speech:** whether the names of tools and pie items are spoken.
+  - They can be spoken with the original recordings, or with your computer's speech synthesizer.
+  - Names without a recording use the synthesizer.
+  - Items you cannot choose are spoken quietly, at a volume you set.
+- **Voice:** the voice for the synthesizer, with its volume, speed and pitch.
+
+## Keys
+
+| Keys | What they do |
+| --- | --- |
+| Tool letters (shown in the palette) | Choose a tool |
+| Right button on the map | Tool pie |
+| Middle drag, Shift+drag | Pan |
+| Wheel, `,` `.` | Zoom |
+| Arrow keys | Pan |
+| Space, `0` | Pause and resume |
+| `1` to `6` | Speed |
+| `[` `]` | Lower and raise taxes |
+| `-` `=` | Previous and next tile set |
+| `?` | Keys and help |
+| Ctrl+`\` | New random city, replacing this one |
+| Ctrl+Space | Cellular automata toy, which rewrites the map |
+
+## More
+
+- [The Micropolis manual](/manual/index.html): the [tutorial](/manual/tutorial.html), the
+  [reference](/manual/reference.html), and [inside the simulator](/manual/inside.html).
+- [About Micropolis](/pages/about): its history and the people behind it.

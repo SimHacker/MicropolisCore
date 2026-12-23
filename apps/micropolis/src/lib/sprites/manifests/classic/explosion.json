@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "explosion",
   "engineType": 7,
-  "sheet": "classic-sprite-explode.png",
+  "sheet": "x11-sprite-explode.png",
   "frameWidth": 48,
   "frameHeight": 48,
   "defaultMeasurements": {

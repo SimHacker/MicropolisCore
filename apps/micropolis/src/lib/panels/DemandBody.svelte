@@ -45,6 +45,7 @@
 	.demand {
 		display: flex;
 		flex-direction: row;
+		align-items: stretch;
 		justify-content: center;
 		gap: 1.2rem;
 		font-size: 0.8rem;
@@ -54,11 +55,14 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 0.2rem;
+		min-height: 0;
 	}
+	/* 5rem tall on its own; in a resized panel it takes the room there is, down to 1.2rem. */
 	.track {
 		position: relative;
 		width: 1.1rem;
-		height: 5rem;
+		flex: 1 1 5rem;
+		min-height: 1.2rem;
 		background: var(--mp-gauge-bg, rgba(255, 255, 255, 0.07));
 		border: 1px solid var(--mp-panel-border, #5a5a78);
 		border-radius: 2px;
@@ -89,6 +93,8 @@
 	}
 	.compact .track {
 		width: 0.55rem;
+		flex: none;
 		height: 1.6rem;
+		min-height: 0;
 	}
 </style>
