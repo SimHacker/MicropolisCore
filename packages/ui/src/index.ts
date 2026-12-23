@@ -6,4 +6,5 @@ export { VirtualPointerController } from './input/VirtualPointerController';
 export { MapGestureController } from './input/MapGestureController';
 export * from './input/gestureMath';
 export * from './input/viewportTileFrame';
-export { createPointerStore, type PointerStore } from './input/pointer.svelte';
+// The pointer store uses Svelte runes: import it from '@hyperties/ui/pointer.svelte', so this
+// index stays plain TypeScript for packages built without Svelte.

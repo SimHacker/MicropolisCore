@@ -31,6 +31,11 @@
 		},
 		"./speech.js": {
 			"default": "./src/audio/speech.js"
+		},
+		"./pointer.svelte": {
+			"types": "./src/input/pointer.svelte.ts",
+			"svelte": "./src/input/pointer.svelte.ts",
+			"default": "./src/input/pointer.svelte.ts"
 		}
 	},
 	"scripts": {

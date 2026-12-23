@@ -129,12 +129,24 @@ check('pnpm-workspace.yaml declares packages/* glob', () => {
 	if (!/['"]?packages\/\*['"]?/.test(workspace)) throw new Error("packages/* glob missing");
 });
 
-const workspaceDirs = ['apps', 'packages']
-	.flatMap((root) =>
-		readdirSync(join(repoRoot, root), { withFileTypes: true })
-			.filter((entry) => entry.isDirectory())
-			.map((entry) => `${root}/${entry.name}`),
-	)
+// Every pattern pnpm-workspace.yaml lists (apps/*, packages/*, and the nested Screen Angel module
+// and bridge globs), expanded one `*` segment at a time.
+const workspaceGlobs = [...workspace.matchAll(/^\s*-\s*['"]?([^'"\s#]+)['"]?/gm)].map((m) => m[1]);
+function expandGlob(pattern) {
+	let dirs = [''];
+	for (const part of pattern.split('/')) {
+		dirs = dirs.flatMap((base) => {
+			if (part !== '*') return [base ? `${base}/${part}` : part];
+			const abs = join(repoRoot, base);
+			if (!existsSync(abs)) return [];
+			return readdirSync(abs, { withFileTypes: true })
+				.filter((entry) => entry.isDirectory())
+				.map((entry) => (base ? `${base}/${entry.name}` : entry.name));
+		});
+	}
+	return dirs;
+}
+const workspaceDirs = [...new Set(workspaceGlobs.flatMap(expandGlob))]
 	.filter((dir) => existsSync(join(repoRoot, dir, 'package.json')));
 
 const workspacePackages = new Map();
