@@ -69,6 +69,11 @@ jobs:
           emcc --version
           pnpm --filter @micropolis/engine-wasm run build
 
+      - name: Build VitaMoo and mooshow (the Sims page and the monorepo test use their dist)
+        run: |
+          pnpm --filter vitamoo run build
+          pnpm --filter mooshow run build
+
       - name: Verify monorepo structure
         run: pnpm run verify:structure
 
