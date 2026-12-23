@@ -3,7 +3,8 @@
 	import type { PageServerData } from './$types';
 
 	let { data }: { data: PageServerData } = $props();
-	const pageHeadTitle = $derived(data?.node?.title ?? 'Micropolis City');
+	/** The tab's title: this edition's name, whatever the site's navigation calls the page. */
+	const pageHeadTitle = "Micropolis City - Don Hopkins' Web Edition";
 	const pageDescription = $derived(data?.node?.description ?? '');
 </script>
 
