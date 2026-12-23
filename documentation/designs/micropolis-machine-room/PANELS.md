@@ -26,13 +26,16 @@ It is saved as JSON, and can be exported, shared, imported and reset. A stack kn
 how it is drawn; a host draws it.
 
 - **The tiled host** (`TiledStack.svelte`) is the play page's.
-  - It is one column beside the map, as the OLPC version tiled its windows.
+  - It is one column floating over the map's right side, as the OLPC version tiled its windows;
+    the map keeps its whole width.
+  - One toggle in the top right corner shows and hides it. It never moves or changes size; only
+    its arrow turns.
   - A strip of chips opens and closes panels.
   - Pressing a panel's title bar opens its pie: Up and Down opposite each other, Top and
     Bottom beside them, Fit (its own height) and Close. × closes it at once.
   - Each panel's bottom edge drags to set its height; a double-click gives back its natural
     height.
-  - The column's left edge drags to set its width, and the column hides and shows.
+  - The column's left edge drags to set its width.
 - **The cabinet's hosts:** the outliner, and later overlapping windows. They draw the same stack
   JSON with the same panel bodies.
 - **An editor** for stacks, as HyperLook's were edited, writes the same JSON.

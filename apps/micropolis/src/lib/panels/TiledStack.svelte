@@ -146,7 +146,6 @@
 			{#each stack.entries as e (e.panel)}
 				<button type="button" class="chip" aria-pressed={e.open} onclick={() => toggleOpen(e.panel)}>{PANELS[e.panel].title}</button>
 			{/each}
-			<button type="button" class="chip hide" title="Hide the panels" aria-label="Hide the panels" onclick={() => setShown(false)}>»</button>
 		</nav>
 		<div class="panels">
 			{#each stack.entries as e, i (e.panel)}
@@ -183,9 +182,17 @@
 			{/each}
 		</div>
 	</aside>
-{:else}
-	<button type="button" class="show" title="Show the panels" aria-label="Show the panels" onclick={() => setShown(true)}>«</button>
 {/if}
+
+<!-- One toggle, always in the top right corner, the same size open or closed: only its arrow turns. -->
+<button
+	type="button"
+	class="toggle"
+	aria-expanded={stack.shown}
+	title={stack.shown ? 'Hide the panels' : 'Show the panels'}
+	aria-label={stack.shown ? 'Hide the panels' : 'Show the panels'}
+	onclick={() => setShown(!stack.shown)}>{stack.shown ? '»' : '«'}</button
+>
 
 {#if panelPie}
 	<PieMenu
@@ -199,15 +206,20 @@
 {/if}
 
 <style>
+	/* The panels float over the map's right side; the map keeps its whole width. */
 	.stack {
-		position: relative;
-		flex: none;
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 24;
 		display: flex;
 		flex-direction: column;
 		min-height: 0;
-		background: var(--mp-stack-bg, #12141f);
+		background: var(--mp-stack-bg, rgba(18, 20, 31, 0.94));
 		color: var(--mp-panel-text, #e8eeff);
 		border-left: 1px solid var(--mp-panel-border, #3a3a52);
+		box-shadow: -4px 0 12px rgba(0, 0, 0, 0.35);
 	}
 	.resize {
 		position: absolute;
@@ -223,7 +235,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem;
-		padding: 0.4rem;
+		padding: 0.4rem 2.6rem 0.4rem 0.4rem;
 		border-bottom: 1px solid var(--mp-panel-border, #3a3a52);
 	}
 	.chip {
@@ -237,9 +249,6 @@
 	}
 	.chip[aria-pressed='true'] {
 		background: var(--mp-accent, #34508a);
-	}
-	.chip.hide {
-		margin-left: auto;
 	}
 	.panels {
 		flex: 1;
@@ -320,20 +329,20 @@
 		background: var(--mp-accent-border, #e0a030);
 		opacity: 0.5;
 	}
-	/* With the column hidden, a small button floats over the map's top right corner. */
-	.show {
+	.toggle {
 		position: absolute;
-		top: 0.5rem;
-		right: 0.5rem;
-		z-index: 25;
+		top: 0.4rem;
+		right: 0.4rem;
+		z-index: 26;
 		width: 1.8rem;
 		height: 1.8rem;
 		padding: 0;
 		border-radius: 5px;
 		border: 1px solid var(--mp-panel-border, #4a4a66);
-		background: rgba(8, 12, 20, 0.82);
+		background: rgba(8, 12, 20, 0.88);
 		color: var(--mp-panel-text, #e8eeff);
 		font-size: 1rem;
+		line-height: 1;
 		cursor: pointer;
 	}
 </style>
