@@ -116,7 +116,9 @@ because it is the person's instrument, not part of the scene.
 ## Stability: directions are memory
 
 Experts remember directions, and the path a sequence of strokes leaves ("zig-zag-zig") becomes
-muscle memory (Mark Weiser's reading). Anything that moves a direction someone has learned throws
+muscle memory (Mark Weiser's reading). As Jaron Lanier put it, quoted in Don's *Dr. Dobb's*
+article of 1991: "The mind may forget, but the body remembers." Pie menus use the body's memory
+of motion and direction even when the mind has forgotten the labels. Anything that moves a direction someone has learned throws
 that memory away. Fix a pie's shape before filling it, leave blanks blank, and keep a slot free
 for what is coming rather than reshuffling later.
 
@@ -196,5 +198,7 @@ those who don't.
   designs/).
 - Arthur van Hoff, HyperNeWS; Don Hopkins, SimCity for HyperLook.
 - Bruce Tognazzini, "First Principles of Interaction Design" and his writing on Fitts' law.
+- Don Hopkins, "The Design and Implementation of Pie Menus", *Dr. Dobb's Journal*, December
+  1991 (Jaron Lanier's line).
 - Jack Callahan, Don Hopkins, Mark Weiser and Ben Shneiderman, "An Empirical Comparison of Pie vs.
   Linear Menus", CHI 1988; Don Hopkins, "Pie Menus: A 30 Year Retrospective", 2018.

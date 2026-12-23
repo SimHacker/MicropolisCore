@@ -147,7 +147,8 @@ Two companions go with this file:
    the direction of the item, by a certain radius. You could then see the path you used", with a
    way to step back. Kando draws connectors between the centres along the chain. Mark Weiser's
    reading: the path left on the screen is what experts remember, by muscle memory
-   ("zig-zag-zig-zig-zag"), not by name.
+   ("zig-zag-zig-zig-zag"), not by name. Jaron Lanier, quoted in Don's *Dr. Dobb's* article
+   (1991): "The mind may forget, but the body remembers."
 16. **Slices need not be equal.** "It might be nice to make some sectors wider than others, so
    that they are easier to choose" (1986). Give the most used or most dangerous-to-miss items
    wider slices (`Slice.subtend`), keeping directions where they were.
