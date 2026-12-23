@@ -24,12 +24,12 @@
   import { allSpriteInstances } from '$lib/sprites/spriteRegistry.svelte';
   import { spriteDraws } from '$lib/sprites/gpuSprites';
   import { MicropolisSimulator } from '$lib/MicropolisSimulator';
-  import { commandBus, shortcutFromKeyboardEvent } from '$lib/CommandBus';
-  import { commandRecorder } from '$lib/CommandRecorder';
+  import { shortcutFromKeyboardEvent } from '@micropolis/commands';
+  import { commandBus, setCommandClock } from '$lib/commands';
   import { registerMicropolisCommands, type MicropolisCommandContext } from '$lib/micropolisCommands';
   import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
   import { toolState } from '$lib/ToolState.svelte';
-  import { resolveEditingTool, toolCursor, toolFootprintAtCenter, TOOL_BY_SHORTCUT, TOOL_BY_ID } from '$lib/gameTools';
+  import { toolCursor, toolFootprintAtCenter, TOOL_BY_SHORTCUT, TOOL_BY_ID } from '$lib/gameTools';
   import {
     syncViewportScreenScale,
     panToKeepWorldAtScreen,
@@ -273,7 +273,6 @@
   }
 
   registerMicropolisCommands();
-  commandRecorder.attach(commandBus);
 
   $effect(() => {
     micropolisReactive.mapRevision;
@@ -286,6 +285,9 @@
     console.log("TileView.svelte: initialize:", "micropolisSimulator:", micropolisSimulator_);
   
     micropolisSimulator = micropolisSimulator_;
+    // Commands are recorded in this simulator's ticks.
+    const sim = micropolisSimulator_;
+    setCommandClock(() => sim.ticks);
 
     if (!micropolisSimulator || !canvasGL) return;
 
@@ -564,31 +566,26 @@
     }
   }
 
-  function toolResultMessage(result: { value: number } | number): string | null {
-    const eng = micropolisSimulator?.micropolisengine;
-    if (!eng) return null;
-    const v = typeof result === 'number' ? result : result.value;
-    const tr = eng.ToolResult;
-    if (v === tr.TOOLRESULT_NO_MONEY.value) return 'Insufficient funds';
-    if (v === tr.TOOLRESULT_NEED_BULLDOZE.value) return 'Bulldoze first';
-    if (v === tr.TOOLRESULT_FAILED.value) return 'Cannot build here';
-    return null;
-  }
-
+  /** A click or drag on the map: the `tool.apply` command, so it is recorded, replayed and shared. */
   function applyToolAt(tx: number, ty: number): void {
-    const eng = micropolisSimulator?.micropolisengine;
-    if (!eng || !micropolisSimulator) return;
+    if (!micropolisSimulator?.micropolis) return;
 
     const tileX = Math.floor(tx);
     const tileY = Math.floor(ty);
     if (lastAppliedToolTile?.[0] === tileX && lastAppliedToolTile[1] === tileY) return;
     lastAppliedToolTile = [tileX, tileY];
 
-    const tool = resolveEditingTool(eng, toolState.activeToolId);
-    const result = micropolisReactive.poke.doTool(tool, tileX, tileY);
-    const feedback = toolResultMessage(result as { value: number });
-    toolState.setLastToolFeedback(feedback);
-    micropolisSimulator.render();
+    void commandBus
+      .dispatch('tool.apply', {
+        source: 'pointer',
+        simulator: micropolisSimulator,
+        tileRenderer,
+        args: { tool: toolState.activeToolId, x: tileX, y: tileY },
+      })
+      .then((result) => {
+        toolState.setLastToolFeedback(result.message ?? null);
+        micropolisReactive.poke.bumpMap();
+      });
   }
 
   function isPanMouseButton(button: number): boolean {

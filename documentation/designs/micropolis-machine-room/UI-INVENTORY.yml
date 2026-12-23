@@ -763,7 +763,7 @@ voting:
     become proposals that others see as ghosts on the map and vote on: support, veto, go there.
     Rules per room: unanimous (as the Tk version), majority, the mayor decides with advice, or
     by role. Every vote goes in the journal. The command bus already has proposals with
-    pending, approved, rejected and executed (CommandBus.ts).
+    pending, approved, rejected and executed (@micropolis/commands).
   stage: 4
 
 roles:

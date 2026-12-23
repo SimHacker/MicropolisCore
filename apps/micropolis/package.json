@@ -37,6 +37,8 @@
 	"type": "module",
 	"dependencies": {
 		"@micropolis/city": "workspace:*",
+		"@micropolis/commands": "workspace:*",
+		"@micropolis/stream": "workspace:*",
 		"@micropolis/render-core": "workspace:*",
 		"@micropolis/tile-renderer": "workspace:*",
 		"@micropolis/ui": "workspace:*",

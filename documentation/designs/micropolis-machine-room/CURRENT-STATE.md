@@ -93,15 +93,17 @@ Its limits, which the cabinet has to fix:
   (`keyFramesPerSecondValues`, `keyPassesValues`). The Machine Room has its own clock and
   scheduler for machines; the cabinet's simulator should be stepped by it.
 
-### The command bus: `CommandBus.ts`, `micropolisCommands.ts`, `CommandRecorder.ts`, `CommandMcpService.ts`
+### The command bus: `@micropolis/commands`, on `@micropolis/stream`
 
-Every action as a command with an id (`sim.toggle-pause`, `sim.set-speed-N`, `city.generate-random`,
-`tile-set.next`, `view.zoom-in`, `tax.increase`, `recorder.mark`...), a source (`button`, `keyboard`,
-`pie-menu`, `llm`, `chat`, `script`), a risk level (`safe`, `reversible`, `destructive`,
-`external`), an LLM policy and approval, previews and undo, proposals that wait for approval, a
-recorder, and MCP tool descriptors over the same list. The tools themselves are not commands yet.
-This is the same idea as the Machine Room's `mx` command list that carries MCP schemas; the two
-should become one (see `PLAN.md`).
+Every action is a command on one bus (`packages/commands`, shared with the Machine Room): an id
+(`sim.toggle-pause`, `view.zoom-in`, `tax.increase`, `tool.apply`...), typed arguments (from which
+MCP schemas, usage lines and command-line parsing are made), a source (`button`, `keyboard`,
+`pointer`, `pie-menu`, `llm`, `chat`, `script`, `replay`), a risk level, an LLM policy and
+approval, proposals, preview, undo, shortcuts and aliases. `CommandLog` records each command as an
+event on `@micropolis/stream` (`[tick, "command", "do", id, args, source, actor]`) in simulator
+ticks, and `commandSink` replays them. The app's bus, log and MCP surface are in
+`apps/micropolis/src/lib/commands.ts`; its commands in `micropolisCommands.ts`. Map editing goes
+through `tool.apply`. The plan and decisions: `EVENTS.md`.
 
 ## The packages the cabinet reuses
 

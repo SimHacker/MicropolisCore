@@ -86,6 +86,8 @@ export class MicropolisSimulator {
     keyFramesPerSecondValues = [ 1, 5, 10, 30, 60, 120, 120, 120, 120 ];
     keyPassesValues =          [ 1, 1, 1,  1,  1,  1,   4,   10,  50  ];
     tickIntervalId: number | NodeJS.Timeout | null = null;
+    /** Simulator ticks since this simulator was made: the clock commands are recorded in. */
+    ticks = 0;
     framesPerSecond: number = 0;
     pausedFramesPerSecond: number = 0;
     paused: boolean = false;
@@ -176,6 +178,7 @@ export class MicropolisSimulator {
         //console.log("MicropolisSimulator: tick");
         if (this.disposed) return;
         this.micropolis?.simTick();
+        this.ticks += 1;
         this.micropolis?.animateTiles();
 
         // Fan out to all registered views (if any)

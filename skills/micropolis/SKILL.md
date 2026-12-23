@@ -272,7 +272,7 @@ Candidate sub-skills:
 | WebGL renderer | `apps/micropolis/src/lib/WebGLTileRenderer.ts` |
 | Canvas renderer | `apps/micropolis/src/lib/CanvasTileRenderer.ts` |
 | WebGPU renderer | `apps/micropolis/src/lib/WebGPUTileRenderer.ts` |
-| Pie menus | `apps/micropolis/src/lib/PieMenu.svelte` |
+| Pie menus | `packages/pie/src/PieMenu.svelte` (`@micropolis/pie`) |
 | Renderer roadmap | `documentation/designs/renderer-plugin-roadmap.md` |
 | Collaboration lineage | `documentation/designs/collaborative-microworld-lineage.md` |
 | Multiplayer browser lessons | `documentation/designs/multiplayer-browser-lessons.md` |

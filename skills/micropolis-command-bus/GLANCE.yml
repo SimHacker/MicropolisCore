@@ -23,9 +23,9 @@ k_lines:
     - PIE-MENU-COMMAND
 
 interfaces:
-  bus: "apps/micropolis/src/lib/CommandBus.ts"
+  bus: "packages/commands/src/bus.ts"
   registry: "apps/micropolis/src/lib/micropolisCommands.ts"
-  mcp_service: "apps/micropolis/src/lib/CommandMcpService.ts"
+  mcp_service: "packages/commands/src/mcp.ts"
   cli: "apps/micropolis/cli/bus/index.ts"
 
 policy:

@@ -13,9 +13,15 @@ importers:
       '@micropolis/city':
         specifier: workspace:*
         version: link:../../packages/city
+      '@micropolis/commands':
+        specifier: workspace:*
+        version: link:../../packages/commands
       '@micropolis/render-core':
         specifier: workspace:*
         version: link:../../packages/render-core
+      '@micropolis/stream':
+        specifier: workspace:*
+        version: link:../../packages/stream
       '@micropolis/tile-renderer':
         specifier: workspace:*
         version: link:../../packages/tile-renderer
@@ -223,6 +229,19 @@ importers:
         version: 6.4.1(@types/node@25.6.0)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.21.0)(yaml@2.8.4)
 
   packages/city:
+    devDependencies:
+      typescript:
+        specifier: ^5.7
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.9
+        version: 2.1.9(@types/node@25.6.0)(lightningcss@1.33.0)
+
+  packages/commands:
+    dependencies:
+      '@micropolis/stream':
+        specifier: workspace:*
+        version: link:../stream
     devDependencies:
       typescript:
         specifier: ^5.7

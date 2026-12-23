@@ -30,9 +30,9 @@ files:
     - SKILL.md
     - README.md
   code:
-    - ../../apps/micropolis/src/lib/CommandBus.ts
+    - ../../packages/commands/src/bus.ts
     - ../../apps/micropolis/src/lib/micropolisCommands.ts
-    - ../../apps/micropolis/src/lib/CommandMcpService.ts
+    - ../../packages/commands/src/mcp.ts
     - ../../apps/micropolis/cli/bus/index.ts
 
 k-lines:
@@ -83,7 +83,7 @@ advertisements:
     score_if: >-
       Need MCP tools for listing, previewing, proposing, approving, rejecting,
       or dispatching commands
-    effect: "Use CommandMcpService descriptors and dispatcher"
+    effect: "Use the descriptors and dispatcher of commandMcp in @micropolis/commands"
     methods: [TOOLS, LIST, PREVIEW, PROPOSE, APPROVE, REJECT, DISPATCH]
 
   BUILD-PIE-MENU:
@@ -171,10 +171,10 @@ policies:
 
 interfaces:
   in_app:
-    bus: "apps/micropolis/src/lib/CommandBus.ts"
+    bus: "packages/commands/src/bus.ts"
     registry: "apps/micropolis/src/lib/micropolisCommands.ts"
   mcp:
-    service: "apps/micropolis/src/lib/CommandMcpService.ts"
+    service: "packages/commands/src/mcp.ts"
     tools: [command_list, command_preview, command_propose, command_dispatch,
             command_proposal_list, command_proposal_approve,
             command_proposal_reject]

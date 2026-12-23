@@ -44,7 +44,7 @@ exported from `@micropolis/render-core`.
 
 ## anchor-commandbus
 
-**CommandBus (app).** `apps/micropolis/src/lib/CommandBus.ts`. Registration:
+**CommandBus (app).** `packages/commands/src/bus.ts`. Registration:
 `apps/micropolis/src/lib/micropolisCommands.ts`.
 
 | Symbol | Signature | Note |

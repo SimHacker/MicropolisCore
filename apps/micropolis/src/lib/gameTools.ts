@@ -193,3 +193,13 @@ export function toolCursor(id: ToolId, panning: boolean, shiftPanHeld = false): 
 			return 'default';
 	}
 }
+
+/** What a tool's result means to a person, or null when it worked. */
+export function toolResultMessage(module: MainModule, result: { value: number } | number): string | null {
+	const v = typeof result === 'number' ? result : result.value;
+	const tr = module.ToolResult;
+	if (v === tr.TOOLRESULT_NO_MONEY.value) return 'Insufficient funds';
+	if (v === tr.TOOLRESULT_NEED_BULLDOZE.value) return 'Bulldoze first';
+	if (v === tr.TOOLRESULT_FAILED.value) return 'Cannot build here';
+	return null;
+}

@@ -113,7 +113,7 @@ The WASM boundary uses whatever symbols **`Callback` / `JSCallback`** export tod
 
 ### TypeScript Classes
 
-Use normal PascalCase for exported classes (for example `CommandRecorder`, `MicropolisSimulator` in this repo).
+Use normal PascalCase for exported classes (for example `CommandLog`, `MicropolisSimulator` in this repo).
 
 ### JSON Fields
 

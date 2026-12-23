@@ -44,9 +44,9 @@ It composes with:
 
 Code:
 
-- `apps/micropolis/src/lib/CommandBus.ts`
+- `packages/commands/src/bus.ts`
 - `apps/micropolis/src/lib/micropolisCommands.ts`
-- `apps/micropolis/src/lib/CommandMcpService.ts`
+- `packages/commands/src/mcp.ts`
 - `apps/micropolis/cli/bus/index.ts`
 
 CLI:

@@ -16,7 +16,11 @@ import { extendVisualizeCommands } from './city/visualize.js';
 import { extendMetaCommands } from './meta/index.js';
 import { extendSimCommands } from './wasm/sim.js';
 
-let cli = yargs(hideBin(process.argv))
+// `pnpm run micropolis -- bus list`: pnpm 10 passes the `--` through; it means nothing here.
+const words = hideBin(process.argv);
+if (words[0] === '--') words.shift();
+
+let cli = yargs(words)
 	.scriptName('micropolis')
 	.usage('$0 <command> [subcommand] [options]')
 	.example('$0 about --format yaml', 'Show CLI purpose and module map')

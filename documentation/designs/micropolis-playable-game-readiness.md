@@ -38,9 +38,9 @@ Main game path: `/play/micropolis` → `MicropolisView` → `TileView` (WebGL ca
 | `src/lib/MicropolisSimulator.ts` | WASM singleton, tick loop, map/heap views |
 | `src/lib/MicropolisReactive.svelte.ts` | Svelte 5 runes reactive engine façade |
 | `src/lib/micropolisCommands.ts` | CommandBus registrations (view/sim/tax; **no tools yet**) |
-| `src/lib/CommandBus.ts` | Unified dispatch (keyboard, pie-menu, LLM, MCP) |
+| `packages/commands/src/bus.ts` | Unified dispatch (keyboard, pie-menu, LLM, MCP) |
 | `src/lib/About.svelte` | About overlay (the only real overlay today) |
-| `src/lib/PieMenu.svelte` | **Stub** — ~1600 lines of logic commented out; renders a placeholder |
+| `@micropolis/pie` (`packages/pie`) | Pie menus in layers, used across the Machine Room; not yet in the game |
 | `src/lib/sprites.ts` | Sprite atlas metadata (currently unreferenced by the renderer) |
 | `src/lib/wasm/browser.ts` | Loads committed `micropolisengine.js` |
 

@@ -41,7 +41,7 @@ Flow:
 Svelte UI gesture
   -> CommandBus dispatch
   -> local simulator applies immediately
-  -> CommandRecorder emits timestamped command record
+  -> CommandLog puts each command on the event stream, in simulator ticks
   -> command record lands in the correct object tree
   -> Git commit/push when policy says
 ```
@@ -428,7 +428,7 @@ The first vertical slice should be small:
 
 ```text
 CommandBus dispatch
-  -> CommandRecorder
+  -> CommandLog (@micropolis/commands, onto @micropolis/stream)
   -> CommandRecord[]
   -> export JSONL
 ```

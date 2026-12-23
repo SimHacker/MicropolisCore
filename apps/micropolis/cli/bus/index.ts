@@ -1,12 +1,17 @@
 /**
- * Command-bus CLI: same behavior as `CommandMcpService` tool calls.
+ * Command-bus CLI: the same calls as the MCP surface of `@micropolis/commands`.
  *
  * `extendBusCommands(argv)` adds `micropolis bus <subcommand>`.
  * Parent option `--format` / `-f`: `json` | `yaml` | `yml` for structured tool text.
  */
 
 import type { Argv } from 'yargs';
-import { callCommandMcpTool, commandMcpTools } from '../../src/lib/CommandMcpService';
+import { commandMcpService } from '../../src/lib/commands';
+import { registerMicropolisCommands } from '../../src/lib/micropolisCommands';
+
+registerMicropolisCommands();
+const callCommandMcpTool = commandMcpService.call;
+const commandMcpTools = commandMcpService.tools;
 import { normalizeStructuredFormat, stringifyStructured } from '../lib/format.js';
 
 type JsonRecord = Record<string, unknown>;

@@ -1,4 +1,6 @@
-import { commandBus, type Command, type CommandContext } from './CommandBus';
+import type { Command, CommandContext } from '@micropolis/commands';
+import { commandBus } from './commands';
+import { GAME_TOOLS, resolveEditingTool, toolResultMessage, type ToolId } from './gameTools';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import type { TileRenderer } from '@micropolis/tile-renderer';
 import { cssPixelsPerTile, syncViewportScreenScale } from './input/viewportSync';
@@ -28,6 +30,29 @@ export function registerMicropolisCommands(): void {
 
 function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
   return [
+    {
+      id: 'tool.apply',
+      label: 'Apply Tool',
+      description: 'Use a tool at a tile, as a click on the map does',
+      group: 'Tools',
+      context: 'map',
+      args: [
+        { name: 'tool', about: 'The tool', oneOf: GAME_TOOLS.map((t) => t.id) },
+        { name: 'x', about: 'Tile column', type: 'integer' },
+        { name: 'y', about: 'Tile row', type: 'integer' },
+      ],
+      policy: { risk: 'reversible', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => {
+        const micropolis = context.simulator!.micropolis!;
+        const engine = context.simulator!.micropolisengine!;
+        const a = context.args as { tool: ToolId; x: number; y: number };
+        const result = micropolis.doTool(resolveEditingTool(engine, a.tool), a.x, a.y) as unknown as { value: number };
+        context.simulator!.render();
+        const message = toolResultMessage(engine, result);
+        return { handled: true, ...(message ? { message } : {}), data: { result: result.value } };
+      },
+    },
     {
       id: 'sim.toggle-pause',
       label: 'Pause / Resume',

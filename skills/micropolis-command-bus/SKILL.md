@@ -38,9 +38,9 @@ Never load a lower layer without reading the layer above it first.
 
 | File | Role |
 |------|------|
-| `apps/micropolis/src/lib/CommandBus.ts` | Core bus: commands, dispatch, preview, undo, proposals |
+| `packages/commands/src/bus.ts` | Core bus: commands, dispatch, preview, undo, proposals |
 | `apps/micropolis/src/lib/micropolisCommands.ts` | Micropolis command registry |
-| `apps/micropolis/src/lib/CommandMcpService.ts` | MCP-style service wrapper |
+| `packages/commands/src/mcp.ts` | MCP-style service wrapper |
 | `apps/micropolis/cli/bus/index.ts` | Unified CLI command-bus branch |
 | `skills/micropolis-command-bus/CARD.yml` | MOOLLM card interface |
 | `skills/micropolis-command-bus/GLANCE.yml` | Tiny mipmap summary |
@@ -113,7 +113,7 @@ The command-bus branch is one module of the unified CLI. `--help`, `about`, and 
 
 ## MCP Service
 
-`CommandMcpService.ts` exposes MCP-style tools:
+`packages/commands/src/mcp.ts` (`commandMcp(bus, log)`) exposes MCP-style tools:
 
 - `command_list`
 - `command_preview`

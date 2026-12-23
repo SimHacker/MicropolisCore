@@ -1,4 +1,15 @@
-import { commandTextKey } from './i18n/keys';
+/**
+ * The command bus: one list of commands that keys, buttons, pie menus, chat, scripts, the command
+ * line, MCP and language models all dispatch through (EVENTS.md in MicropolisCore's
+ * documentation/designs/micropolis-machine-room). Grown from Micropolis's CommandBus, with the
+ * Machine Room tools' typed arguments.
+ */
+import { checkArgs, type Arg } from './args.js';
+
+/** Stable translation keys: English labels are fallbacks; interfaces prefer the key. */
+export function commandTextKey(commandId: string, field: 'label' | 'description' | 'group'): string {
+  return `commands.${commandId}.${field}`;
+}
 
 export type CommandSource =
   | 'button'
@@ -14,10 +25,10 @@ export interface CommandContext {
   source?: CommandSource;
   commandId?: string;
   args?: Record<string, unknown>;
-  event?: Event;
+  event?: unknown;
   actor?: string;
   reason?: string;
-  target?: EventTarget | null;
+  target?: unknown;
   now?: number;
   [key: string]: unknown;
 }
@@ -80,7 +91,12 @@ export type CommandPreviewer<Context extends CommandContext = CommandContext> =
   (context: Context) => CommandPreview | undefined | Promise<CommandPreview | undefined>;
 
 export interface Command<Context extends CommandContext = CommandContext> {
+  /** Dotted and big-endian: the thing, then the action (`view.zoom-in`, `outline.item.promote`). */
   id: string;
+  /** Other names that find it: old names, a storyboard's `!OptionReturn`. */
+  aliases?: string[];
+  /** Its arguments, checked on every dispatch; MCP schemas and usage are made from them. */
+  args?: Arg[];
   label: string;
   labelKey?: string;
   icon?: string;
@@ -111,6 +127,7 @@ export class CommandBus {
   private listeners = new Set<CommandListener>();
   private undoStack: CommandUndo[] = [];
   private proposals = new Map<string, CommandProposal>();
+  private aliases = new Map<string, string>();
 
   register<Context extends CommandContext>(command: Command<Context>): () => void {
     if (this.commands.has(command.id)) {
@@ -120,6 +137,7 @@ export class CommandBus {
     const registeredCommand = withDefaultI18nKeys(command as Command);
     this.commands.set(command.id, registeredCommand);
     this.registerShortcuts(registeredCommand);
+    for (const alias of command.aliases ?? []) this.aliases.set(alias, command.id);
 
     return () => this.unregister(command.id);
   }
@@ -138,6 +156,9 @@ export class CommandBus {
     if (!command) return;
 
     this.commands.delete(id);
+    for (const [alias, commandId] of this.aliases) {
+      if (commandId === id) this.aliases.delete(alias);
+    }
 
     for (const [shortcut, commandId] of this.shortcuts) {
       if (commandId === id) {
@@ -146,8 +167,14 @@ export class CommandBus {
     }
   }
 
+  /** A command by id or alias. */
   get(id: string): Command | undefined {
-    return this.commands.get(id);
+    return this.commands.get(id) ?? this.commands.get(this.aliases.get(id) ?? '');
+  }
+
+  /** The id a name stands for: itself, or the command it is an alias of. */
+  resolve(name: string): string {
+    return this.commands.has(name) ? name : (this.aliases.get(name) ?? name);
   }
 
   list(context?: CommandContext): Command[] {
@@ -157,6 +184,7 @@ export class CommandBus {
   }
 
   isEnabled(id: string, context: CommandContext = {}): boolean {
+    id = this.resolve(id);
     const command = this.commands.get(id);
     if (!command) return false;
 
@@ -166,19 +194,31 @@ export class CommandBus {
   }
 
   async preview(id: string, context: CommandContext = {}): Promise<CommandPreview | undefined> {
+    id = this.resolve(id);
     const command = this.commands.get(id);
     if (!command?.preview || !this.isEnabled(id, context)) return undefined;
     return command.preview({ ...context, commandId: id });
   }
 
   async dispatch(id: string, context: CommandContext = {}): Promise<CommandResult> {
+    id = this.resolve(id);
     const command = this.commands.get(id);
     if (!command) {
       return { handled: false, message: `Unknown command: ${id}` };
     }
 
+    let args = context.args;
+    if (command.args) {
+      try {
+        args = checkArgs(id, command.args, context.args ?? {});
+      } catch (error) {
+        return { handled: false, message: (error as Error).message };
+      }
+    }
+
     const commandContext = {
       ...context,
+      ...(args ? { args } : {}),
       commandId: id,
       now: context.now ?? Date.now(),
     };
@@ -228,6 +268,7 @@ export class CommandBus {
   }
 
   async propose(id: string, context: CommandContext = {}): Promise<CommandProposal> {
+    id = this.resolve(id);
     const command = this.commands.get(id);
     if (!command) {
       throw new Error(`Unknown command: ${id}`);
@@ -392,7 +433,16 @@ function withDefaultI18nKeys(command: Command): Command {
   };
 }
 
-export function shortcutFromKeyboardEvent(event: KeyboardEvent): string {
+/** What a shortcut needs from a key event; a DOM KeyboardEvent is one. */
+export interface KeyLike {
+  key: string;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+}
+
+export function shortcutFromKeyboardEvent(event: KeyLike): string {
   const parts: string[] = [];
   if (event.altKey) parts.push('alt');
   if (event.ctrlKey) parts.push('control');
@@ -423,4 +473,4 @@ function createProposalId(commandId: string): string {
   return `${commandId}:${Date.now().toString(36)}:${suffix}`;
 }
 
-export const commandBus = new CommandBus();
+

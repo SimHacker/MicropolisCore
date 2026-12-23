@@ -84,9 +84,9 @@ files:
     - ../../apps/micropolis/cli/meta/index.ts
     - ../../apps/micropolis/cli/constants/constants.js
   command_bus:
-    - ../../apps/micropolis/src/lib/CommandBus.ts
+    - ../../packages/commands/src/bus.ts
     - ../../apps/micropolis/src/lib/micropolisCommands.ts
-    - ../../apps/micropolis/src/lib/CommandMcpService.ts
+    - ../../packages/commands/src/mcp.ts
   engine:
     - ../../packages/micropolis-engine/src/micropolis.h
     - ../../packages/micropolis-engine/src/micropolis.cpp
@@ -106,7 +106,7 @@ files:
     - ../../apps/micropolis/src/lib/WebGLTileRenderer.ts
     - ../../apps/micropolis/src/lib/CanvasTileRenderer.ts
     - ../../apps/micropolis/src/lib/WebGPUTileRenderer.ts
-    - ../../apps/micropolis/src/lib/PieMenu.svelte
+    - ../../packages/pie/src/PieMenu.svelte
     - ../../documentation/designs/renderer-plugin-roadmap.md
   content_management:
     - ../../documentation/designs/filesystem-object-model.md
