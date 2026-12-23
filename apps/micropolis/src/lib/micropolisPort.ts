@@ -34,7 +34,7 @@ import type { MicropolisGame } from './gameFile';
 
 export interface MicropolisPort {
 	take(): { cycles: number; files: Files };
-	put(files: Files): CitySidecar;
+	put(files: Files | Map<string, Uint8Array>): CitySidecar;
 	commands: CommandBus;
 	log: CommandLog;
 	ticks(): number;
@@ -88,7 +88,9 @@ export function installMicropolisPort(
 				...interfaceNow(),
 			});
 		},
-		put(files) {
+		put(given) {
+			// A shelf hands over a Map of its files; a script, pairs. Either is the same snapshot.
+			const files: Files = given instanceof Map ? [...given] : given;
 			const { header, sidecar } = restoreSnapshot(sim.micropolisengine!, sim.micropolis!, files);
 			sim.ticks = header.cycles;
 			if (sidecar.view) view.set(sidecar.view);
