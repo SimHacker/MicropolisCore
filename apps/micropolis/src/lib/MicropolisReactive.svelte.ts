@@ -11,6 +11,7 @@
 import type { EditingTool, GameLevel, Micropolis, JSCallback, ToolResult } from '../types/micropolisengine.d.js';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import { heapU16FromEmscriptenModule } from './wasm/heap';
+import { DEFAULT_SPEED_ID } from './speeds';
 
 // --- Attached simulator (not exported; drives sync + optional actions) ---
 let attachedSimulator = $state<MicropolisSimulator | null>(null);
@@ -36,6 +37,9 @@ let gameLevel = $state(0);
 let simSpeed = $state(0);
 let simPasses = $state(1);
 let simPaused = $state(false);
+/** The speed chosen (speeds.ts), by id. */
+let speedId = $state(DEFAULT_SPEED_ID);
+let optionsRevision = $state(0);
 let cityTax = $state(0);
 let mapRevision = $state(0);
 let mapCameraRevision = $state(0);
@@ -292,6 +296,7 @@ class MicropolisReactiveCallback {
 	}
 
 	updateOptions(_micropolis: Micropolis | null, _callbackVal: unknown): void {
+		optionsRevision++;
 		syncFromEngine();
 	}
 
@@ -432,11 +437,18 @@ export const micropolisReactive = {
 		sim.onPausedChange = (paused) => {
 			simPaused = paused;
 		};
+		sim.onSpeedChange = (speed) => {
+			speedId = speed.id;
+		};
+		speedId = sim.speed?.id ?? DEFAULT_SPEED_ID;
 		syncFromEngine();
 	},
 
 	detach(): void {
-		if (attachedSimulator) attachedSimulator.onPausedChange = null;
+		if (attachedSimulator) {
+			attachedSimulator.onPausedChange = null;
+			attachedSimulator.onSpeedChange = null;
+		}
 		attachedSimulator = null;
 	},
 
@@ -651,6 +663,17 @@ export const micropolisReactive = {
 	},
 	get simPaused() {
 		return simPaused;
+	},
+	/** The speed chosen, by id from SPEEDS. */
+	get speedId() {
+		return speedId;
+	},
+	/** Bumped when the city's options change. */
+	get optionsRevision() {
+		return optionsRevision;
+	},
+	bumpOptions(): void {
+		optionsRevision++;
 	},
 	get cityTax() {
 		return cityTax;

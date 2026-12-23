@@ -1,6 +1,7 @@
 /// <reference path="../types/micropolisengine.d.ts" />
 
 import type { MainModule } from '../types/micropolisengine.d.js';
+import { DEFAULT_SPEED_ID, speedById, type SpeedSetting } from './speeds';
 import type { Micropolis, Callback, JSCallback } from '../types/micropolisengine.d.js';
 import { loadMicropolisBrowserModule } from '$lib/wasm/browser';
 import { createMapMopViews } from '$lib/wasm/views';
@@ -82,9 +83,10 @@ export class MicropolisSimulator {
       "/cities/wetcity.cty",
       "/cities/yokohama.cty",
     ];
-    gameSpeed = 3;
-    keyFramesPerSecondValues = [ 1, 5, 10, 30, 60, 120, 120, 120, 120 ];
-    keyPassesValues =          [ 1, 1, 1,  1,  1,  1,   4,   10,  50  ];
+    /** The speed chosen, from SPEEDS: it sets the engine's speed, its passes and the tick rate together. */
+    speed: SpeedSetting = speedById(DEFAULT_SPEED_ID);
+    /** Told whenever the speed changes, so views can show it. */
+    onSpeedChange: ((speed: SpeedSetting) => void) | null = null;
     tickIntervalId: number | NodeJS.Timeout | null = null;
     /** Simulator ticks since this simulator was made: the clock commands are recorded in. */
     ticks = 0;
@@ -196,10 +198,21 @@ export class MicropolisSimulator {
         }
     }
     
-    setGameSpeed(speed: number) {
-        this.gameSpeed = speed;
-        this.setFramesPerSecond(this.keyFramesPerSecondValues[this.gameSpeed]);
-        this.micropolis?.setPasses(this.keyPassesValues[this.gameSpeed]);
+    /** Go at a speed: the engine's speed and passes, and the page's tick rate, all at once. */
+    setSpeed(speed: SpeedSetting) {
+        this.speed = speed;
+        const m = this.micropolis;
+        if (m) {
+            // The engine parks its speed while it thinks it is paused; set it as running.
+            const wasPaused = m.simPaused;
+            m.simPaused = false;
+            m.setSpeed(speed.engineSpeed);
+            m.simPaused = wasPaused;
+            m.setPasses(speed.passes);
+        }
+        if (this.paused) this.pausedFramesPerSecond = speed.ticksPerSecond;
+        else this.setFramesPerSecond(speed.ticksPerSecond);
+        this.onSpeedChange?.(speed);
     }
 
     resetFramesPerSecond() {
@@ -294,7 +307,7 @@ export async function getSharedSimulator(callback: Callback | null, render: (() 
         sharedSimulator.registerRenderCallback(render || (() => {}));
         sharedSimulator.loadDefaultCityOnce();
         sharedSimulator.micropolis!.enableDisasters = true;
-        sharedSimulator.setGameSpeed(sharedSimulator.gameSpeed);
+        sharedSimulator.setSpeed(sharedSimulator.speed);
         sharedSimulator.setPaused(false);
         store.simulator = sharedSimulator;
     } else {

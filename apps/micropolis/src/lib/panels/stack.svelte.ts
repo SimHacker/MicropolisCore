@@ -41,11 +41,15 @@ export function defaultStack(): Stack {
 		shown: true,
 		width: 300,
 		entries: [
+			{ panel: 'city', open: false },
+			{ panel: 'speed', open: true },
 			{ panel: 'demand', open: true },
 			{ panel: 'graph', open: true },
 			{ panel: 'evaluation', open: false },
 			{ panel: 'budget', open: false },
 			{ panel: 'messages', open: true },
+			{ panel: 'options', open: false },
+			{ panel: 'disasters', open: false },
 			{ panel: 'sound', open: false },
 		],
 	};
@@ -135,6 +139,16 @@ export function setHeight(id: PanelId, height: number | null): void {
 	if (!e) return;
 	if (height === null) delete e.height;
 	else e.height = clampHeight(height);
+	save();
+}
+
+/** Move a panel to the top or the bottom of the stack. */
+export function moveTo(id: PanelId, end: 'top' | 'bottom'): void {
+	const i = stack.entries.findIndex((e) => e.panel === id);
+	if (i < 0) return;
+	const [e] = stack.entries.splice(i, 1);
+	if (end === 'top') stack.entries.unshift(e!);
+	else stack.entries.push(e!);
 	save();
 }
 

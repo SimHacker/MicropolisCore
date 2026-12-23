@@ -591,6 +591,8 @@ export interface Micropolis extends ClassHandle {
   setAutoGoto(_0: boolean): void;
   setEnableSound(_0: boolean): void;
   setDoAnimation(_0: boolean): void;
+  setDoMessages(_0: boolean): void;
+  setDoNotices(_0: boolean): void;
   doNewGame(): void;
   doBudget(): void;
   doScoreCard(): void;
@@ -620,6 +622,8 @@ export interface Micropolis extends ClassHandle {
   makeEarthquake(): void;
   makeFire(): void;
   makeFlood(): void;
+  makeMonster(): void;
+  makeTornado(): void;
   setFire(): void;
   fireBomb(): void;
   setFundingPercent(_0: number, _1: number): void;

@@ -4,7 +4,7 @@
  * pie's -initialangle; @hyperties/pie measures clockwise from north, so `first` is 90 minus the Tk
  * angle and the slices run counterclockwise.
  *
- * Tool (from east): Road E, Bulldoze NE, Zone N, Wire NW, Rail W, Chalk SW, Build S, Eraser SE.
+ * Tool (from east): Road E, Bulldoze NE, Zone N, Wire NW, Rail W, Ink SW, Build S, Eraser SE.
  * Zone (from south): Query, Police, Industrial, Commercial, Residential, Fire.
  * Build (from south): Airport, Nuclear, Seaport, Park, Stadium, Coal.
  */

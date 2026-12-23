@@ -1,5 +1,7 @@
 import type { Command, CommandContext } from '@hyperties/commands';
 import { commandBus } from './commands';
+import { DISASTERS, GAME_LEVELS, OPTIONS, OPTION_BY_ID } from './options';
+import { SPEEDS, stepsPerSecond } from './speeds';
 import { GAME_TOOLS, overlapsSameKind, resolveEditingTool, toolResultMessage, type ToolId } from './gameTools';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import type { TileRenderer } from '@micropolis/tile-renderer';
@@ -13,7 +15,6 @@ export interface MicropolisCommandContext extends CommandContext {
   heatFlowRangeHigh?: number;
 }
 
-const keyFramesPerSecondValues = [1, 5, 10, 30, 60, 120, 120, 120, 120];
 
 let registered = false;
 
@@ -74,23 +75,73 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
         simulator.setPaused(!simulator.paused);
       },
     },
-    ...keyFramesPerSecondValues.map((_, index): Command<MicropolisCommandContext> => ({
-      id: `sim.set-speed-${index + 1}`,
-      label: `Speed ${index + 1}`,
+    ...SPEEDS.map((speed): Command<MicropolisCommandContext> => ({
+      id: `sim.speed.${speed.id}`,
+      label: speed.label,
+      description: `Run the city at ${speed.label}: about ${Math.round(stepsPerSecond(speed))} steps a second`,
+      group: 'Speed',
       icon: 'speed',
       context: ['simulator', 'keyboard', 'pie-menu', 'chat', 'llm'],
-      shortcut: String(index + 1),
+      shortcut: speed.key,
       policy: { risk: 'safe', allowLLM: true },
       enabled: hasSimulator,
-      preview: () => ({
-        label: `Run simulation at speed ${index + 1}`,
-      }),
       run: ({ simulator }) => {
         if (!simulator) return;
-        simulator.setGameSpeed(index);
+        simulator.setSpeed(speed);
         simulator.setPaused(false);
       },
     })),
+    ...DISASTERS.map((disaster): Command<MicropolisCommandContext> => ({
+      id: `disaster.${disaster.id}`,
+      label: disaster.label,
+      description: `Make a ${disaster.label.toLowerCase()} happen now`,
+      group: 'Disasters',
+      icon: 'disaster',
+      context: ['simulator', 'pie-menu', 'chat', 'llm'],
+      policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
+      enabled: hasMicropolis,
+      run: ({ simulator }) => {
+        if (!simulator?.micropolis) return;
+        disaster.make(simulator.micropolis);
+      },
+    })),
+    {
+      id: 'options.set',
+      label: 'Set Option',
+      description: 'Turn one of the city\'s options on or off',
+      group: 'Options',
+      context: ['simulator', 'chat', 'llm'],
+      args: [
+        { name: 'option', about: 'The option', oneOf: OPTIONS.map((o) => o.id) },
+        { name: 'on', about: 'On or off', type: 'boolean' },
+      ],
+      policy: { risk: 'safe', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => {
+        const m = context.simulator?.micropolis;
+        const a = context.args as { option: string; on: boolean };
+        const option = OPTION_BY_ID[a.option];
+        if (!m || !option) return { handled: false, message: `No option ${a.option}` };
+        option.set(m, a.on);
+      },
+    },
+    {
+      id: 'options.level',
+      label: 'Set Game Level',
+      description: 'Easy, medium or hard',
+      group: 'Options',
+      context: ['simulator', 'chat', 'llm'],
+      args: [{ name: 'level', about: 'The level', oneOf: GAME_LEVELS.map((l) => l.label.toLowerCase()) }],
+      policy: { risk: 'reversible', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => {
+        const m = context.simulator?.micropolis;
+        const a = context.args as { level: string };
+        const level = GAME_LEVELS.find((l) => l.label.toLowerCase() === a.level);
+        if (!m || !level) return { handled: false, message: `No level ${a.level}` };
+        m.setGameLevel(level.value as never);
+      },
+    },
     {
       id: 'city.generate-random',
       label: 'Generate Random City',

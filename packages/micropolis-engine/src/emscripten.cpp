@@ -1098,6 +1098,8 @@ function createTypedArrayFromMap(mapInstance) {
     .function("setAutoGoto", &Micropolis::setAutoGoto)
     .function("setEnableSound", &Micropolis::setEnableSound)
     .function("setDoAnimation", &Micropolis::setDoAnimation)
+    .function("setDoMessages", &Micropolis::setDoMessages)
+    .function("setDoNotices", &Micropolis::setDoNotices)
     .function("doNewGame", &Micropolis::doNewGame)
     .function("doBudget", &Micropolis::doBudget)
     .function("doScoreCard", &Micropolis::doScoreCard)
@@ -1263,6 +1265,8 @@ function createTypedArrayFromMap(mapInstance) {
     .function("makeEarthquake", &Micropolis::makeEarthquake)
     .function("makeFire", &Micropolis::makeFire)
     .function("makeFlood", &Micropolis::makeFlood)
+    .function("makeMonster", &Micropolis::makeMonster)
+    .function("makeTornado", &Micropolis::makeTornado)
     .function("setFire", &Micropolis::setFire)
     .function("fireBomb", &Micropolis::fireBomb)
 

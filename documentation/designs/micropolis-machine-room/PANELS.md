@@ -28,7 +28,8 @@ how it is drawn; a host draws it.
 - **The tiled host** (`TiledStack.svelte`) is the play page's.
   - It is one column beside the map, as the OLPC version tiled its windows.
   - A strip of chips opens and closes panels.
-  - Each panel's title bar moves it up or down, or closes it.
+  - Pressing a panel's title bar opens its pie: Up and Down opposite each other, Top and
+    Bottom beside them, Fit (its own height) and Close. × closes it at once.
   - Each panel's bottom edge drags to set its height; a double-click gives back its natural
     height.
   - The column's left edge drags to set its width, and the column hides and shows.
@@ -45,6 +46,10 @@ The panels so far:
 | Evaluation | Public opinion, the worst problems, statistics |
 | Graphs | The six histories over 10 or 120 years, in the Tk window's colours and scale |
 | Messages | The engine's messages, newest first; those about a place go there when clicked |
+| City | Save in the browser and load again, download and open .cty files, bundled cities and scenarios, a new random city |
+| Speed | The speeds (`speeds.ts`), each setting the engine's speed, passes and tick rate together; Pause |
+| Options | Auto budget, auto bulldoze, auto goto, disasters, city sounds, animation, messages, notices; game level |
+| Disasters | Monster, fire, flood, meltdown, tornado, earthquake, as commands; disasters on their own |
 | Sound | Effects, speech and voice |
 
 ## The budget
@@ -82,8 +87,21 @@ The engine binds:
 - **A dialog host** for pages without a stack, showing the same bodies.
 - **The outliner node** in the cabinet (`CABINET.md`): the year waiting opens the Budget node
   there, as the tiled host opens its panel.
-- **More panels:** the city chooser, options, disasters, the map overview, notices with live
-  views, and the zone query.
+- **Pull-out steps on the panel pie.** Pulling further out along Up or Down moves the panel that
+  many places. For stable feedback:
+  - Each place is a ring of fixed width beyond the pie's edge.
+  - A ring is entered at its outer border and left a few pixels back inside it (hysteresis), so
+    the count does not flicker at a border.
+  - The slice's label shows the count ("Up 3"), the stack shows a line where the panel will land,
+    and a tick sounds for each step.
+  - Top and Bottom stay as the far ends.
+  - `@hyperties/pie` reports the pointer's distance along the chosen slice, so any pie can
+    pull out to a value the same way.
+- **The start screen**, as the Tk version's: generate a map and see it before playing, pick a
+  scenario from its pictures, load a city, name it, choose the level.
+- **The city library**: the City panel's saved cities grown into a browser of many, with
+  pictures, the server's library, snapshots and cartridges, and in time a flight over the cities.
+- **More panels:** the map overview, notices with live views, and the zone query.
 
 ## Views to come
 

@@ -4,18 +4,13 @@
 	import DateAfterimage from '@hyperties/ui/DateAfterimage.svelte';
 	import Afterimage from '@hyperties/ui/Afterimage.svelte';
 	import DemandBody from '$lib/panels/DemandBody.svelte';
+	import { speedById } from '$lib/speeds';
 
 	const funds = $derived(micropolisReactive.totalFunds);
 	const dateLabel = $derived(
 		`${micropolisReactive.cityMonth}/${micropolisReactive.cityYear} · ${micropolisReactive.cityName || 'Micropolis'}`
 	);
-	const simLabel = $derived(
-		micropolisReactive.simPaused
-			? 'Paused'
-			: micropolisReactive.simSpeed > 0
-				? `Speed ${micropolisReactive.simSpeed + 1}`
-				: 'Stopped'
-	);
+	const simLabel = $derived(micropolisReactive.simPaused ? 'Paused' : speedById(micropolisReactive.speedId).label);
 	const taxLabel = $derived(`Tax ${micropolisReactive.cityTax}%`);
 
 	// Clicks fall through the HUD to the map, so pointing at it shows the map underneath: the

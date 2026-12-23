@@ -93,7 +93,7 @@ export const GAME_TOOL_GROUPS: ToolGroup[] = [
 		id: 'draw',
 		label: 'Draw',
 		tools: [
-			{ id: 'chalk', label: 'Chalk', shortcut: '', cost: 0, disabled: true },
+			{ id: 'chalk', label: 'Ink', shortcut: '', cost: 0, disabled: true },
 			{ id: 'eraser', label: 'Eraser', shortcut: '', cost: 0, disabled: true },
 		],
 	},

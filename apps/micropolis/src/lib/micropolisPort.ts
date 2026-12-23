@@ -10,6 +10,7 @@
  *
  * Design: documentation/designs/micropolis-machine-room/CABINET.md.
  */
+import { speedById } from './speeds';
 import type { CommandBus, CommandLog } from '@hyperties/commands';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import { restoreSnapshot, takeSnapshot, type CitySidecar, type Files } from './snapshot';
@@ -34,7 +35,7 @@ export function installMicropolisPort(
 			return takeSnapshot(sim.micropolisengine!, sim.micropolis!, sim.ticks, {
 				...(v ? { view: v } : {}),
 				tool: view.tool(),
-				speed: sim.gameSpeed,
+				speed: sim.speed.id,
 				paused: sim.paused,
 			});
 		},
@@ -42,6 +43,7 @@ export function installMicropolisPort(
 			const { header, sidecar } = restoreSnapshot(sim.micropolisengine!, sim.micropolis!, files);
 			sim.ticks = header.cycles;
 			if (sidecar.view) view.set(sidecar.view);
+			if (sidecar.speed) sim.setSpeed(speedById(sidecar.speed));
 			sim.syncMapViews();
 			sim.render();
 			return sidecar;

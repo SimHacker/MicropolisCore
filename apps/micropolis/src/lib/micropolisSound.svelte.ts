@@ -94,7 +94,6 @@ const EN_RECORDINGS: Record<string, string> = {
 	'tools.bulldoze.label': 'bulldozer',
 	'tools.rail.label': 'rail',
 	'tools.road.label': 'road',
-	'tools.chalk.label': 'chalk',
 	'tools.eraser.label': 'eraser',
 	'tools.stadium.label': 'stadium',
 	'tools.park.label': 'park',

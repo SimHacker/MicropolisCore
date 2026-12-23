@@ -4,6 +4,10 @@
  */
 import type { Component } from 'svelte';
 import BudgetBody from './BudgetBody.svelte';
+import CityBody from './CityBody.svelte';
+import DisastersBody from './DisastersBody.svelte';
+import OptionsBody from './OptionsBody.svelte';
+import SpeedBody from './SpeedBody.svelte';
 import DemandBody from './DemandBody.svelte';
 import EvaluationBody from './EvaluationBody.svelte';
 import GraphBody from './GraphBody.svelte';
@@ -20,10 +24,14 @@ export interface PanelInfo {
 }
 
 export const PANELS: Record<PanelId, PanelInfo> = {
+	city: { id: 'city', title: 'City', body: CityBody },
+	speed: { id: 'speed', title: 'Speed', body: SpeedBody },
 	demand: { id: 'demand', title: 'Demand', body: DemandBody as Component },
 	budget: { id: 'budget', title: 'Budget', body: BudgetBody },
 	evaluation: { id: 'evaluation', title: 'Evaluation', body: EvaluationBody },
 	graph: { id: 'graph', title: 'Graphs', body: GraphBody },
 	messages: { id: 'messages', title: 'Messages', body: MessagesBody },
+	options: { id: 'options', title: 'Options', body: OptionsBody },
+	disasters: { id: 'disasters', title: 'Disasters', body: DisastersBody },
 	sound: { id: 'sound', title: 'Sound', body: SoundSettings },
 };

@@ -6,9 +6,13 @@
 -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+	import PieMenu from '@hyperties/pie/PieMenu.svelte';
+	import { pie, type Item, type Pie } from '@hyperties/pie';
+	import { pieCancelled, pieChosen, pieHighlight } from '$lib/micropolisSound.svelte';
+	import type { PanelId } from './panelIds';
 	import { budgetWaiting } from './budget.svelte';
 	import { PANELS } from './registry';
-	import { attention, move, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
+	import { attention, move, moveTo, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
 
 	let column = $state<HTMLElement | null>(null);
 
@@ -29,6 +33,72 @@
 			setTimeout(() => (flashing = null), 1200);
 		});
 	});
+
+	// A panel's title bar opens a pie of what can be done to it: up and down, to the top or the
+	// bottom, back to its own height, closed. Laid out clockwise from north, Up opposite Down.
+	let panelPie = $state<{ id: PanelId; pie: Pie; at: { x: number; y: number }; pressed: boolean } | null>(null);
+
+	function piePosition(id: PanelId): Pie {
+		const i = stack.entries.findIndex((e) => e.panel === id);
+		const first = i === 0;
+		const last = i === stack.entries.length - 1;
+		const item = (label: string, action: string, off = false): Item => ({ label, action, ...(off ? { disabled: true } : {}) });
+		return pie({ count: 6, first: 0, clockwise: true, label: PANELS[id].title }, [
+			item('Up', 'up', first),
+			item('Top', 'top', first),
+			item('Fit', 'fit', stack.entries[i]?.height === undefined),
+			item('Down', 'down', last),
+			item('Bottom', 'bottom', last),
+			item('Close', 'close'),
+		]);
+	}
+
+	function openPanelPie(event: PointerEvent, id: PanelId) {
+		if (event.button !== 0 && event.button !== 2) return;
+		if ((event.target as HTMLElement).closest('button')) return;
+		event.preventDefault();
+		panelPie = { id, pie: piePosition(id), at: { x: event.clientX, y: event.clientY }, pressed: true };
+	}
+
+	function keyPanelPie(event: KeyboardEvent, id: PanelId) {
+		if (event.key !== 'Enter' && event.key !== ' ') return;
+		if (event.target !== event.currentTarget) return;
+		event.preventDefault();
+		const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
+		panelPie = { id, pie: piePosition(id), at: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, pressed: false };
+	}
+
+	function chosePanelAction(_id: string, item: Item | undefined) {
+		const target = panelPie?.id;
+		panelPie = null;
+		if (!target || typeof item?.action !== 'string') return;
+		pieChosen();
+		switch (item.action) {
+			case 'up':
+				move(target, -1);
+				break;
+			case 'down':
+				move(target, 1);
+				break;
+			case 'top':
+				moveTo(target, 'top');
+				break;
+			case 'bottom':
+				moveTo(target, 'bottom');
+				break;
+			case 'fit':
+				setHeight(target, null);
+				break;
+			case 'close':
+				setOpen(target, false);
+				break;
+		}
+	}
+
+	function cancelledPanelPie() {
+		panelPie = null;
+		pieCancelled();
+	}
 
 	/** Drag a panel's bottom edge to set its body's height. */
 	function startHeightDrag(event: PointerEvent, id: (typeof stack.entries)[number]['panel']) {
@@ -83,13 +153,18 @@
 				{#if e.open}
 					{@const info = PANELS[e.panel]}
 					<section class="panel" class:flash={flashing === e.panel} data-stack-panel={e.panel} aria-label={info.title}>
-						<header>
+						<header
+							role="button"
+							tabindex="0"
+							aria-haspopup="menu"
+							aria-label="{info.title}: panel menu"
+							title="Press for the panel's pie: up, down, top, bottom, fit, close"
+							onpointerdown={(ev) => openPanelPie(ev, e.panel)}
+							onkeydown={(ev) => keyPanelPie(ev, e.panel)}
+							oncontextmenu={(ev) => ev.preventDefault()}
+						>
 							<h2>{info.title}</h2>
-							<span class="controls">
-								<button type="button" title="Move up" aria-label="Move {info.title} up" disabled={i === 0} onclick={() => move(e.panel, -1)}>▲</button>
-								<button type="button" title="Move down" aria-label="Move {info.title} down" disabled={i === stack.entries.length - 1} onclick={() => move(e.panel, 1)}>▼</button>
-								<button type="button" title="Close" aria-label="Close {info.title}" onclick={() => setOpen(e.panel, false)}>×</button>
-							</span>
+							<button type="button" class="close" title="Close" aria-label="Close {info.title}" onclick={() => setOpen(e.panel, false)}>×</button>
 						</header>
 						<div class="body" class:sized={e.height !== undefined} style:height={e.height !== undefined ? `${e.height}px` : null}>
 							<info.body />
@@ -110,6 +185,17 @@
 	</aside>
 {:else}
 	<button type="button" class="show" title="Show the panels" aria-label="Show the panels" onclick={() => setShown(true)}>«</button>
+{/if}
+
+{#if panelPie}
+	<PieMenu
+		pie={panelPie.pie}
+		at={panelPie.at}
+		pressed={panelPie.pressed}
+		onchoose={chosePanelAction}
+		oncancel={cancelledPanelPie}
+		onhighlight={(_id, item) => pieHighlight(item)}
+	/>
 {/if}
 
 <style>
@@ -174,6 +260,8 @@
 		box-shadow: 0 0 0 2px var(--mp-accent-border, #e0a030);
 	}
 	header {
+		cursor: context-menu;
+		touch-action: none;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -185,29 +273,21 @@
 		font-size: 0.78rem;
 		font-weight: 600;
 	}
-	.controls {
-		display: flex;
-		gap: 0.1rem;
-	}
-	.controls button {
+	.close {
 		width: 1.3rem;
 		height: 1.3rem;
 		padding: 0;
-		font-size: 0.65rem;
+		font-size: 0.8rem;
 		border: 0;
 		border-radius: 3px;
 		background: transparent;
 		color: inherit;
-		opacity: 0.7;
+		opacity: 0.6;
 		cursor: pointer;
 	}
-	.controls button:hover:not(:disabled) {
+	.close:hover {
 		opacity: 1;
 		background: rgba(255, 255, 255, 0.08);
-	}
-	.controls button:disabled {
-		opacity: 0.25;
-		cursor: default;
 	}
 	.body {
 		padding: 0.45rem 0.55rem;
@@ -240,13 +320,20 @@
 		background: var(--mp-accent-border, #e0a030);
 		opacity: 0.5;
 	}
+	/* With the column hidden, a small button floats over the map's top right corner. */
 	.show {
-		flex: none;
-		width: 1.4rem;
-		border: 0;
-		border-left: 1px solid var(--mp-panel-border, #3a3a52);
-		background: var(--mp-stack-bg, #12141f);
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
+		z-index: 25;
+		width: 1.8rem;
+		height: 1.8rem;
+		padding: 0;
+		border-radius: 5px;
+		border: 1px solid var(--mp-panel-border, #4a4a66);
+		background: rgba(8, 12, 20, 0.82);
 		color: var(--mp-panel-text, #e8eeff);
+		font-size: 1rem;
 		cursor: pointer;
 	}
 </style>

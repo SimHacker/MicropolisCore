@@ -30,7 +30,8 @@ export interface CitySidecar {
 	name?: string;
 	view?: { panX: number; panY: number; zoom: number };
 	tool?: string;
-	speed?: number;
+	/** The speed it was going at: an id from SPEEDS (speeds.ts). */
+	speed?: string;
 	paused?: boolean;
 	/** Chalk on the map: strokes in world tiles, with their colour and who drew them. */
 	chalk?: Array<{ points: Array<[number, number]>; color?: string; by?: string }>;
