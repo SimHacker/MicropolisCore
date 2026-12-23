@@ -44,7 +44,7 @@ export function defaultStack(): Stack {
 			{ panel: 'map', open: true },
 			{ panel: 'city', open: false },
 			{ panel: 'speed', open: true },
-			{ panel: 'demand', open: true },
+			{ panel: 'demand', open: false },
 			{ panel: 'graph', open: true },
 			{ panel: 'evaluation', open: false },
 			{ panel: 'budget', open: false },
