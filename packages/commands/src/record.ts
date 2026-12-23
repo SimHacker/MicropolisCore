@@ -1,11 +1,11 @@
 /**
- * Commands on an event stream (@micropolis/stream): every command dispatched becomes one event of
+ * Commands on an event stream (@hyperties/stream): every command dispatched becomes one event of
  * the device `command`, kind `do`, stamped in whatever time the host counts (Micropolis: simulator
  * ticks), and a sink plays them back by dispatching them again.
  *
  *     [tick, "command", "do", id, argsJson, source, actor]
  */
-import { defineDialect, emptyStream, type Arg as StreamArg, type Sink, type Stream, type StreamEvent } from '@micropolis/stream';
+import { defineDialect, emptyStream, type Arg as StreamArg, type Sink, type Stream, type StreamEvent } from '@hyperties/stream';
 import type { CommandBus, CommandContext } from './bus.js';
 
 export const COMMAND_DEVICE = 'command';

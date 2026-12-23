@@ -1,4 +1,4 @@
-import type { MapViewport } from '@micropolis/render-core';
+import type { MapViewport } from '@hyperties/render-core';
 
 export interface ScreenRect {
 	x: number;

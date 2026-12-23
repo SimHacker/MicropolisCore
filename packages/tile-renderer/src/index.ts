@@ -47,4 +47,4 @@ export {
 	type TileAtlas,
 	type GpuCanvasContext,
 	type HolodeckStageOptions,
-} from '@micropolis/render-core';
+} from '@hyperties/render-core';

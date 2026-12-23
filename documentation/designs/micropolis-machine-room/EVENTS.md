@@ -26,7 +26,7 @@ for guest keyboards; tiny-bus, designed and never built.
 
 ## Decisions
 
-1. **One command list, in MicropolisCore**, as a new package `@micropolis/commands`. WWSFF already
+1. **One command list, in MicropolisCore**, as a new package `@hyperties/commands`. WWSFF already
    links MicropolisCore's packages from the checkout beside it. Later, one monorepo for all the
    MIT packages and their sample apps, with bigger apps in their own repositories.
 2. **A command** is the CommandBus's command (dotted id, label, risk, approval, LLM policy,
@@ -87,7 +87,7 @@ this design as one more machine: its edits are commands, its time is its generat
 
 ## Order of work
 
-1. `@micropolis/commands`: the command type with typed arguments, the registry, dispatch with
+1. `@hyperties/commands`: the command type with typed arguments, the registry, dispatch with
    policy and proposals, schemas for MCP; the CommandBus's commands moved onto it; tests.
 2. Recording onto a stream (`[tick, 'command', id, args]`), replay from it; the engine's callbacks
    as `city` events.

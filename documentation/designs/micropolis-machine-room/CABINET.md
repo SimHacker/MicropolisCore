@@ -96,7 +96,7 @@ Two steps, the first like Sketchpad's:
    `take` and `put`, its tape records the commands, its pies and toolbar dispatch them. Open:
    where the built app is served from (beside the site, as `static/sketchpad/` is, or from
    micropolisweb.com, across origins through `postMessage`).
-2. **Components.** The game's views move into `@micropolis/ui` and the page uses them directly,
+2. **Components.** The game's views move into `@hyperties/ui` and the page uses them directly,
    with no frame, and with the room's places, windows and toolbar (`PLAN.md`, stage 1).
 
 ## Known limits

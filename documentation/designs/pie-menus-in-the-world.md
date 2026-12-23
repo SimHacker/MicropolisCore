@@ -16,7 +16,7 @@ item, direction and distance. You can browse the menu without breaking anything.
 roads and icons you're editing are a kind of pie menu too: you steer by stroking, and the items come
 to you.
 
-Since then I've built that into `@micropolis/pie`. Any item can preview its result on the thing
+Since then I've built that into `@hyperties/pie`. Any item can preview its result on the thing
 itself, and put it back if you move away. Items can also pull out, so distance sets how much, in
 notches or smoothly. You can try both in
 [Alex Warth's Sketchpad](https://hyperties.org/machine/applications/sketchpad/), his rebuild of Ivan

@@ -9,7 +9,7 @@ holodeck lands. Playable Phase B ships **before** holodeck cutover.
 tileRenderer.viewport.worldTileToScreenRect(tileX, tileY, 1, 1)
 ```
 
-from `@micropolis/render-core` `MapViewport` (already on `TileRenderer.viewport`).
+from `@hyperties/render-core` `MapViewport` (already on `TileRenderer.viewport`).
 
 **Do not** duplicate pan/zoom formulas in Svelte. **Do not** extend legacy WebGL for cursor
 pixels — DOM/SVG frame only until WebGPU backend toggles on.

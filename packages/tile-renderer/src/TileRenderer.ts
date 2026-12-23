@@ -1,6 +1,6 @@
 // ITileRenderer interface
 
-import { MapViewport } from '@micropolis/render-core';
+import { MapViewport } from '@hyperties/render-core';
 
 /**
  * An abstract class that defines the structure and common functionality for a tile rendering system.

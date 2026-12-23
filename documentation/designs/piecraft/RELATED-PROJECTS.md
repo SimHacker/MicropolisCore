@@ -26,7 +26,7 @@ Chronological and topical map of Don Hopkins pie-menu work **as it bears on Micr
 | 2024-06 | **micropolisweb.com** (WASM/WebGL) | Public demo — [micropolis-web-hn-2024.md](../micropolis-web-hn-2024.md) |
 | 2024 | **pie-menu.com** (macOS) | Per-app shortcut pies — [macos-pie-menu-app-hn-2024.md](../macos-pie-menu-app-hn-2024.md) |
 | 2024 | **Kando** Show HN (Dec) | [kando-cross-platform-pie-menu.md](../kando-cross-platform-pie-menu.md) |
-| 2026 | **MicropolisCore** holodeck | [unified-webgpu-renderer.md](../unified-webgpu-renderer.md), `@micropolis/render-core` |
+| 2026 | **MicropolisCore** holodeck | [unified-webgpu-renderer.md](../unified-webgpu-renderer.md), `@hyperties/render-core` |
 
 ---
 

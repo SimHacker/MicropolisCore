@@ -1,5 +1,5 @@
 /**
- * Command-bus CLI: the same calls as the MCP surface of `@micropolis/commands`.
+ * Command-bus CLI: the same calls as the MCP surface of `@hyperties/commands`.
  *
  * `extendBusCommands(argv)` adds `micropolis bus <subcommand>`.
  * Parent option `--format` / `-f`: `json` | `yaml` | `yml` for structured tool text.

@@ -42,7 +42,7 @@ Don’s counter to **emulated Mac/Windows SimCity in WASM** (stacking OS + x86 e
 - Custom shader for native **16-bit column-major** SimCity tile format
 - **Two triangles**, **zero copy** to draw the map
 
-**2026 direction:** `@micropolis/render-core` holodeck + pick MRT ([render-core-package.md](render-core-package.md)) extends the same split — GPU compositor in tab, sim in WASM.
+**2026 direction:** `@hyperties/render-core` holodeck + pick MRT ([render-core-package.md](render-core-package.md)) extends the same split — GPU compositor in tab, sim in WASM.
 
 ---
 
@@ -196,7 +196,7 @@ Relevant if optimizing `powerGrid` on constrained hardware.
 | HN promise / gap | Status doc |
 |------------------|------------|
 | Pie menus | [virtual-pointer-and-pie-cursors.md](virtual-pointer-and-pie-cursors.md) |
-| Holodeck / WebGPU | [unified-webgpu-renderer.md](unified-webgpu-renderer.md), `@micropolis/render-core` |
+| Holodeck / WebGPU | [unified-webgpu-renderer.md](unified-webgpu-renderer.md), `@hyperties/render-core` |
 | Editing tools + `ToolCatalog` | [simcity-tool-palette-design.md](simcity-tool-palette-design.md) |
 | Vitest + reactive bridge | [wasm-bridge-and-testing-trajectory.md](wasm-bridge-and-testing-trajectory.md) |
 | Snap! / Grafana export | [moollm-micropolis-integration.md](moollm-micropolis-integration.md), simopolis roadmap |

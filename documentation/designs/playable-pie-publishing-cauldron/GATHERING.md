@@ -78,7 +78,7 @@ SimCity → SimCityNet → DreamScape → The Sims Family Album → MediaGraph �
 
 | Subsystem | Where | Touched for |
 |-----------|-------|-------------|
-| Micropolis app UI | `apps/micropolis/src/lib/` (`TileView`, `MicropolisView`, `MicropolisReactive.svelte.ts`, `micropolisCommands.ts`, `commands.ts` (the bus is `@micropolis/commands`), new `ToolState`, `GameHud`, `Toolbar`, overlays) | Pillar 1 |
+| Micropolis app UI | `apps/micropolis/src/lib/` (`TileView`, `MicropolisView`, `MicropolisReactive.svelte.ts`, `micropolisCommands.ts`, `commands.ts` (the bus is `@hyperties/commands`), new `ToolState`, `GameHud`, `Toolbar`, overlays) | Pillar 1 |
 | Pie/cursor layer | `apps/micropolis/src/lib/input/` (`types.ts` + sketched controllers) → promote to a shared package | Pillar 2 |
 | Tile renderers | `packages/tile-renderer/` (WebGL/WebGPU/Canvas) | Pillars 1, 2 |
 | Holodeck / compositor | `packages/render-core/` ([../render-core-package.md](../render-core-package.md), [../unified-webgpu-renderer.md](../unified-webgpu-renderer.md)) | Pillars 1, 2 |
@@ -483,7 +483,7 @@ zoom targets — the MediaGraph/iLoci ancestor). It even debugged and modified *
   [../command-path-collaboration-modes.md](../command-path-collaboration-modes.md),
   [../moollm-micropolis-integration.md](../moollm-micropolis-integration.md).
 - **Promote shared pieces to packages:** `@micropolis/input` (cursor/gesture/pie),
-  `@micropolis/render-core`, content/transclusion package — so `donhopkins.com` and the
+  `@hyperties/render-core`, content/transclusion package — so `donhopkins.com` and the
   federation depend on MicropolisCore packages (the stated architecture).
 - **Naming:** big-endian conventions throughout — [../naming-conventions.md](../naming-conventions.md).
 

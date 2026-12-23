@@ -60,7 +60,7 @@ The game page is `/play/micropolis`, one component, `MicropolisView.svelte`, whi
 | Budget | `BudgetModal.svelte` | minimal: accept, auto-budget switch. No funding sliders, no numbers |
 | Messages | `MessageOverlay.svelte`, `engineMessages.ts` | built: the engine's advisories as text |
 | Help | `HelpModal.svelte`, `helpShortcuts.ts` | built: the keys |
-| Pie menu | `PieMenu.svelte` (1,629 lines) | the **old** stub, mostly commented out. Superseded by `@micropolis/pie`, below; not yet used in the game |
+| Pie menu | `PieMenu.svelte` (1,629 lines) | the **old** stub, mostly commented out. Superseded by `@hyperties/pie`, below; not yet used in the game |
 
 **Not there at all:** the map overview window, graphs, evaluation, the disasters menu, file
 dialogs (load, save, scenarios, new city), options, the editor at other zooms in more than one
@@ -93,14 +93,14 @@ Its limits, which the cabinet has to fix:
   (`keyFramesPerSecondValues`, `keyPassesValues`). The Machine Room has its own clock and
   scheduler for machines; the cabinet's simulator should be stepped by it.
 
-### The command bus: `@micropolis/commands`, on `@micropolis/stream`
+### The command bus: `@hyperties/commands`, on `@hyperties/stream`
 
 Every action is a command on one bus (`packages/commands`, shared with the Machine Room): an id
 (`sim.toggle-pause`, `view.zoom-in`, `tax.increase`, `tool.apply`...), typed arguments (from which
 MCP schemas, usage lines and command-line parsing are made), a source (`button`, `keyboard`,
 `pointer`, `pie-menu`, `llm`, `chat`, `script`, `replay`), a risk level, an LLM policy and
 approval, proposals, preview, undo, shortcuts and aliases. `CommandLog` records each command as an
-event on `@micropolis/stream` (`[tick, "command", "do", id, args, source, actor]`) in simulator
+event on `@hyperties/stream` (`[tick, "command", "do", id, args, source, actor]`) in simulator
 ticks, and `commandSink` replays them. The app's bus, log and MCP surface are in
 `apps/micropolis/src/lib/commands.ts`; its commands in `micropolisCommands.ts`. Map editing goes
 through `tool.apply`. The plan and decisions: `EVENTS.md`.
@@ -110,9 +110,9 @@ through `tool.apply`. The plan and decisions: `EVENTS.md`.
 | Package | What it is | Use in the cabinet |
 |---|---|---|
 | `@micropolis/city` (`packages/city`) | Pure TypeScript: constants, `.cty`/`.mop` read and write byte for byte, analysis, text maps, metadata (tools, disasters, levels, overlays, string tables), **the shared `SimCity` API**, `FileCity`, `RemoteCity`/`serveCity` (JSON lines), `ChatAgent` | The cabinet's model speaks `SimCity`; the HyperLook adaptor and the JSON protocol are built on `RemoteCity`. WWSFF already builds this package |
-| `@micropolis/pie` (`packages/pie`) | Pie menus in layers: shape, layouts, contents, a DOM-free tracker, `PieMenu.svelte`; linear menus, info items read aloud, check and radio items, edge slide, colour profiles, previews while you point | The tool pies, the query pie, the disaster pie, the overlay pie. Already used across the Machine Room |
+| `@hyperties/pie` (`packages/pie`) | Pie menus in layers: shape, layouts, contents, a DOM-free tracker, `PieMenu.svelte`; linear menus, info items read aloud, check and radio items, edge slide, colour profiles, previews while you point | The tool pies, the query pie, the disaster pie, the overlay pie. Already used across the Machine Room |
 | `@micropolis/tile-renderer` | `createMapTileRenderer` (WebGPU, canvas; WebGL opt-in, frozen), tile sets, overlays, viewport | The map views. The cabinet should use WebGPU by default, and draw several views of one city from one upload of the map |
-| `@micropolis/render-core` | WebGPU device, holodeck stage (a z-buffered frame graph with object-id picking), `MapViewport`, display lists, frame layout, measurement, software raster | The common renderer under the map, sprites, cursors and pies (`../unified-webgpu-renderer.md`, `../render-core-package.md`) |
+| `@hyperties/render-core` | WebGPU device, holodeck stage (a z-buffered frame graph with object-id picking), `MapViewport`, display lists, frame layout, measurement, software raster | The common renderer under the map, sprites, cursors and pies (`../unified-webgpu-renderer.md`, `../render-core-package.md`) |
 | `vitamoo`, `mooshow`, `sims-io` | Sims characters and animation on WebGPU | Later: Sims walking in the city, mayors as characters (`../soul-city.md`) |
 
 ## Design notes already in this repo that this project carries out

@@ -1,4 +1,4 @@
-import type { Command, CommandContext } from '@micropolis/commands';
+import type { Command, CommandContext } from '@hyperties/commands';
 import { commandBus } from './commands';
 import { GAME_TOOLS, resolveEditingTool, toolResultMessage, type ToolId } from './gameTools';
 import type { MicropolisSimulator } from './MicropolisSimulator';

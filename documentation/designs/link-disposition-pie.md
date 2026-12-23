@@ -4,7 +4,7 @@ A pie menu on a link that chooses where and how the link opens: in place, beside
 node in the outline, or not at all (a preview, a copy). Clicking a link keeps doing what it does
 now; the pie is on the right button, a long press, or the Menu key, for when where it opens
 matters. Status: design. Nothing here is built yet beyond the pie library it would use
-([@micropolis/pie](../../packages/pie/README.md)).
+([@hyperties/pie](../../packages/pie/README.md)).
 
 ## Where it comes from
 

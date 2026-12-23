@@ -1,5 +1,5 @@
 {
-  "name": "@micropolis/stream",
+  "name": "@hyperties/stream",
   "license": "MIT",
   "version": "0.1.0",
   "description": "Event streams: what happened, stamped with a machine's or a simulation's own count of time, recorded and replayed exactly; each device's vocabulary as a dialect; a tape for a running machine. Shared by the Machine Room's emulators and Micropolis.",

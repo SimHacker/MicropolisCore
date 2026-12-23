@@ -2,7 +2,7 @@
 
 **Unified target:** [unified-webgpu-renderer.md](unified-webgpu-renderer.md) — one holodeck, WebGPU-native compositor, plugins for terrain/floors/walls/roofs, Micropolis map, sprites, pie menu (feathered desaturated shadow + center head), floor-grid feedback.
 
-**Shared package plan:** [render-core-package.md](render-core-package.md) — `@micropolis/render-core` for viewport, schemas, `HolodeckStage`; vitamoo + micropolis depend on it; WebGL/Canvas stay scaffold-only (no GL-shaped wrapper API).
+**Shared package plan:** [render-core-package.md](render-core-package.md) — `@hyperties/render-core` for viewport, schemas, `HolodeckStage`; vitamoo + micropolis depend on it; WebGL/Canvas stay scaffold-only (no GL-shaped wrapper API).
 
 **Vitamoo spec:** [webgpu-renderer-design.md](../vitamoo/webgpu-renderer-design.md) · **Status:** [webgpu-renderer-status.md](../vitamoo/webgpu-renderer-status.md) · **UI math:** [ui-overlay-encyclopedia.md](../vitamoo/ui-overlay-encyclopedia.md) · **Cursors / pies:** [virtual-pointer-and-pie-cursors.md](virtual-pointer-and-pie-cursors.md) · **Frames:** [ui-frame-nine-slice.md](ui-frame-nine-slice.md) · **PieCraft / model:** [piecraft/README.md](piecraft/README.md)
 

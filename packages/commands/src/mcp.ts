@@ -34,7 +34,7 @@ export const COMMAND_MCP_TOOLS: McpToolDescriptor[] = [
 	{ name: 'command_proposal_approve', description: 'Approve a pending proposal, which runs it.', inputSchema: { type: 'object', properties: { proposalId: { type: 'string' }, actor: { type: 'string' }, reason: { type: 'string' } }, required: ['proposalId'], additionalProperties: false } },
 	{ name: 'command_proposal_reject', description: 'Reject a pending proposal.', inputSchema: { type: 'object', properties: { proposalId: { type: 'string' }, reason: { type: 'string' } }, required: ['proposalId'], additionalProperties: false } },
 	{ name: 'command_recording_list', description: 'The recorded commands, as stream events [time, "command", "do", id, args, source, actor].', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
-	{ name: 'command_recording_stream', description: 'The recording as a stream (@micropolis/stream), to save or replay.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
+	{ name: 'command_recording_stream', description: 'The recording as a stream (@hyperties/stream), to save or replay.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
 	{ name: 'command_recording_clear', description: 'Clear the recording.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
 	{ name: 'command_dispatch_recorded', description: 'Clear the recording, run a command, and return its result with what was recorded.', inputSchema: { type: 'object', properties: { ...COMMAND_ARGS, source: { type: 'string' } }, required: ['commandId'], additionalProperties: false } },
 ];

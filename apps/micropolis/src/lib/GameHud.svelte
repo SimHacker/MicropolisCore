@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { toolState } from '$lib/ToolState.svelte';
-	import DateAfterimage from '@micropolis/ui/DateAfterimage.svelte';
-	import Afterimage from '@micropolis/ui/Afterimage.svelte';
+	import DateAfterimage from '@hyperties/ui/DateAfterimage.svelte';
+	import Afterimage from '@hyperties/ui/Afterimage.svelte';
 
 	const funds = $derived(micropolisReactive.totalFunds);
 	const dateLabel = $derived(

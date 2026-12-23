@@ -7,7 +7,7 @@ status: active
 what: |
   Rules for designing, laying out, reviewing and implementing pie menus, from
   Don Hopkins's writing and implementations since 1986, with Kando's,
-  Blender's and Krystian Samp's ideas, mapped onto @micropolis/pie.
+  Blender's and Krystian Samp's ideas, mapped onto @hyperties/pie.
 
 why: |
   An agent making a menu from a list of commands should give the most used

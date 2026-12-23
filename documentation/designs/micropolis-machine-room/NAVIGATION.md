@@ -184,7 +184,7 @@ as aliases, so every control panel article works unchanged.
   the Menu key and Shift-F10 open its pie, Enter and Space on the handle open the view menu.
 - The map's key pan with a ramp (`apps/micropolis/src/lib/input/keyPanRamp.ts`), its zoom and pan
   commands (`micropolisCommands.ts`).
-- The pie tracker's keyboard (arrows, Tab, Enter, keypad) in `@micropolis/pie`.
+- The pie tracker's keyboard (arrows, Tab, Enter, keypad) in `@hyperties/pie`.
 - The input stack and device layers in WWSFF `packages/cabinet/input/`.
 
 ## Order of work

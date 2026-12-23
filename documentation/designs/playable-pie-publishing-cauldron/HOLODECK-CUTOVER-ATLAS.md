@@ -38,7 +38,7 @@ definition-of-done passes ([PB-05](playbooks/PB-05-vertical-slice-verify.md)).
             backend: 'holodeck' ──────┘
                  │
                  ▼
-   HolodeckStage (@micropolis/render-core/webgpu)
+   HolodeckStage (@hyperties/render-core/webgpu)
      baseLayer / plugins sorted by HolodeckLayer:
        MICROPOLIS_MAP   (40)  ← MicropolisMapPlugin      (HB-01)
        MICROPOLIS_SPRITE(45)  ← later (sprite compositor)

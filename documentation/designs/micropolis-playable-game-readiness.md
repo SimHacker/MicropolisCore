@@ -40,7 +40,7 @@ Main game path: `/play/micropolis` → `MicropolisView` → `TileView` (WebGL ca
 | `src/lib/micropolisCommands.ts` | CommandBus registrations (view/sim/tax; **no tools yet**) |
 | `packages/commands/src/bus.ts` | Unified dispatch (keyboard, pie-menu, LLM, MCP) |
 | `src/lib/About.svelte` | About overlay (the only real overlay today) |
-| `@micropolis/pie` (`packages/pie`) | Pie menus in layers, used across the Machine Room; not yet in the game |
+| `@hyperties/pie` (`packages/pie`) | Pie menus in layers, used across the Machine Room; not yet in the game |
 | `src/lib/sprites.ts` | Sprite atlas metadata (currently unreferenced by the renderer) |
 | `src/lib/wasm/browser.ts` | Loads committed `micropolisengine.js` |
 

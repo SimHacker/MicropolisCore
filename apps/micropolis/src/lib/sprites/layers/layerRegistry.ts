@@ -1,4 +1,4 @@
-import type { MapViewport } from '@micropolis/render-core';
+import type { MapViewport } from '@hyperties/render-core';
 import { AtmosphericLayer } from './AtmosphericLayer';
 
 export type LayerBlendMode = GlobalCompositeOperation;

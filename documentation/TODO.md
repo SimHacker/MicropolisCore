@@ -173,7 +173,7 @@ Use **`deploy_to_pages: false`** (default) while developing; re-run with deploy 
 
 **Structural follow-ups (not urgent):**
 
-- `@micropolis/render-core` exports **source** (`package.json` → `./src/index.ts`); consumers like
+- `@hyperties/render-core` exports **source** (`package.json` → `./src/index.ts`); consumers like
   `sims-io` type-check render-core with their own `tsconfig`. Long-term: build `render-core` to
   `dist/` and export declarations only.
 - CI `test` job builds `vitamoo` before `sims-io` but not `render-core` explicitly — fine once

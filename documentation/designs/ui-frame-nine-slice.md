@@ -35,7 +35,7 @@ Coordinates live in a declared **space**:
 **Hollow** (`hollow: true`): draw only rim — tool cursor wraps tiles with zero overlap.  
 **Filled** (`hollow: false`): draw center too — panel background.
 
-Types: `@micropolis/render-core` → `FrameInstance`, `layoutNineSlice`, `outerFromInner`.
+Types: `@hyperties/render-core` → `FrameInstance`, `layoutNineSlice`, `outerFromInner`.
 
 ---
 

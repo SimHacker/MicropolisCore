@@ -1,8 +1,8 @@
 /**
- * Micropolis's command bus, its recording and its MCP surface (@micropolis/commands). Commands are
+ * Micropolis's command bus, its recording and its MCP surface (@hyperties/commands). Commands are
  * recorded in simulator ticks, never screen time (documentation/designs/micropolis-machine-room/EVENTS.md).
  */
-import { CommandBus, CommandLog, commandMcp } from '@micropolis/commands';
+import { CommandBus, CommandLog, commandMcp } from '@hyperties/commands';
 
 export const commandBus = new CommandBus();
 

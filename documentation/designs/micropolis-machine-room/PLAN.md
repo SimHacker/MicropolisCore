@@ -8,7 +8,7 @@ building and deploying as it does, and can take up the shared components later, 
 
 The Micropolis machine in the Machine Room, with what the web app has today, done properly.
 
-1. **`@micropolis/ui`**, a new package in MicropolisCore (`packages/ui`), TypeScript and Svelte 5:
+1. **`@hyperties/ui`**, a new package in MicropolisCore (`packages/ui`), TypeScript and Svelte 5:
    - `CityModel`, a class grown from `MicropolisReactive.svelte.ts`: one per city, runes and
      revision counters, the event stream with the callbacks' arguments kept, `do(id, args)`
      over the command list, the shared `SimCity` API of `@micropolis/city`. The web app's
@@ -26,7 +26,7 @@ The Micropolis machine in the Machine Room, with what the web app has today, don
 4. **In WWSFF**: the catalog entry, `machines.js`, `MicropolisMachine.svelte` with places
    (editor, palette, query, files), toolbar parts (date, funds, tax, demand, speed), snapshots
    (the `.cty` plus page state plus the tick), record and replay, the guide, credits. The
-   `link:` dependencies and `fs.allow` entries for `@micropolis/ui`, `render-core`,
+   `link:` dependencies and `fs.allow` entries for `@hyperties/ui`, `render-core`,
    `tile-renderer`; the engine's files served.
 5. **Engine binding**: tool down, drag and up; saving to bytes; the random seed for replay.
 
@@ -86,9 +86,9 @@ and the CityModel.
 
 ## Open questions
 
-- The package's name: `@micropolis/ui` is a working name.
+- The package's name: `@hyperties/ui` is a working name.
 - Whether WWSFF's machine adapters stay JavaScript with JSDoc (as `apps/ties` is) while
-  `@micropolis/ui` is TypeScript: the adapter is thin, so it can.
+  `@hyperties/ui` is TypeScript: the adapter is thin, so it can.
 - Where Snap! lives: in a frame, as Sketchpad does, with its own license kept.
 - The window modes (tabs, tiling, overlapping): built in the room for everyone, with Micropolis
   as the first machine that needs them. Agree the order with the room's own roadmap.

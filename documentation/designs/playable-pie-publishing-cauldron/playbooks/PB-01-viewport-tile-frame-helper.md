@@ -35,7 +35,7 @@ None.
 
 Verified symbols (do not re-derive): [code-anchors § anchor-map-viewport](../wisdom/code-anchors.md#anchor-map-viewport)
 confirms `worldTileToScreenRect(tileX, tileY, tileW, tileH)` returns **`{ x, y, w, h }`** CSS px and
-that `MapViewport` is exported from `@micropolis/render-core`;
+that `MapViewport` is exported from `@hyperties/render-core`;
 [§ anchor-tile-renderer](../wisdom/code-anchors.md#anchor-tile-renderer) confirms
 `TileRenderer.viewport` is public.
 
@@ -79,7 +79,7 @@ grep -n 'readonly viewport' packages/tile-renderer/src/TileRenderer.ts
 Create `apps/micropolis/src/lib/input/viewportTileFrame.ts`:
 
 ```typescript
-import type { MapViewport } from '@micropolis/render-core';
+import type { MapViewport } from '@hyperties/render-core';
 
 export interface ScreenRect {
 	x: number;
@@ -101,13 +101,13 @@ export function tileFootprintScreenRect(
 }
 ```
 
-Adapt import path if `@micropolis/render-core` exports `MapViewport` differently — check:
+Adapt import path if `@hyperties/render-core` exports `MapViewport` differently — check:
 
 ```bash
 grep -n 'export.*MapViewport' packages/render-core/src/index.ts packages/render-core/src/viewport/MapViewport.ts
 ```
 
-Use the same import style as `TileRenderer.ts` (`import { MapViewport } from '@micropolis/render-core'` or relative).
+Use the same import style as `TileRenderer.ts` (`import { MapViewport } from '@hyperties/render-core'` or relative).
 
 **Verify:**
 

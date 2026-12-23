@@ -304,7 +304,7 @@ interface EdgeAutoscrollPolicy {
 }
 ```
 
-Live in `apps/micropolis` input controller first; optional move to `@micropolis/render-core` when shared with vitamoo.
+Live in `apps/micropolis` input controller first; optional move to `@hyperties/render-core` when shared with vitamoo.
 
 ---
 

@@ -232,7 +232,7 @@ instances without a protocol break. Full detail:
 
 Sketch in `apps/micropolis/src/lib/input/` first; promote the framework-agnostic core
 (`VirtualPointerController`, `MapGestureController`, `gestureMath`) to a shared package
-(`@micropolis/render-core` or a new `@micropolis/input`) so donhopkins.com and the
+(`@hyperties/render-core` or a new `@micropolis/input`) so donhopkins.com and the
 rest of the federation get the same cursor/gesture layer (FEDERATION.md).
 
 ---

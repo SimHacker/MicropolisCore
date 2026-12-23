@@ -10,7 +10,7 @@
  *
  * Design: documentation/designs/micropolis-machine-room/CABINET.md.
  */
-import type { CommandBus, CommandLog } from '@micropolis/commands';
+import type { CommandBus, CommandLog } from '@hyperties/commands';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import { restoreSnapshot, takeSnapshot, type CitySidecar, type Files } from './snapshot';
 

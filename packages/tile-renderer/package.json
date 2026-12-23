@@ -4,7 +4,7 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
-	"description": "Micropolis tile map GPU scaffolds (WebGL/WebGPU/Canvas) and software export — compositor lives in @micropolis/render-core",
+	"description": "Micropolis tile map GPU scaffolds (WebGL/WebGPU/Canvas) and software export — compositor lives in @hyperties/render-core",
 	"main": "./src/index.ts",
 	"types": "./src/index.ts",
 	"exports": {
@@ -18,7 +18,7 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@micropolis/render-core": "workspace:*"
+		"@hyperties/render-core": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/webgl2": "^0.0.11",

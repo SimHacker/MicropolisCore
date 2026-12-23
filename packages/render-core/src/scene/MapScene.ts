@@ -9,7 +9,7 @@ export interface MapSceneBaseLayer {
 
 /**
  * Staging compositor: one {@link MapViewport}, optional base layer, holodeck plugins by `layer`.
- * Prefer {@link HolodeckStage} from `@micropolis/render-core/webgpu` when using WebGPU.
+ * Prefer {@link HolodeckStage} from `@hyperties/render-core/webgpu` when using WebGPU.
  */
 export class MapScene {
 	readonly viewport: MapViewport;

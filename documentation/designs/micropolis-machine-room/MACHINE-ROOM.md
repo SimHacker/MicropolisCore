@@ -43,7 +43,7 @@ written down. Today a machine is:
 Alex Warth's TypeScript Sketchpad (MIT) was wrapped without changing it. Files:
 `apps/ties/src/lib/machines/SketchpadMachine.svelte` (835 lines), `lib/sketchpad/port.svelte.js`
 (the one way in), `read.js` (reads his live objects from outside), `act.js` (commands), `pies.js`
-(`rootPie`, `thingPie` with `pie()` from `@micropolis/pie`), `tools.js`, `videos.js`; the guide
+(`rootPie`, `thingPie` with `pie()` from `@hyperties/pie`), `tools.js`, `videos.js`; the guide
 `packages/cabinet/guides/sketchpad.md`; the design `packages/cabinet/SKETCHPAD.md`.
 
 What it does, and what Micropolis does instead:
@@ -88,9 +88,9 @@ tracking), and pie menus everywhere.
 
 WWSFF depends on MicropolisCore packages by path to the sibling checkout:
 `"@micropolis/city": "link:../../../MicropolisCore/packages/city"` and the same for
-`@micropolis/pie`, in `apps/ties/package.json` (city also in `packages/cabinet` and
+`@hyperties/pie`, in `apps/ties/package.json` (city also in `packages/cabinet` and
 `packages/simcitynet`). `apps/ties/vite.config.js` allows the city package in `server.fs.allow`.
-A new package (`@micropolis/ui`, `render-core`, `tile-renderer`, the engine) needs a `link:`
+A new package (`@hyperties/ui`, `render-core`, `tile-renderer`, the engine) needs a `link:`
 dependency and an `fs.allow` entry; the WASM and data files need to be served. The site build
 clones MicropolisCore beside WWSFF if missing (`scripts/lib/micropoliscore.sh`).
 

@@ -2,7 +2,7 @@
 
 Pie menus for choosing a colour or a font, where direction and distance are dimensions of the
 thing chosen, and the pies for exploring those dimensions before committing to a choice. Status:
-design. The pie library ([@micropolis/pie](../../packages/pie/README.md)) has the pieces they
+design. The pie library ([@hyperties/pie](../../packages/pie/README.md)) has the pieces they
 stand on (pies, submenus, colour profiles, information items, widgets as data); none of these
 pies is built yet.
 

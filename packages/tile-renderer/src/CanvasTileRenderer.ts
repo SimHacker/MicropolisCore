@@ -3,7 +3,7 @@ import {
 	defaultMicropolisMapRenderDescription,
 	renderMicropolisMapSoftware,
 	type TileAtlas,
-} from '@micropolis/render-core';
+} from '@hyperties/render-core';
 
 class CanvasTileRenderer extends TileRenderer<CanvasRenderingContext2D> {
 	private atlases: Array<TileAtlas | null> = [];

@@ -113,7 +113,7 @@ Adding a new visualization = register overlay spec + implement **software pass i
 
 ### 2.3 Layer sort order
 
-Align with `HolodeckLayer` in `@micropolis/render-core`:
+Align with `HolodeckLayer` in `@hyperties/render-core`:
 
 ```text
 MICROPOLIS_MAP (40)
@@ -303,7 +303,7 @@ Plugins resolve style id from tool catalog + presence record (`playerId`, `toolI
 The measurement API is **JSON-first**: every message is schema-validated, extensible via `MeasureValue.ext`, and safe to log, replay, or send over a WebSocket for remote DOM chrome.
 
 **Schema:** `packages/render-core/schema/holodeck-measure.schema.json`  
-**Types:** `@micropolis/render-core` → `measure/*`
+**Types:** `@hyperties/render-core` → `measure/*`
 
 #### Ref encoding
 
@@ -374,7 +374,7 @@ interface MeasurePropertyConstraint {
 Framework-agnostic helpers in `render-core`:
 
 ```typescript
-import { createMeasureSnapshot, applyMeasurePatch, syncMeasureRefs } from '@micropolis/render-core';
+import { createMeasureSnapshot, applyMeasurePatch, syncMeasureRefs } from '@hyperties/render-core';
 
 const snapshot = createMeasureSnapshot(refs);
 // each frame:

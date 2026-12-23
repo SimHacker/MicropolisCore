@@ -20,11 +20,11 @@
 
 ## 1. Shared core + domain packages
 
-**Target package:** [`render-core-package.md`](render-core-package.md) — **`@micropolis/render-core`** holds viewport, schemas, holodeck plugins, and a **WebGPU-native** `HolodeckStage` (no WebGL-shaped compositor API).
+**Target package:** [`render-core-package.md`](render-core-package.md) — **`@hyperties/render-core`** holds viewport, schemas, holodeck plugins, and a **WebGPU-native** `HolodeckStage` (no WebGL-shaped compositor API).
 
 | Package | Role |
 |---------|------|
-| **`@micropolis/render-core`** | Shared plumbing; vitamoo + micropolis both depend on it |
+| **`@hyperties/render-core`** | Shared plumbing; vitamoo + micropolis both depend on it |
 | **`vitamoo`** | Character GPU passes, mesh WGSL, deform/animate — `HolodeckPlugin` |
 | **`@micropolis/micropolis-render`** (TBD) | Map + sprite plugins, tile WGSL |
 | **`@micropolis/tile-renderer`** | **Scaffolding only** — WebGL/Canvas/software export until retired |

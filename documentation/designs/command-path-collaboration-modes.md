@@ -428,7 +428,7 @@ The first vertical slice should be small:
 
 ```text
 CommandBus dispatch
-  -> CommandLog (@micropolis/commands, onto @micropolis/stream)
+  -> CommandLog (@hyperties/commands, onto @hyperties/stream)
   -> CommandRecord[]
   -> export JSONL
 ```

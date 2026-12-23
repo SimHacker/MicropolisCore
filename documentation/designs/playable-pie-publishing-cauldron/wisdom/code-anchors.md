@@ -9,7 +9,7 @@ All paths are relative to repo root `/Users/a2deh/GroundUp/git/MicropolisCore`.
 ## anchor-map-viewport
 
 **MapViewport geometry (render-core).** `packages/render-core/src/viewport/MapViewport.ts`,
-exported from `@micropolis/render-core`.
+exported from `@hyperties/render-core`.
 
 | Symbol | Signature / shape | Use |
 |--------|-------------------|-----|
@@ -17,7 +17,7 @@ exported from `@micropolis/render-core`.
 | `screenToWorldTile(screen)` | `[number, number]` tile coords | hover pick (already used in `TileView.trackMouse`) |
 | `worldTileToScreen([x, y])` | `[number, number]` screen px | misc |
 
-`import { MapViewport } from '@micropolis/render-core'` (value + type both exported in `index.ts`).
+`import { MapViewport } from '@hyperties/render-core'` (value + type both exported in `index.ts`).
 
 ## anchor-tile-renderer
 
@@ -103,7 +103,7 @@ Engine (`apps/micropolis/src/types/micropolisengine.d.ts`): `micropolis.doBudget
 ## anchor-holodeck
 
 **HolodeckStage + plugin contract (render-core).** `packages/render-core/src/`, exported from
-`@micropolis/render-core`.
+`@hyperties/render-core`.
 
 | Symbol | Where | Note |
 |--------|-------|------|

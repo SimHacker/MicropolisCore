@@ -18,7 +18,7 @@ import {
 	type MeasureRef,
 	type MeasureSnapshot,
 	type MeasureValue,
-} from '@micropolis/render-core';
+} from '@hyperties/render-core';
 
 export interface MeasureStoreOptions {
 	/** Refs to subscribe — sparse read/patch each frame. */

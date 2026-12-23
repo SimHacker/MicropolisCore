@@ -1,4 +1,4 @@
-# @micropolis/render-core
+# @hyperties/render-core
 
 Shared **viewport**, **holodeck plugins**, **render schemas**, and **WebGPU compositor shell** for vitamoo and micropolis.
 
@@ -9,7 +9,7 @@ Shared **viewport**, **holodeck plugins**, **render schemas**, and **WebGPU comp
 See [documentation/designs/render-core-package.md](../../documentation/designs/render-core-package.md).
 
 ```typescript
-import { HolodeckStage, HolodeckLayer, MapViewport } from '@micropolis/render-core';
+import { HolodeckStage, HolodeckLayer, MapViewport } from '@hyperties/render-core';
 
 const stage = await HolodeckStage.create(canvas);
 stage.addPlugin(myMapPlugin);

@@ -39,13 +39,14 @@ In the cabinet:
   Micropolis CPU (`ROADMAP.md` §17: the C++ engine as the oracle, a TypeScript engine, then Korz
   rungs, every simulation phase a slot); this goal is the other half, the slots opened to children,
   with blocks (Snap!) and pies to make them. **[later]**, and the reason for much of the rest.
-  Time and space are already divided the way guards want them: the engine runs a 16-phase cycle
-  (`simulate.cpp`, `phaseCycle`), phases 1 to 8 each scan one band of the map, an eighth of its
-  120 columns (`mapScan`), and the rest do the citywide work (census and taxes, decay, power,
-  pollution and crime, density, fire). The phase and the band are coordinates of the context, so
-  a guard can say "during the power phase", "in band 3 on its turn", or "in my region": each child
-  their own patch of city and moment of the cycle to try a rule in. Gingold's diagrams light the
-  band being scanned and show which slot fired where.
+  The engine runs a 16-phase cycle (`simulate.cpp`, `phaseCycle`): phases 1 to 8 each scan one
+  band of the map, an eighth of its 120 columns (`mapScan`), and the rest do the citywide work
+  (census and taxes, decay, power, pollution and crime, density, fire). The banding is an
+  efficiency trick from the original, which the reimplementation keeps because it is part of how
+  the simulation is defined, and children should never need to know about it: their guards are
+  about what a rule means ("next to a park", "in my region", "in my scenario"), not about when in
+  the cycle it runs. It is there to be seen by anyone who looks closely: the inside view and
+  Gingold's diagrams light the band being scanned.
 
 ## Chaim Gingold: the SimCity Reverse Diagrams
 

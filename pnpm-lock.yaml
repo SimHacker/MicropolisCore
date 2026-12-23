@@ -10,24 +10,24 @@ importers:
 
   apps/micropolis:
     dependencies:
+      '@hyperties/commands':
+        specifier: workspace:*
+        version: link:../../packages/commands
+      '@hyperties/render-core':
+        specifier: workspace:*
+        version: link:../../packages/render-core
+      '@hyperties/stream':
+        specifier: workspace:*
+        version: link:../../packages/stream
+      '@hyperties/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@micropolis/city':
         specifier: workspace:*
         version: link:../../packages/city
-      '@micropolis/commands':
-        specifier: workspace:*
-        version: link:../../packages/commands
-      '@micropolis/render-core':
-        specifier: workspace:*
-        version: link:../../packages/render-core
-      '@micropolis/stream':
-        specifier: workspace:*
-        version: link:../../packages/stream
       '@micropolis/tile-renderer':
         specifier: workspace:*
         version: link:../../packages/tile-renderer
-      '@micropolis/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       gray-matter:
         specifier: ^4.0.3
         version: 4.0.3
@@ -239,7 +239,7 @@ importers:
 
   packages/commands:
     dependencies:
-      '@micropolis/stream':
+      '@hyperties/stream':
         specifier: workspace:*
         version: link:../stream
     devDependencies:
@@ -335,7 +335,7 @@ importers:
 
   packages/tile-renderer:
     dependencies:
-      '@micropolis/render-core':
+      '@hyperties/render-core':
         specifier: workspace:*
         version: link:../render-core
     devDependencies:
@@ -367,7 +367,7 @@ importers:
 
   packages/vitamoo:
     dependencies:
-      '@micropolis/render-core':
+      '@hyperties/render-core':
         specifier: workspace:*
         version: link:../render-core
     devDependencies:

@@ -8,7 +8,7 @@
 #
 # Each part says:
 #   kind:     the Machine Room structure it is built from (see `structures` below)
-#   component: the Svelte component (in the new package, working name @micropolis/ui, so
+#   component: the Svelte component (in the new package, working name @hyperties/ui, so
 #              micropolisweb.com and the cabinet share them)
 #   reads:    what it reads from the CityModel (runes, revision counters, heap views)
 #   does:     the commands it issues (ids on the one command list; a window never does what a
@@ -64,10 +64,10 @@ structures:
   tabs:       places grouped as tabs; tabs can be dragged between groups (as PyGTK's notebooks
               did). The room has outline mode only; tabs and tiling are on its roadmap (WEBTOP.md)
   toolbar:    the room's pinned toolbar (bar.offer, Pinnable), small parts pinned by the person
-  canvas:     a WebGPU canvas drawn by @micropolis/render-core and tile-renderer; one map upload
+  canvas:     a WebGPU canvas drawn by @hyperties/render-core and tile-renderer; one map upload
               shared by every view of a city
   overlay:    drawn on top of a canvas, in the same frame (cursors, ghosts, chalk, labels)
-  pie:        the PieMenu of @micropolis/pie; every pie also has a linear and keyboard path
+  pie:        the PieMenu of @hyperties/pie; every pie also has a linear and keyboard path
   dialog:     a place that asks and waits (in multiplayer, a vote); never modal over the page
   readout:    a small live value that is also a control (click, drag, scroll)
   viewer:     the room's viewer panel (WebPanel) for guides, the manual, links opened beside
@@ -107,7 +107,7 @@ renderer:
     tiles and sprites, VitaMoo's Sims content (terrain, grass, floors, walls, thick walls, roofs,
     objects, shadows, characters, their cursors), and the Machine Room's scenes of people using
     old software on old computers. Tiny Sims walking on Micropolis streets is one frame of it.
-    @micropolis/render-core is the shared core (device, the holodeck stage and its frame graph,
+    @hyperties/render-core is the shared core (device, the holodeck stage and its frame graph,
     MapViewport, display lists, picking, measurement); domain packages plug in layers:
     @micropolis/tile-renderer for the city, vitamoo and mooshow for the Sims, the cabinet's for
     machines. Design: ../unified-webgpu-renderer.md, ../render-core-package.md.
@@ -298,7 +298,7 @@ parts:
 
   tool_pie:
     kind: pie, from a press in the editor
-    component: pies.ts (data) shown by @micropolis/pie PieMenu
+    component: pies.ts (data) shown by @hyperties/pie PieMenu
     contains:
       - >-
         top: road, rail, wire, bulldoze, chalk, eraser, Zone ▸, Build ▸
@@ -384,7 +384,7 @@ parts:
   # ---------------------------------------------------------------- readouts and controls
   date:
     kind: readout (toolbar part)
-    component: DateAfterimage.svelte (@micropolis/ui), on the generic Afterimage.svelte
+    component: DateAfterimage.svelte (@hyperties/ui), on the generic Afterimage.svelte
     what: >
       The date blurs through the months passed when time runs fast and is sharp when it runs slow,
       like phosphor, as the Tk version's dateview overprinted them (w_date.c). Afterimage works for
@@ -763,7 +763,7 @@ voting:
     become proposals that others see as ghosts on the map and vote on: support, veto, go there.
     Rules per room: unanimous (as the Tk version), majority, the mayor decides with advice, or
     by role. Every vote goes in the journal. The command bus already has proposals with
-    pending, approved, rejected and executed (@micropolis/commands).
+    pending, approved, rejected and executed (@hyperties/commands).
   stage: 4
 
 roles:

@@ -1,7 +1,7 @@
 import type { MapViewport } from '../viewport/MapViewport.js';
 import type { MeasureKind, MeasureQuery, MeasureValue } from '../measure/protocol.js';
 
-/** @deprecated Use {@link MeasureValue} from `@micropolis/render-core/measure`. */
+/** @deprecated Use {@link MeasureValue} from `@hyperties/render-core/measure`. */
 export type MeasureResult = MeasureValue;
 
 export type { MeasureKind, MeasureQuery, MeasureValue };

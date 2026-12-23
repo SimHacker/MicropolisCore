@@ -170,7 +170,7 @@ export {
     type HolodeckFrameState,
     type PickResult,
     type PickingOptions as HolodeckPickingOptions,
-} from '@micropolis/render-core';
+} from '@hyperties/render-core';
 
 export type {
     DisplayListEntry,

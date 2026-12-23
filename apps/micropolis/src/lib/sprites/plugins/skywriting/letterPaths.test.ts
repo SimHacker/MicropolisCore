@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MapViewport } from '@micropolis/render-core';
+import { MapViewport } from '@hyperties/render-core';
 import { getManifest } from '../../classicPack';
 import { layoutSpriteOnScreen } from '../../spriteMeasure';
 import { buildSkywritingPath, interpolatePath } from './letterPaths';

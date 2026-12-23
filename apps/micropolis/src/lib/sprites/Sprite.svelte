@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { MapViewport } from '@micropolis/render-core';
+	import type { MapViewport } from '@hyperties/render-core';
 	import { layoutSpriteOnScreen, resolveManifest } from './spriteMeasure';
 	import type { SpriteInstance } from './types';
 	import { PROCEDURAL_SMOKE_PUFF } from './types';

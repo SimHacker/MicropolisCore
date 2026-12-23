@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { StreamPlayer, check } from '@micropolis/stream';
+import { StreamPlayer, check } from '@hyperties/stream';
 import { CommandBus, CommandLog, commandMcp, commandSink, parseWords, schemaOf, usageOf, type Arg } from './index.js';
 
 const XY: Arg[] = [

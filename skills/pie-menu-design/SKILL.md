@@ -1,6 +1,6 @@
 ---
 name: pie-menu-design
-description: Designs, lays out, reviews and implements pie menus by the principles Don Hopkins gathered from 1986 on (NeWS, X10 uwm, HyperTIES, SimCity, The Sims, ActiveX, JavaScript, Unity), with Kando's, Blender's and Krystian Samp's ideas, using @micropolis/pie. Use when an agent makes a pie menu from a list of commands, arranges or reviews one, puts a pie on a key, a button or a panel, or changes the pie library.
+description: Designs, lays out, reviews and implements pie menus by the principles Don Hopkins gathered from 1986 on (NeWS, X10 uwm, HyperTIES, SimCity, The Sims, ActiveX, JavaScript, Unity), with Kando's, Blender's and Krystian Samp's ideas, using @hyperties/pie. Use when an agent makes a pie menu from a list of commands, arranges or reviews one, puts a pie on a key, a button or a panel, or changes the pie library.
 license: GPL-3.0
 tier: 2
 allowed-tools: [read_file, write_file, run_terminal_cmd]
@@ -11,7 +11,7 @@ tags: [pie-menus, hci, fitts-law, layout, menus, accessibility]
 # Pie menu design
 
 Rules for making pie menus people can use fast, learn by using, and come to work with their eyes
-shut. Each rule says where it comes from and which part of `@micropolis/pie`
+shut. Each rule says where it comes from and which part of `@hyperties/pie`
 ([packages/pie](../../packages/pie/README.md)) carries it out. When rules pull against each
 other, the section "Weighing" says how to choose, and the person's own placement always wins.
 
@@ -49,7 +49,7 @@ other, the section "Weighing" says how to choose, and the person's own placement
 
 1. **A pie contains slices, and slices contain items.** A pie has N slices, each with zero or
    more items: the model that lets the shape be fixed before anything is in it (layer 0 and 2 of
-   `@micropolis/pie`).
+   `@hyperties/pie`).
 2. **Keep directions stable.** Adding or removing an item must not move the others: "Changing
    the number of choices changes the direction the choices are in, and requires the user to look
    at the menu" (cookbook). Decide the shape first, then fill it (`pie({count})`, `put`), and

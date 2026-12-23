@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { MapViewport } from '@micropolis/render-core';
+	import type { MapViewport } from '@hyperties/render-core';
 	import type { MicropolisSimulator } from '$lib/MicropolisSimulator';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import Sprite from './Sprite.svelte';

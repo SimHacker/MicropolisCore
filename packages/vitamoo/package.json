@@ -24,7 +24,7 @@
     "verify:guid-collision": "pnpm run build && node scripts/verify-guid-collision.mjs"
   },
   "dependencies": {
-    "@micropolis/render-core": "workspace:*"
+    "@hyperties/render-core": "workspace:*"
   },
   "devDependencies": {
     "@webgpu/types": "^0.1.38",

@@ -1,4 +1,4 @@
-# @micropolis/pie
+# @hyperties/pie
 
 Pie menus in layers, each usable alone, so a pie's shape can be stated exactly, made by a simple
 layout, filled with anything, tracked from any pointer, and drawn by any renderer.
@@ -302,8 +302,8 @@ in full when let go on, with voices and timing set by the same options as the re
 ## Use
 
 ```js
-import { pie, Tracker, CENTER } from '@micropolis/pie';
-import PieMenu from '@micropolis/pie/PieMenu.svelte';
+import { pie, Tracker, CENTER } from '@hyperties/pie';
+import PieMenu from '@hyperties/pie/PieMenu.svelte';
 
 const tools = pie({ count: 8, center: { radius: 12, target: true } }, [{ label: 'Bulldoze' }, { label: 'Road' }, undefined, { label: 'Zone' }]);
 ```

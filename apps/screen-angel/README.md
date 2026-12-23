@@ -265,7 +265,7 @@ What the Screen Angel takes from it:
   it moves your point of action onto the machine's screen or into the pie menu, and back out when
   it releases the pointer. The design is
   [virtual-cursor-layer.md](https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/virtual-cursor-layer.md); the pie menu's
-  pointer lock is built in [`@micropolis/pie`](https://github.com/SimHacker/MicropolisCore/blob/main/packages/pie/README.md), and the Machine Room's
+  pointer lock is built in [`@hyperties/pie`](https://github.com/SimHacker/MicropolisCore/blob/main/packages/pie/README.md), and the Machine Room's
   [input profiles](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/INPUT-PROFILES.md) feed one virtual cursor from the
   mouse, the keys, a touch pad and tilt.
 

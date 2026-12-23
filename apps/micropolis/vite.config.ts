@@ -5,12 +5,12 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 
 export default defineConfig({
   ssr: {
-    noExternal: ['@micropolis/render-core', '@micropolis/tile-renderer']
+    noExternal: ['@hyperties/render-core', '@micropolis/tile-renderer']
   },
   optimizeDeps: {
     // Workspace packages must stay out of the prebundle cache or HMR serves stale classes
     // missing methods like syncViewportScreenScale / panToKeepWorldAtScreen.
-    exclude: ['@micropolis/render-core', '@micropolis/tile-renderer'],
+    exclude: ['@hyperties/render-core', '@micropolis/tile-renderer'],
   },
   plugins: [
     sveltekit(),

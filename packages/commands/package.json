@@ -1,8 +1,8 @@
 {
-  "name": "@micropolis/commands",
+  "name": "@hyperties/commands",
   "license": "MIT",
   "version": "0.1.0",
-  "description": "One list of commands for every surface: ids, typed arguments (with MCP schemas and command-line usage made from them), policy and approval, preview, undo, shortcuts, and recording and replay on @micropolis/stream. Shared by Micropolis and the Machine Room.",
+  "description": "One list of commands for every surface: ids, typed arguments (with MCP schemas and command-line usage made from them), policy and approval, preview, undo, shortcuts, and recording and replay on @hyperties/stream. Shared by Micropolis and the Machine Room.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -20,7 +20,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@micropolis/stream": "workspace:*"
+    "@hyperties/stream": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.7",

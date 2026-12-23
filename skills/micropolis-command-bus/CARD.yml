@@ -83,7 +83,7 @@ advertisements:
     score_if: >-
       Need MCP tools for listing, previewing, proposing, approving, rejecting,
       or dispatching commands
-    effect: "Use the descriptors and dispatcher of commandMcp in @micropolis/commands"
+    effect: "Use the descriptors and dispatcher of commandMcp in @hyperties/commands"
     methods: [TOOLS, LIST, PREVIEW, PROPOSE, APPROVE, REJECT, DISPATCH]
 
   BUILD-PIE-MENU:

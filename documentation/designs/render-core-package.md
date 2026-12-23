@@ -1,4 +1,4 @@
-# `@micropolis/render-core` — shared GPU plumbing
+# `@hyperties/render-core` — shared GPU plumbing
 
 **Goal:** one package that **vitamoo** and **micropolis** (and mooshow, Soul City, headless catalog) can depend on so they run **separately or together** on the **same** schemas, viewport math, holodeck layers, and pick IDs — without forcing vitamoo to know about city tiles or micropolis to know about CMX.
 
@@ -49,7 +49,7 @@ You are right to reject a **thick API that pretends WebGPU is WebGL**.
 | **B. WebGPU-first holodeck API + sidecar scaffolds** | One honest compositor model | **Full** — passes, bind groups, compute, pick layers stay visible | Plugins extend display list + WGSL modules; vitamoo owns character passes | **Choose this** |
 | **C. WebGPU only, delete scaffolds immediately** | Maximum focus | Full | Best long-term | Too brittle for teaching/headless until software path is boring-stable |
 
-**Policy:** `@micropolis/render-core` speaks **WebGPU natively** at the compositor boundary (`GPUDevice`, `GPUCommandEncoder`, `GPURenderPassEncoder`, explicit attachment layouts). It does **not** expose a WebGL2-compatible facade.
+**Policy:** `@hyperties/render-core` speaks **WebGPU natively** at the compositor boundary (`GPUDevice`, `GPUCommandEncoder`, `GPURenderPassEncoder`, explicit attachment layouts). It does **not** expose a WebGL2-compatible facade.
 
 WebGL and Canvas in `@micropolis/tile-renderer` — **legacy / fallback only** (see §1.1 in map-compositing doc):
 
@@ -60,7 +60,7 @@ WebGL and Canvas in `@micropolis/tile-renderer` — **legacy / fallback only** (
 They do **not** implement `HolodeckStage`, pick buffers, display-list execution, or `HolodeckMeasure`.
 
 ```text
-@micropolis/render-core     ← schemas, MapViewport, HolodeckStage, pick contract (WebGPU)
+@hyperties/render-core     ← schemas, MapViewport, HolodeckStage, pick contract (WebGPU)
         ↑                           ↑
    vitamoo (Sims)              micropolis plugins (map, sprites)
         ↑                           ↑
@@ -73,7 +73,7 @@ They do **not** implement `HolodeckStage`, pick buffers, display-list execution,
 
 ## 2. Package split (three layers, not one mega-abstraction)
 
-### Layer 0 — `@micropolis/render-core` (new, no GPU vendor fiction)
+### Layer 0 — `@hyperties/render-core` (new, no GPU vendor fiction)
 
 **Pure + shared contracts** (safe to import from Node for validation/tests):
 
@@ -225,9 +225,9 @@ Vitamoo keeps `drawMesh`, compute encoders, WGSL — render-core owns **when** p
 
 ## 8. Naming
 
-Per [naming-conventions.md](naming-conventions.md): **`@micropolis/render-core`** — shared stem `render`, terminal `core` (foundation, not an app).
+Per [naming-conventions.md](naming-conventions.md): **`@hyperties/render-core`** — shared stem `render`, terminal `core` (foundation, not an app).
 
-Subpaths: `@micropolis/render-core`, `@micropolis/render-core/webgpu`, `@micropolis/render-core/schema`.
+Subpaths: `@hyperties/render-core`, `@hyperties/render-core/webgpu`, `@hyperties/render-core/schema`.
 
 ---
 
@@ -235,7 +235,7 @@ Subpaths: `@micropolis/render-core`, `@micropolis/render-core/webgpu`, `@micropo
 
 | Question | Answer |
 |----------|--------|
-| Shared module? | **`@micropolis/render-core`** — viewport, schemas, holodeck plugins, WebGPU stage shell |
+| Shared module? | **`@hyperties/render-core`** — viewport, schemas, holodeck plugins, WebGPU stage shell |
 | WebGL/Canvas in the same API as holodeck? | **No** — scaffolding only, export/batch, separate package |
 | Does multi-backend compromise WebGPU? | **Yes, if the compositor is multi-backend** — avoid |
 | WebGPU absolutist? | **Yes for interactive composition** — vitamoo WGSL/compute stay first-class |

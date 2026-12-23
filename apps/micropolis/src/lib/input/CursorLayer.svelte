@@ -13,8 +13,8 @@
           documentation/designs/map-compositing-and-measurement.md §3.2, §4
 -->
 <script lang="ts">
-	import type { HolodeckStage } from '@micropolis/render-core';
-	import { applyMeasurePatch, createMeasureSnapshot } from '@micropolis/render-core';
+	import type { HolodeckStage } from '@hyperties/render-core';
+	import { applyMeasurePatch, createMeasureSnapshot } from '@hyperties/render-core';
 	import type {
 		CursorBackend,
 		CursorDomSlot,

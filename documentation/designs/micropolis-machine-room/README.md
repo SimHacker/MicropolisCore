@@ -19,7 +19,7 @@ Micropolis are meant to be together; this project puts them together.
 | [LEGACY-UI-SPEC.md](LEGACY-UI-SPEC.md) | The earlier interfaces as the spec: the Tcl/Tk multiplayer version, OLPC Micropolis and its port inventory, the PyGTK version, HyperLook SimCity |
 | [UI-INVENTORY.yml](UI-INVENTORY.yml) | Every part of the interface we will make, as YAML: its Machine Room structure, component, what it reads and does, skin, where earlier versions had it, stage; the conventions (runes, commands, skins), optional panels in priority order, voting and roles |
 | [NAVIGATION.md](NAVIGATION.md) | The standard set of focus, item, outline-editing, view, paging, scrolling, history, pie and map commands, bindable to any device; Frontier's outliner as the model; HyperTIES's verbs on it |
-| [EVENTS.md](EVENTS.md) | Commands and events: one command list (`@micropolis/commands`), one recorder (the Machine Room's stream, in simulator ticks), picking per layer by choice; the decisions and the order of work |
+| [EVENTS.md](EVENTS.md) | Commands and events: one command list (`@hyperties/commands`), one recorder (the Machine Room's stream, in simulator ticks), picking per layer by choice; the decisions and the order of work |
 | [HYPERLOOK.md](HYPERLOOK.md) | The HyperLook line: the modern engine behind HyperLook SimCity, its editor, HyperLook on Noticias, then JSON |
 | [CABINET.md](CABINET.md) | The cabinet: the snapshot layout (city.mop, the YAML sidecar, ticks), the cartridge format, the port a framing page uses, the next steps |
 | [MACHINE-ROOM.md](MACHINE-ROOM.md) | What the cabinet plugs into in WWSFF and what it gets for free; Sketchpad as the template |
@@ -78,7 +78,7 @@ interfaces to the same model, side by side on one page.
 | What | Where |
 |---|---|
 | The engine, its binding, the gaps filled | MicropolisCore `packages/micropolis-engine` |
-| `CityModel` (the reactive model, many per page) and the windows as Svelte components | MicropolisCore, a new package (working name `@micropolis/ui`), so both micropolisweb.com and the cabinet use them |
+| `CityModel` (the reactive model, many per page) and the windows as Svelte components | MicropolisCore, a new package (working name `@hyperties/ui`), so both micropolisweb.com and the cabinet use them |
 | What SimCity is apart from any engine, the shared API, the JSON wire | MicropolisCore `@micropolis/city` (exists) |
 | The cabinet: the machine adaptor, its catalog entry, its devices | WWSFF `packages/cabinet` |
 | The HyperLook protocol adaptor | WWSFF (it carries PostScript), per `../one-simcity-api.md` |

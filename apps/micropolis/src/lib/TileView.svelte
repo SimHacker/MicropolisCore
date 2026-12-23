@@ -24,7 +24,7 @@
   import { allSpriteInstances } from '$lib/sprites/spriteRegistry.svelte';
   import { spriteDraws } from '$lib/sprites/gpuSprites';
   import { MicropolisSimulator } from '$lib/MicropolisSimulator';
-  import { shortcutFromKeyboardEvent } from '@micropolis/commands';
+  import { shortcutFromKeyboardEvent } from '@hyperties/commands';
   import { commandBus, setCommandClock } from '$lib/commands';
   import { registerMicropolisCommands, type MicropolisCommandContext } from '$lib/micropolisCommands';
   import { micropolisReactive } from '$lib/MicropolisReactive.svelte';

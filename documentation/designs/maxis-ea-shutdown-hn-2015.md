@@ -69,7 +69,7 @@ Aligns with [simcity-2013-willmott-hopkins-correspondence.md](simcity-2013-willm
 - Frustrated by **Origin** online mandate + PR claiming offline impossible
 - Left after release — [VentureBeat: steps out of Will’s shadow](http://venturebeat.com/2013/07/19/ocean-quigley-steps-out-of-will-wrights-shadow-to-pursue-new-game-ventures/)
 
-**MicropolisCore naming:** Don uses **“holodeck”** for Sims 1’s layered 2.5D presentation — same word as [@micropolis/render-core](render-core-package.md) **HolodeckStage** (WebGPU compositor). Different implementation; shared metaphor: **simulation truth + GPU overlay for agents/UI**.
+**MicropolisCore naming:** Don uses **“holodeck”** for Sims 1’s layered 2.5D presentation — same word as [@hyperties/render-core](render-core-package.md) **HolodeckStage** (WebGPU compositor). Different implementation; shared metaphor: **simulation truth + GPU overlay for agents/UI**.
 
 ### Andrew Willmott (not in 2015 comment)
 

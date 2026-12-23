@@ -162,7 +162,7 @@ and trust, and every gesture is a choice the user could have made with the menu 
 
 ### The new pies, and an invitation to break them
 
-I'm at the start of a new implementation, `@micropolis/pie`, as SvelteKit components (Svelte 5), and I'm
+I'm at the start of a new implementation, `@hyperties/pie`, as SvelteKit components (Svelte 5), and I'm
 putting it into the Machine Room, where pies are on the outline's rows, the places menu and
 the machines' toolbars. It's built in layers that work on their own: exact slice geometry,
 layouts, contents, tracking with no DOM at all, and a drawing component. The design rules,
