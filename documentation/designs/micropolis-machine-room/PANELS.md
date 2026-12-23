@@ -122,6 +122,9 @@ The engine binds:
   scenario from its pictures, load a city, name it, choose the level.
 - **The city library**: the City panel's saved cities grown into a browser of many, with
   pictures, the server's library, snapshots and cartridges, and in time a flight over the cities.
+- **An illustrated manual for this interface.** Every panel, pie, key and gesture, with screen
+  shots of each, in the same look as the guide and the manual (`tools/make-info-pages.mjs`), and
+  printable whole. The pages already link to each other, with Play on every one.
 - **The zone query as a panel.**
 - **Overlays on the big map.** The minimap's dithered overlays (`overlays.ts`) drawn in the
   WebGPU pass as well: each screen pixel is the overlay's colour or the city, never a blend, at

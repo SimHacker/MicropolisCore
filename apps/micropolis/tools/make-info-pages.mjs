@@ -157,7 +157,7 @@ const STYLE = `
 		color: #dfe4f2;
 		font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
 	}
-	main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+	main { max-width: 48rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
 	h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.25rem; color: #fff; }
 	h2 { font-size: 1.3rem; margin: 2.5rem 0 0.75rem; color: #fff; border-bottom: 1px solid #2c3048; padding-bottom: 0.3rem; }
 	h3 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; color: #fff; }
@@ -206,6 +206,26 @@ const STYLE = `
 		padding: 0.6rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #2c3048;
 	}
 	.bar .spacer { flex: 1; }
+	.bar .prints { display: flex; gap: 0.4rem; margin-left: auto; white-space: nowrap; }
+	.bar .pages { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+	.bar .pages a { text-decoration: none; }
+	.bar .pages a:hover { text-decoration: underline; }
+	.bar .pages a[aria-current] { color: #fff; font-weight: 700; }
+	.play {
+		display: inline-block;
+		padding: 0.5rem 1.1rem;
+		border-radius: 8px;
+		background: #2f6fe0;
+		border: 1px solid #5b92ff;
+		color: #fff;
+		font-weight: 800;
+		font-size: 1.05rem;
+		text-decoration: none;
+		box-shadow: 0 2px 10px rgba(47, 111, 224, 0.35);
+	}
+	.play:hover { background: #3b7cf0; color: #fff; }
+	.foot { display: flex; justify-content: center; margin: 3rem 0 1rem; }
+	.pager { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid #2c3048; }
 	.bar button {
 		font: inherit; font-size: 0.85rem; color: #dfe4f2; cursor: pointer;
 		background: #1c2030; border: 1px solid #3a3f5c; border-radius: 5px; padding: 0.25rem 0.7rem;
@@ -219,7 +239,7 @@ const STYLE = `
 		main { max-width: none; padding: 0; }
 		h1, h2, h3, th, dt, code { color: #000; }
 		a { color: #000; text-decoration: none; }
-		.bar, .support, .noprint { display: none !important; }
+		.bar, .support, .noprint, .play, .foot, .pager { display: none !important; }
 		pre { max-height: none; background: none; border: 1px solid #999; color: #000; }
 		h2 { border-color: #999; }
 	}
@@ -227,6 +247,28 @@ const STYLE = `
 `;
 
 const support = `<a class="support" href="${PATREON}" target="_blank" rel="noopener noreferrer">🙏 Please Support Free Software <span class="heart">♥</span></a>`;
+
+/** Every page's links, the current one marked. */
+const PAGES = [
+	['/guide.html', 'How to play'],
+	['/manual/index.html', 'Manual'],
+	['/manual/credits.html', 'Credits'],
+	['/about.html', 'About'],
+	['/license.html', 'License'],
+];
+const PLAY = `<a class="play" href="/">▶ Play Micropolis</a>`;
+
+/**
+ * The bar at the top of every page: a big Play button, the pages, and what this page can print.
+ * None of it is printed.
+ */
+function topBar(here, buttons = '') {
+	const links = PAGES.map(([href, label]) => (href === here ? `<a href="${href}" aria-current="page">${label}</a>` : `<a href="${href}">${label}</a>`)).join('');
+	return `<div class="bar">${PLAY}<nav class="pages">${links}</nav>${buttons ? `<span class="prints">${buttons}</span>` : ''}</div>`;
+}
+
+/** The foot of every page: Play again, and support. Not printed. */
+const footer = `<div class="foot">${PLAY}</div>`;
 
 function page(title, body, script = '') {
 	return `<!DOCTYPE html>
@@ -250,30 +292,27 @@ ${script}
 
 const about = page(
 	'About Micropolis',
-	`<h1>Micropolis</h1>
+	`${topBar('/about.html')}
+<h1>Micropolis</h1>
 <p class="lede">The city simulator SimCity, as free software, in your browser.</p>
 <p>Will Wright designed SimCity, and Maxis published it in 1989. Don Hopkins ported it to Unix, first for the NeWS window system and then for X11 with Tcl/Tk, where several people could build one city together. That Unix version was adapted for the One Laptop per Child project, and Electronic Arts released its source code under the GNU General Public License, with the name Micropolis.</p>
 <p>This version runs the same simulation, in C++ compiled to WebAssembly, with a new interface: the map is drawn with WebGPU, every tool is in a pie menu, and the panels beside the map show the budget, the city's graphs, its news, and a live view of each disaster as it happens.</p>
-<nav class="links">
-	<a href="/">Play</a>
-	<a href="/guide.html">How to play</a>
-	<a href="/manual/index.html">The manual</a>
-	<a href="/manual/credits.html">Credits</a>
-	<a href="${SOURCE}">Source code</a>
-	<a href="/license.html">Licenses</a>
-</nav>
+<p>${PLAY}</p>
+<p>Read <a href="/guide.html">how to play</a>, the <a href="/manual/index.html">manual</a> and its <a href="/manual/credits.html">credits</a>, the <a href="/license.html">licenses</a>, or the <a href="${SOURCE}">source code</a>.</p>
 <p><strong>Pie menus are free.</strong> Don Hopkins, who developed them, never patented them, and anyone may use them. The ones here are in the MIT-licensed <code>@hyperties/pie</code> package, for any program. See the <a href="/license.html">licenses</a>.</p>
 <p>Micropolis is free software, made by people in their own time. If you enjoy it, please support its development.</p>
 ${support}
 <h2>Trademarks</h2>
 <p class="fine">${ATTRIBUTION}</p>
 <p class="fine">SimCity is a trademark of Electronic Arts. Micropolis is not affiliated with or endorsed by Electronic Arts.</p>
+${footer}
 `,
 );
 
 const license = page(
 	'Micropolis Licenses',
-	`<h1>Licenses</h1>
+	`${topBar('/license.html', '<button type="button" onclick="print()">Print</button>')}
+<h1>Licenses</h1>
 <p class="lede">The terms under which Micropolis, its name and its parts are shared.</p>
 <ul class="contents">
 	<li><a href="#gpl-notice">The Micropolis GPL notice</a>, with Electronic Arts' additional terms</li>
@@ -304,8 +343,8 @@ ${markdown(read('MicropolisPublicNameLicense.md'))}
 <p>For the user interface, this web site and the @hyperties packages: everything but the simulator.</p>
 <pre>${escape(read('LICENSE-MIT'))}</pre>
 </section>
-<p><a href="/about.html">About Micropolis</a> · <a href="/">Play</a></p>
 ${support}
+${footer}
 `,
 );
 
@@ -316,11 +355,12 @@ const guideSource = read('apps/micropolis/website/pages/play-guide/README.md')
 	.replace(/\]\(\/play\/micropolis\)/g, '](/)');
 const guide = page(
 	'Playing Micropolis',
-	`<div class="bar"><a href="/">Play</a><a href="/manual/index.html">The manual</a><a href="/about.html">About</a><span class="spacer"></span><button type="button" onclick="print()">Print</button></div>
+	`${topBar('/guide.html', '<button type="button" onclick="print()">Print</button>')}
 <h1>Playing Micropolis</h1>
 ${guideMarkdown(guideSource)}
 ${support}
 <p class="fine">${ATTRIBUTION}</p>
+${footer}
 `,
 );
 
@@ -340,11 +380,21 @@ const bodyOf = (name) => {
 	const m = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
 	return (m ? m[1] : html).trim();
 };
-const bar = `<div class="bar"><a href="/manual/index.html">Contents</a><a href="/">Play</a><a href="/guide.html">How to play</a><span class="spacer"></span><button type="button" onclick="print()">Print page</button><button type="button" onclick="open('/manual/all.html?print', '_blank')">Print all</button></div>`;
+const PRINTS = `<button type="button" onclick="print()">Print page</button><button type="button" onclick="open('/manual/all.html?print', '_blank')">Print all</button>`;
+/** The previous and next chapters, and the contents, at the foot of a chapter. */
+function pager(name) {
+	const order = MANUAL.map(([n]) => n);
+	const i = order.indexOf(name);
+	const prev = i > 0 ? MANUAL[i - 1] : null;
+	const next = i >= 0 && i < order.length - 1 ? MANUAL[i + 1] : name === 'index' ? MANUAL[0] : null;
+	const link = (c, arrow) => (c ? `<a href="/manual/${c[0]}.html">${arrow === '‹' ? `‹ ${c[1]}` : `${c[1]} ›`}</a>` : '<span></span>');
+	return `<nav class="pager">${link(prev, '‹')}${name === 'index' ? '' : '<a href="/manual/index.html">Contents</a>'}${link(next, '›')}</nav>`;
+}
 mkdirSync(join(out, 'manual'), { recursive: true });
 for (const name of ['index', ...MANUAL.map(([n]) => n)]) {
 	const title = name === 'index' ? 'Micropolis Manual' : `${MANUAL.find(([n]) => n === name)[1]}: Micropolis Manual`;
-	writeFileSync(join(out, 'manual', `${name}.html`), page(title, `${bar}\n${bodyOf(name)}\n${name === 'index' ? support : ''}`));
+	const here = name === 'credits' ? '/manual/credits.html' : '/manual/index.html';
+	writeFileSync(join(out, 'manual', `${name}.html`), page(title, `${topBar(here, PRINTS)}\n${bodyOf(name)}\n${pager(name)}\n${name === 'index' ? support : ''}${footer}`));
 }
 // Each page ends with the same license notice, after a rule: in the whole manual it comes once,
 // at the end.
@@ -360,7 +410,7 @@ writeFileSync(
 	join(out, 'manual', 'all.html'),
 	page(
 		'The Micropolis Manual',
-		`<div class="bar"><a href="/manual/index.html">Contents</a><span class="spacer"></span><button type="button" onclick="print()">Print all</button></div>\n<h1>The Micropolis Manual</h1>\n${all}\n<section class="chapter" id="license">${notice}</section>`,
+		`${topBar('/manual/index.html', '<button type="button" onclick="print()">Print all</button>')}\n<h1>The Micropolis Manual</h1>\n${all}\n<section class="chapter" id="license">${notice}</section>\n${footer}`,
 		// Opened by Print all: the print dialog comes up once it has loaded.
 		`<script>if (location.search.includes('print')) addEventListener('load', () => setTimeout(print, 300));</script>`,
 	),

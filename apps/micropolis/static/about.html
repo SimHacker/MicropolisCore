@@ -14,7 +14,7 @@
 		color: #dfe4f2;
 		font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
 	}
-	main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+	main { max-width: 48rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
 	h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.25rem; color: #fff; }
 	h2 { font-size: 1.3rem; margin: 2.5rem 0 0.75rem; color: #fff; border-bottom: 1px solid #2c3048; padding-bottom: 0.3rem; }
 	h3 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; color: #fff; }
@@ -63,6 +63,26 @@
 		padding: 0.6rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #2c3048;
 	}
 	.bar .spacer { flex: 1; }
+	.bar .prints { display: flex; gap: 0.4rem; margin-left: auto; white-space: nowrap; }
+	.bar .pages { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+	.bar .pages a { text-decoration: none; }
+	.bar .pages a:hover { text-decoration: underline; }
+	.bar .pages a[aria-current] { color: #fff; font-weight: 700; }
+	.play {
+		display: inline-block;
+		padding: 0.5rem 1.1rem;
+		border-radius: 8px;
+		background: #2f6fe0;
+		border: 1px solid #5b92ff;
+		color: #fff;
+		font-weight: 800;
+		font-size: 1.05rem;
+		text-decoration: none;
+		box-shadow: 0 2px 10px rgba(47, 111, 224, 0.35);
+	}
+	.play:hover { background: #3b7cf0; color: #fff; }
+	.foot { display: flex; justify-content: center; margin: 3rem 0 1rem; }
+	.pager { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid #2c3048; }
 	.bar button {
 		font: inherit; font-size: 0.85rem; color: #dfe4f2; cursor: pointer;
 		background: #1c2030; border: 1px solid #3a3f5c; border-radius: 5px; padding: 0.25rem 0.7rem;
@@ -76,7 +96,7 @@
 		main { max-width: none; padding: 0; }
 		h1, h2, h3, th, dt, code { color: #000; }
 		a { color: #000; text-decoration: none; }
-		.bar, .support, .noprint { display: none !important; }
+		.bar, .support, .noprint, .play, .foot, .pager { display: none !important; }
 		pre { max-height: none; background: none; border: 1px solid #999; color: #000; }
 		h2 { border-color: #999; }
 	}
@@ -85,24 +105,20 @@
 </head>
 <body>
 <main>
+<div class="bar"><a class="play" href="/">▶ Play Micropolis</a><nav class="pages"><a href="/guide.html">How to play</a><a href="/manual/index.html">Manual</a><a href="/manual/credits.html">Credits</a><a href="/about.html" aria-current="page">About</a><a href="/license.html">License</a></nav></div>
 <h1>Micropolis</h1>
 <p class="lede">The city simulator SimCity, as free software, in your browser.</p>
 <p>Will Wright designed SimCity, and Maxis published it in 1989. Don Hopkins ported it to Unix, first for the NeWS window system and then for X11 with Tcl/Tk, where several people could build one city together. That Unix version was adapted for the One Laptop per Child project, and Electronic Arts released its source code under the GNU General Public License, with the name Micropolis.</p>
 <p>This version runs the same simulation, in C++ compiled to WebAssembly, with a new interface: the map is drawn with WebGPU, every tool is in a pie menu, and the panels beside the map show the budget, the city's graphs, its news, and a live view of each disaster as it happens.</p>
-<nav class="links">
-	<a href="/">Play</a>
-	<a href="/guide.html">How to play</a>
-	<a href="/manual/index.html">The manual</a>
-	<a href="/manual/credits.html">Credits</a>
-	<a href="https://github.com/SimHacker/MicropolisCore">Source code</a>
-	<a href="/license.html">Licenses</a>
-</nav>
+<p><a class="play" href="/">▶ Play Micropolis</a></p>
+<p>Read <a href="/guide.html">how to play</a>, the <a href="/manual/index.html">manual</a> and its <a href="/manual/credits.html">credits</a>, the <a href="/license.html">licenses</a>, or the <a href="https://github.com/SimHacker/MicropolisCore">source code</a>.</p>
 <p><strong>Pie menus are free.</strong> Don Hopkins, who developed them, never patented them, and anyone may use them. The ones here are in the MIT-licensed <code>@hyperties/pie</code> package, for any program. See the <a href="/license.html">licenses</a>.</p>
 <p>Micropolis is free software, made by people in their own time. If you enjoy it, please support its development.</p>
 <a class="support" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer">🙏 Please Support Free Software <span class="heart">♥</span></a>
 <h2>Trademarks</h2>
 <p class="fine">Micropolis is a registered trademark of Micropolis Corporation (Micropolis GmbH) and is licensed here as a courtesy of the owner under the <a href="/license.html#name">Micropolis Public Name License</a>. See <a href="https://www.micropolis.com">micropolis.com</a>.</p>
 <p class="fine">SimCity is a trademark of Electronic Arts. Micropolis is not affiliated with or endorsed by Electronic Arts.</p>
+<div class="foot"><a class="play" href="/">▶ Play Micropolis</a></div>
 
 </main>
 

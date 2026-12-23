@@ -14,7 +14,7 @@
 		color: #dfe4f2;
 		font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
 	}
-	main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+	main { max-width: 48rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
 	h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.25rem; color: #fff; }
 	h2 { font-size: 1.3rem; margin: 2.5rem 0 0.75rem; color: #fff; border-bottom: 1px solid #2c3048; padding-bottom: 0.3rem; }
 	h3 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; color: #fff; }
@@ -63,6 +63,26 @@
 		padding: 0.6rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #2c3048;
 	}
 	.bar .spacer { flex: 1; }
+	.bar .prints { display: flex; gap: 0.4rem; margin-left: auto; white-space: nowrap; }
+	.bar .pages { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+	.bar .pages a { text-decoration: none; }
+	.bar .pages a:hover { text-decoration: underline; }
+	.bar .pages a[aria-current] { color: #fff; font-weight: 700; }
+	.play {
+		display: inline-block;
+		padding: 0.5rem 1.1rem;
+		border-radius: 8px;
+		background: #2f6fe0;
+		border: 1px solid #5b92ff;
+		color: #fff;
+		font-weight: 800;
+		font-size: 1.05rem;
+		text-decoration: none;
+		box-shadow: 0 2px 10px rgba(47, 111, 224, 0.35);
+	}
+	.play:hover { background: #3b7cf0; color: #fff; }
+	.foot { display: flex; justify-content: center; margin: 3rem 0 1rem; }
+	.pager { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid #2c3048; }
 	.bar button {
 		font: inherit; font-size: 0.85rem; color: #dfe4f2; cursor: pointer;
 		background: #1c2030; border: 1px solid #3a3f5c; border-radius: 5px; padding: 0.25rem 0.7rem;
@@ -76,7 +96,7 @@
 		main { max-width: none; padding: 0; }
 		h1, h2, h3, th, dt, code { color: #000; }
 		a { color: #000; text-decoration: none; }
-		.bar, .support, .noprint { display: none !important; }
+		.bar, .support, .noprint, .play, .foot, .pager { display: none !important; }
 		pre { max-height: none; background: none; border: 1px solid #999; color: #000; }
 		h2 { border-color: #999; }
 	}
@@ -85,7 +105,7 @@
 </head>
 <body>
 <main>
-<div class="bar"><a href="/manual/index.html">Contents</a><a href="/">Play</a><a href="/guide.html">How to play</a><span class="spacer"></span><button type="button" onclick="print()">Print page</button><button type="button" onclick="open('/manual/all.html?print', '_blank')">Print all</button></div>
+<div class="bar"><a class="play" href="/">▶ Play Micropolis</a><nav class="pages"><a href="/guide.html">How to play</a><a href="/manual/index.html">Manual</a><a href="/manual/credits.html" aria-current="page">Credits</a><a href="/about.html">About</a><a href="/license.html">License</a></nav><span class="prints"><button type="button" onclick="print()">Print page</button><button type="button" onclick="open('/manual/all.html?print', '_blank')">Print all</button></span></div>
 <h1>Credits</h1>
 
 <ul>
@@ -211,7 +231,8 @@ WARRANTIES OR THE LIMITATIONS ON THE APPLICABLE STATUTORY RIGHTS OF A
 CONSUMER, SO SOME OR ALL OF THE ABOVE EXCLUSIONS AND LIMITATIONS MAY
 NOT APPLY TO YOU.</b>
 </p>
-
+<nav class="pager"><a href="/manual/bibliography.html">‹ Bibliography</a><a href="/manual/index.html">Contents</a><span></span></nav>
+<div class="foot"><a class="play" href="/">▶ Play Micropolis</a></div>
 </main>
 
 </body>
