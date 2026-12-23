@@ -16,8 +16,19 @@
 		setTax,
 	} from './budget.svelte';
 	import { money } from './format';
+	import { commandBus } from '$lib/commands';
+	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 
 	const b = $derived(readBudget());
+	const paused = $derived(micropolisReactive.simPaused);
+
+	const togglePause = () => void commandBus.dispatch('sim.toggle-pause', { source: 'panel' });
+
+	/** Accept the budget if the year is waiting for it, then let the city run. */
+	function carryOn() {
+		if (b.waiting) acceptBudget();
+		if (micropolisReactive.simPaused) togglePause();
+	}
 </script>
 
 <div data-panel-body="budget">
@@ -70,17 +81,25 @@
 		</dl>
 	</section>
 
-	<label class="auto">
-		<input type="checkbox" checked={b.auto} onchange={(e) => setAutoBudget(e.currentTarget.checked)} />
-		Auto-budget: the city sets its own funding each year
-	</label>
+	<div class="controls">
+		<label class="check">
+			<input type="checkbox" checked={b.auto} onchange={(e) => setAutoBudget(e.currentTarget.checked)} />
+			Auto-budget
+		</label>
+		<label class="check">
+			<input type="checkbox" checked={paused} onchange={togglePause} />
+			Pause
+		</label>
+	</div>
 
-	{#if b.waiting}
-		<div class="actions">
+	<div class="actions">
+		{#if b.waiting}
 			<button type="button" onclick={cancelBudget}>Cancel</button>
-			<button type="button" class="primary" onclick={acceptBudget}>Accept</button>
-		</div>
-	{/if}
+		{/if}
+		<button type="button" class="continue" disabled={!paused && !b.waiting} onclick={carryOn}>
+			{b.waiting ? 'Accept and continue' : 'Continue'}
+		</button>
+	</div>
 </div>
 
 <style>
@@ -117,11 +136,15 @@
 		opacity: 0.65;
 		font-variant-numeric: tabular-nums;
 	}
-	.auto {
+	.controls {
+		display: flex;
+		gap: 1rem;
+		margin-left: 0.5rem;
+	}
+	.check {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
-		margin-left: 0.2rem;
+		gap: 0.35rem;
 	}
 	.actions {
 		display: flex;
@@ -136,8 +159,16 @@
 		color: inherit;
 		cursor: pointer;
 	}
-	button.primary {
+	.continue {
+		flex: 1;
+		padding: 0.45rem 0.8rem;
+		font-weight: 600;
 		background: var(--mp-accent, #34508a);
 		border-color: var(--mp-accent-border, #e0a030);
+	}
+	.continue:disabled {
+		opacity: 0.35;
+		cursor: default;
+		border-color: var(--mp-panel-border, #5a5a78);
 	}
 </style>

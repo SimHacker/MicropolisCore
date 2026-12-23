@@ -87,6 +87,23 @@ The engine binds:
 - **A dialog host** for pages without a stack, showing the same bodies.
 - **The outliner node** in the cabinet (`CABINET.md`): the year waiting opens the Budget node
   there, as the tiled host opens its panel.
+- **The budget flow, to decide** for each way of showing panels, with auto-budget on and off.
+  - Now:
+    - Beside Auto-budget is a Pause toggle.
+    - A big Continue button is enabled whenever the city is paused or the year is waiting.
+    - Continue accepts the budget if one is waiting, then resumes.
+  - Open questions:
+    - Whether Continue should also close the Budget panel. It could be an option.
+    - Whether, with auto-budget on, the year should still open the panel to show what it set.
+  - The original Mac version put up a modal dialog that paused everything. With several
+    players that stops everyone for one person's decision, so SimCityNet gave the budget a
+    voting Done/Cancel: the year went on when enough players agreed.
+  - The answer depends on the context:
+    - one player in a tiled stack;
+    - a cabinet with windows;
+    - a classroom on one city;
+    - players across the network.
+  - So the flow belongs to the budget model's policy, not to any one view.
 - **Pull-out steps on the panel pie.** Pulling further out along Up or Down moves the panel that
   many places. For stable feedback:
   - Each place is a ring of fixed width beyond the pie's edge.
