@@ -167,7 +167,7 @@
         {/if}
       </div>
       {#if toolPieAt}
-        <PieMenu pie={toolPie} at={toolPieAt} pressed onchoose={choseTool} oncancel={() => (toolPieAt = null)} onhighlight={(_id, item) => pieHighlight(item?.label)} />
+        <PieMenu pie={toolPie} at={toolPieAt} pressed onchoose={choseTool} oncancel={() => (toolPieAt = null)} onhighlight={(_id, item) => pieHighlight(item)} />
         {#if liftedPointer}
           <SvgPointer rows={POINTER_ARROW.rows} hotX={POINTER_ARROW.hotX} hotY={POINTER_ARROW.hotY} at={toolPieAt} />
         {/if}

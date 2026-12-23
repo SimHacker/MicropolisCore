@@ -10,6 +10,11 @@ export interface PlayOptions {
 	speed?: number;
 	/** 0 to 1, times the player's own volume. */
 	volume?: number;
+	/**
+	 * One at a time: stops the last sample played with `cut`, and is dropped if another `cut`
+	 * sample is asked for before this one loads. For speech, where only the latest word matters.
+	 */
+	cut?: boolean;
 }
 
 export class SamplePlayer {
@@ -19,6 +24,8 @@ export class SamplePlayer {
 	volume = 1;
 	/** Off: nothing plays. */
 	enabled = true;
+	private cutSource: AudioBufferSourceNode | null = null;
+	private cutAsked = 0;
 
 	constructor(
 		/** The URL a sample's name is found at. */
@@ -45,12 +52,17 @@ export class SamplePlayer {
 		return b;
 	}
 
-	/** Play a sample; a missing one is silent. */
-	play(name: string, options: PlayOptions = {}): void {
-		if (!this.enabled || !this.context || this.context.state !== 'running') return;
+	/**
+	 * Play a sample; a missing one is silent. Resolves true once it starts, false if it is missing,
+	 * the player is off or not unlocked, or a later `cut` sample replaced it.
+	 */
+	play(name: string, options: PlayOptions = {}): Promise<boolean> {
+		if (!this.enabled || !this.context || this.context.state !== 'running') return Promise.resolve(false);
 		const ctx = this.context;
-		void this.buffer(name).then((buffer) => {
-			if (!buffer) return;
+		const asked = options.cut ? ++this.cutAsked : 0;
+		if (options.cut) this.stopCut();
+		return this.buffer(name).then((buffer) => {
+			if (!buffer || (options.cut && asked !== this.cutAsked)) return false;
 			const source = ctx.createBufferSource();
 			source.buffer = buffer;
 			source.playbackRate.value = options.speed ?? 1;
@@ -58,6 +70,18 @@ export class SamplePlayer {
 			gain.gain.value = Math.max(0, Math.min(1, (options.volume ?? 1) * this.volume));
 			source.connect(gain).connect(ctx.destination);
 			source.start();
+			if (options.cut) this.cutSource = source;
+			return true;
 		});
+	}
+
+	/** Stop the sample last played with `cut`, if it is still sounding. */
+	stopCut(): void {
+		try {
+			this.cutSource?.stop();
+		} catch {
+			/* already ended */
+		}
+		this.cutSource = null;
 	}
 }

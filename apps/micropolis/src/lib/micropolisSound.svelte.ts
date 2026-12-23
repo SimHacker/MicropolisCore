@@ -1,37 +1,48 @@
 /**
  * Micropolis's sounds and speech, as the Tcl/Tk SimCity made them (micropolis-activity/res/
- * micropolis.tcl):
+ * micropolis.tcl).
  *
+ * Effects:
  * - using a tool plays a vowel at a pitch (UIDidTool*: Residential "O" at 140, Road "E" at 100,
  *   Airport "A" at 50...), the bulldozer a rumble;
- * - choosing a tool says its name (EditorPalletSounds), as does letting go on a pie item;
- * - moving between pie slices whooshes, quietly (the toolpie's -preview);
- * - a refusal says "Sorry";
+ * - moving between pie slices whooshes, quietly (the toolpie's -preview), unless names are spoken;
+ * - a refusal says "Sorry", at a random pitch;
  * - the engine's own sounds (explosions, sirens, horns, the monster) play when it asks.
  *
- * And, with "speak pie labels" on, each pie item's label is read aloud in the voice chosen with the
- * shared voice picker (@hyperties/ui VoicePicker), as you point at it. Preferences are kept.
+ * Speech, instead of the whoosh: names are spoken as you point at pie items, and when a tool is
+ * chosen another way (a key, the palette), unless it was just said. Each name is a translation
+ * token (`tools.res.label`). The source is either custom recordings, falling back to the speech
+ * synthesizer where a token has none, or the synthesizer for everything, in the voice chosen
+ * with the shared voice picker (@hyperties/ui VoicePicker). Preferences are kept.
  */
 import { SamplePlayer } from '@hyperties/ui';
-import { startVoices, utterance } from '@hyperties/ui/voice.svelte.js';
+import { startVoices, utterance, voice } from '@hyperties/ui/voice.svelte.js';
 import { micropolisReactive } from './MicropolisReactive.svelte';
-import type { ToolId } from './gameTools';
+import type { Item } from '@hyperties/pie';
+import { TOOL_BY_ID, type ToolId } from './gameTools';
 
 const KEY = 'micropolis-sound';
+
+export type SpeechSource = 'custom' | 'synth';
 
 interface SoundPrefs {
 	/** Sound effects. */
 	effects: boolean;
-	/** 0 to 1. */
+	/** 0 to 1, for effects. Speech, recorded or synthesized, takes the room's voice volume. */
 	volume: number;
-	/** Read pie items' labels aloud as they are pointed at. */
-	speakPies: boolean;
+	/** Speak names: pie items as they are pointed at, tools as they are chosen. */
+	speech: boolean;
+	/** Custom recordings where a name has one, else the synthesizer; or the synthesizer only. */
+	speechSource: SpeechSource;
 }
 
 function load(): SoundPrefs {
-	const fallback: SoundPrefs = { effects: true, volume: 0.7, speakPies: false };
+	const fallback: SoundPrefs = { effects: true, volume: 0.7, speech: true, speechSource: 'custom' };
 	try {
-		return { ...fallback, ...JSON.parse(globalThis.localStorage?.getItem(KEY) ?? '{}') };
+		const saved = JSON.parse(globalThis.localStorage?.getItem(KEY) ?? '{}');
+		if (typeof saved.speakPies === 'boolean' && saved.speech === undefined) saved.speech = saved.speakPies;
+		delete saved.speakPies;
+		return { ...fallback, ...saved };
 	} catch {
 		return fallback;
 	}
@@ -41,6 +52,8 @@ export const soundPrefs = $state<SoundPrefs>(load());
 
 /** The sample files, served at /sounds/ (copied from content/micropolis/sounds). */
 const player = new SamplePlayer((name) => `/sounds/${name}.mp3`);
+/** Recorded speech: a path under /sounds/, from `recordingOf`. */
+const voicePlayer = new SamplePlayer((path) => `/sounds/${path}.mp3`);
 
 /** Using a tool: the vowel and speed the Tk version played (UIDidTool*). */
 const USED: Partial<Record<ToolId, [string, number]>> = {
@@ -62,29 +75,77 @@ const USED: Partial<Record<ToolId, [string, number]>> = {
 	airport: ['a', 50],
 };
 
-/** Choosing a tool says its name; these are the files that say them (EditorPalletSounds). */
-const NAMED: Partial<Record<ToolId, string>> = {
-	res: 'res',
-	ind: 'ind',
-	fire: 'fire',
-	query: 'query',
-	police: 'police',
-	wire: 'wire',
-	bulldoze: 'bulldozer',
-	rail: 'rail',
-	road: 'road',
-	chalk: 'chalk',
-	eraser: 'eraser',
-	stadium: 'stadium',
-	park: 'park',
-	seaport: 'seaport',
-	coal: 'coal',
-	airport: 'airport',
+/** The interface's language. It is English until @hyperties/i18n (I18N.md) chooses one. */
+const LOCALE = 'en-US';
+
+/**
+ * The English recordings the Tk version played for names (EditorPalletSounds), by token. Other
+ * languages' recordings are found by token at /sounds/speech/<locale>/<token>.mp3.
+ */
+const EN_RECORDINGS: Record<string, string> = {
+	'tools.res.label': 'res',
+	'tools.ind.label': 'ind',
+	'tools.fire.label': 'fire',
+	'tools.query.label': 'query',
+	'tools.police.label': 'police',
+	'tools.wire.label': 'wire',
+	'tools.bulldoze.label': 'bulldozer',
+	'tools.rail.label': 'rail',
+	'tools.road.label': 'road',
+	'tools.chalk.label': 'chalk',
+	'tools.eraser.label': 'eraser',
+	'tools.stadium.label': 'stadium',
+	'tools.park.label': 'park',
+	'tools.seaport.label': 'seaport',
+	'tools.coal.label': 'coal',
+	'tools.airport.label': 'airport',
+	'pies.zone.label': 'zone',
+	'pies.build.label': 'build',
 };
+
+function recordingOf(token: string): string | null {
+	if (LOCALE === 'en-US') return EN_RECORDINGS[token] ?? null;
+	return `speech/${LOCALE}/${token}`;
+}
+
+/** The translation token naming a tool. */
+export const toolToken = (tool: ToolId): string => `tools.${tool}.label`;
+
+/** The translation token naming a pie item: its tool's, or its submenu's. */
+export function pieItemToken(item: Item): string | null {
+	if (typeof item.action === 'string' && item.action in TOOL_BY_ID) return toolToken(item.action as ToolId);
+	if (item.submenu && item.label) return `pies.${item.label.toLowerCase()}.label`;
+	return null;
+}
+
+/** What was said last and when, so choosing the item just spoken does not say it twice. */
+let lastSaid = { token: '', at: 0 };
+const REPEAT_MS = 2000;
+
+/** Say a name: its recording if the source is custom and it has one, else the synthesizer. */
+function say(token: string | null, text: string): void {
+	if (!soundPrefs.speech || !text) return;
+	globalThis.speechSynthesis?.cancel();
+	voicePlayer.stopCut();
+	lastSaid = { token: token ?? text, at: performance.now() };
+	const recording = soundPrefs.speechSource === 'custom' && token ? recordingOf(token) : null;
+	if (!recording) return synthesize(text);
+	const asked = lastSaid;
+	void voicePlayer.play(recording, { cut: true, volume: voice.volume }).then((played) => {
+		if (!played && lastSaid === asked) synthesize(text);
+	});
+}
+
+function synthesize(text: string): void {
+	if (!globalThis.speechSynthesis) return;
+	speechSynthesis.cancel();
+	speechSynthesis.speak(utterance(text));
+}
 
 function apply(): void {
 	player.enabled = soundPrefs.effects;
 	player.volume = soundPrefs.volume;
+	voicePlayer.enabled = soundPrefs.speech;
 	try {
 		globalThis.localStorage?.setItem(KEY, JSON.stringify(soundPrefs));
 	} catch {
@@ -95,14 +156,20 @@ function apply(): void {
 export function setSoundPrefs(change: Partial<SoundPrefs>): void {
 	Object.assign(soundPrefs, change);
 	apply();
-	if (change.speakPies === false) globalThis.speechSynthesis?.cancel();
+	if (change.speech === false || change.speechSource) {
+		globalThis.speechSynthesis?.cancel();
+		voicePlayer.stopCut();
+	}
 }
 
 /** Start audio from a user gesture, and hear the engine. Call once, from the page. */
 export function startSound(): () => void {
 	apply();
 	startVoices();
-	const unlock = () => player.unlock();
+	const unlock = () => {
+		player.unlock();
+		voicePlayer.unlock();
+	};
 	addEventListener('pointerdown', unlock, { capture: true });
 	addEventListener('keydown', unlock, { capture: true });
 	micropolisReactive.registerSound((_channel, sound) => {
@@ -121,25 +188,32 @@ export function toolUsed(tool: ToolId): void {
 	if (s) player.play(s[0], { speed: s[1] / 100 });
 }
 
+/** A tool was chosen: its name, unless it was the last thing said (pointed at in the pie). */
 export function toolChosen(tool: ToolId): void {
-	const s = NAMED[tool];
-	if (s) player.play(s);
+	const token = toolToken(tool);
+	if (lastSaid.token === token && performance.now() - lastSaid.at < REPEAT_MS) return;
+	say(token, TOOL_BY_ID[tool]?.label ?? tool);
 }
 
-/** Lowest and highest playback rate for "Sorry": five octaves, from a groan to a squeak. */
-const SORRY_LOW = 0.18;
-const SORRY_HIGH = 5.5;
+/** Lowest and highest playback rate for "Sorry": about an octave and a half. */
+const SORRY_LOW = 0.6;
+const SORRY_HIGH = 1.8;
 
-/** A tool was refused: "Sorry", at a pitch picked evenly in octaves across a ridiculous range. */
+/** A tool was refused: "Sorry", each time at a pitch picked evenly in octaves across that range. */
 export function toolRefused(): void {
 	const speed = SORRY_LOW * (SORRY_HIGH / SORRY_LOW) ** Math.random();
 	player.play('Sorry', { speed });
 }
 
-/** The pointer moved to another pie item: a quiet whoosh, and its label read aloud if asked. */
-export function pieHighlight(label: string | undefined): void {
-	player.play('woosh', { volume: 0.4 });
-	if (!soundPrefs.speakPies || !label || !globalThis.speechSynthesis) return;
-	speechSynthesis.cancel();
-	speechSynthesis.speak(utterance(label));
+/** The pointer moved to another pie item: its name spoken, or with speech off a quiet whoosh. */
+export function pieHighlight(item: Item | null | undefined): void {
+	if (!item) return;
+	if (!soundPrefs.speech) {
+		player.play('woosh', { volume: 0.4 });
+		return;
+	}
+	// A submenu's title asks, rising as the Tk recordings of "Zone" and "Build" rise, so the item
+	// chosen in it answers.
+	const label = item.label ?? '';
+	say(pieItemToken(item), item.submenu && label ? `${label}?` : label);
 }
