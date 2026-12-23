@@ -122,7 +122,13 @@ The engine binds:
   scenario from its pictures, load a city, name it, choose the level.
 - **The city library**: the City panel's saved cities grown into a browser of many, with
   pictures, the server's library, snapshots and cartridges, and in time a flight over the cities.
-- **More panels:** the map overview, notices with live views, and the zone query.
+- **The zone query as a panel.**
+- **Overlays on the big map.** The minimap's dithered overlays (`overlays.ts`) drawn in the
+  WebGPU pass as well: each screen pixel is the overlay's colour or the city, never a blend, at
+  random each frame, with the share of coloured pixels showing the amount.
+- **Notices that pop out.** Dragging the Notice panel out of the column makes it a window over the
+  map; later, window management lets people move and size every panel, and pull panels out into
+  browser tabs of their own.
 
 ## Views to come
 

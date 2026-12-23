@@ -7,7 +7,7 @@
 	}
 </script>
 
-<nav class="toolbar" aria-label="City tools">
+<nav class="toolbar" aria-label="City tools" data-shake>
 	{#each GAME_TOOL_GROUPS as group (group.id)}
 		{#if group.label}
 			<div class="tool-group-label">{group.label}</div>

@@ -317,7 +317,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       shortcut: ',',
       policy: { risk: 'safe', allowLLM: true },
       enabled: hasView,
-      run: (context) => zoomBy(context, 1.025),
+      run: (context) => zoomBy(context, zoomFactorArg(context, 1.025)),
     },
     {
       id: 'view.zoom-out',
@@ -327,7 +327,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       shortcut: '.',
       policy: { risk: 'safe', allowLLM: true },
       enabled: hasView,
-      run: (context) => zoomBy(context, 0.975),
+      run: (context) => zoomBy(context, zoomFactorArg(context, 0.975)),
     },
     {
       id: 'tax.decrease',
@@ -400,6 +400,12 @@ function panBy(context: MicropolisCommandContext, dx: number, dy: number): void 
   const screenStep = 48 * Number(context.args?.scale ?? 1);
   tileRenderer.panBy((dx * screenStep) / ppt, (dy * screenStep) / ppt);
   simulator.render();
+}
+
+/** A zoom command's factor: `args.factor` if given (a wheel over the minimap), else the key's step. */
+function zoomFactorArg(context: MicropolisCommandContext, step: number): number {
+  const f = Number(context.args?.factor);
+  return Number.isFinite(f) && f > 0.5 && f < 2 ? f : step;
 }
 
 function zoomBy(context: MicropolisCommandContext, zoomFactor: number): void {

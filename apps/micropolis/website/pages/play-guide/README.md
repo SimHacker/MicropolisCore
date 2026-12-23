@@ -85,7 +85,14 @@ The panels and their order are remembered for your next visit.
 ### Map
 
 The whole city, small. The white rectangle is what the big map shows. Press or drag in it to move
-the big map there. Drag the panel's bottom edge to make it bigger or smaller.
+the big map there, and scroll or pinch over it to zoom the big map. Drag the panel's bottom edge
+to make it bigger or smaller.
+
+The **Overlay** menu shows one of the city's maps over it: population density, rate of growth,
+traffic, pollution, crime, land value, the power grid, or fire and police coverage. The more there
+is in a place, the more of its pixels take the overlay's colour, up to half of them. The pixels are
+picked at random each time, so the overlay shimmers. Rate of growth shows rises in green and falls
+in red.
 
 ### City
 
@@ -123,22 +130,32 @@ flow and funds.
   budget.
 - **Pause** stops the city. The large **Continue** button resumes it.
 
+### Notice
+
+The latest important news, such as a disaster, a crash or a milestone, with a live view of the
+place. A notice about the monster, a tornado or the traffic helicopter follows it while it is
+about. **‹** and **›** step through earlier notices; at the newest, new ones show as they come.
+Press the view to slide the big map there, and scroll over it to zoom the view. Clicking the
+message bar under the map opens its notice here.
+
 ### Messages
 
-What the city has told you, newest first, with the month. Click a message about a place to go
-there.
+Everything the city has told you, newest first, with the month. Scroll down for older messages.
+Click a message about a place to slide the map there.
 
 ### Options
 
 - **The city's options:** auto budget, auto bulldoze, auto goto, disasters, the city's own
-  sounds, animation, messages and notices.
+  sounds, animation, messages and notices. With auto goto on, the map slides to where something
+  happens.
 - **The tile set:** ten looks for the same city. You can also step through them with `-` and `=`.
 - **The game level.**
 
 ### Disasters
 
 Make a monster, fire, flood, meltdown, tornado or earthquake happen now, and choose whether
-disasters also happen on their own.
+disasters also happen on their own. An earthquake shakes the whole screen for a few seconds: the
+map, the minimap, every panel and bar, each its own way. The pies stay still.
 
 ### Sound
 

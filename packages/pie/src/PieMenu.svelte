@@ -497,8 +497,11 @@
 			if (groups.length && !shift.x && !shift.y && !sliding && typeof innerWidth === 'number') {
 				const m = 4;
 				const t = el.querySelector('.title')?.getBoundingClientRect();
-				const descW = Math.min(DESC_MAX_W, innerWidth - 2 * m);
-				const rects = [...groups, { left: origin.x - descW / 2, right: origin.x + descW / 2, top: origin.y + ring.bottom + GAP, bottom: origin.y + ring.bottom + GAP + DESC_MAX_H }];
+				// Room for a description only if this pie can show one: a pie with no notes or abouts
+				// is kept on screen by its own labels, not moved in for a box it never draws.
+				const describes = describe && (!!shown.note || Object.values(shown.items).some((it) => it?.about));
+				const descW = Math.min(describes ? describedWidth(el) : 0, innerWidth - 2 * m);
+				const rects = describes ? [...groups, { left: origin.x - descW / 2, right: origin.x + descW / 2, top: origin.y + ring.bottom + GAP, bottom: origin.y + ring.bottom + GAP + DESC_MAX_H }] : [...groups];
 				if (t) rects.push({ left: origin.x - t.width / 2, right: origin.x + t.width / 2, top: origin.y + ring.top - GAP - t.height, bottom: origin.y + ring.top - GAP });
 				const left = Math.min(...rects.map((r) => r.left));
 				const right = Math.max(...rects.map((r) => r.right));
@@ -567,6 +570,30 @@
 		if (!item?.pull || !slice) return null;
 		return { a: polar(slice.direction, centerRadius), b: polar(slice.direction, pulled <= 1 ? centerRadius + (pullFrom - centerRadius) * pulled : pullFrom + (pulled - 1) * item.pull.step) };
 	});
+
+	/**
+	 * How wide the description box gets for the longest thing this pie can say (its note or an
+	 * item's about), measured in the box's own type, so the pie is moved in from an edge only as
+	 * far as its descriptions need, not for the widest box any pie could have.
+	 * @param {HTMLElement} el
+	 */
+	function describedWidth(el) {
+		const texts = [shown.note, ...Object.values(shown.items).map((it) => it?.about)].filter(Boolean);
+		if (!texts.length) return 0;
+		const probe = document.createElement('span');
+		// The box's scoped class too, so the probe has its type and padding.
+		const scoped = [...el.classList, ...(el.firstElementChild?.classList ?? [])].find((c) => c.startsWith('svelte-'));
+		probe.className = scoped ? `about ${scoped}` : 'about';
+		probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;width:auto;max-width:none;left:0;top:0';
+		el.appendChild(probe);
+		let w = 0;
+		for (const t of texts) {
+			probe.textContent = /** @type {string} */ (t);
+			w = Math.max(w, probe.getBoundingClientRect().width);
+		}
+		probe.remove();
+		return Math.min(DESC_MAX_W, Math.ceil(w) + 2);
+	}
 
 	/** What the current item says about itself. */
 	const about = $derived(current && current !== CENTER ? (itemOf(shown, current)?.about ?? '') : '');

@@ -11,6 +11,7 @@
   import SvgPointer from '@hyperties/ui/SvgPointer.svelte';
   import { POINTER_ARROW } from '@micropolis/tile-renderer';
   import { makeToolPies } from '$lib/toolPies';
+  import { shakeAll } from '$lib/shake';
   import { pieCancelled, pieChosen, pieHighlight, startSound } from '$lib/micropolisSound.svelte';
   import TiledStack from '$lib/panels/TiledStack.svelte';
   import { startBudget } from '$lib/panels/budget.svelte';
@@ -94,6 +95,15 @@
     if ((event.target as HTMLElement | null)?.tagName === 'CANVAS') return;
     tileView?.onkeyup(event);
   }
+
+  // An earthquake shakes the whole interface, each panel, bar and overlay its own way: everything
+  // marked data-shake. Not the pies, which fly over the city rather than sit on it.
+  let viewContainer = $state<HTMLDivElement | null>(null);
+  $effect(() => {
+    const q = micropolisReactive.quake;
+    if (!q.strength || !viewContainer) return;
+    return shakeAll(viewContainer, q.strength, q.at);
+  });
 
   function getMapViewport() {
     return tileView?.getMapViewport() ?? null;
@@ -187,7 +197,7 @@
 
 <svelte:window onkeydown={forwardKeyDown} onkeyup={forwardKeyUp} />
 
-<div class="view-container" role="application" aria-label="Micropolis" ondragstart={(e) => e.preventDefault()}>
+<div class="view-container" bind:this={viewContainer} role="application" aria-label="Micropolis" ondragstart={(e) => e.preventDefault()}>
   <Toolbar />
   <div class="play-main">
     <div class="map-stack">

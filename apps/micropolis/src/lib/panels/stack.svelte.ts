@@ -48,6 +48,7 @@ export function defaultStack(): Stack {
 			{ panel: 'graph', open: true },
 			{ panel: 'evaluation', open: false },
 			{ panel: 'budget', open: false },
+			{ panel: 'notice', open: true },
 			{ panel: 'messages', open: true },
 			{ panel: 'options', open: false },
 			{ panel: 'disasters', open: false },

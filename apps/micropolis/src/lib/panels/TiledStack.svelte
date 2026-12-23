@@ -172,7 +172,7 @@
 			aria-label="Resize panels"
 			onpointerdown={startResize}
 		></div>
-		<nav class="strip" aria-label="Panels">
+		<nav class="strip" aria-label="Panels" data-shake>
 			{#each stack.entries as e (e.panel)}
 				<button type="button" class="chip" aria-pressed={e.open} onclick={() => toggleOpen(e.panel)}>{PANELS[e.panel].title}</button>
 			{/each}
@@ -181,7 +181,7 @@
 			{#each stack.entries as e, i (e.panel)}
 				{#if e.open}
 					{@const info = PANELS[e.panel]}
-					<section class="panel" class:flash={flashing === e.panel} data-stack-panel={e.panel} aria-label={info.title}>
+					<section class="panel" data-shake class:flash={flashing === e.panel} data-stack-panel={e.panel} aria-label={info.title}>
 						<header
 							role="button"
 							tabindex="0"
@@ -218,6 +218,7 @@
 <button
 	type="button"
 	class="toggle"
+	data-shake
 	aria-expanded={stack.shown}
 	title={stack.shown ? 'Hide the panels' : 'Show the panels'}
 	aria-label={stack.shown ? 'Hide the panels' : 'Show the panels'}

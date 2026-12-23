@@ -13,6 +13,7 @@ import EvaluationBody from './EvaluationBody.svelte';
 import GraphBody from './GraphBody.svelte';
 import MessagesBody from './MessagesBody.svelte';
 import MapBody from './MapBody.svelte';
+import NoticeBody from './NoticeBody.svelte';
 import SoundSettings from '$lib/SoundSettings.svelte';
 import type { PanelId } from './panelIds';
 
@@ -32,6 +33,7 @@ export const PANELS: Record<PanelId, PanelInfo> = {
 	budget: { id: 'budget', title: 'Budget', body: BudgetBody },
 	evaluation: { id: 'evaluation', title: 'Evaluation', body: EvaluationBody },
 	graph: { id: 'graph', title: 'Graphs', body: GraphBody },
+	notice: { id: 'notice', title: 'Notice', body: NoticeBody },
 	messages: { id: 'messages', title: 'Messages', body: MessagesBody },
 	options: { id: 'options', title: 'Options', body: OptionsBody },
 	disasters: { id: 'disasters', title: 'Disasters', body: DisastersBody },

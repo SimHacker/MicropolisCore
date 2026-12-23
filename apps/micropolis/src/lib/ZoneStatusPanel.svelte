@@ -11,7 +11,7 @@
 </script>
 
 {#if zs.visible && toolState.activeToolId === 'query'}
-	<div class="zone-panel" role="dialog" aria-label="Zone query: {zoneKind(zs.tileCategory)}">
+	<div class="zone-panel" data-shake role="dialog" aria-label="Zone query: {zoneKind(zs.tileCategory)}">
 		<div class="zone-header">
 			<span class="zone-title">{zoneKind(zs.tileCategory)}</span>
 			<span class="zone-tile">Tile {zs.x}, {zs.y}</span>

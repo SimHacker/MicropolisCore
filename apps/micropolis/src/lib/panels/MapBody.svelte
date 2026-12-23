@@ -1,23 +1,38 @@
 <!--
   Map: the whole city, three pixels to a tile, drawn from the small tiles the Tk version's map
-  used (tilessm, one 3×3 picture per tile). A rectangle shows what the big map shows; pressing or
-  dragging in it moves the big map there. It fills its panel, so dragging the panel's bottom edge
-  makes it bigger or smaller; it keeps its shape and its pixels square.
+  used (tilessm, one 3×3 picture per tile). Over it, at screen pixels: an overlay, if one is
+  chosen (population, traffic, pollution...; overlays.ts), dithered at random each time it is
+  drawn, and a rectangle for what the big map shows. Pressing or dragging moves the big map there.
+  It fills its panel, so dragging the panel's bottom edge makes it bigger or smaller; it keeps its
+  shape and its tile pixels square.
 -->
 <script lang="ts">
 	import './panel.css';
 	import { onMount } from 'svelte';
+	import { shakeElement } from '$lib/shake';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
+	import { commandBus } from '$lib/commands';
 	import tilesUrl from '$lib/images/tilessm.png?url';
+	import { MAX_COVER, OVERLAYS, overlayAmounts, overlayById, packColor, type DataMap } from '$lib/overlays';
 
 	const TILE = 3;
 	const LOMASK = 0x3ff;
 	/** How often the city's picture is redrawn from the engine's map. */
-	const REDRAW_MS = 250;
+	const CITY_MS = 250;
+	/** How often the overlay's dither is drawn again. */
+	const DITHER_MS = 100;
+	const OVERLAY_KEY = 'micropolis-map-overlay';
 
+	let box = $state<HTMLDivElement | null>(null);
 	let canvas = $state<HTMLCanvasElement | null>(null);
+	let over = $state<HTMLCanvasElement | null>(null);
 	let worldW = $state(120);
 	let worldH = $state(100);
+	/** Where the city's picture sits in the box (object-fit: contain), in CSS pixels. */
+	let picture = $state({ left: 0, top: 0, width: 0, height: 0 });
+
+	let overlayId = $state<string>('');
+	const overlay = $derived(overlayById(overlayId));
 
 	/** Each small tile's 9 pixels, as packed RGBA words: tile i's pixels at 9i..9i+8. */
 	let tilePixels: Uint32Array | null = null;
@@ -64,76 +79,183 @@
 					for (let px = 0; px < TILE; px++) out[at + py * w + px] = tilePixels[from + py * TILE + px]!;
 			}
 		}
-		draw();
+		if (canvas.width !== w || canvas.height !== h) {
+			canvas.width = w;
+			canvas.height = h;
+			place();
+		}
+		canvas.getContext('2d')!.putImageData(city, 0, 0);
 	}
 
-	/** The city, then the big map's view over it. */
-	function draw(): void {
-		if (!canvas || !city) return;
-		if (canvas.width !== city.width || canvas.height !== city.height) {
-			canvas.width = city.width;
-			canvas.height = city.height;
+	/** Lay the screen-pixel canvas exactly over the city's picture. */
+	function place(): void {
+		if (!box || !canvas || !over || !canvas.width) return;
+		const r = box.getBoundingClientRect();
+		const scale = Math.min(r.width / canvas.width, r.height / canvas.height);
+		const width = canvas.width * scale;
+		const height = canvas.height * scale;
+		picture = { left: (r.width - width) / 2, top: (r.height - height) / 2, width, height };
+		shrunk = scale < 1;
+		const dpr = window.devicePixelRatio || 1;
+		const bw = Math.max(1, Math.round(width * dpr));
+		const bh = Math.max(1, Math.round(height * dpr));
+		if (over.width !== bw || over.height !== bh) {
+			over.width = bw;
+			over.height = bh;
 		}
-		const g = canvas.getContext('2d')!;
-		g.putImageData(city, 0, 0);
+		drawOver();
+	}
+
+	let amounts: Float32Array | null = null;
+	let cells: DataMap | null = null;
+	let dither: ImageData | null = null;
+	let seed = 0x9e3779b9;
+	/** A fast random number in [0, 1) (xorshift32). */
+	function random(): number {
+		seed ^= seed << 13;
+		seed ^= seed >>> 17;
+		seed ^= seed << 5;
+		return (seed >>> 0) / 4294967296;
+	}
+
+	/** Copy the chosen overlay's amounts out of the engine. */
+	function readOverlay(): void {
+		const m = micropolisReactive.simulator?.micropolis as unknown as { getDataMap?: (which: number) => DataMap } | undefined;
+		if (!overlay || !m?.getDataMap) {
+			amounts = null;
+			return;
+		}
+		const map = m.getDataMap(overlay.which);
+		if (!map?.data) return;
+		cells = { data: [], blockSize: map.blockSize, width: map.width, height: map.height };
+		amounts = overlayAmounts(overlay, map);
+	}
+
+	/** The overlay, dithered afresh at screen pixels, then the big map's view. */
+	function drawOver(): void {
+		if (!over || !over.width) return;
+		const g = over.getContext('2d')!;
+		const W = over.width;
+		const H = over.height;
+		g.clearRect(0, 0, W, H);
+		if (overlay && amounts && cells) {
+			if (!dither || dither.width !== W || dither.height !== H) dither = new ImageData(W, H);
+			const out = new Uint32Array(dither.data.buffer);
+			out.fill(0);
+			const pos = packColor(overlay.color);
+			const neg = packColor(overlay.negative ?? overlay.color);
+			const bs = cells.blockSize;
+			const ch = cells.height;
+			const tilesPerX = worldW / W;
+			const tilesPerY = worldH / H;
+			for (let py = 0; py < H; py++) {
+				const cy = Math.floor((py + 0.5) * tilesPerY / bs);
+				const row = py * W;
+				for (let px = 0; px < W; px++) {
+					const cx = Math.floor((px + 0.5) * tilesPerX / bs);
+					const a = amounts[cx * ch + cy]!;
+					if (a === 0) continue;
+					if (random() < Math.abs(a) * MAX_COVER) out[row + px] = a > 0 ? pos : neg;
+				}
+			}
+			g.putImageData(dither, 0, 0);
+		}
 		const v = micropolisReactive.mapView;
 		if (v.w <= 0) return;
-		const x = (v.x - v.w / 2) * TILE;
-		const y = (v.y - v.h / 2) * TILE;
-		g.lineWidth = 2;
+		const sx = W / worldW;
+		const sy = H / worldH;
+		const dpr = window.devicePixelRatio || 1;
+		const x = (v.x - v.w / 2) * sx;
+		const y = (v.y - v.h / 2) * sy;
+		g.lineWidth = 2 * dpr;
 		g.strokeStyle = 'rgba(0, 0, 0, 0.7)';
-		g.strokeRect(x + 1, y + 1, v.w * TILE, v.h * TILE);
-		g.lineWidth = 1.5;
+		g.strokeRect(x + dpr, y + dpr, v.w * sx, v.h * sy);
+		g.lineWidth = 1.5 * dpr;
 		g.strokeStyle = '#ffffff';
-		g.strokeRect(x, y, v.w * TILE, v.h * TILE);
+		g.strokeRect(x, y, v.w * sx, v.h * sy);
 	}
 
 	// The view rectangle follows the big map as it pans and zooms.
 	$effect(() => {
 		micropolisReactive.mapView;
-		draw();
+		drawOver();
 	});
 	// A new or loaded city is painted at once, not at the next redraw.
 	$effect(() => {
 		micropolisReactive.mapRevision;
 		paintCity();
+		readOverlay();
+	});
+	// A new overlay is shown at once, and remembered.
+	$effect(() => {
+		const id = overlayId;
+		readOverlay();
+		drawOver();
+		try {
+			if (id) localStorage.setItem(OVERLAY_KEY, id);
+			else localStorage.removeItem(OVERLAY_KEY);
+		} catch {
+			/* private mode */
+		}
 	});
 
 	/**
-	 * Shown larger than its pixels, they stay square and sharp; shown smaller, the browser blends
-	 * them, as nearest-pixel shrinking would drop rows of tiles and shimmer as traffic moves.
+	 * Shown larger than its pixels, the tiles stay square and sharp; shown smaller, the browser
+	 * blends them, as nearest-pixel shrinking would drop rows of tiles and shimmer as traffic moves.
 	 */
 	let shrunk = $state(false);
 
+	// An earthquake shakes this view too.
+	$effect(() => {
+		const q = micropolisReactive.quake;
+		if (!q.strength || !box) return;
+		return shakeElement(box, q.strength, q.at);
+	});
+
 	onMount(() => {
-		const sizer = new ResizeObserver(() => {
-			if (!canvas || !canvas.width) return;
-			const r = canvas.getBoundingClientRect();
-			shrunk = Math.min(r.width / canvas.width, r.height / canvas.height) < 1;
-		});
-		if (canvas) sizer.observe(canvas);
-		let timer = 0;
+		try {
+			overlayId = overlayById(localStorage.getItem(OVERLAY_KEY))?.id ?? '';
+		} catch {
+			/* private mode */
+		}
+		const sizer = new ResizeObserver(place);
+		if (box) sizer.observe(box);
+		let cityTimer = 0;
+		let ditherTimer = 0;
 		void loadTiles().then(() => {
 			paintCity();
-			timer = window.setInterval(paintCity, REDRAW_MS);
+			readOverlay();
+			place();
+			cityTimer = window.setInterval(() => {
+				paintCity();
+				readOverlay();
+			}, CITY_MS);
+			ditherTimer = window.setInterval(() => {
+				if (overlay) drawOver();
+			}, DITHER_MS);
 		});
 		return () => {
-			clearInterval(timer);
+			clearInterval(cityTimer);
+			clearInterval(ditherTimer);
 			sizer.disconnect();
 		};
 	});
 
-	/** The tile under a point, from where the canvas's picture sits in its box (object-fit: contain). */
+	/** The tile under a point. */
 	function tileAt(e: PointerEvent): [number, number] | null {
-		if (!canvas) return null;
-		const r = canvas.getBoundingClientRect();
-		const scale = Math.min(r.width / canvas.width, r.height / canvas.height);
-		if (scale <= 0) return null;
-		const left = r.left + (r.width - canvas.width * scale) / 2;
-		const top = r.top + (r.height - canvas.height * scale) / 2;
-		const x = (e.clientX - left) / scale / TILE;
-		const y = (e.clientY - top) / scale / TILE;
+		if (!box || picture.width <= 0) return null;
+		const r = box.getBoundingClientRect();
+		const x = ((e.clientX - r.left - picture.left) / picture.width) * worldW;
+		const y = ((e.clientY - r.top - picture.top) / picture.height) * worldH;
 		return [Math.max(0, Math.min(worldW, x)), Math.max(0, Math.min(worldH, y))];
+	}
+
+	/** The wheel or a trackpad over the minimap zooms the big map, as it does over the big map. */
+	function wheel(e: WheelEvent): void {
+		e.preventDefault();
+		const factor = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015));
+		const f = Math.max(0.8, Math.min(1.25, factor));
+		void commandBus.dispatch(f > 1 ? 'view.zoom-in' : 'view.zoom-out', { source: 'panel', args: { factor: f } });
 	}
 
 	let dragging = false;
@@ -144,7 +266,7 @@
 	function down(e: PointerEvent): void {
 		if (e.button !== 0) return;
 		dragging = true;
-		canvas?.setPointerCapture(e.pointerId);
+		box?.setPointerCapture(e.pointerId);
 		moveTo(e);
 	}
 	function move(e: PointerEvent): void {
@@ -152,45 +274,99 @@
 	}
 	function up(e: PointerEvent): void {
 		dragging = false;
-		canvas?.releasePointerCapture(e.pointerId);
+		box?.releasePointerCapture(e.pointerId);
 	}
 </script>
 
-<div data-panel-body="map" class="map" style:aspect-ratio="{worldW} / {worldH}">
-	<canvas
-		bind:this={canvas}
-		class:shrunk
+<div data-panel-body="map" class="map-panel">
+	<div
+		class="map"
+		bind:this={box}
+		style:aspect-ratio="{worldW} / {worldH}"
+		role="img"
 		aria-label="The whole city; press or drag to move the map there"
 		onpointerdown={down}
 		onpointermove={move}
 		onpointerup={up}
 		onpointercancel={up}
-	></canvas>
+		onwheel={wheel}
+	>
+		<canvas bind:this={canvas} class="city" class:shrunk></canvas>
+		<canvas
+			bind:this={over}
+			class="over"
+			style:left="{picture.left}px"
+			style:top="{picture.top}px"
+			style:width="{picture.width}px"
+			style:height="{picture.height}px"
+		></canvas>
+	</div>
+	<label class="choose">
+		<span>Overlay:</span>
+		<select bind:value={overlayId}>
+			<option value="">None</option>
+			{#each OVERLAYS as o (o.id)}
+				<option value={o.id}>{o.label}</option>
+			{/each}
+		</select>
+		{#if overlay}
+			<span class="swatch" style:background={overlay.color} title="More of it, more of these pixels"></span>
+			{#if overlay.negative}<span class="swatch" style:background={overlay.negative} title="Falling"></span>{/if}
+		{/if}
+	</label>
 </div>
 
 <style>
-	.map {
+	.map-panel {
 		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		min-height: 0;
+	}
+	.map {
+		position: relative;
+		flex: 1 1 auto;
 		min-height: 3rem;
 		width: 100%;
+		cursor: crosshair;
+		touch-action: none;
 	}
 	/* Given a height by its panel, it fills that, and the picture keeps its shape inside. */
-	:global(.body.sized) > .map {
+	:global(.body.sized) .map {
 		aspect-ratio: auto !important;
-		height: 100%;
 	}
 	canvas {
-		flex: 1 1 auto;
-		min-width: 0;
-		min-height: 0;
+		position: absolute;
+		display: block;
+	}
+	.city {
+		inset: 0;
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
 		image-rendering: pixelated;
-		cursor: crosshair;
 	}
-	canvas.shrunk {
+	.city.shrunk {
 		image-rendering: auto;
-		touch-action: none;
+	}
+	.over {
+		pointer-events: none;
+	}
+	.choose {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.72rem;
+	}
+	.choose select {
+		flex: 1 1 auto;
+		min-width: 0;
+		font: inherit;
+	}
+	.swatch {
+		width: 0.7rem;
+		height: 0.7rem;
+		border-radius: 2px;
+		flex: none;
 	}
 </style>

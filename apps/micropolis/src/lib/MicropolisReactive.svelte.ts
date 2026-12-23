@@ -105,12 +105,14 @@ function syncFromEngine(): void {
  * Singleton so the simulator always feeds the same reactive store.
  * (Embind adds ClassHandle methods on the wrapped object; plain TS class matches call surface.)
  */
-let mapPanHandler = $state<((x: number, y: number) => void) | null>(null);
+let mapPanHandler = $state<((x: number, y: number, slide: boolean) => void) | null>(null);
 
 /** Who plays the engine's sounds (micropolisSound.svelte.ts), if anyone. */
 let soundHandler: ((channel: string, sound: string, x: number, y: number) => void) | null = null;
 let budgetWaitHandler: (() => void) | null = null;
 let earthquakeHandler: ((strength: number) => void) | null = null;
+/** The last earthquake: its strength and when it started (performance.now), for every view to shake. */
+let quake = $state({ strength: 0, at: 0 });
 
 /** A message the engine sent, kept for the messages panel: newest last. */
 export interface LoggedMessage {
@@ -122,12 +124,13 @@ export interface LoggedMessage {
 	year: number;
 	month: number;
 }
-const MESSAGE_LOG_LENGTH = 200;
+const MESSAGE_LOG_LENGTH = 2000;
 let messageLog = $state<LoggedMessage[]>([]);
 
 class MicropolisReactiveCallback {
 	autoGoto(_micropolis: Micropolis | null, _callbackVal: unknown, x: number, y: number, _message: string): void {
-		mapPanHandler?.(x, y);
+		// The engine's auto-goto: the map slides there, so you see where it went.
+		mapPanHandler?.(x, y, true);
 	}
 
 	didGenerateMap(_micropolis: Micropolis | null, _callbackVal: unknown, _seed: number): void {
@@ -252,6 +255,7 @@ class MicropolisReactiveCallback {
 
 	startEarthquake(_micropolis: Micropolis | null, _callbackVal: unknown, strength: number): void {
 		mapRevision++;
+		quake = { strength, at: performance.now() };
 		earthquakeHandler?.(strength);
 	}
 
@@ -471,6 +475,16 @@ export const micropolisReactive = {
 	 * Embind module (`WORLD_W`, `MapTileBits`, `EditingTool`, `Tiles`, …).
 	 * Prefer callback context for UI; use this for tools and typed constants.
 	 */
+	/** The last earthquake, for views that shake: strength 0 before any. */
+	get quake(): { strength: number; at: number } {
+		return quake;
+	},
+
+	/** The simulator the views draw, for a view of its own (the notice's live view). */
+	get simulator(): MicropolisSimulator | null {
+		return attachedSimulator;
+	},
+
 	get wasmModule(): MicropolisSimulator['micropolisengine'] | null {
 		return attachedSimulator?.micropolisengine ?? null;
 	},
@@ -608,7 +622,7 @@ export const micropolisReactive = {
 		}
 	},
 
-	registerMapPan(handler: ((x: number, y: number) => void) | null): void {
+	registerMapPan(handler: ((x: number, y: number, slide: boolean) => void) | null): void {
 		mapPanHandler = handler;
 	},
 
@@ -625,9 +639,9 @@ export const micropolisReactive = {
 	get messageLog(): readonly LoggedMessage[] {
 		return messageLog;
 	},
-	/** Pan the map views to a tile, as autoGoto does. */
-	panMapTo(x: number, y: number): void {
-		mapPanHandler?.(x, y);
+	/** Pan the map views to a tile: sliding there (as auto-goto does), or at once (a drag on the minimap). */
+	panMapTo(x: number, y: number, slide = false): void {
+		mapPanHandler?.(x, y, slide);
 	},
 	registerSound(handler: ((channel: string, sound: string, x: number, y: number) => void) | null): void {
 		soundHandler = handler;

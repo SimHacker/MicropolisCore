@@ -33,7 +33,7 @@
 	});
 </script>
 
-<div class="game-hud" class:see-through={seeThrough} aria-live="polite" bind:this={hud}>
+<div class="game-hud" data-shake class:see-through={seeThrough} aria-live="polite" bind:this={hud}>
 	<div class="hud-row hud-row-primary">
 		<span class="hud-funds"><Afterimage value={`$${funds.toLocaleString()}`} /></span>
 		<span class="hud-date" title={dateLabel}>

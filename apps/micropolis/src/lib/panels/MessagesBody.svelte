@@ -18,7 +18,7 @@
 				<li class:important={m.important}>
 					<span class="when">{monthYear(m.month, m.year)}</span>
 					{#if m.x >= 0 && m.y >= 0}
-						<button type="button" class="text place" title="Go there" onclick={() => micropolisReactive.panMapTo(m.x, m.y)}>{messageText(m.index)}</button>
+						<button type="button" class="text place" title="Go there" onclick={() => micropolisReactive.panMapTo(m.x, m.y, true)}>{messageText(m.index)}</button>
 					{:else}
 						<span class="text">{messageText(m.index)}</span>
 					{/if}

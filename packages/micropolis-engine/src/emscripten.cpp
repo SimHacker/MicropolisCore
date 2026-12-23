@@ -1333,6 +1333,35 @@ function createTypedArrayFromMap(mapInstance) {
         return o;
     })
 
+    // The engine's data maps, for overlays: { data, blockSize, width, height }. `data` is a view
+    // into the engine's memory, column by column (x * height + y), each cell `blockSize` tiles
+    // square; read it at once, as memory growth moves it. Which: 0 population density, 1 traffic,
+    // 2 pollution, 3 land value, 4 crime, 5 power grid, 6 rate of growth, 7 fire coverage,
+    // 8 police coverage, 9 terrain density.
+    .function("getDataMap", +[](Micropolis &self, int which) {
+        emscripten::val o = emscripten::val::object();
+        auto put = [&o](auto &map, auto *base) {
+            o.set("data", emscripten::val(emscripten::typed_memory_view(map.MAP_W * map.MAP_H, base)));
+            o.set("blockSize", map.MAP_BLOCKSIZE);
+            o.set("width", map.MAP_W);
+            o.set("height", map.MAP_H);
+        };
+        switch (which) {
+            case 0: put(self.populationDensityMap, self.populationDensityMap.getBase()); break;
+            case 1: put(self.trafficDensityMap, self.trafficDensityMap.getBase()); break;
+            case 2: put(self.pollutionDensityMap, self.pollutionDensityMap.getBase()); break;
+            case 3: put(self.landValueMap, self.landValueMap.getBase()); break;
+            case 4: put(self.crimeRateMap, self.crimeRateMap.getBase()); break;
+            case 5: put(self.powerGridMap, self.powerGridMap.getBase()); break;
+            case 6: put(self.rateOfGrowthMap, self.rateOfGrowthMap.getBase()); break;
+            case 7: put(self.fireStationEffectMap, self.fireStationEffectMap.getBase()); break;
+            case 8: put(self.policeStationEffectMap, self.policeStationEffectMap.getBase()); break;
+            case 9: put(self.terrainDensityMap, self.terrainDensityMap.getBase()); break;
+            default: break;
+        }
+        return o;
+    })
+
     // Events and Callbacks
     .function("sendMessage", &Micropolis::sendMessage)
     .function("makeSound", &Micropolis::makeSound)

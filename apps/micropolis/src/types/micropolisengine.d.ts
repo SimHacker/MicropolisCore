@@ -634,6 +634,7 @@ export interface Micropolis extends ClassHandle {
   getProblemNumber(_0: number): number;
   getProblemVotes(_0: number): number;
   getDemands(): any;
+  getDataMap(_0: number): any;
   sendMessage(_0: number, _1: number, _2: number, _3: boolean, _4: boolean): void;
   makeSound(_0: EmbindString, _1: EmbindString, _2: number, _3: number): void;
 }

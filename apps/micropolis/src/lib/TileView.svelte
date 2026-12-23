@@ -51,6 +51,7 @@
 
   // Tile Sets
   import tileLayer_all10 from '$lib/images/tilesets/all.png';
+  import { SHAKE_SECONDS, shakePixels, shakeStrength } from '$lib/shake';
 
   interface Props {
     /** A right press on the map: open the tool pie here (page coordinates), tracking the press. */
@@ -285,6 +286,7 @@
   }
 
   function beginKeyPan(direction: KeyPanDirection): void {
+    stopSlide();
     const now = performance.now();
     keyPanHoldStart[direction] = now;
     applyKeyPanDelta(1 / 60, now);
@@ -409,6 +411,8 @@
       tileLayers);
 
     tileRenderer = renderer;
+    // Zoomed all the way out the city is a postage stamp: one device pixel a tile.
+    renderer.zoomMin = 1 / 64;
     showGpuPointer = wantGpuPointer && renderer instanceof WebGPUTileRenderer;
     // Commands from outside (MCP, the framing page, a replay) find the simulator and view as a click does.
     commandBus.setDefaultContext({ simulator: micropolisSimulator, tileRenderer: renderer });
@@ -435,9 +439,13 @@
     micropolisSimulator.setTileSet(savedTileSet());
 
     micropolisReactive.registerEarthquake((strength) => shake(strength));
-    micropolisReactive.registerMapPan((x, y) => {
-      tileRenderer?.panTo(x, y);
-      render();
+    micropolisReactive.registerMapPan((x, y, slide) => {
+      if (slide) slideTo(x, y);
+      else {
+        stopSlide();
+        tileRenderer?.panTo(x, y);
+        render();
+      }
     });
 
     if (typeof window != "undefined") {
@@ -523,16 +531,14 @@
   // Earthquake: the view shakes for a few seconds, rising then falling. The shake is in screen
   // pixels, so it looks the same at any zoom, and is two sines at different rates so it does not
   // look like a single wobble.
-  const SHAKE_SECONDS = 3;
-  const SHAKE_PIXELS = 9;
   let shakeStart = 0;
-  let shakeStrength = 0;
+  let shakeAmount = 0;
   let shakeFrame = 0;
 
   /** Start shaking. `strength` is the engine's (earthquakes are 300 to 1000). */
   export function shake(strength = 600): void {
     shakeStart = performance.now();
-    shakeStrength = Math.max(0.4, Math.min(1.5, strength / 600));
+    shakeAmount = shakeStrength(strength);
     if (!shakeFrame) shakeFrame = requestAnimationFrame(shakeStep);
   }
 
@@ -540,6 +546,33 @@
     shakeFrame = 0;
     render();
     if (performance.now() - shakeStart < SHAKE_SECONDS * 1000) shakeFrame = requestAnimationFrame(shakeStep);
+  }
+
+  // Auto-goto and "go there" slide the map rather than jump, easing in and out, longer for
+  // longer trips; taking hold of the map stops the slide.
+  let slideFrame = 0;
+  function stopSlide(): void {
+    if (slideFrame) cancelAnimationFrame(slideFrame);
+    slideFrame = 0;
+  }
+  function slideTo(x: number, y: number): void {
+    if (!tileRenderer) return;
+    stopSlide();
+    const fromX = tileRenderer.panX;
+    const fromY = tileRenderer.panY;
+    const ppt = cssPixelsPerTile(tileRenderer) || 1;
+    const screens = Math.hypot(x - fromX, y - fromY) * ppt / Math.max(1, Math.min(tileRenderer.viewport.screenWidth, tileRenderer.viewport.screenHeight));
+    const ms = Math.max(350, Math.min(1400, 350 + 450 * Math.sqrt(screens)));
+    const start = performance.now();
+    const step = () => {
+      if (!tileRenderer) return;
+      const t = Math.min(1, (performance.now() - start) / ms);
+      const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+      tileRenderer.panTo(fromX + (x - fromX) * e, fromY + (y - fromY) * e);
+      render();
+      slideFrame = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    slideFrame = requestAnimationFrame(step);
   }
 
   /** This frame's shake, in tiles, or null when still. */
@@ -551,12 +584,9 @@
       return null;
     }
     const ppt = cssPixelsPerTile(tileRenderer);
-    if (ppt <= 0) return null;
-    const envelope = Math.sin((Math.PI * t) / SHAKE_SECONDS);
-    const amp = (SHAKE_PIXELS * shakeStrength * envelope) / ppt;
-    const x = 0.6 * Math.sin(2 * Math.PI * 13 * t) + 0.4 * Math.sin(2 * Math.PI * 21 * t + 1.3);
-    const y = 0.6 * Math.sin(2 * Math.PI * 11 * t + 0.7) + 0.4 * Math.sin(2 * Math.PI * 17 * t + 2.1);
-    return [amp * x, amp * y];
+    const at = shakePixels(t, shakeAmount);
+    if (ppt <= 0 || !at) return null;
+    return [at[0] / ppt, at[1] / ppt];
   }
 
   /** Viewport for cursor DOM frames — scale synced on read; pan bounds only on resize/zoom. */
@@ -766,6 +796,7 @@
   export function onmousedown(event: MouseEvent): void {
 
     if (!tileRenderer) return;
+    stopSlide();
 
     trackMouse(event);
 
