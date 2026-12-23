@@ -10,8 +10,8 @@ tags: [pie-menus, hci, fitts-law, layout, menus, accessibility]
 
 # Pie menu design
 
-Rules for making pie menus people can use fast, learn by using, and, rehearsing the same
-gestures each time, come to work with their eyes shut. Each rule says where it comes from and which part of `@hyperties/pie`
+Rules for making pie menus people can use fast, learn by using, and, from rehearsing the same
+gestures every time, use with their eyes shut. Each rule says where it comes from and which part of `@hyperties/pie`
 ([packages/pie](../../packages/pie/README.md)) carries it out. When rules pull against each
 other, the section "Weighing" says how to choose, and the person's own placement always wins.
 
