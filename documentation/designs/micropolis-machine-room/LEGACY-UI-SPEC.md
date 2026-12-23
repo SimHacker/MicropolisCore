@@ -9,7 +9,7 @@ the design notes from it are copied into
 
 | Version | Where | Read first |
 |---|---|---|
-| **HyperLook SimCity** (NeWS, 1991–92) | on the emulated SPARCstation (WWSFF catalog `simcity-hyperlook`, with the real SPARC `sim` binary); its source is private | `../one-simcity-api.md`, `HYPERLOOK.md` |
+| **HyperLook SimCity** (NeWS, 1991–92) | on the emulated SPARCstation (WWSFF catalog `simcity-hyperlook`, with the real SPARC `sim` binary); its stacks and the runtime decoded in Don's HyperLook repository (`HYPERLOOK.md`) | `../one-simcity-api.md`, `HYPERLOOK.md` |
 | **Tcl/Tk, multiplayer** (X11, 1993; OLPC 2007) | `micropolis/micropolis-activity/res/*.tcl` (`micropolis.tcl` is 5,456 lines), C side `src/sim/w_*.c` | `../../notes/legacy/UserInterfacePlan.txt` |
 | **PyGTK** (2008) | `micropolis/MicropolisCore/src/pyMicropolis/gtkFrontend`, `micropolisEngine/`, `piemenu/` | `../../notes/legacy/DevelopmentPlan.md` |
 | **OpenLaszlo / Flash** web client (2009) | `../../openlaszlo/classes/*.lzx` here; server `micropolis/turbogears/` | `../../openlaszlo/README.md`, `TODO.txt`, `NOTES.txt` |

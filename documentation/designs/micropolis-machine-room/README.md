@@ -39,8 +39,9 @@ Micropolis are meant to be together; this project puts them together.
    the protocol over a NeWS `psh` socket, so the 1992 HyperLook interface runs unchanged on the
    emulated SPARCstation under OpenWindows, driving Micropolis.
 5. **Recreate HyperLook's editor**, so that interface can be edited again, in the emulated
-   SPARCstation running OpenWindows. (HyperLook's own source is private and carries a Turing
-   Institute confidentiality notice: never in a public repo.)
+   SPARCstation running OpenWindows. HyperLook's sources are gathered in Don's HyperLook
+   repository, private for now and to be opened: the Turing Institute is gone, and the people
+   who made HyperLook want the code shared and the work known.
 6. **Port HyperLook to run directly in the TypeScript NeWS emulator**, not in emulated OpenWindows:
    an editable Micropolis interface in the browser with no emulation under it.
 7. **Replace the NeWS wire protocol with JSON**, once the interface no longer needs a real NeWS
@@ -78,7 +79,7 @@ interfaces to the same model, side by side on one page.
 | What SimCity is apart from any engine, the shared API, the JSON wire | MicropolisCore `@micropolis/city` (exists) |
 | The cabinet: the machine adaptor, its catalog entry, its devices | WWSFF `packages/cabinet` |
 | The HyperLook protocol adaptor | WWSFF (it carries PostScript), per `../one-simcity-api.md` |
-| HyperLook's own source | Don's private repo only |
+| HyperLook's sources, decoded runtime and SimCity stacks | [SimHacker/hyperlook](https://github.com/SimHacker/hyperlook), private for now, to be opened |
 
 The repos are checked out side by side under `~/GroundUp/git`; WWSFF already builds
 `@micropolis/city` from a sibling MicropolisCore (`scripts/lib/micropoliscore.sh`).
