@@ -197,7 +197,8 @@ Hidden things. Most of them change the city for good, so save it first.
 - **Zap:** SimCity's hidden cellular automata. **Melt** runs the city together like wax; **Eco**
   makes patterns that crawl. While one runs, its controls show: the flow added at every tile
   (−128 to +128), the tile map offset, the steps each tick, and what happens at the edges, with a
-  🎲 for a random flow or offset. **Stop** goes back to the city simulation, on whatever is left.
+  🎲 for a random flow or offset. While it runs its button reads **Stop**, which goes back to the
+  city simulation, on whatever is left.
 - **Money:** **FUND**, SimCity's own cheat, gives $10,000, and one time in four an earthquake.
   The other buttons just add money.
 - **Mayhem:** **All Disasters** at once, and the **Mega Earthquake**, which rises, pounds and

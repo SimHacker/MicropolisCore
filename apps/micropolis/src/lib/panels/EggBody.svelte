@@ -2,7 +2,7 @@
   Eggs: hidden things (egg.ts). Zap runs SimCity's hidden cellular automata: Melt runs the city
   together, Eco makes patterns that crawl; while one runs, its controls show under it (the flow,
   the tile map offset, the speed, the edges, a 🎲 where a random value is worth trying), and
-  Stop goes back to the city simulation. Money has SimCity's FUND cheat and plain gifts. Mayhem
+  its button turns into Stop, which goes back to the city simulation. Money has SimCity's FUND cheat and plain gifts. Mayhem
   has every disaster at once and the mega earthquake.
 -->
 <script lang="ts">
@@ -68,13 +68,13 @@
 			{@const on = egg.melting && egg.rule === r.id}
 			<div class={['rule', { on }]}>
 				<div class="head">
-					<button type="button" aria-pressed={on} onclick={() => zap(r.id)}>{r.label}</button>
+					<!-- While it runs, its own button stops it: Melt becomes Stop, the same size. -->
+					<button type="button" class={['go', { stop: on }]} title={on ? 'Stop the zap and go back to simulating the city' : r.about} onclick={() => (on ? run('egg.stop') : zap(r.id))}>{on ? 'Stop' : r.label}</button>
 					<span class="about">{r.about}</span>
 				</div>
 				{#if on}{@render controls()}{/if}
 			</div>
 		{/each}
-		<button type="button" class="stop" disabled={!egg.melting} title="Stop the zap and go back to simulating the city" onclick={() => run('egg.stop')}>Stop</button>
 	</section>
 
 	<section class="group">
@@ -133,9 +133,6 @@
 		background: rgba(0, 0, 0, 0.25);
 		cursor: pointer;
 	}
-	button[aria-pressed='true'] {
-		background: var(--mp-accent, #34508a);
-	}
 	button:disabled {
 		opacity: 0.4;
 		cursor: default;
@@ -158,8 +155,8 @@
 		font-size: 0.72rem;
 		opacity: 0.7;
 	}
-	.stop {
-		margin-left: 0.5rem;
+	.go {
+		width: 100%;
 	}
 	.row {
 		display: grid;
@@ -191,8 +188,9 @@
 		font-size: 0.72rem;
 		opacity: 0.8;
 	}
-	.stop:not(:disabled) {
+	.go.stop {
 		border-color: #e88;
+		background: rgba(200, 60, 60, 0.25);
 	}
 	.controls {
 		display: grid;
@@ -213,7 +211,10 @@
 		margin: 0.2rem 0 0;
 		accent-color: var(--mp-accent, #3b82f6);
 	}
+	/* A fixed width for every value, the widest it gets (+128), so a changing number never rewraps its label. */
 	output {
+		min-width: 4.5ch;
+		text-align: right;
 		font-variant-numeric: tabular-nums;
 	}
 	.dice {
