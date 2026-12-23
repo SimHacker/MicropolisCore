@@ -28,6 +28,10 @@ The Micropolis machine in the Machine Room, with what the web app has today, don
    (the `.cty` plus page state plus the tick), record and replay, the guide, credits. The
    `link:` dependencies and `fs.allow` entries for `@hyperties/ui`, `render-core`,
    `tile-renderer`; the engine's files served.
+   - In the catalog, prominently, as the third of three generations side by side: HyperLook
+     SimCity on NeWS, then the Tcl/Tk/X11 multiplayer SimCity, then Micropolis in the room.
+   - The panels the web app shows as dialogs (budget, sound and voice) open as outliner nodes,
+     each built on a panel model (`PANELS.md`).
 5. **Engine binding**: tool down, drag and up; saving to bytes; the random seed for replay.
 
 Done when: a city can be generated, built with every tool by palette, pie and key, saved,

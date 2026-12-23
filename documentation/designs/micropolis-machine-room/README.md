@@ -23,6 +23,9 @@ Micropolis are meant to be together; this project puts them together.
 | [HYPERLOOK.md](HYPERLOOK.md) | The HyperLook line: the modern engine behind HyperLook SimCity, its editor, HyperLook on Noticias, then JSON |
 | [CABINET.md](CABINET.md) | The cabinet: the snapshot layout (city.mop, the YAML sidecar, ticks), the cartridge format, the port a framing page uses, the next steps |
 | [MACHINE-ROOM.md](MACHINE-ROOM.md) | What the cabinet plugs into in WWSFF and what it gets for free; Sketchpad as the template |
+| [PANELS.md](PANELS.md) | One model per window, shown as a dialog, an outliner node, a window or another browser tab; the budget first; several map views |
+| [I18N.md](I18N.md) | Translation: `@hyperties/i18n`, starting from the OpenLaszlo version's string tables |
+| [MUSIC.md](MUSIC.md) | The city plays: the bus dance moved into `@hyperties/music`, driven by population, funds, R/C/I, speed and drawing |
 | [PLAN.md](PLAN.md) | The order of work, in stages, each one usable |
 | [IDEAS.md](IDEAS.md) | Opening up the rules: Kay, Gingold, Victor, Snap!, The Sims, and what each means for a window or a pie here |
 

@@ -24,7 +24,8 @@ export interface PieMenuProps {
 	onchoose?: (id: string, item: Item | undefined) => void;
 	onread?: (...args: unknown[]) => void;
 	oncancel?: () => void;
-	onhighlight?: (...args: unknown[]) => void;
+	/** The item now pointed at changed: its id, and the item, in whichever pie is showing. */
+	onhighlight?: (id: string | null, item?: Item) => void;
 }
 
 declare const PieMenu: Component<PieMenuProps>;

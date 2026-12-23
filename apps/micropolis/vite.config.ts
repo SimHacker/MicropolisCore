@@ -26,6 +26,11 @@ export default defineConfig({
           src: "src/lib/micropolisengine.data",
           dest: ".",
         },
+        {
+          // The sound effects, as the Tcl/Tk version played them (micropolisSound.svelte.ts).
+          src: "../../content/micropolis/sounds/*.mp3",
+          dest: "sounds",
+        },
       ]
     }),
   ],

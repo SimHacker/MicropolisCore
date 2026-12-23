@@ -11,6 +11,8 @@
   import SvgPointer from '@hyperties/ui/SvgPointer.svelte';
   import { POINTER_ARROW } from '@micropolis/tile-renderer';
   import { makeToolPies } from '$lib/toolPies';
+  import { pieHighlight, startSound } from '$lib/micropolisSound.svelte';
+  import SoundSettings from '$lib/SoundSettings.svelte';
   import type { ToolId } from '$lib/gameTools';
   import Toolbar from '$lib/Toolbar.svelte';
   import MessageOverlay from '$lib/MessageOverlay.svelte';
@@ -93,9 +95,13 @@
     return { [localPlayerId]: rect };
   });
 
+  let stopSound: (() => void) | null = null;
+  let soundOpen = $state(false);
+
   onMount(async () => {
 
     console.log("MicropolisView: onMount: initializing micropolisengine...");
+    stopSound = startSound();
 
     viewRenderRef = () => { tileView?.render?.(); };
     micropolisSimulator = await getSharedSimulator(micropolisReactive.engineCallback, viewRenderRef);
@@ -129,6 +135,7 @@
 
   onDestroy(() => {
     console.log('MicropolisView: onDestroy');
+    stopSound?.();
     micropolisReactive.registerMapPan(null);
     micropolisReactive.detach();
     releaseSharedSimulator(viewRenderRef || undefined);
@@ -153,8 +160,14 @@
       <ZoneStatusPanel />
       <BudgetModal />
       <HelpModal />
+      <div class="sound-corner">
+        <button type="button" class="sound-toggle" aria-expanded={soundOpen} aria-label="Sound and speech" title="Sound and speech" onclick={() => (soundOpen = !soundOpen)}>♪</button>
+        {#if soundOpen}
+          <SoundSettings />
+        {/if}
+      </div>
       {#if toolPieAt}
-        <PieMenu pie={toolPie} at={toolPieAt} pressed onchoose={choseTool} oncancel={() => (toolPieAt = null)} />
+        <PieMenu pie={toolPie} at={toolPieAt} pressed onchoose={choseTool} oncancel={() => (toolPieAt = null)} onhighlight={(_id, item) => pieHighlight(item?.label)} />
         {#if liftedPointer}
           <SvgPointer rows={POINTER_ARROW.rows} hotX={POINTER_ARROW.hotX} hotY={POINTER_ARROW.hotY} at={toolPieAt} />
         {/if}
@@ -200,6 +213,29 @@
   min-height: 0;
   width: 100%;
   overflow: hidden;
+}
+
+.sound-corner {
+  position: absolute;
+  right: 0.5rem;
+  bottom: calc(var(--message-bar-height) + 0.5rem);
+  z-index: 20;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 0.35rem;
+  max-width: 18rem;
+}
+
+.sound-toggle {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid var(--mp-panel-border, #5a5a78);
+  background: var(--mp-panel-bg, rgba(26, 26, 46, 0.9));
+  color: var(--mp-panel-text, #e8eeff);
+  font-size: 1rem;
+  cursor: pointer;
 }
 
 </style>

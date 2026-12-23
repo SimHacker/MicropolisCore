@@ -1,5 +1,6 @@
 import { TOOL_BY_ID, type ToolId } from './gameTools';
 import { micropolisReactive } from './MicropolisReactive.svelte';
+import { toolChosen } from './micropolisSound.svelte';
 
 let activeToolId = $state<ToolId>('road');
 let hoverTile = $state<[number, number] | null>(null);
@@ -23,6 +24,7 @@ export const toolState = {
 		activeToolId = id;
 		lastToolFeedback = null;
 		toolRevision += 1;
+		toolChosen(id);
 	},
 	get hoverTile() {
 		return hoverTile;

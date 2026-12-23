@@ -62,7 +62,7 @@
 	 *   onchoose?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   onread?: (id: string, item: import('../dist/index.js').Item | undefined) => void,
 	 *   oncancel?: () => void,
-	 *   onhighlight?: (id: string | null) => void
+	 *   onhighlight?: (id: string | null, item?: import('../dist/index.js').Item) => void
 	 * }}
 	 */
 	let { pie, at, pressed = true, pinned = false, policy = {}, radius, edge, shadow = {}, lock = false, backSlice = false, title = true, describe = true, edgeSlide = false, marks = MARKS, layout = {}, colors, onchoose, onread, oncancel, onhighlight } = $props();
@@ -161,7 +161,7 @@
 		}
 		if (tracker.current !== current) {
 			current = tracker.current;
-			onhighlight?.(current);
+			onhighlight?.(current, current ? itemOf(shown, current) : undefined);
 		}
 		visible = pinned || tracker.visible;
 	}

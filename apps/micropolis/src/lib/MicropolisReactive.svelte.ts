@@ -98,6 +98,9 @@ function syncFromEngine(): void {
  */
 let mapPanHandler = $state<((x: number, y: number) => void) | null>(null);
 
+/** Who plays the engine's sounds (micropolisSound.svelte.ts), if anyone. */
+let soundHandler: ((channel: string, sound: string, x: number, y: number) => void) | null = null;
+
 class MicropolisReactiveCallback {
 	autoGoto(_micropolis: Micropolis | null, _callbackVal: unknown, x: number, y: number, _message: string): void {
 		mapPanHandler?.(x, y);
@@ -144,12 +147,12 @@ class MicropolisReactiveCallback {
 	makeSound(
 		_micropolis: Micropolis | null,
 		_callbackVal: unknown,
-		_channel: string,
-		_sound: string,
-		_x: number,
-		_y: number
+		channel: string,
+		sound: string,
+		x: number,
+		y: number
 	): void {
-		/* Audio layer can subscribe later */
+		soundHandler?.(channel, sound, x, y);
 	}
 
 	newGame(_micropolis: Micropolis | null, _callbackVal: unknown): void {
@@ -558,6 +561,11 @@ export const micropolisReactive = {
 
 	registerMapPan(handler: ((x: number, y: number) => void) | null): void {
 		mapPanHandler = handler;
+	},
+
+	/** The engine's sounds (explosions, sirens, horns, the monster) go to this handler. */
+	registerSound(handler: ((channel: string, sound: string, x: number, y: number) => void) | null): void {
+		soundHandler = handler;
 	},
 
 	clearBudgetModalRequest(): void {

@@ -40,6 +40,20 @@
 		"./SvgPointer.svelte": {
 			"svelte": "./src/SvgPointer.svelte",
 			"default": "./src/SvgPointer.svelte"
+		},
+		"./voice.svelte.js": {
+			"svelte": "./src/voice/voice.svelte.js",
+			"default": "./src/voice/voice.svelte.js"
+		},
+		"./VoicePicker.svelte": {
+			"types": "./src/voice/VoicePicker.svelte.d.ts",
+			"svelte": "./src/voice/VoicePicker.svelte",
+			"default": "./src/voice/VoicePicker.svelte"
+		},
+		"./VoiceTone.svelte": {
+			"types": "./src/voice/VoiceTone.svelte.d.ts",
+			"svelte": "./src/voice/VoiceTone.svelte",
+			"default": "./src/voice/VoiceTone.svelte"
 		}
 	},
 	"scripts": {

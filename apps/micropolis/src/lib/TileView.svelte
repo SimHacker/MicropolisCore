@@ -22,6 +22,7 @@
     type TileRenderer,
   } from '@micropolis/tile-renderer';
   import { allSpriteInstances } from '$lib/sprites/spriteRegistry.svelte';
+  import { toolRefused, toolUsed } from '$lib/micropolisSound.svelte';
   import { spriteDraws } from '$lib/sprites/gpuSprites';
   import { MicropolisSimulator } from '$lib/MicropolisSimulator';
   import { shortcutFromKeyboardEvent } from '@hyperties/commands';
@@ -668,6 +669,8 @@
       })
       .then((result) => {
         toolState.setLastToolFeedback(result.message ?? null);
+        if (result.message) toolRefused();
+        else if (result.handled !== false) toolUsed(toolState.activeToolId);
         micropolisReactive.poke.bumpMap();
       });
   }
