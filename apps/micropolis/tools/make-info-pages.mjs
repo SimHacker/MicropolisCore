@@ -27,6 +27,9 @@ const out = join(here, '../static');
 const read = (name) => readFileSync(join(root, name), 'utf8');
 
 const PATREON = 'https://www.patreon.com/DonHopkins';
+const SITE = 'https://micropolisweb.com';
+/** What a shared link to any of these pages says under the picture. */
+const DESCRIPTION = 'SimCity, as free software, in your browser. Build with pie menus, watch the monster rampage, and follow every disaster live.';
 const SOURCE = 'https://github.com/SimHacker/MicropolisCore';
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -277,6 +280,16 @@ function page(title, body, script = '') {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${title}</title>
+<meta name="description" content="${DESCRIPTION}" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Micropolis" />
+<meta property="og:title" content="${title}" />
+<meta property="og:description" content="${DESCRIPTION}" />
+<meta property="og:image" content="${SITE}/social-preview.jpg" />
+<meta property="og:image:width" content="2400" />
+<meta property="og:image:height" content="1260" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="${SITE}/social-preview.jpg" />
 <link rel="icon" href="/favicon.png" />
 <style>${STYLE}</style>
 </head>
