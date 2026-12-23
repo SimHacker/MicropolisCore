@@ -111,8 +111,27 @@ export function setOffset(sim: MicropolisSimulator, renderer: TileRenderer<unkno
 function shift(sim: MicropolisSimulator, renderer: TileRenderer<unknown>, to: number): void {
 	if (renderer.tileRotate) sim.rotateMapTiles(renderer.tileRotate);
 	renderer.tileRotate = to;
+	shifted = to ? renderer : null;
 	if (to) sim.rotateMapTiles(-to);
 	sim.render();
+}
+
+/** The renderer a zap last shifted, so a new city can be drawn without its offset. */
+let shifted: TileRenderer<unknown> | null = null;
+
+/**
+ * A new city replaced the map (loaded, generated, a snapshot): its tiles were never shifted, so
+ * the drawing offset goes to 0 and any zap ends, without shifting the new tiles back.
+ */
+export function cityReplaced(sim: MicropolisSimulator | null | undefined): void {
+	if (shifted) shifted.tileRotate = 0;
+	shifted = null;
+	const m = sim?.micropolis;
+	if (m) m.heatSteps = 0;
+	if (egg.melting) {
+		egg.melting = false;
+		changed();
+	}
 }
 
 /** Start zapping with a rule, or switch rule while it runs. */
@@ -136,6 +155,7 @@ export function stopMelt(sim: MicropolisSimulator, renderer: TileRenderer<unknow
 		sim.rotateMapTiles(renderer.tileRotate);
 		renderer.tileRotate = 0;
 	}
+	shifted = null;
 	m.heatSteps = 0;
 	egg.melting = false;
 	sim.render();

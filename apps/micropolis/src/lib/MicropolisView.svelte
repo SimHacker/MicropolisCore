@@ -12,7 +12,7 @@
   import { POINTER_ARROW } from '@micropolis/tile-renderer';
   import { makeToolPies } from '$lib/toolPies';
   import { shakeAll } from '$lib/shake';
-  import { onMegaQuake, onRumble } from '$lib/egg';
+  import { cityReplaced, onMegaQuake, onRumble } from '$lib/egg';
   import { takesKey } from '$lib/site';
   import InstantTip from '$lib/InstantTip.svelte';
   import { registerToolPie } from '$lib/toolPalette.svelte';
@@ -117,6 +117,8 @@
     }),
   );
   $effect(() => onRumble(rumble));
+  // A new city ends any zap and draws without its tile offset (egg.ts cityReplaced).
+  $effect(() => micropolisReactive.onCityReplaced(() => cityReplaced(micropolisReactive.simulator)));
 
   // An earthquake shakes the whole interface, each panel, bar and overlay its own way: everything
   // marked data-shake. Not the pies, which fly over the city rather than sit on it.

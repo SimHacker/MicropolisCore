@@ -119,6 +119,17 @@ let mapPanHandler = $state<((x: number, y: number, slide: boolean) => void) | nu
 let soundHandler: ((channel: string, sound: string, x: number, y: number) => void) | null = null;
 let budgetWaitHandler: (() => void) | null = null;
 let earthquakeHandler: ((strength: number) => void) | null = null;
+/** Told whenever the whole city is replaced: loaded, generated, a scenario, a snapshot put back. */
+const replacedListeners = new Set<() => void>();
+function cityReplaced(): void {
+	for (const fn of replacedListeners) {
+		try {
+			fn();
+		} catch (e) {
+			console.warn('a city-replaced listener failed:', e);
+		}
+	}
+}
 /** Told of each city message as it comes, once each (the port's onMessage). */
 const messageListeners = new Set<(m: { index: number; x: number; y: number; important: boolean; year: number; month: number }) => void>();
 /** The last earthquake: its strength and when it started (performance.now), for every view to shake. */
@@ -147,15 +158,18 @@ class MicropolisReactiveCallback {
 	didGenerateMap(_micropolis: Micropolis | null, _callbackVal: unknown, _seed: number): void {
 		syncFromEngine();
 		mapRevision++;
+		cityReplaced();
 	}
 
 	didLoadCity(_micropolis: Micropolis | null, _callbackVal: unknown, _filename: string): void {
 		syncFromEngine();
 		mapRevision++;
+		cityReplaced();
 	}
 
 	didLoadScenario(_micropolis: Micropolis | null, _callbackVal: unknown, _name: string, _fname: string): void {
 		syncFromEngine();
+		cityReplaced();
 	}
 
 	didLoseGame(_micropolis: Micropolis | null, _callbackVal: unknown): void {
@@ -653,6 +667,11 @@ export const micropolisReactive = {
 	/** Called when an earthquake starts, with its strength, so views can shake. */
 	registerEarthquake(handler: ((strength: number) => void) | null): void {
 		earthquakeHandler = handler;
+	},
+	/** Be told whenever the whole city is replaced (loaded, generated, a scenario, a snapshot); returns the function that stops it. */
+	onCityReplaced(fn: () => void): () => void {
+		replacedListeners.add(fn);
+		return () => void replacedListeners.delete(fn);
 	},
 	/** Be told of each new city message; returns the function that stops it. */
 	onCityMessage(fn: (m: { index: number; x: number; y: number; important: boolean; year: number; month: number }) => void): () => void {
