@@ -80,3 +80,55 @@
 	margin-top: 0.15em;
 	margin-bottom: 0;
 }
+
+/*
+ * Buttons glow from inside: a soft light under the pointer, brighter while pressed, as if
+ * pushed in. Red-edged buttons (Stop, the mega earthquake) glow red. Not the 🥧 buttons, which
+ * have a glow of their own.
+ */
+[data-panel-body] button:not(.pie-button) {
+	transition:
+		box-shadow 120ms ease-out,
+		background-color 120ms ease-out,
+		border-color 120ms ease-out,
+		transform 60ms ease-out;
+}
+[data-panel-body] button:not(.pie-button):not(:disabled):hover {
+	background-color: rgba(110, 150, 255, 0.16);
+	border-color: rgba(150, 185, 255, 0.75);
+	box-shadow:
+		inset 0 0 10px rgba(120, 170, 255, 0.45),
+		0 0 6px rgba(120, 170, 255, 0.35);
+}
+[data-panel-body] button:not(.pie-button):not(:disabled):active {
+	background-color: rgba(130, 170, 255, 0.3);
+	border-color: rgba(190, 215, 255, 0.95);
+	box-shadow:
+		inset 0 0 14px rgba(150, 195, 255, 0.8),
+		0 0 10px rgba(150, 195, 255, 0.55);
+	transform: translateY(1px);
+}
+[data-panel-body] button:not(.pie-button):focus-visible {
+	outline: 2px solid rgba(150, 195, 255, 0.9);
+	outline-offset: 1px;
+}
+[data-panel-body] button.stop:not(:disabled):hover,
+[data-panel-body] button.mega:not(:disabled):hover {
+	background-color: rgba(255, 90, 80, 0.2);
+	border-color: rgba(255, 150, 140, 0.85);
+	box-shadow:
+		inset 0 0 10px rgba(255, 110, 90, 0.5),
+		0 0 7px rgba(255, 110, 90, 0.4);
+}
+[data-panel-body] button.stop:not(:disabled):active,
+[data-panel-body] button.mega:not(:disabled):active {
+	background-color: rgba(255, 100, 85, 0.35);
+	box-shadow:
+		inset 0 0 14px rgba(255, 140, 110, 0.85),
+		0 0 12px rgba(255, 120, 95, 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-panel-body] button {
+		transition: none;
+	}
+}

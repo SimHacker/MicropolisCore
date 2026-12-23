@@ -216,6 +216,15 @@ beats a trip to where it lives. HyperLook went further and let people copy live 
 stacks of their own; a command bus is what makes that cheap here, since a control is a command
 id and a look.
 
+## Buttons that glow under the hand
+
+**What.** Every panel button lights from inside under the pointer, brighter while pressed and a
+pixel lower, as if pushed in; the dangerous ones (Stop, the mega earthquake) glow red.
+
+**Why.** Feedback before the click, as a pie highlights its slice before the release: the
+person sees what they are about to press, and that it is alive. A control that answers the
+pointer invites the hand.
+
 ## The same principles beyond the pie
 
 The rest of Micropolis's interface uses the same ideas, which is a test of whether they are
