@@ -135,6 +135,8 @@ export interface PieSpec extends Partial<RadialSpec> {
 	 * keeps the count as given.
 	 */
 	evenify?: boolean | number;
+	/** Shown below the pie while nothing in it is pointed at (Pie.note). */
+	note?: string;
 }
 
 /**
@@ -152,7 +154,7 @@ export function pie(spec: PieSpec, items: (Item | undefined | null)[] = []): Pie
 		const it = items[i];
 		if (it) map[s.id] = it;
 	});
-	return { kind: "pie", label: spec.label, shape: { center: spec.center ?? { radius: 12 }, slices }, items: map, labels: spec.labels ?? { radius: 60 } };
+	return { kind: "pie", label: spec.label, shape: { center: spec.center ?? { radius: 12 }, slices }, items: map, labels: spec.labels ?? { radius: 60 }, ...(spec.note ? { note: spec.note } : {}) };
 }
 
 /**
