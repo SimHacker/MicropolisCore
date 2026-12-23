@@ -10876,7 +10876,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       }
     }), E(ce), Sr(ce, (X, re) => xr == null ? void 0 : xr(X, re), () => "The date: click to see the Graphs; click again to put them away");
     var ke = C(ce, 2), Ue = I(ke, true);
-    E(ke), Sr(ke, (X, re) => xr == null ? void 0 : xr(X, re), () => "The city: click to see it and its Evaluation; click again to put them away"), E(Q), E(le);
+    E(ke), Sr(ke, (X, re) => xr == null ? void 0 : xr(X, re), () => "The city: click to see how it is doing, its Evaluation; click again to put it away"), E(Q), E(le);
     var we = C(le, 2), Te = I(we), Ce = I(Te);
     nd(Ce, {
       compact: true
@@ -10933,7 +10933,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       }), me(Q, "title", a(r)), ae(Ue, G.cityName || "Micropolis"), ae(de, a(o)), ye = ot(Y, 1, "hot hud-speed svelte-15fxgtu", null, ye, {
         paused: G.simPaused
       }), ae(Fe, a(i));
-    }), ie("click", he, () => b("budget")), ie("click", ce, () => b("graph")), ie("click", ke, () => b("city", "evaluation")), ie("click", Te, () => b("demand")), ie("pointerdown", ue, (X) => A(X, "tax")), ie("pointermove", ue, B), ie("pointerup", ue, x), wn("pointercancel", ue, x), ie("pointerdown", Y, (X) => A(X, "speed")), ie("pointermove", Y, B), ie("pointerup", Y, x), wn("pointercancel", Y, x), ie("click", Ie, function(...X) {
+    }), ie("click", he, () => b("budget")), ie("click", ce, () => b("graph")), ie("click", ke, () => b("evaluation")), ie("click", Te, () => b("demand")), ie("pointerdown", ue, (X) => A(X, "tax")), ie("pointermove", ue, B), ie("pointerup", ue, x), wn("pointercancel", ue, x), ie("pointerdown", Y, (X) => A(X, "speed")), ie("pointermove", Y, B), ie("pointerup", Y, x), wn("pointercancel", Y, x), ie("click", Ie, function(...X) {
       rd == null ? void 0 : rd.apply(this, X);
     }), j(n, W), At();
   }
