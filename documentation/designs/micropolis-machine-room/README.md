@@ -18,6 +18,7 @@ Micropolis are meant to be together; this project puts them together.
 | [CURRENT-STATE.md](CURRENT-STATE.md) | What MicropolisCore has today: engine binding, app, reactive façade, command bus, packages, the design notes this carries out |
 | [LEGACY-UI-SPEC.md](LEGACY-UI-SPEC.md) | The earlier interfaces as the spec: the Tcl/Tk multiplayer version, OLPC Micropolis and its port inventory, the PyGTK version, HyperLook SimCity |
 | [UI-INVENTORY.yml](UI-INVENTORY.yml) | Every part of the interface we will make, as YAML: its Machine Room structure, component, what it reads and does, skin, where earlier versions had it, stage; the conventions (runes, commands, skins), optional panels in priority order, voting and roles |
+| [EVENTS.md](EVENTS.md) | Commands and events: one command list (`@micropolis/commands`), one recorder (the Machine Room's stream, in simulator ticks), picking per layer by choice; the decisions and the order of work |
 | [HYPERLOOK.md](HYPERLOOK.md) | The HyperLook line: the modern engine behind HyperLook SimCity, its editor, HyperLook on Noticias, then JSON |
 | [MACHINE-ROOM.md](MACHINE-ROOM.md) | What the cabinet plugs into in WWSFF and what it gets for free; Sketchpad as the template |
 | [PLAN.md](PLAN.md) | The order of work, in stages, each one usable |

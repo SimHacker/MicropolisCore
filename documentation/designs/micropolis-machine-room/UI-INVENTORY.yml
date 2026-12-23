@@ -198,10 +198,12 @@ renderer:
     - id: hud
       holodeck: HUD
   picking: >
-    A second render target holds, per pixel, the kind of thing drawn there and its ids
-    (render-core pick/, webgpu/pick-readback.ts). The pointer asks it what is under it: a tile,
-    a sprite, a Sim, a wall, a pie slice. Tools, queries, the tile pie and the inside view all
-    start from a pick.
+    By choice, per layer. A layer turns picking on when what it draws should be pointed at (Sims
+    characters, objects, walls); it then writes a second render target with the kind of thing and
+    its ids per pixel (render-core pick/, webgpu/pick-readback.ts). Tiles need none: the map is
+    one solid background and the tile under the pointer is arithmetic. Interface layers (cursors,
+    pointers, pies) are never picked, since the pointer never points at itself; a cursor layer can
+    turn picking on if pointing at another player's cursor is ever wanted. EVENTS.md.
 
 parts:
 
@@ -368,10 +370,14 @@ parts:
   # ---------------------------------------------------------------- readouts and controls
   date:
     kind: readout (toolbar part)
-    component: DateReadout.svelte
+    component: DateAfterimage.svelte (@micropolis/ui), on the generic Afterimage.svelte
+    what: >
+      The date blurs through the months passed when time runs fast and is sharp when it runs slow,
+      like phosphor, as the Tk version's dateview overprinted them (w_date.c). Afterimage works for
+      any readout.
     does: [sim.pause by click, sim.speed by drag or scroll]
     stage: 1
-    status: partial   # GameHud shows it; not a control yet
+    status: partial   # the afterimage is built and in the HUD; not a control yet
 
   funds:
     kind: readout
