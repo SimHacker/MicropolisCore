@@ -44,6 +44,11 @@ jobs:
 
       - name: Setup Emscripten toolchain
         uses: mymindstorm/setup-emsdk@v14
+        with:
+          # The version the committed engine (apps/micropolis/src/lib/micropolisengine.*) is built
+          # with. Newer ones change defaults the loaders depend on (7.x refuses Module.wasmBinary
+          # unless INCOMING_MODULE_JS_API lists it): move this with the committed build.
+          version: 5.0.6
 
       - name: Install Doxygen
         if: ${{ inputs.include_doxygen }}
