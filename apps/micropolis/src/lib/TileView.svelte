@@ -347,7 +347,7 @@
       // `?ghost`: a pretend second player beside the map's centre, to see several cursors at once.
       if (ghost) {
         const cx = Math.floor(eng.WORLD_W / 2), cy = Math.floor(eng.WORLD_H / 2);
-        remoteCursors = [{ tileX: cx + 3, tileY: cy - 1, tilesW: 3, tilesH: 3, tool: 'police', playerColor: [1, 0.5, 0, 1], march: 8 }];
+        remoteCursors = [{ tileX: cx + 3, tileY: cy - 1, tilesW: 3, tilesH: 3, tool: 'res', playerColor: [1, 0.5, 0, 1] }];
       }
     }
     renderReady = true;
@@ -456,6 +456,8 @@
       devicePixelsPerTile: () => gpu.devicePixelsPerTile(),
       tileWidth,
     });
+    // Other players' cursors crawl, to draw attention, unless told otherwise.
+    const otherCursors = remoteCursors.map((c) => ({ march: 8, ...c }));
     const tile = toolState.hoverTile;
     const toolId = toolState.activeToolId;
     if (tile && !panning) {
@@ -464,11 +466,11 @@
       const cost = TOOL_BY_ID[toolId]?.cost ?? 0;
       const blocked = cost > micropolisReactive.totalFunds ? CURSOR_BLOCKED : {};
       o.tileCursors = [
-        ...remoteCursors,
+        ...otherCursors,
         { tileX: f.x, tileY: f.y, tilesW: f.w, tilesH: f.h, tool: toolId, pressed: toolPressed, ...(toolPressed ? { throb: 1 } : {}), ...(crawlingAnts ? { march: 8 } : {}), ...blocked },
       ];
     } else {
-      o.tileCursors = [...remoteCursors];
+      o.tileCursors = otherCursors;
     }
     const scale = gpu.backingStoreScale();
     const others = remotePointers.map((p) => ({ ...p, x: p.x * scale, y: p.y * scale }));

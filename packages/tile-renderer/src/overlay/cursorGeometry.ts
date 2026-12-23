@@ -60,14 +60,40 @@ export const X11_COLORS = {
 
 export type X11ColorName = keyof typeof X11_COLORS;
 
+/**
+ * Teeth: a darker shade of the same hue for each colour a one-colour tool uses, so its dashes show
+ * when it marches (other players' cursors, things that want attention) without turning it into a
+ * two-colour code that means something else.
+ */
+export const TEETH_COLORS = {
+	lightgreen: hex('#008a00'),
+	lightblue: hex('#33338a'),
+	yellow: hex('#a8a800'),
+	orange: hex('#a35200'),
+	lightbrown: hex('#80503f'),
+	lightgray: hex('#7f7f7f'),
+	darkgray: hex('#1c1c1c'),
+} as const satisfies Partial<Record<X11ColorName, Rgba>>;
+
+export type CursorColorName = X11ColorName | `teeth-${keyof typeof TEETH_COLORS}`;
+
+/** A colour by name: one of the X11 sixteen, or `teeth-<name>`. */
+export function cursorColor(name: CursorColorName): Rgba {
+	if (name.startsWith('teeth-')) return TEETH_COLORS[name.slice(6) as keyof typeof TEETH_COLORS];
+	return X11_COLORS[name as X11ColorName];
+}
+
 /** Tools that have cursors, by the names the web app uses, plus the Tk version's extras. */
 export type CursorToolId =
 	| 'res' | 'com' | 'ind' | 'fire' | 'query' | 'police' | 'wire' | 'bulldoze' | 'rail' | 'road'
 	| 'chalk' | 'eraser' | 'stadium' | 'park' | 'seaport' | 'coal' | 'nuclear' | 'airport'
 	| 'network';
 
-/** A tool's two colours: the first for the colour line, the second alternating with it in dashes. */
-export type ToolColors = readonly [X11ColorName, X11ColorName];
+/**
+ * A tool's colours: the first for the colour line, the second alternating with it in dashes, and
+ * for a one-colour tool (first and second the same) its teeth, alternating with it when it marches.
+ */
+export type ToolColors = readonly [CursorColorName, CursorColorName, CursorColorName?];
 
 /** The bevel's two knives, black and white by default, in some other pair for a mood. */
 export interface BevelColors {
@@ -98,18 +124,18 @@ export const PALETTE_X11: CursorPalette = {
 	dark: X11_COLORS.black,
 	moods: MOODS,
 	tools: {
-		res: ['lightgreen', 'lightgreen'],
-		com: ['lightblue', 'lightblue'],
-		ind: ['yellow', 'yellow'],
+		res: ['lightgreen', 'lightgreen', 'teeth-lightgreen'],
+		com: ['lightblue', 'lightblue', 'teeth-lightblue'],
+		ind: ['yellow', 'yellow', 'teeth-yellow'],
 		fire: ['lightgreen', 'red'],
-		query: ['orange', 'orange'],
+		query: ['orange', 'orange', 'teeth-orange'],
 		police: ['lightgreen', 'lightblue'],
 		wire: ['darkgray', 'yellow'],
-		bulldoze: ['lightbrown', 'lightbrown'],
+		bulldoze: ['lightbrown', 'lightbrown', 'teeth-lightbrown'],
 		rail: ['darkgray', 'olive'],
 		road: ['darkgray', 'white'],
-		chalk: ['lightgray', 'lightgray'],
-		eraser: ['darkgray', 'darkgray'],
+		chalk: ['lightgray', 'lightgray', 'teeth-lightgray'],
+		eraser: ['darkgray', 'darkgray', 'teeth-darkgray'],
 		stadium: ['lightgray', 'lightgreen'],
 		park: ['lightbrown', 'lightgreen'],
 		seaport: ['lightgray', 'lightblue'],
@@ -127,15 +153,15 @@ export const PALETTE_NEWS: CursorPalette = {
 	dark: X11_COLORS.black,
 	moods: MOODS,
 	tools: {
-		query: ['lightgray', 'lightgray'],
+		query: ['lightgray', 'lightgray', 'teeth-lightgray'],
 		bulldoze: ['brown', 'brown'],
 		road: ['black', 'white'],
 		wire: ['black', 'yellow'],
 		rail: ['black', 'brown'],
 		park: ['brown', 'lightgreen'],
-		res: ['lightgreen', 'lightgreen'],
-		com: ['lightblue', 'lightblue'],
-		ind: ['yellow', 'yellow'],
+		res: ['lightgreen', 'lightgreen', 'teeth-lightgreen'],
+		com: ['lightblue', 'lightblue', 'teeth-lightblue'],
+		ind: ['yellow', 'yellow', 'teeth-yellow'],
 		police: ['brown', 'lightblue'],
 		fire: ['brown', 'red'],
 		stadium: ['lightgray', 'lightgreen'],
@@ -143,8 +169,8 @@ export const PALETTE_NEWS: CursorPalette = {
 		seaport: ['lightgray', 'lightblue'],
 		airport: ['lightgray', 'white'],
 		nuclear: ['lightgray', 'yellow'],
-		chalk: ['lightgray', 'lightgray'],
-		eraser: ['darkgray', 'darkgray'],
+		chalk: ['lightgray', 'lightgray', 'teeth-lightgray'],
+		eraser: ['darkgray', 'darkgray', 'teeth-darkgray'],
 		network: ['lightgray', 'red'],
 	},
 };
@@ -244,7 +270,7 @@ export function cursorFrameColors(
 	look: 'bevel' | 'flat' = 'bevel',
 ): FrameColors {
 	const a = cursor.opacity ?? 1;
-	const [c1, c2] = palette.tools[cursor.tool] ?? palette.tools.query;
+	const [c1, c2, teeth] = palette.tools[cursor.tool] ?? palette.tools.query;
 	const base = cursor.mood ? palette.moods[cursor.mood] : palette;
 	let light = cursor.bevel?.light ?? base.light;
 	let dark = cursor.bevel?.dark ?? base.dark;
@@ -254,9 +280,9 @@ export function cursorFrameColors(
 	return {
 		innerTL: withAlpha(dark, a),
 		innerBR: withAlpha(flat ? dark : light, a),
-		code1: withAlpha(X11_COLORS[c1], a),
-		// A one-colour tool that marches alternates its colour with the dark knife.
-		code2: withAlpha(twoColours ? X11_COLORS[c2] : cursor.march ? dark : X11_COLORS[c2], a),
+		code1: withAlpha(cursorColor(c1), a),
+		// A one-colour tool that marches alternates its colour with its teeth (or the dark knife).
+		code2: withAlpha(twoColours || !cursor.march ? cursorColor(c2) : teeth ? cursorColor(teeth) : dark, a),
 		outerTL: withAlpha(cursor.playerColor ?? light, a),
 		outerBR: withAlpha(cursor.playerColor ?? (flat ? light : dark), a),
 		dashed: twoColours || Boolean(cursor.march),

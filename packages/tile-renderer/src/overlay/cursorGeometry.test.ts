@@ -139,7 +139,7 @@ describe('sprite sheet background', () => {
 	});
 });
 
-import { cursorFrameColors } from './cursorGeometry';
+import { cursorFrameColors, TEETH_COLORS } from './cursorGeometry';
 
 describe('cursor moods', () => {
 	it('turns only the bevel blood red and pink when blocked; the code line keeps the tool colours', () => {
@@ -155,9 +155,10 @@ describe('cursor moods', () => {
 		const no = cursorFrameColors({ tool: 'res', mood: 'blocked', pressed: true });
 		expect(no.innerTL).toEqual(PALETTE_X11.moods.blocked.light);
 	});
-	it('marches a one-colour tool against the dark knife', () => {
+	it('marches a one-colour tool against its teeth, a darker shade of the same hue', () => {
 		const c = cursorFrameColors({ tool: 'res', march: 8 });
 		expect(c.dashed).toBe(true);
-		expect(c.code2).toEqual(PALETTE_X11.dark);
+		expect(c.code2).toEqual(TEETH_COLORS.lightgreen);
+		expect(cursorFrameColors({ tool: 'res' }).dashed).toBe(false);
 	});
 });
