@@ -121,20 +121,23 @@
 		const first = openNeighbour(id, -1) < 0;
 		const last = openNeighbour(id, 1) < 0;
 		const i = stack.entries.findIndex((e) => e.panel === id);
-		const item = (label: string, action: string, off = false, about?: string): Item => ({
+		// A greyed item still says what it does, then why it is greyed and what would make it go.
+		const item = (label: string, action: string, why: string | false, about: string): Item => ({
 			label,
 			action,
-			...(about ? { about } : {}),
-			...(off ? { disabled: true } : {}),
+			about: why ? `${about}\n${why}` : about,
+			...(why ? { disabled: true } : {}),
 		});
+		const atTop = first && 'Already at the top;\nmove a panel above it first';
+		const atBottom = last && 'Already at the bottom;\nmove a panel below it first';
 		const sizes = sizesOf(id);
 		const now = stack.entries[i]?.height;
 		const near = (h: number) => now !== undefined && Math.abs(now - h) <= 2;
 		// Size, a submenu: Big up, Small down, its own size to the right, each greyed when it is so.
 		const size = pie({ count: 4, first: 0, clockwise: true, label: 'Size', note: 'Make this panel bigger or smaller' }, [
-			item('Big', 'big', near(sizes.big), 'Taller, to see more of it'),
-			item('Own size', 'fit', now === undefined, 'Back to its own height'),
-			item('Small', 'small', near(sizes.small), 'Shorter, to make room for others'),
+			item('Big', 'big', near(sizes.big) && 'Already big;\nSmall or Own size makes it shorter', 'Taller, to see more of it'),
+			item('Own size', 'fit', now === undefined && 'Already its own height;\nBig or Small changes it', 'Back to its own height'),
+			item('Small', 'small', near(sizes.small) && 'Already small;\nBig or Own size makes it taller', 'Shorter, to make room for others'),
 			undefined,
 		]);
 		/*
@@ -144,14 +147,14 @@
 		 * for when the panels cover it). The slot after Size is kept for what comes next.
 		 */
 		return pie({ count: 8, first: 0, clockwise: true, label: PANELS[id].title, note: `${PANELS[id].about}\nMove it, size it, or close it` }, [
-			item('Up', 'up', first, 'Up past the panel above'),
+			item('Up', 'up', atTop, 'Up past the panel above'),
 			item('Close', 'close', false, 'Close this panel'),
 			{ label: 'Size', about: 'Big, small, or its own size', submenu: size },
 			undefined,
-			item('Down', 'down', last, 'Down past the panel below'),
-			item('Bottom', 'bottom', last, 'To the bottom of the stack'),
+			item('Down', 'down', atBottom, 'Down past the panel below'),
+			item('Bottom', 'bottom', atBottom, 'To the bottom of the stack'),
 			{ label: 'Panels', about: 'Open or close any panel', submenu: panelsMenu },
-			item('Top', 'top', first, 'To the top of the stack'),
+			item('Top', 'top', atTop, 'To the top of the stack'),
 		]);
 	}
 

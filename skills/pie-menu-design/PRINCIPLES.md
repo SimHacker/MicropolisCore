@@ -94,6 +94,11 @@ they control) and **constraints** (making the wrong action impossible or obvious
   sound, a spoken name.
 - People can turn off or soften feedback they find annoying; that is their control, not a loss
   of feedback.
+- A disabled item still says what it does, then why it is disabled and what would enable it
+  ("Already at the top; move a panel above it first"). A greyed item with no reason is a dead
+  end: the person can't tell whether it is broken, forbidden, or waiting for something they
+  could do. Keep it in its place (stability), dimmed and spoken more quietly, and make its
+  description the way out.
 
 ## Focus and inform, instead of dazzle and distract
 
@@ -119,6 +124,50 @@ menu is visibly up, so no one forgets it. Other modes should be shown the same w
 saying what release will do ("Release to Close"), a cursor that changes while a modifier key
 is held (the open hand under Shift), a highlighted edge while it is being dragged.
 
+## One command, many controls
+
+The same command can have many controls, each fitted to where it is: a palette button, a pie
+slice, a key, a click on the number it changes, a menu of checkboxes. Put a control wherever the
+person is when they need it, rather than making them travel to the one place it lives. Every
+copy runs the same command and shows the same state, so they never disagree.
+
+HyperLook (Arthur van Hoff's HyperNeWS, on Sun's NeWS) took this to its end: its components were
+live objects a person could copy and paste between stacks and then edit, so users built their own
+interfaces out of working parts. SimCity's HyperLook edition offered its own views and controls
+that way. The interface is then something the person makes, not only something they are given:
+the strongest form of an internal locus of control. A program built on a command bus, where every
+control is a dispatch of a named command, can offer the same: a control is a command id plus a
+look, so a copy anywhere is cheap and always right.
+
+## An interface to agency, not agents instead of interfaces
+
+Ben Shneiderman and Pattie Maes debated "Direct Manipulation vs. Interface Agents" at IUI and CHI
+in 1997 (*interactions* 4(6), 42–61,
+[doi:10.1145/267505.267514](https://doi.org/10.1145/267505.267514)). Maes argued for software
+that acts on the person's behalf; Shneiderman for automation that stays comprehensible,
+predictable and controllable, with the object of interest in view and every action rapid,
+incremental and reversible. The question has come back with LLM agents.
+
+Don Hopkins's position ("An interface to agency" is his phrase, not Shneiderman's): people want
+agency, and an agent is one way to give it, which still needs a good interface. Anything an agent
+can do, a person should be able to do through the interface, and no capability should be
+reachable only by asking the agent. The agent may bring more attention, memory and speed; it may
+not have a different set of verbs. People are agents too, and the interface should not care which
+kind is holding the pen. The Sims is the classic case: the pie menu the player picks from and the
+list the Sims' own autonomy scores are the same list, feeding one visible queue the player can
+cancel. See his essay
+[An interface to agency](https://github.com/SimHacker/moollm/blob/main/designs/INTERFACE-TO-AGENCY.md)
+and his reading of the debate,
+[The 1997 agents debate](https://github.com/SimHacker/moollm/blob/main/designs/AGENTS-DEBATE-1997.md).
+
+For pie menus this means:
+
+- An agent chooses from the same pies a person does, through the same command ids, and its
+  choices show the same way: the highlight, the spoken name, the effect in the world.
+- What an agent does is visible and reversible, as a person's choice is.
+- An agent can demonstrate: drive the pies while the person watches, and the person learns the
+  gestures from it (PIXIE's Demo plays light-pen input into the same channel a person's pen uses).
+
 ## Novice to expert, by choice
 
 People move from novice to expert at their own pace and can go back. Offer every way at once
@@ -138,6 +187,10 @@ those who don't.
   Norman, *The Design of Everyday Things*.
 - Gordon Kurtenbach and William Buxton, the marking menu papers, 1993 and 1994.
 - Jef Raskin, *The Humane Interface*, 2000.
+- Ben Shneiderman and Pattie Maes, "Direct Manipulation vs. Interface Agents", *interactions*
+  4(6), 1997; Don Hopkins, "An interface to agency" and "The 1997 agents debate" (moollm,
+  designs/).
+- Arthur van Hoff, HyperNeWS; Don Hopkins, SimCity for HyperLook.
 - Bruce Tognazzini, "First Principles of Interaction Design" and his writing on Fitts' law.
 - Jack Callahan, Don Hopkins, Mark Weiser and Ben Shneiderman, "An Empirical Comparison of Pie vs.
   Linear Menus", CHI 1988; Don Hopkins, "Pie Menus: A 30 Year Retrospective", 2018.

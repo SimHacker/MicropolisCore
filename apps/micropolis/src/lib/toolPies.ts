@@ -29,15 +29,15 @@ const DOES: Partial<Record<ToolId, string>> = {
 	nuclear: 'More power, clean,\nbut it can melt down',
 	seaport: 'Lets industry grow;\nbuild on the shore',
 	airport: 'Lets commerce grow;\nneeds a lot of room',
-	chalk: 'Drawing on the map: coming',
-	eraser: 'Rubbing drawings out: coming',
+	chalk: 'Drawing on the map is still being built;\nit turns on in a later version',
+	eraser: 'Rubbing drawings out comes with Ink;\nit turns on in a later version',
 };
 
 function toolItem(id: ToolId): Item {
 	const tool = TOOL_BY_ID[id];
 	return {
 		label: tool.label,
-		about: tool.disabled ? `${tool.label}: not yet` : [`${tool.label}, ${toolPrice(tool)}`, DOES[id]].filter(Boolean).join('\n'),
+		about: tool.disabled ? [`${tool.label}: not ready yet`, DOES[id]].filter(Boolean).join('\n') : [`${tool.label}, ${toolPrice(tool)}`, DOES[id]].filter(Boolean).join('\n'),
 		action: id,
 		...(tool.disabled ? { disabled: true } : {}),
 	};

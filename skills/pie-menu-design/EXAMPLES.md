@@ -188,13 +188,30 @@ anything else that loses the city; a test enforces it. Disasters live in their o
 something that destroys work needs a deliberate change of direction, and a single key press can't
 be one. The playful title says what the buttons are while inviting the click anyway.
 
-## Disabled items stay where they are
+## Disabled items stay where they are, and say why
 
-**What.** Tools that aren't ready (Chalk, Eraser) are in the pie and palette, dimmed, spoken more
-quietly, and described as "not yet".
+**What.** Tools that aren't ready (Ink, Eraser) are in the pie and palette, dimmed and spoken
+more quietly, and their description says so and when they come ("Ink: not ready yet / Drawing on
+the map is still being built; / it turns on in a later version"). In a panel's title pie, Up and
+Top are greyed for the top panel, and say "Already at the top; move a panel above it first";
+Big, Small and Own size say which of the others would change the size.
 
-**Why.** Stability: the direction is reserved, so enabling the tool later moves nothing. The
-person also learns what is coming.
+**Why.** Stability: the direction is reserved, so enabling the item later moves nothing. And
+feedback: the description turns a dead end into a next step, so the person knows whether to wait,
+do something else first, or look elsewhere.
+
+## The same command in many places
+
+**What.** Opening a panel can be done from its button in the row, the panel pie, the menu of
+panels on the column's background, a panel's title pie, and the heads-up display (the city's
+name opens Evaluation, the money Budget, the date Graphs). Choosing a tool can be done from the
+palette, the tool pie, the 🥧 on the palette and a key. Each is a dispatch of the same command,
+so they all show the same state.
+
+**Why.** "One command, many controls" (PRINCIPLES.md): a control where the person already is
+beats a trip to where it lives. HyperLook went further and let people copy live controls into
+stacks of their own; a command bus is what makes that cheap here, since a control is a command
+id and a look.
 
 ## The same principles beyond the pie
 
