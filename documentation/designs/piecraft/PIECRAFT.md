@@ -86,6 +86,18 @@ drawn and the amount shown as you go). A quick flick casts it at its least; a lo
 pull casts it at full strength, and costs both mana and the moment the pie is open. The trade
 between speed and power is the player's to make, every cast, by hand.
 
+**A power pie is crafted like any other.** The player makes an eight-slice pie and drops in their
+eight favourite spells. A spell with a power setting takes it from the pull; a spell with none
+just casts; and the pull can be bound to any one setting the player likes instead: range,
+duration, area, the number of missiles. The second axis is the **twang**: how far the pointer is
+off the centre line of its slice, left or right, as a signed value, like a bowstring pulled
+sideways. Twang can bend a missile's path, aim a beam left or right of where you face, or
+balance two elements in one spell. So one stroke picks the spell (direction), sets its strength
+(distance) and its twist (twang), and a flick still casts it plainly. Distance is built
+(`Item.pull`); twang is planned for `@hyperties/pie` as `Item.twang`: the angle off the slice's
+centre, scaled to a range, with a dead band at the centre so a straight stroke reads as zero,
+and shown live as the pointer moves.
+
 **Pies are typed containers, and geometry is part of the type.** A pie's slot count is its
 valence: a four-slot compass pie, an eight-slot combat wheel and a twelve-slot spell ring are
 different elements. They route what is dropped on them: a potion files itself into the
