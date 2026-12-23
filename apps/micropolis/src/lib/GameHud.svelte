@@ -121,7 +121,7 @@
 		<span class="hud-date" title={dateLabel}>
 			<button type="button" class="hot" use:instantTip={"The date: click to see the Graphs; click again to put them away"} onclick={() => open('graph')}><DateAfterimage month={micropolisReactive.cityMonth} year={micropolisReactive.cityYear} /></button>
 			·
-			<button type="button" class="hot" use:instantTip={"The city: click to see it and its Evaluation; click again to put them away"} onclick={() => open('city', 'evaluation')}>{micropolisReactive.cityName || 'Micropolis'}</button>
+			<button type="button" class="hot" use:instantTip={"The city: click to see how it is doing, its Evaluation; click again to put it away"} onclick={() => open('evaluation')}>{micropolisReactive.cityName || 'Micropolis'}</button>
 		</span>
 	</div>
 	<div class="hud-row hud-meta">
