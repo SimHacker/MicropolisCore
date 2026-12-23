@@ -1,4 +1,4 @@
-import { s as e, p as r } from "./CMvendUs.js";
+import { s as e, p as r } from "./VtcSflG1.js";
 const t = { get error() {
   return r.error;
 }, get status() {
