@@ -8,7 +8,7 @@
 	"author": "Don Hopkins",
 	"main": "out/main/index.js",
 	"scripts": {
-		"postinstall": "cmake-js compile --log-level warn",
+		"postinstall": "node tools/postinstall.mjs",
 		"native": "cmake-js compile",
 		"native:clean": "cmake-js clean",
 		"dev": "electron-vite dev",
