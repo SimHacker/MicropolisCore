@@ -30,6 +30,8 @@ export const HolodeckLayer = {
 	MICROPOLIS_MAP: 40,
 	PROPS: 50,
 	CHARACTERS: 60,
+	/** SimCity's sprites (train, helicopter, monster, tornado...): below the tool cursor. */
+	MICROPOLIS_SPRITES: 65,
 	WORLD_FEEDBACK: 70,
 	/** Tile-snapped tool cursor (nine-slice frame, hollow). */
 	EDITING_TOOL_CURSOR: 71,

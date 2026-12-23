@@ -11,19 +11,24 @@
   //   inertial "throw" + immediate brake-to-catch (§5), and seamless multitouch
   //   pan/zoom/rotate pivot with finger add/remove handoff (§6).
 
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, untrack } from 'svelte';
   import {
     createMapTileRenderer,
+    WebGPUTileRenderer,
+    type Pointer,
+    type TileCursor,
     type MapTileRendererBackend,
     type TileRenderer,
   } from '@micropolis/tile-renderer';
+  import { allSpriteInstances } from '$lib/sprites/spriteRegistry.svelte';
+  import { spriteDraws } from '$lib/sprites/gpuSprites';
   import { MicropolisSimulator } from '$lib/MicropolisSimulator';
   import { commandBus, shortcutFromKeyboardEvent } from '$lib/CommandBus';
   import { commandRecorder } from '$lib/CommandRecorder';
   import { registerMicropolisCommands, type MicropolisCommandContext } from '$lib/micropolisCommands';
   import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
   import { toolState } from '$lib/ToolState.svelte';
-  import { resolveEditingTool, toolCursor, TOOL_BY_SHORTCUT } from '$lib/gameTools';
+  import { resolveEditingTool, toolCursor, toolFootprintAtCenter, TOOL_BY_SHORTCUT } from '$lib/gameTools';
   import {
     syncViewportScreenScale,
     panToKeepWorldAtScreen,
@@ -64,6 +69,10 @@
   let panButton = $state<number | null>(null);
   let panGrabWorld: [number, number] | null = null;
   let toolDragging = false;
+  /** The tool's button is down: the GPU tool cursor sinks. */
+  let toolPressed = false;
+  /** Draw the GPU virtual pointer at the mouse (for pointer lock and pointing at more than tiles). */
+  let showGpuPointer = false;
   // Future drawing autoscroll should be time-driven/world-tile based; pan autoscroll runs the opposite direction.
   let lastAppliedToolTile: [number, number] | null = null;
   let shiftPanHeld = $state(false);
@@ -290,7 +299,13 @@
 
     // Playable batch 1: canvas software renderer (reliable with all.png atlas).
     // WebGL opt-in via prefer: ['webgl', 'canvas'] for parity tests; holodeck is batch 2.
-    const created = createMapTileRenderer(canvasGL, { prefer: ['canvas'] });
+    // WebGPU by default, with its sprite, tool cursor and pointer layers; canvas where there is
+    // no WebGPU. `?renderer=canvas` (or webgl) forces one.
+    const forced = new URLSearchParams(location.search).get('renderer') as MapTileRendererBackend | null;
+    const prefer: MapTileRendererBackend[] = forced ? [forced, 'canvas'] : ['webgpu', 'canvas'];
+    showGpuPointer = new URLSearchParams(location.search).has('pointer');
+    const ghost = new URLSearchParams(location.search).has('ghost');
+    const created = createMapTileRenderer(canvasGL, { prefer });
     if (created == null) {
       console.log('TileView.svelte: initialize: no supported renderer backend!');
       return;
@@ -316,6 +331,14 @@
       tileLayers);
 
     tileRenderer = renderer;
+    if (renderer instanceof WebGPUTileRenderer) {
+      renderer.onNeedsRender = () => render();
+      // `?ghost`: a pretend second player beside the map's centre, to see several cursors at once.
+      if (ghost) {
+        const cx = Math.floor(eng.WORLD_W / 2), cy = Math.floor(eng.WORLD_H / 2);
+        remoteCursors = [{ tileX: cx + 3, tileY: cy - 1, tilesW: 3, tilesH: 3, tool: 'police', playerColor: [1, 0.5, 0, 1] }];
+      }
+    }
     renderReady = true;
 
     tileRenderer.panTo(eng.WORLD_W * 0.5, eng.WORLD_H * 0.5);
@@ -383,6 +406,7 @@
     if (!micropolisSimulator.syncMapViews()) return;
     tileRenderer.mapData = micropolisSimulator.mapData!;
     tileRenderer.mopData = micropolisSimulator.mopData!;
+    if (tileRenderer instanceof WebGPUTileRenderer) updateGpuOverlays(tileRenderer);
     try {
       tileRenderer.render();
       syncCameraRevision();
@@ -392,6 +416,51 @@
   }
 
   /** Viewport for cursor DOM frames — scale synced on read; pan bounds only on resize/zoom. */
+  /** Other players' tool cursors and pointers (pointer positions in CSS pixels of this canvas). */
+  let remoteCursors: TileCursor[] = [];
+  let remotePointers: Pointer[] = [];
+  export function setRemoteCursors(cursors: TileCursor[], pointers: Pointer[] = []): void {
+    remoteCursors = cursors;
+    remotePointers = pointers;
+    render();
+  }
+
+  /** True when the GPU draws sprites and cursors, so the DOM layers stand aside. */
+  export function drawsOverlays(): boolean {
+    return tileRenderer instanceof WebGPUTileRenderer;
+  }
+
+  /** Feed the WebGPU layers: sprites, the tool cursor around the tiles the tool will act on, the pointer. */
+  function updateGpuOverlays(gpu: WebGPUTileRenderer): void {
+    const o = gpu.overlays;
+    const { sprites, rects } = spriteDraws(allSpriteInstances(), {
+      worldPixelToDevice: (x, y) => gpu.worldPixelToDevice(x, y),
+      devicePixelsPerTile: () => gpu.devicePixelsPerTile(),
+      tileWidth,
+    });
+    o.sprites = sprites;
+    o.spriteRects = rects;
+    const tile = toolState.hoverTile;
+    const toolId = toolState.activeToolId;
+    if (tile && !panning) {
+      const f = toolFootprintAtCenter(tile[0], tile[1], toolId);
+      o.tileCursors = [...remoteCursors, { tileX: f.x, tileY: f.y, tilesW: f.w, tilesH: f.h, tool: toolId, pressed: toolPressed }];
+    } else {
+      o.tileCursors = [...remoteCursors];
+    }
+    const scale = gpu.backingStoreScale();
+    const others = remotePointers.map((p) => ({ ...p, x: p.x * scale, y: p.y * scale }));
+    o.pointers = showGpuPointer && tile ? [...others, { x: screenPos[0] * scale, y: screenPos[1] * scale, shape: 'arrow' }] : others;
+  }
+
+  // Sprites move every frame; the GPU path draws them, so draw again when they change.
+  $effect(() => {
+    allSpriteInstances();
+    untrack(() => {
+      if (tileRenderer instanceof WebGPUTileRenderer) render();
+    });
+  });
+
   export function getMapViewport() {
     if (tileRenderer) syncViewportScreenScale(tileRenderer, false);
     return tileRenderer?.viewport ?? null;
@@ -527,7 +596,9 @@
     if (event.button === 0) {
       lastAppliedToolTile = null;
       toolDragging = true;
+      toolPressed = true;
       applyToolAt(tilePos[0], tilePos[1]);
+      render();
     }
   }
 
@@ -544,6 +615,7 @@
     if (toolDragging && event.buttons & 1) {
       applyToolAt(tilePos[0], tilePos[1]);
     }
+    if (tileRenderer instanceof WebGPUTileRenderer) render();
   }
 
   export function onmouseup(event: MouseEvent): void {
@@ -552,7 +624,9 @@
     }
     if (event.button === 0) {
       toolDragging = false;
+      toolPressed = false;
       lastAppliedToolTile = null;
+      render();
     }
   }
 
@@ -857,13 +931,13 @@
   class="tileview-canvas"
   bind:this={canvasGL}
   tabindex="0"
-  style:cursor={toolCursor(toolState.activeToolId, panning, shiftPanHeld)}
+  style:cursor={showGpuPointer ? 'none' : toolCursor(toolState.activeToolId, panning, shiftPanHeld)}
   onmousedown={onmousedown}
   onmousemove={onmousemove}
   onmouseup={onmouseup}
   onkeydown={onkeydown}
   onkeyup={onkeyup}
-  onmouseleave={() => { if (!panning) { toolDragging = false; lastAppliedToolTile = null; } }}
+  onmouseleave={() => { if (!panning) { toolDragging = false; toolPressed = false; lastAppliedToolTile = null; toolState.setHoverTile(null); render(); } }}
   oncontextmenu={(e) => e.preventDefault()}
 ></canvas>
 <!--

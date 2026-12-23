@@ -101,6 +101,103 @@ model:
       - the phase within the simulation cycle, reported, for the inside view
       - stepping one phase at a time (the Micropolis CPU plan in WWSFF ROADMAP §17)
 
+renderer:
+  what: >
+    One general purpose WebGPU renderer for every kind of content, so they combine: Micropolis
+    tiles and sprites, VitaMoo's Sims content (terrain, grass, floors, walls, thick walls, roofs,
+    objects, shadows, characters, their cursors), and the Machine Room's scenes of people using
+    old software on old computers. Tiny Sims walking on Micropolis streets is one frame of it.
+    @micropolis/render-core is the shared core (device, the holodeck stage and its frame graph,
+    MapViewport, display lists, picking, measurement); domain packages plug in layers:
+    @micropolis/tile-renderer for the city, vitamoo and mooshow for the Sims, the cabinet's for
+    machines. Design: ../unified-webgpu-renderer.md, ../render-core-package.md.
+  scales: >
+    Three scales are set independently: the tile scale (the map's zoom, any value), the cursor
+    scale (device pixels per cursor line: 1 zoomed far out, 2 and 3 closer, fat up close; by a
+    table from tile size, or fixed), and the pointer scale (the virtual cursor's pixel size).
+    Lines are snapped to whole device pixels so they are crisp at every zoom.
+  layers:
+    # In draw order, bottom first. `holodeck` is the HolodeckLayer id in render-core
+    # (holodeck/types.ts). Every layer that draws things a person can point at also writes the
+    # pick buffer (type, object id, sub-object id), so one read under the pointer says what is
+    # there, whichever package drew it.
+    - id: terrain
+      holodeck: TERRAIN
+      from: vitamoo
+      what: Sims terrain and grass
+    - id: floors
+      holodeck: FLOOR
+      from: vitamoo
+    - id: walls
+      holodeck: WALLS
+      from: vitamoo
+      what: walls, thick walls, roofs, cut away by the camera
+    - id: tiles
+      holodeck: MICROPOLIS_MAP
+      from: tile-renderer
+      what: >
+        The city's tiles from the map in the WASM heap, uploaded once per change and shared by
+        every view of the city; animated tiles; any tile set. Picks as MICROPOLIS_CELL with the
+        tile's x and y.
+      status: built (WebGPUTileRenderer, full-screen pass)
+    - id: data_overlay
+      holodeck: MICROPOLIS_MAP (second pass)
+      from: tile-renderer
+      what: >
+        A per-tile data layer (density, traffic, pollution...) blended over the tiles with a
+        colormap, and the dynamic filter's fade of tiles that fail a range (zone_filter).
+    - id: props
+      holodeck: PROPS
+      from: vitamoo
+      what: Sims objects
+    - id: characters
+      holodeck: CHARACTERS
+      from: vitamoo, mooshow
+      what: Sims people, animated, walking the streets; their shadows
+    - id: sprites
+      holodeck: MICROPOLIS_SPRITES
+      from: tile-renderer
+      what: >
+        SimCity's sprites: train, helicopter, airplane, ship, monster, tornado, explosion, bus;
+        from the engine's getActiveSprites each frame, frames from the sprite sheets of the
+        chosen tile set. Below the tile cursor, so the cursor stays readable over a monster.
+        Picks as MICROPOLIS_SPRITE.
+      status: built (WebGPU, this commit); the DOM layer stays for the canvas fallback
+    - id: world_feedback
+      holodeck: WORLD_FEEDBACK
+      what: chalk, ghosts of planned building, other players' plans awaiting votes
+    - id: tile_cursor
+      holodeck: EDITING_TOOL_CURSOR
+      from: tile-renderer
+      what: >
+        The tool cursor, framing exactly the tiles the tool will act on, any width and height,
+        drawn entirely outside them so it covers none. Three lines at cursor scale: an inner line,
+        the tool's colour line (solid, or dashed between the tool's two colours), an outer line.
+        Bevelled as in the X11 version: dark inside and light outside on the top and left, the
+        reverse on the bottom and right; pressing swaps them, so the frame sinks while the button
+        is down. Colours from the X11 version's toolColors table (palette `x11`), or the HyperLook
+        version's list in outline.txt (palette `news`), or a skin's. One per player: other
+        players' cursors in the same layer.
+      status: built (this commit)
+    - id: pointer
+      holodeck: POINTER_CURSORS
+      from: tile-renderer (general; moves to render-core when VitaMoo uses it)
+      what: >
+        The virtual pointer, at its own pixel scale, for pointing at anything, not only tiles;
+        with pointer lock it is the only pointer (../virtual-pointer-and-pie-cursors.md). Arrow,
+        crosshair and hand shapes as pixel art; other players' pointers in their colours.
+      status: built (this commit)
+    - id: pie_menus
+      holodeck: PIE_MENU_BACKDROP, PIE_MENU
+      what: pies drawn in the frame, not as a second compositor (today they are DOM)
+    - id: hud
+      holodeck: HUD
+  picking: >
+    A second render target holds, per pixel, the kind of thing drawn there and its ids
+    (render-core pick/, webgpu/pick-readback.ts). The pointer asks it what is under it: a tile,
+    a sprite, a Sim, a wall, a pie slice. Tools, queries, the tile pie and the inside view all
+    start from a pick.
+
 parts:
 
   # ---------------------------------------------------------------- the machine page

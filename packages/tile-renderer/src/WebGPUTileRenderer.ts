@@ -1,6 +1,57 @@
 /// <reference types="@webgpu/types" />
 
 import { TileRenderer, type ResolvedTileLayerSpec, type TileLayerSource } from './TileRenderer';
+import { OverlayGpu, type SpriteDraw } from './overlay/overlayGpu';
+import {
+	CURSOR_PALETTES,
+	DEFAULT_CURSOR_SCALE_STEPS,
+	cursorLineWidth,
+	pointerRects,
+	tileCursorRects,
+	tileEdgeToPixel,
+	type CursorScaleSteps,
+	type OverlayRect,
+	type Pointer,
+	type TileCursor,
+	type TileCursorStyle,
+} from './overlay/cursorGeometry';
+
+/**
+ * What the overlay layers draw, bottom first: sprites, procedural rectangles under the cursors
+ * (smoke and the like), tile cursors, pointers. Set any part and render again.
+ */
+export interface MapOverlays {
+	sprites: SpriteDraw[];
+	/** Free rectangles in device pixels, drawn with the sprites. */
+	spriteRects: OverlayRect[];
+	tileCursors: TileCursor[];
+	pointers: Pointer[];
+	/** Device pixels per cursor line: `'auto'` follows the tile size by `cursorSteps`. */
+	cursorScale: 'auto' | number;
+	cursorSteps: CursorScaleSteps;
+	cursorStyle: Omit<TileCursorStyle, 'unit'>;
+	/** `x11`, `news`, or a palette registered in CURSOR_PALETTES. */
+	palette: string;
+	/** Device pixels per pointer art pixel: `'auto'` is the device pixel ratio, rounded. */
+	pointerScale: 'auto' | number;
+	/** Each layer can be switched off. */
+	show: { sprites: boolean; tileCursors: boolean; pointers: boolean };
+}
+
+export function defaultMapOverlays(): MapOverlays {
+	return {
+		sprites: [],
+		spriteRects: [],
+		tileCursors: [],
+		pointers: [],
+		cursorScale: 'auto',
+		cursorSteps: DEFAULT_CURSOR_SCALE_STEPS,
+		cursorStyle: {},
+		palette: 'x11',
+		pointerScale: 'auto',
+		show: { sprites: true, tileCursors: true, pointers: true },
+	};
+}
 
 type TileLayerGpu = {
 	layer: ResolvedTileLayerSpec;
@@ -41,6 +92,11 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 	private mopTexture?: GPUTexture;
 	private tileLayersGpu: Array<TileLayerGpu | null> = [];
 	private presentationFormat: GPUTextureFormat = 'bgra8unorm';
+	private overlayGpu?: OverlayGpu;
+	/** The layers over the tiles. */
+	overlays: MapOverlays = defaultMapOverlays();
+	/** Called when something loaded late (a sprite sheet) and the frame should be drawn again. */
+	onNeedsRender: (() => void) | null = null;
 
 	async initialize(
 		canvas: HTMLCanvasElement,
@@ -78,6 +134,8 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		this.mapTexture = this.createUint16Texture(this.mapHeight, this.mapWidth);
 		this.mopTexture = this.createUint16Texture(this.mapHeight, this.mapWidth);
 		this.pipeline = this.createPipeline();
+		this.overlayGpu = new OverlayGpu(this.device, this.presentationFormat);
+		this.overlayGpu.onSheetLoaded = () => this.onNeedsRender?.();
 		this.tileLayersGpu = await Promise.all(this.tileLayers.map((layer) => (layer.url ? this.loadTileLayer(layer) : null)));
 	}
 
@@ -93,7 +151,7 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 			minFilter: tileLayerGpu.layer.sampling === 'linear' ? 'linear' : 'nearest'
 		});
 
-		this.setScreenSize(this.canvas.width, this.canvas.height);
+		this.syncViewportScreenScale(false);
 		this.uploadUint16Texture(this.mapTexture, this.mapData, this.mapHeight, this.mapWidth);
 		this.uploadUint16Texture(this.mopTexture, this.mopData, this.mapHeight, this.mapWidth);
 		this.writeUniforms(tileLayerGpu);
@@ -123,8 +181,40 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		pass.setPipeline(this.pipeline);
 		pass.setBindGroup(0, bindGroup);
 		pass.draw(6);
+		this.overlayGpu?.encode(pass, this.canvas.width, this.canvas.height, this.overlays.show.sprites ? this.overlays.sprites : [], [
+			this.overlays.show.sprites ? this.overlays.spriteRects : [],
+			this.overlays.show.tileCursors ? this.tileCursorLayer() : [],
+			this.overlays.show.pointers ? this.pointerLayer() : [],
+		]);
 		pass.end();
 		this.device.queue.submit([encoder.finish()]);
+	}
+
+	/** Device pixels per cursor line now. */
+	cursorUnit(): number {
+		const o = this.overlays;
+		if (o.cursorScale !== 'auto') return Math.max(1, Math.round(o.cursorScale));
+		return cursorLineWidth(this.devicePixelsPerTile(), o.cursorSteps);
+	}
+
+	private tileCursorLayer(): OverlayRect[] {
+		const o = this.overlays;
+		const palette = CURSOR_PALETTES[o.palette] ?? CURSOR_PALETTES.x11;
+		const style: TileCursorStyle = { ...o.cursorStyle, unit: this.cursorUnit() };
+		const rects: OverlayRect[] = [];
+		for (const c of o.tileCursors) {
+			const [l, t] = this.worldTileToDevice(c.tileX, c.tileY);
+			const [r, b] = this.worldTileToDevice(c.tileX + c.tilesW, c.tileY + c.tilesH);
+			const box = { l: tileEdgeToPixel(l), t: tileEdgeToPixel(t), r: tileEdgeToPixel(r), b: tileEdgeToPixel(b) };
+			rects.push(...tileCursorRects(box, c, style, palette));
+		}
+		return rects;
+	}
+
+	private pointerLayer(): OverlayRect[] {
+		const o = this.overlays;
+		const scale = o.pointerScale === 'auto' ? Math.max(1, Math.round(this.backingStoreScale())) : o.pointerScale;
+		return o.pointers.flatMap((p) => pointerRects(p, scale));
 	}
 
 	private createUint16Texture(width: number, height: number): GPUTexture {
@@ -165,7 +255,7 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 
 	private writeUniforms(tileLayer: TileLayerGpu): void {
 		const uniformData = new Float32Array([
-			this.screenWidth, this.screenHeight, this.panX, this.panY,
+			this.canvas!.width, this.canvas!.height, this.panX, this.panY,
 			this.mapWidth, this.mapHeight, this.tileWidth, this.tileHeight,
 			tileLayer.layer.tileWidth, tileLayer.layer.tileHeight, tileLayer.layer.strideX, tileLayer.layer.strideY,
 			tileLayer.info.tilesPerRow, tileLayer.info.tilesPerSet, tileLayer.info.rowsPerSet, tileLayer.info.setsPerTexture,
@@ -217,8 +307,8 @@ fn vs(@builtin(vertex_index) vertexIndex: u32) -> VertexOut {
 	let px = screen.z * map.z;
 	let py = screen.w * map.w;
 	let z = params.x;
-	let worldX = (px + (position.x * screen.x / z)) / map.z;
-	let worldY = (py - (position.y * screen.y / z)) / map.w;
+	let worldX = (px + (position.x * screen.x * 0.5 / z)) / map.z;
+	let worldY = (py - (position.y * screen.y * 0.5 / z)) / map.w;
 	var out: VertexOut;
 	out.position = vec4<f32>(position, 0.0, 1.0);
 	out.screenTile = vec2<f32>(worldX, worldY);
@@ -255,7 +345,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
 	let positionInTile = fract(input.screenTile);
 	let tilePixel = atlasRect.xy + vec2<f32>(f32(tileCol), f32(tileRow)) * atlas.zw + positionInTile * atlas.xy;
 	let tileUv = tilePixel / vec2<f32>(textureDimensions(tilesTexture));
-	return textureSample(tilesTexture, tilesSampler, tileUv);
+	return textureSampleLevel(tilesTexture, tilesSampler, tileUv, 0.0);
 }`
 		});
 

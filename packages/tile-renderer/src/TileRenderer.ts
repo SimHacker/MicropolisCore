@@ -364,6 +364,29 @@ abstract class TileRenderer<TContext> {
         }
     }
 
+    /** Device (backing-store) pixels per tile: the atlas tile size × 4 × zoom, as every renderer draws. */
+    devicePixelsPerTile(): number {
+        return this.atlasTileWidth * 4 * this.zoom;
+    }
+
+    /**
+     * Where a point in world tiles falls on the canvas, in device pixels: the pan point at the
+     * canvas centre, 4 × zoom device pixels per world pixel. Overlays use this so they line up
+     * with the tiles exactly.
+     */
+    worldTileToDevice(tileX: number, tileY: number): [number, number] {
+        const w = this.canvas?.width ?? 0;
+        const h = this.canvas?.height ?? 0;
+        const sx = this.atlasTileWidth * 4 * this.zoom;
+        const sy = this.atlasTileHeight * 4 * this.zoom;
+        return [w / 2 + (tileX - this.panX) * sx, h / 2 + (tileY - this.panY) * sy];
+    }
+
+    /** Where a point in world pixels (engine sprite space) falls on the canvas, in device pixels. */
+    worldPixelToDevice(pixelX: number, pixelY: number): [number, number] {
+        return this.worldTileToDevice(pixelX / this.atlasTileWidth, pixelY / this.atlasTileHeight);
+    }
+
     /** Keep pan limits so the map can scroll until edges meet the viewport, not at tile 0/W. */
     protected updatePanBounds(): void {
         const ppt = this.cssPixelsPerTile();

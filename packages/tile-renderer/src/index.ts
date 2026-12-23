@@ -7,7 +7,9 @@ export {
 } from './TileRenderer.js';
 export { CanvasTileRenderer } from './CanvasTileRenderer.js';
 export { WebGLTileRenderer } from './WebGLTileRenderer.js';
-export { WebGPUTileRenderer } from './WebGPUTileRenderer.js';
+export { WebGPUTileRenderer, defaultMapOverlays, type MapOverlays } from './WebGPUTileRenderer.js';
+export { OverlayGpu, type SpriteDraw } from './overlay/overlayGpu.js';
+export * from './overlay/cursorGeometry.js';
 export {
 	createMapTileRenderer,
 	type MapTileRendererBackend,

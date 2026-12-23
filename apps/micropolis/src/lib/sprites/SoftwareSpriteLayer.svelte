@@ -19,9 +19,11 @@
 	interface Props {
 		getViewport: () => MapViewport | null | undefined;
 		simulator?: MicropolisSimulator | null;
+		/** False when the WebGPU renderer draws the sprites: this layer then only syncs them. */
+		draw?: boolean;
 	}
 
-	let { getViewport, simulator = null }: Props = $props();
+	let { getViewport, simulator = null, draw = true }: Props = $props();
 
 	let layerView: AtmosphericLayerView | null = $state(null);
 
@@ -75,9 +77,11 @@
 <div class="software-sprite-layer" aria-hidden="true">
 	{#if viewport}
 		<AtmosphericLayerView bind:this={layerView} {viewport} />
-		{#each instances as instance (instance.id)}
-			<Sprite {instance} {viewport} />
-		{/each}
+		{#if draw}
+			{#each instances as instance (instance.id)}
+				<Sprite {instance} {viewport} />
+			{/each}
+		{/if}
 	{/if}
 </div>
 

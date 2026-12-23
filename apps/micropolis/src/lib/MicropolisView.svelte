@@ -22,6 +22,8 @@
   let micropolisSimulator: MicropolisSimulator | null = null;
   let tileView: TileView | null = null;
   let viewRenderRef: (() => void) | null = null;
+  /** The WebGPU renderer draws sprites and cursors itself; the DOM layers then only keep time. */
+  let gpuOverlays = $state(false);
 
   function getMapViewport() {
     return tileView?.getMapViewport() ?? null;
@@ -74,6 +76,7 @@
     micropolisSimulator.setPaused(true);
     micropolisSimulator.syncMapViews();
     await tileView!.initialize(micropolisSimulator);
+    gpuOverlays = tileView?.drawsOverlays() ?? false;
     micropolisSimulator.setPaused(false);
 
     console.log("MicropolisView: onMount:", "micropolisSimulator:", micropolisSimulator);
@@ -102,12 +105,14 @@
   <div class="play-main">
     <div class="map-stack">
       <TileView bind:this={tileView} />
-      <SoftwareSpriteLayer getViewport={getMapViewport} simulator={micropolisSimulator} />
-      <CursorLayer
-        backend="dom"
-        presences={localCursorPresence}
-        domFrameRects={domFrameRects}
-      />
+      <SoftwareSpriteLayer getViewport={getMapViewport} simulator={micropolisSimulator} draw={!gpuOverlays} />
+      {#if !gpuOverlays}
+        <CursorLayer
+          backend="dom"
+          presences={localCursorPresence}
+          domFrameRects={domFrameRects}
+        />
+      {/if}
       <GameHud />
       <ZoneStatusPanel />
       <BudgetModal />
