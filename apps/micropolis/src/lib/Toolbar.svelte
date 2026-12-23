@@ -71,6 +71,7 @@
 		ondblclick={() => setToolPaletteWidth(null)}
 	></div>
 	<h2 class="title">Tools</h2>
+	<div class="tools">
 	{#each GAME_TOOL_GROUPS as group (group.id)}
 		{#if group.label}
 			<div class="tool-group-label">{group.label}</div>
@@ -84,12 +85,13 @@
 				title={tool.disabled ? `${tool.label}: not yet` : `${tool.shortcut}: ${toolMenuLabel(tool)}`}
 				onclick={() => selectTool(tool.id)}
 			>
-				<span class="tool-key">{tool.shortcut ? `${tool.shortcut}:` : '\u00a0\u00a0'}</span>
+				<span class="tool-key">{tool.shortcut ? `${tool.shortcut}:` : ''}</span>
 				<span class="tool-name">{tool.label}</span>
 				<span class="tool-price">{toolPrice(tool)}</span>
 			</button>
 		{/each}
 	{/each}
+	</div>
 	<a class="support" onclick={sayThanks} href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Don Hopkins on Patreon: Micropolis is free software"><span aria-hidden="true">🙏</span> Please Support<br />Free Software <span class="heart" aria-hidden="true">♥</span></a>
 </nav>
 {/if}
@@ -151,7 +153,20 @@
 		scrollbar-color: #4a4a68 transparent;
 	}
 
+	/*
+	 * One grid for every tool: its key, right justified so the colons line up; its name, left
+	 * justified; its price, right justified in fixed-width figures. Each row takes the grid's
+	 * columns (subgrid), so every key, name and price sits in the same column as the others.
+	 */
+	.tools {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		column-gap: 0.3rem;
+		padding-left: 0.3rem;
+	}
+
 	.tool-group-label {
+		grid-column: 1 / -1;
 		padding: 0.28rem 0.45rem 0.05rem;
 		font-size: 0.46rem;
 		font-weight: 700;
@@ -168,8 +183,9 @@
 	}
 
 	.tool-item {
-		display: flex;
-		flex-direction: row;
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
 		align-items: baseline;
 		margin: 0;
 		padding: 0.1rem 0.45rem;
@@ -186,25 +202,24 @@
 		white-space: nowrap;
 		box-sizing: border-box;
 		outline: none;
-		gap: 0.2rem;
 	}
 
 	.tool-key {
-		flex: 0 0 auto;
+		text-align: right;
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 		font-weight: 700;
 		color: #ffc840;
 	}
 
 	.tool-name {
-		flex: 1 1 auto;
 		text-align: left;
+		white-space: nowrap;
 	}
 
 	/* Prices right-justified in one column: every row is as wide as the palette, and the figures
 	   are fixed width, so the dollar signs, commas and digits line up. */
 	.tool-price {
-		flex: 0 0 auto;
-		margin-left: 0.8rem;
+		margin-left: 0.5rem;
 		text-align: right;
 		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 		font-variant-numeric: tabular-nums;

@@ -279,6 +279,19 @@
 </script>
 
 <div data-panel-body="map" class="map-panel">
+	<label class="choose">
+		<span>Overlay:</span>
+		<select bind:value={overlayId}>
+			<option value="">None</option>
+			{#each OVERLAYS as o (o.id)}
+				<option value={o.id}>{o.label}</option>
+			{/each}
+		</select>
+		{#if overlay}
+			<span class="swatch" style:background={overlay.color} title="More of it, more of these pixels"></span>
+			{#if overlay.negative}<span class="swatch" style:background={overlay.negative} title="Falling"></span>{/if}
+		{/if}
+	</label>
 	<div
 		class="map"
 		bind:this={box}
@@ -301,19 +314,6 @@
 			style:height="{picture.height}px"
 		></canvas>
 	</div>
-	<label class="choose">
-		<span>Overlay:</span>
-		<select bind:value={overlayId}>
-			<option value="">None</option>
-			{#each OVERLAYS as o (o.id)}
-				<option value={o.id}>{o.label}</option>
-			{/each}
-		</select>
-		{#if overlay}
-			<span class="swatch" style:background={overlay.color} title="More of it, more of these pixels"></span>
-			{#if overlay.negative}<span class="swatch" style:background={overlay.negative} title="Falling"></span>{/if}
-		{/if}
-	</label>
 </div>
 
 <style>

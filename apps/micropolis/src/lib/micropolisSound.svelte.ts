@@ -152,13 +152,28 @@ export function tryVoice(): void {
 let lastSaid = { token: '', at: 0, heard: false };
 const REPEAT_MS = 2000;
 
+/**
+ * Whether this browser's synthesizer is known not to speak: it has no voices, or it took an
+ * utterance and never started it, twice. Some browsers (an editor's built-in browser, say) offer
+ * speechSynthesis and say nothing. Then names are spoken with the recordings where there are
+ * some, whatever the speech source.
+ */
+let synthMute = false;
+function noteSynthMute(): void {
+	if (synthMute) return;
+	synthMute = true;
+	speechStatus.last = "This browser's synthesizer does not speak: using the recordings instead";
+}
+
 /** Say a name: its recording if the source is custom and it has one, else the synthesizer. */
 function say(token: string | null, text: string, loudness = 1): void {
 	if (!soundPrefs.speech || !text) return;
 	voicePlayer.stopCut();
 	const asked = { token: token ?? text, at: performance.now(), heard: false };
 	lastSaid = asked;
-	const recording = soundPrefs.speechSource === 'custom' && token ? recordingOf(token) : null;
+	if (!synthMute && globalThis.speechSynthesis && voiceListLoaded() && speechSynthesis.getVoices().length === 0) noteSynthMute();
+	const useRecording = (soundPrefs.speechSource === 'custom' || synthMute) && token;
+	const recording = useRecording ? recordingOf(token) : null;
 	if (!recording) return synthesize(text, loudness, asked);
 	hushSynth();
 	void voicePlayer.play(recording, { cut: true, volume: voice.volume * loudness }).then((played) => {
@@ -208,12 +223,12 @@ function synthesize(text: string, loudness: number, asked: typeof lastSaid): voi
 		synth.speak(u);
 		// Chrome's synthesizer can stick, taking utterances and never starting them: if this one
 		// has not started in a moment, clear it out and say it once more.
-		if (retry)
-			setTimeout(() => {
-				if (lastSaid !== asked || asked.heard) return;
-				synth.cancel();
-				setTimeout(() => speak(false), 30);
-			}, 900);
+		setTimeout(() => {
+			if (lastSaid !== asked || asked.heard) return;
+			synth.cancel();
+			if (retry) setTimeout(() => speak(false), 30);
+			else noteSynthMute();
+		}, 900);
 	};
 	if (hushSynth()) setTimeout(() => speak(), 30);
 	else speak();
@@ -298,6 +313,17 @@ export function pieHighlight(item: Item | null | undefined): void {
 	const label = item.label ?? '';
 	// A disabled item is named quietly: it is there, but not to be chosen.
 	say(pieItemToken(item), item.submenu && label ? `${label}?` : label, item.disabled ? soundPrefs.disabledVolume : 1);
+}
+
+/** Voices load a moment after the page: before then, an empty list means nothing. */
+let voicesSeen = false;
+function voiceListLoaded(): boolean {
+	return voicesSeen || performance.now() > 3000;
+}
+if (globalThis.speechSynthesis) {
+	speechSynthesis.addEventListener?.('voiceschanged', () => {
+		voicesSeen = true;
+	});
 }
 
 /** The utterance being spoken, held so Chrome does not collect it before it starts. */
