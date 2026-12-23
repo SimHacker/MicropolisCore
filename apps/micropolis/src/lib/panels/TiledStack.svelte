@@ -224,15 +224,19 @@
 	 * out, it resizes instead. Wider, crushing it well past its narrowest arms the close. Closed,
 	 * it opens again at the width it had before the drag.
 	 */
-	function startResize(event: PointerEvent) {
+	function startResize(event: PointerEvent, fromBackground = false) {
 		edgeHeld = true;
 		const target = event.currentTarget as HTMLElement;
 		target.setPointerCapture(event.pointerId);
 		const startX = event.clientX;
+		const startY = event.clientY;
 		const startWidth = stack.width;
-		const atNarrowest = startWidth <= MIN_WIDTH;
+		const atNarrowest = startWidth <= MIN_WIDTH && !fromBackground;
 		releaseTo = atNarrowest ? 'close' : null;
+		let moved = false;
 		const onMove = (e: PointerEvent) => {
+			if (!moved && Math.abs(e.clientX - startX) < 4) return;
+			moved = true;
 			const wanted = startWidth + (startX - e.clientX);
 			releaseTo = atNarrowest ? (wanted > MIN_WIDTH + PULL_TO_RESIZE ? null : 'close') : wanted < MIN_WIDTH - CLOSE_PAST ? 'close' : null;
 			setWidth(wanted);
@@ -247,6 +251,8 @@
 			}
 			releaseTo = null;
 			edgeHeld = false;
+			// A click on the background, not a drag: the menu of panels, where it was clicked.
+			if (fromBackground && !moved) panelsPie = { at: { x: startX, y: startY }, pressed: false };
 		};
 		target.addEventListener('pointermove', onMove);
 		target.addEventListener('pointerup', onUp);
@@ -259,10 +265,43 @@
 	 */
 	function grabBackground(event: PointerEvent) {
 		const t = event.target as HTMLElement;
-		if (event.button !== 0 || (t !== event.currentTarget && !t.classList.contains('panels'))) return;
+		if (t !== event.currentTarget && !t.classList.contains('panels') && !t.closest('.panels-space')) return;
 		event.preventDefault();
-		startResize(event);
+		// The right button: the menu of panels, pressed, at once.
+		if (event.button === 2) {
+			(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+			panelsPie = { at: { x: event.clientX, y: event.clientY }, pressed: true };
+			return;
+		}
+		if (event.button !== 0) return;
+		startResize(event, true);
 	}
+
+	/**
+	 * The menu of panels: every panel, in the column's order clockwise from the top, each checked
+	 * when it is open; choosing one opens or closes it. On the column's background: a click, or the
+	 * right button. As many slices as there are panels, evened out (the pie adds an empty one).
+	 */
+	let panelsPie = $state<{ at: { x: number; y: number }; pressed: boolean } | null>(null);
+	const panelsMenu = $derived(
+		pie(
+			{ count: stack.entries.length, first: 0, clockwise: true, label: 'Panels' },
+			stack.entries.map((e): Item => ({ label: PANELS[e.panel].title, action: `toggle:${e.panel}`, checked: e.open })),
+		),
+	);
+	function chosePanelsItem(_id: string, item: Item | undefined) {
+		panelsPie = null;
+		pieChosen();
+		const id = typeof item?.action === 'string' ? item.action.replace(/^toggle:/, '') : '';
+		if (id) toggleOpen(id as PanelId);
+	}
+	function cancelledPanelsPie() {
+		panelsPie = null;
+		pieCancelled();
+	}
+	$effect(() => {
+		if (panelsPie) return pieOpen();
+	});
 
 	/**
 	 * Press the edge of the closed column: it comes out at its narrowest, saying "Release to Open",
@@ -360,6 +399,7 @@
 					</section>
 				{/if}
 			{/each}
+			<div class="panels-space" aria-hidden="true">Click here for the menu of panels</div>
 		</div>
 	</aside>
 {/if}
@@ -374,6 +414,18 @@
 	aria-label={stack.shown ? 'Hide the panels' : 'Show the panels'}
 	onclick={() => setShown(!stack.shown)}>{stack.shown ? '»' : '«'}</button
 >
+
+{#if panelsPie}
+	<PieMenu
+		pie={panelsMenu}
+		at={panelsPie.at}
+		pressed={panelsPie.pressed}
+		lock={pieLock && panelsPie.pressed}
+		onchoose={chosePanelsItem}
+		oncancel={cancelledPanelsPie}
+		onhighlight={(_id, item) => pieHighlight(item)}
+	/>
+{/if}
 
 {#if panelPie}
 	<PieMenu
@@ -494,6 +546,21 @@
 	.strip-edge.active {
 		background: linear-gradient(to bottom, transparent, rgba(138, 184, 255, 0.95) 40%, rgba(138, 184, 255, 0.95) 60%, transparent);
 		box-shadow: 0 0 10px 2px rgba(91, 146, 255, 0.5);
+	}
+	/* Room at the bottom of the panels, always there to click on for the menu of panels. */
+	.panels-space {
+		flex: none;
+		min-height: 4.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.7rem;
+		opacity: 0.35;
+		cursor: context-menu;
+		user-select: none;
+	}
+	.panels-space:hover {
+		opacity: 0.6;
 	}
 	/* What letting go of the strip's edge will do, over the top of the column. */
 	.strip-release {
