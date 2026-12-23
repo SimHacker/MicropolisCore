@@ -86,6 +86,9 @@ export const GAME_TOOL_GROUPS: ToolGroup[] = [
 
 export const GAME_TOOLS: ToolDef[] = GAME_TOOL_GROUPS.flatMap((g) => g.tools);
 
+/** Each tool by its id. */
+export const TOOL_BY_ID: Record<ToolId, ToolDef> = Object.fromEntries(GAME_TOOLS.map((t) => [t.id, t])) as Record<ToolId, ToolDef>;
+
 export const TOOL_BY_SHORTCUT: Record<string, ToolId> = Object.fromEntries(
 	GAME_TOOLS.map((t) => [t.shortcut.toLowerCase(), t.id]),
 );

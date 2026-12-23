@@ -2,12 +2,13 @@
 
 import { TileRenderer, type ResolvedTileLayerSpec, type TileLayerSource } from './TileRenderer';
 import { OverlayGpu, type Quad, type QuadLayer } from './overlay/overlayGpu';
+import { TileCursorGpu, type TileCursorDraw } from './overlay/tileCursorGpu';
 import {
 	CURSOR_PALETTES,
 	DEFAULT_CURSOR_SCALE_STEPS,
+	X11_COLORS,
 	cursorLineWidth,
 	pointerRects,
-	tileCursorRects,
 	tileEdgeToPixel,
 	type CursorScaleSteps,
 	type OverlayRect,
@@ -95,6 +96,7 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 	private tileLayersGpu: Array<TileLayerGpu | null> = [];
 	private presentationFormat: GPUTextureFormat = 'bgra8unorm';
 	private overlayGpu?: OverlayGpu;
+	private tileCursorGpu?: TileCursorGpu;
 	/** The layers over the tiles. */
 	overlays: MapOverlays = defaultMapOverlays();
 	/** Called when something loaded late (a sprite sheet) and the frame should be drawn again. */
@@ -137,6 +139,7 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		this.mopTexture = this.createUint16Texture(this.mapHeight, this.mapWidth);
 		this.pipeline = this.createPipeline();
 		this.overlayGpu = new OverlayGpu(this.device, this.presentationFormat);
+		this.tileCursorGpu = new TileCursorGpu(this.device, this.presentationFormat);
 		this.overlayGpu.onSheetLoaded = () => this.onNeedsRender?.();
 		this.tileLayersGpu = await Promise.all(this.tileLayers.map((layer) => (layer.url ? this.loadTileLayer(layer) : null)));
 	}
@@ -184,12 +187,11 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		pass.setBindGroup(0, bindGroup);
 		pass.draw(6);
 		const o = this.overlays;
-		this.overlayGpu?.encode(pass, this.canvas.width, this.canvas.height, [
-			{ name: 'sprites', quads: o.show.sprites ? o.sprites : [] },
-			...o.extra,
-			{ name: 'tile-cursors', quads: o.show.tileCursors ? this.tileCursorLayer() : [] },
-			{ name: 'pointers', quads: o.show.pointers ? this.pointerLayer() : [] },
-		]);
+		const W = this.canvas.width;
+		const H = this.canvas.height;
+		this.overlayGpu?.encode(pass, W, H, [{ name: 'sprites', quads: o.show.sprites ? o.sprites : [] }, ...o.extra], 0);
+		if (o.show.tileCursors) this.tileCursorGpu?.encode(pass, W, H, performance.now() / 1000, this.tileCursorLayer());
+		this.overlayGpu?.encode(pass, W, H, [{ name: 'pointers', quads: o.show.pointers ? this.pointerLayer() : [] }], 1);
 		pass.end();
 		this.device.queue.submit([encoder.finish()]);
 	}
@@ -201,18 +203,45 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		return cursorLineWidth(this.devicePixelsPerTile(), o.cursorSteps);
 	}
 
-	private tileCursorLayer(): OverlayRect[] {
+	/** True while something is animated (crawling ants): draw again on the next frame. */
+	animating(): boolean {
+		return this.overlays.show.tileCursors && this.overlays.tileCursors.some((c) => (c.march ?? 0) !== 0);
+	}
+
+	private tileCursorLayer(): TileCursorDraw[] {
 		const o = this.overlays;
 		const palette = CURSOR_PALETTES[o.palette] ?? CURSOR_PALETTES.x11;
-		const style: TileCursorStyle = { ...o.cursorStyle, unit: this.cursorUnit() };
-		const rects: OverlayRect[] = [];
-		for (const c of o.tileCursors) {
+		const u = this.cursorUnit();
+		const st = o.cursorStyle;
+		return o.tileCursors.map((c) => {
 			const [l, t] = this.worldTileToDevice(c.tileX, c.tileY);
 			const [r, b] = this.worldTileToDevice(c.tileX + c.tilesW, c.tileY + c.tilesH);
-			const box = { l: tileEdgeToPixel(l), t: tileEdgeToPixel(t), r: tileEdgeToPixel(r), b: tileEdgeToPixel(b) };
-			rects.push(...tileCursorRects(box, c, style, palette));
-		}
-		return rects;
+			const [fgName, bgName] = palette.tools[c.tool] ?? palette.tools.query;
+			const dashed = fgName !== bgName;
+			return {
+				l: tileEdgeToPixel(l),
+				t: tileEdgeToPixel(t),
+				r: tileEdgeToPixel(r),
+				b: tileEdgeToPixel(b),
+				inner: (st.inner ?? 1) * u,
+				color: (st.color ?? 1) * u,
+				outer: (st.outer ?? 1) * u,
+				// A one-colour tool marches only if asked: its dashes are both the same colour.
+				dash: dashed || c.march ? (st.dash ?? 4) * u : 0,
+				fg: X11_COLORS[fgName],
+				bg: dashed ? X11_COLORS[bgName] : c.march ? palette.dark : X11_COLORS[bgName],
+				light: palette.light,
+				dark: palette.dark,
+				playerColor: c.playerColor,
+				pressed: c.pressed,
+				flat: st.look === 'flat',
+				march: (c.march ?? 0) * u,
+				tint: c.tint,
+				desaturate: c.desaturate,
+				dim: c.dim,
+				opacity: c.opacity,
+			};
+		});
 	}
 
 	private pointerLayer(): OverlayRect[] {

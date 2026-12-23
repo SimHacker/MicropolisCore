@@ -10,6 +10,7 @@ export { WebGLTileRenderer } from './WebGLTileRenderer.js';
 export { WebGPUTileRenderer, defaultMapOverlays, type MapOverlays } from './WebGPUTileRenderer.js';
 export { OverlayGpu, keyOutBackground, type Quad, type QuadLayer, type SpriteDraw } from './overlay/overlayGpu.js';
 export * from './overlay/cursorGeometry.js';
+export { TileCursorGpu, type TileCursorDraw } from './overlay/tileCursorGpu.js';
 export {
 	createMapTileRenderer,
 	type MapTileRendererBackend,

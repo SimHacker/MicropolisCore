@@ -128,7 +128,8 @@ export class OverlayGpu {
 	private readonly pipeline: GPURenderPipeline;
 	private readonly sampler: GPUSampler;
 	private readonly sheets = new Map<string, Sheet>();
-	private buffer: GPUBuffer | null = null;
+	/** One instance buffer per draw in a frame: each draw's data must survive until the pass runs. */
+	private buffers: Array<GPUBuffer | null> = [];
 	/** Called when a sheet finishes loading, so the frame can be drawn again. */
 	onSheetLoaded: (() => void) | null = null;
 
@@ -175,8 +176,8 @@ export class OverlayGpu {
 		this.upload(SOLID, 1, 1, new Uint8Array([255, 255, 255, 255]));
 	}
 
-	/** Draw the layers, in order, into `pass`. */
-	encode(pass: GPURenderPassEncoder, width: number, height: number, layers: QuadLayer[]): void {
+	/** Draw the layers, in order, into `pass`. Each call in one frame needs its own `slot`. */
+	encode(pass: GPURenderPassEncoder, width: number, height: number, layers: QuadLayer[], slot = 0): void {
 		const quads = layers.flatMap((l) => l.quads);
 		if (!quads.length) return;
 		this.device.queue.writeBuffer(this.screenBuffer, 0, new Float32Array([width, height, 0, 0]));
@@ -211,16 +212,17 @@ export class OverlayGpu {
 		}
 		if (!n) return;
 		const bytes = n * FLOATS_PER_QUAD * 4;
-		if (!this.buffer || this.buffer.size < bytes) {
-			this.buffer?.destroy();
-			this.buffer = this.device.createBuffer({
+		let buffer = this.buffers[slot] ?? null;
+		if (!buffer || buffer.size < bytes) {
+			buffer?.destroy();
+			buffer = this.buffers[slot] = this.device.createBuffer({
 				size: Math.max(1024, 2 ** Math.ceil(Math.log2(bytes))),
 				usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
 			});
 		}
-		this.device.queue.writeBuffer(this.buffer, 0, data, 0, n * FLOATS_PER_QUAD);
+		this.device.queue.writeBuffer(buffer, 0, data, 0, n * FLOATS_PER_QUAD);
 		pass.setPipeline(this.pipeline);
-		pass.setVertexBuffer(0, this.buffer);
+		pass.setVertexBuffer(0, buffer);
 		for (const r of runs) {
 			pass.setBindGroup(0, r.bindGroup);
 			pass.draw(6, r.count, 0, r.first);

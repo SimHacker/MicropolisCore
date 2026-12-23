@@ -193,7 +193,18 @@ export interface TileCursor {
 	playerColor?: Rgba;
 	/** 0 to 1, for other players' cursors. */
 	opacity?: number;
+	/** Crawling ants, to draw attention: cursor line units per second, clockwise round the frame. */
+	march?: number;
+	/** The tool cannot act here: mixed over the frame (rgb, and a as how much). */
+	tint?: Rgba;
+	/** 0 to 1: towards grey. */
+	desaturate?: number;
+	/** 0 to 1: towards black. */
+	dim?: number;
 }
+
+/** How a cursor looks where its tool cannot act: reddened and greyed. */
+export const CURSOR_BLOCKED: Pick<TileCursor, 'tint' | 'desaturate'> = { tint: [1, 0, 0, 0.45], desaturate: 0.5 };
 
 function withAlpha(c: Rgba, a: number): Rgba {
 	return a >= 1 ? c : [c[0], c[1], c[2], c[3] * a];

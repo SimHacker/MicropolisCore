@@ -15,6 +15,7 @@
   import {
     createMapTileRenderer,
     WebGPUTileRenderer,
+    CURSOR_BLOCKED,
     type Pointer,
     type TileCursor,
     type MapTileRendererBackend,
@@ -28,7 +29,7 @@
   import { registerMicropolisCommands, type MicropolisCommandContext } from '$lib/micropolisCommands';
   import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
   import { toolState } from '$lib/ToolState.svelte';
-  import { resolveEditingTool, toolCursor, toolFootprintAtCenter, TOOL_BY_SHORTCUT } from '$lib/gameTools';
+  import { resolveEditingTool, toolCursor, toolFootprintAtCenter, TOOL_BY_SHORTCUT, TOOL_BY_ID } from '$lib/gameTools';
   import {
     syncViewportScreenScale,
     panToKeepWorldAtScreen,
@@ -73,6 +74,9 @@
   let toolPressed = false;
   /** Draw the GPU virtual pointer at the mouse (for pointer lock and pointing at more than tiles). */
   let showGpuPointer = false;
+  /** `?ants`: the local tool cursor's dashes crawl. */
+  let crawlingAnts = false;
+  let animationFrame = 0;
   // Future drawing autoscroll should be time-driven/world-tile based; pan autoscroll runs the opposite direction.
   let lastAppliedToolTile: [number, number] | null = null;
   let shiftPanHeld = $state(false);
@@ -305,6 +309,7 @@
     const prefer: MapTileRendererBackend[] = forced ? [forced, 'canvas'] : ['webgpu', 'canvas'];
     showGpuPointer = new URLSearchParams(location.search).has('pointer');
     const ghost = new URLSearchParams(location.search).has('ghost');
+    crawlingAnts = new URLSearchParams(location.search).has('ants');
     const created = createMapTileRenderer(canvasGL, { prefer });
     if (created == null) {
       console.log('TileView.svelte: initialize: no supported renderer backend!');
@@ -334,11 +339,15 @@
     if (renderer instanceof WebGPUTileRenderer) {
       renderer.onNeedsRender = () => render();
       // Dev builds: the renderer on window, to look at its layers from the console or a test.
-      if (import.meta.env.DEV) (window as unknown as { micropolisGpu?: WebGPUTileRenderer }).micropolisGpu = renderer;
+      if (import.meta.env.DEV) {
+        const w = window as unknown as { micropolisGpu?: WebGPUTileRenderer; micropolisSetRemoteCursors?: typeof setRemoteCursors };
+        w.micropolisGpu = renderer;
+        w.micropolisSetRemoteCursors = setRemoteCursors;
+      }
       // `?ghost`: a pretend second player beside the map's centre, to see several cursors at once.
       if (ghost) {
         const cx = Math.floor(eng.WORLD_W / 2), cy = Math.floor(eng.WORLD_H / 2);
-        remoteCursors = [{ tileX: cx + 3, tileY: cy - 1, tilesW: 3, tilesH: 3, tool: 'police', playerColor: [1, 0.5, 0, 1] }];
+        remoteCursors = [{ tileX: cx + 3, tileY: cy - 1, tilesW: 3, tilesH: 3, tool: 'police', playerColor: [1, 0.5, 0, 1], march: 8 }];
       }
     }
     renderReady = true;
@@ -412,6 +421,13 @@
     try {
       tileRenderer.render();
       syncCameraRevision();
+      // Crawling ants: keep drawing frames while anything moves, and only then.
+      if (tileRenderer instanceof WebGPUTileRenderer && tileRenderer.animating() && !animationFrame) {
+        animationFrame = requestAnimationFrame(() => {
+          animationFrame = 0;
+          render();
+        });
+      }
     } catch (e) {
       console.warn('TileView.svelte: render failed:', e);
     }
@@ -444,7 +460,13 @@
     const toolId = toolState.activeToolId;
     if (tile && !panning) {
       const f = toolFootprintAtCenter(tile[0], tile[1], toolId);
-      o.tileCursors = [...remoteCursors, { tileX: f.x, tileY: f.y, tilesW: f.w, tilesH: f.h, tool: toolId, pressed: toolPressed }];
+      // Can't build here (for now: can't afford it): reddened and greyed.
+      const cost = TOOL_BY_ID[toolId]?.cost ?? 0;
+      const blocked = cost > micropolisReactive.totalFunds ? CURSOR_BLOCKED : {};
+      o.tileCursors = [
+        ...remoteCursors,
+        { tileX: f.x, tileY: f.y, tilesW: f.w, tilesH: f.h, tool: toolId, pressed: toolPressed, ...(crawlingAnts ? { march: 8 } : {}), ...blocked },
+      ];
     } else {
       o.tileCursors = [...remoteCursors];
     }

@@ -182,8 +182,12 @@ renderer:
         reverse on the bottom and right; pressing swaps them, so the frame sinks while the button
         is down. Colours from the X11 version's toolColors table (palette `x11`), or the HyperLook
         version's list in outline.txt (palette `news`), or a skin's. One per player: other
-        players' cursors in the same layer.
-      status: built (this commit)
+        players' cursors in the same layer. It has its own renderer (overlay/tileCursorGpu.ts), not
+        the generic quads, because every part of it is a parameter: one instance per cursor, the
+        shader deciding each pixel from its distance outside the tiles; crawling ants that run
+        clockwise round the whole frame to draw attention; and moods for where the tool cannot act
+        (tinted red, desaturated, dimmed). Pointers, SimCity's sprites and smoke stay generic quads.
+      status: built
     - id: pointer
       holodeck: POINTER_CURSORS
       from: tile-renderer (general; moves to render-core when VitaMoo uses it)
