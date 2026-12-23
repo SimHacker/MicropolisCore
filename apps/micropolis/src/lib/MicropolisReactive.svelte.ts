@@ -119,6 +119,8 @@ let mapPanHandler = $state<((x: number, y: number, slide: boolean) => void) | nu
 let soundHandler: ((channel: string, sound: string, x: number, y: number) => void) | null = null;
 let budgetWaitHandler: (() => void) | null = null;
 let earthquakeHandler: ((strength: number) => void) | null = null;
+/** Told of each city message as it comes, once each (the port's onMessage). */
+const messageListeners = new Set<(m: { index: number; x: number; y: number; important: boolean; year: number; month: number }) => void>();
 /** The last earthquake: its strength and when it started (performance.now), for every view to shake. */
 let quake = $state({ strength: 0, at: 0 });
 
@@ -217,6 +219,13 @@ class MicropolisReactiveCallback {
 		const last = messageLog[messageLog.length - 1];
 		if (index > 0 && !(last && last.index === index && last.year === cityYear && last.month === cityMonth)) {
 			messageLog.push({ index, x, y, picture, important, year: cityYear, month: cityMonth });
+			for (const fn of messageListeners) {
+				try {
+					fn({ index, x, y, important, year: cityYear, month: cityMonth });
+				} catch (e) {
+					console.warn('a city message listener failed:', e);
+				}
+			}
 			// Auto-goto: the engine has the option but never acts on it, so the page does. News about a
 			// disaster or crash slides the map there (DISASTER_MESSAGES); everyday news does not.
 			if (x >= 0 && y >= 0 && DISASTER_MESSAGES.has(index) && attachedSimulator?.micropolis?.autoGoto) {
@@ -644,6 +653,11 @@ export const micropolisReactive = {
 	/** Called when an earthquake starts, with its strength, so views can shake. */
 	registerEarthquake(handler: ((strength: number) => void) | null): void {
 		earthquakeHandler = handler;
+	},
+	/** Be told of each new city message; returns the function that stops it. */
+	onCityMessage(fn: (m: { index: number; x: number; y: number; important: boolean; year: number; month: number }) => void): () => void {
+		messageListeners.add(fn);
+		return () => void messageListeners.delete(fn);
 	},
 	/** Shake every view as an earthquake of this strength does, without the engine's damage. */
 	shakeFor(strength: number): void {

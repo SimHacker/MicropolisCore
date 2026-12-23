@@ -18,7 +18,8 @@
  * `{ micropolis: 'call', id, method, args }` from an allowed origin, answered with
  * `{ micropolis: 'reply', id, ok, result }` or `{ ..., ok: false, error }`. Methods: take, put,
  * ticks, stats, restart, step, dispatch (a command id and its context). When the port is installed in a
- * frame, it tells the parent `{ micropolis: 'ready' }`.
+ * frame, it tells the parent `{ micropolis: 'ready' }`. Once a parent has called, each city message is
+ * sent to it too, as `{ micropolis: 'event', kind: 'message', message }`.
  *
  * Design: documentation/designs/micropolis-machine-room/CABINET.md.
  */
@@ -27,6 +28,8 @@ import type { CommandBus, CommandLog } from '@hyperties/commands';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import { restoreSnapshot, takeSnapshot, type CitySidecar, type Files } from './snapshot';
 import { applyGame, currentGame } from './gameState.svelte';
+import { micropolisReactive } from './MicropolisReactive.svelte';
+import { messageText } from './engineMessages';
 import type { MicropolisGame } from './gameFile';
 
 export interface MicropolisPort {
@@ -39,6 +42,20 @@ export interface MicropolisPort {
 	step(n: number): void;
 	/** The city's numbers now, from the engine: for scripts (Snap!'s url block) and readouts. */
 	stats(): CityStats;
+	/** Be told of each city message as it comes ("Fire reported!"); returns the function that stops it. */
+	onMessage(fn: (m: CityMessage) => void): () => void;
+}
+
+export interface CityMessage {
+	/** The engine's message number (engineMessages.ts) and its words. */
+	index: number;
+	text: string;
+	/** Where it happened, in tiles, or -1. */
+	x: number;
+	y: number;
+	important: boolean;
+	year: number;
+	month: number;
 }
 
 export interface CityStats {
@@ -84,6 +101,9 @@ export function installMicropolisPort(
 		commands,
 		log,
 		ticks: () => sim.ticks,
+		onMessage(fn) {
+			return micropolisReactive.onCityMessage((m) => fn({ ...m, month: m.month + 1, text: messageText(m.index) }));
+		},
 		stats() {
 			const m = sim.micropolis!;
 			return {
@@ -152,6 +172,7 @@ export function mayFrame(origin: string): boolean {
 }
 
 let listening = false;
+let heard = false;
 
 /** Answer the port's calls by message, from the allowed sites, and say so to the parent. */
 function listenForFramers(port: MicropolisPort): void {
@@ -161,6 +182,11 @@ function listenForFramers(port: MicropolisPort): void {
 		const call = event.data;
 		if (!call || call.micropolis !== 'call' || !mayFrame(event.origin) || !event.source) return;
 		const answer = (reply: object) => (event.source as Window).postMessage({ micropolis: 'reply', id: call.id, ...reply }, event.origin);
+		// The parent that calls hears the city's messages from then on, at its own origin only.
+		if (!heard && event.source === window.parent) {
+			heard = true;
+			port.onMessage((message) => window.parent.postMessage({ micropolis: 'event', kind: 'message', message }, event.origin));
+		}
 		try {
 			const args = Array.isArray(call.args) ? call.args : [];
 			let result: unknown;
