@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { GAME_TOOL_GROUPS, toolMenuLabel, type ToolId } from '$lib/gameTools';
+	import { GAME_TOOL_GROUPS, toolMenuLabel, toolPrice, type ToolId } from '$lib/gameTools';
 	import { toolState } from '$lib/ToolState.svelte';
 
 	function selectTool(id: ToolId) {
@@ -21,7 +21,8 @@
 				onclick={() => selectTool(tool.id)}
 			>
 				<span class="tool-key">{tool.shortcut}:</span>
-				<span class="tool-name">{toolMenuLabel(tool)}</span>
+				<span class="tool-name">{tool.label}</span>
+				<span class="tool-price">{toolPrice(tool)}</span>
 			</button>
 		{/each}
 	{/each}
@@ -98,6 +99,17 @@
 	.tool-name {
 		flex: 1 1 auto;
 		text-align: left;
+	}
+
+	/* Prices right-justified in one column: every row is as wide as the palette, and the figures
+	   are fixed width, so the dollar signs, commas and digits line up. */
+	.tool-price {
+		flex: 0 0 auto;
+		margin-left: 0.8rem;
+		text-align: right;
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-variant-numeric: tabular-nums;
+		color: #b8c4e0;
 	}
 
 	.tool-item:hover {

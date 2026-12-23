@@ -34,7 +34,10 @@ export interface ToolGroup {
 	tools: ToolDef[];
 }
 
-/** Cheapest → most expensive; similar tools grouped. */
+/**
+ * Similar tools side by side, named in parallel, one word each: wire, road and rail; residential,
+ * commercial and industrial; police and fire; coal and nuclear; seaport and airport.
+ */
 export const GAME_TOOL_GROUPS: ToolGroup[] = [
 	{
 		id: 'inspect',
@@ -75,10 +78,10 @@ export const GAME_TOOL_GROUPS: ToolGroup[] = [
 		id: 'major',
 		label: 'Major',
 		tools: [
-			{ id: 'seaport', label: 'Seaport', shortcut: 'H', cost: 3000 },
-			{ id: 'coal', label: 'Coal Power', shortcut: 'Y', cost: 3000 },
 			{ id: 'stadium', label: 'Stadium', shortcut: 'S', cost: 5000 },
+			{ id: 'coal', label: 'Coal', shortcut: 'Y', cost: 3000 },
 			{ id: 'nuclear', label: 'Nuclear', shortcut: 'N', cost: 5000 },
+			{ id: 'seaport', label: 'Seaport', shortcut: 'H', cost: 3000 },
 			{ id: 'airport', label: 'Airport', shortcut: 'A', cost: 10000 },
 		],
 	},
@@ -93,8 +96,13 @@ export const TOOL_BY_SHORTCUT: Record<string, ToolId> = Object.fromEntries(
 	GAME_TOOLS.map((t) => [t.shortcut.toLowerCase(), t.id]),
 );
 
+/** A tool's price as the palette shows it: dollars, with commas, no parentheses. */
+export function toolPrice(tool: ToolDef): string {
+	return '$' + tool.cost.toLocaleString('en-US');
+}
+
 export function toolMenuLabel(tool: ToolDef): string {
-	return `${tool.label} ($${tool.cost})`;
+	return `${tool.label} ${toolPrice(tool)}`;
 }
 
 export function resolveEditingTool(module: MainModule, id: ToolId): EditingTool {

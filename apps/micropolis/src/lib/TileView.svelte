@@ -41,6 +41,7 @@
     type KeyPanDirection,
     type KeyPanRampPolicy,
   } from '@hyperties/ui';
+  import { edgeAutoscrollVelocity } from '@hyperties/ui';
 
   /** Tweak arrow-key scroll ramp (full speed, ramp duration, curve). */
   const KEY_PAN_RAMP: KeyPanRampPolicy = { ...DEFAULT_KEY_PAN_RAMP };
@@ -131,6 +132,53 @@
     panToKeepWorldAtScreen(tileRenderer, panGrabWorld, screenPos);
     syncCameraRevision();
     render();
+    maybeAutoscroll();
+  }
+
+  // Edge autoscroll while dragging: toward the edge when drawing with a tool, the other way when
+  // dragging the map, time based and faster nearer the edge (@hyperties/ui edgeAutoscroll).
+  let autoscrollFrame = 0;
+  let autoscrollLast = 0;
+
+  function edgeVelocity(): { vx: number; vy: number } {
+    if (!canvasGL) return { vx: 0, vy: 0 };
+    const rect = canvasGL.getBoundingClientRect();
+    return edgeAutoscrollVelocity(screenPos[0], screenPos[1], rect.width, rect.height);
+  }
+
+  function maybeAutoscroll(): void {
+    if (autoscrollFrame || !(toolDragging || panning) || !tileRenderer) return;
+    const v = edgeVelocity();
+    if (!v.vx && !v.vy) return;
+    autoscrollLast = performance.now();
+    autoscrollFrame = requestAnimationFrame(autoscrollStep);
+  }
+
+  function autoscrollStep(now: number): void {
+    autoscrollFrame = 0;
+    if (!(toolDragging || panning) || !tileRenderer) return;
+    const v = edgeVelocity();
+    if (!v.vx && !v.vy) return;
+    const dt = Math.min(0.05, Math.max(0, (now - autoscrollLast) / 1000));
+    autoscrollLast = now;
+    syncViewportScreenScale(tileRenderer, false);
+    const ppt = cssPixelsPerTile(tileRenderer);
+    if (ppt > 0) {
+      const sign = panning ? -1 : 1;
+      tileRenderer.panBy((sign * v.vx * dt) / ppt, (sign * v.vy * dt) / ppt);
+      if (panning) {
+        // The grabbed point moves on with the pointer, so the drag carries on.
+        panGrabWorld = tileRenderer.viewport.screenToWorldTile(screenPos);
+      } else {
+        // More map comes in under the tool, which keeps drawing where the pointer is.
+        tilePos = tileRenderer.viewport.screenToWorldTile(screenPos);
+        toolState.setHoverTile(tilePos);
+        applyToolAt(tilePos[0], tilePos[1]);
+      }
+      syncCameraRevision();
+      render();
+    }
+    autoscrollFrame = requestAnimationFrame(autoscrollStep);
   }
 
   function stopPan(event?: MouseEvent): void {
@@ -649,6 +697,7 @@
 
     if (toolDragging && event.buttons & 1) {
       applyToolAt(tilePos[0], tilePos[1]);
+      maybeAutoscroll();
     }
     if (tileRenderer instanceof WebGPUTileRenderer) render();
   }

@@ -29,7 +29,9 @@ export function syncEngineSprites(micropolis: Micropolis | null, packId: string)
 			source: 'engine',
 			manifestId: manifest.id,
 			packId,
-			frame: s.frame,
+			// The engine counts frames from 1 (0 is "not shown"); the sheets count images from 0, as
+			// the X11 version drew image frame - 1 (micropolis-activity/src/sim/w_sprite.c, DrawSprite).
+			frame: s.frame - 1,
 			worldX: s.x,
 			worldY: s.y,
 			xHot: s.xHot,
