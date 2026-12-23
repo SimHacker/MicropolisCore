@@ -10,9 +10,13 @@
 
 	const names = /** @type {import('./voice.svelte.js').ToneName[]} */ (Object.keys(TONE));
 
+	/** Chrome drops an utterance spoken in the same turn as a cancel, so speaking waits a moment. */
 	function sample() {
-		speechSynthesis.cancel();
-		speechSynthesis.speak(utterance('This is how the Machine Room will sound.'));
+		const busy = speechSynthesis.speaking || speechSynthesis.pending;
+		if (busy) speechSynthesis.cancel();
+		const speak = () => speechSynthesis.speak(utterance('This is how the Machine Room will sound.'));
+		if (busy) setTimeout(speak, 30);
+		else speak();
 	}
 </script>
 
@@ -40,23 +44,26 @@
 </span>
 
 <style>
+	/* Each slider on its own line, the whole width, under its name and value: room for precision. */
 	.tone {
-		display: inline-flex;
-		flex-wrap: wrap;
-		gap: 0.3rem 0.9rem;
-		align-items: center;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		width: 100%;
 	}
 	label {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: baseline;
+		column-gap: 0.4rem;
 	}
 	input {
-		width: 6.5rem;
+		grid-area: 2 / 1 / 3 / 3;
+		width: 100%;
+		margin: 0.15rem 0 0;
 	}
 	output {
-		display: inline-block;
-		width: 2.4em;
+		grid-area: 1 / 2;
 		font-variant-numeric: tabular-nums;
 	}
 </style>

@@ -1,30 +1,43 @@
 <!--
-  Speed: the speeds from speeds.ts, one choice setting the engine's speed, its passes and the
-  tick rate together, and Pause, which keeps the speed for when the city goes on.
+  Speed: a slider over the notches in speeds.ts, slowest at the left. Each notch sets the engine's
+  speed, its passes and the tick rate together. Pause keeps the speed for when the city goes on.
 -->
 <script lang="ts">
 	import './panel.css';
 	import { commandBus } from '$lib/commands';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
-	import { SPEEDS, stepsPerSecond } from '$lib/speeds';
+	import { SPEEDS, speedById, stepsPerSecond } from '$lib/speeds';
 
-	const choose = (id: string) => void commandBus.dispatch(`sim.speed.${id}`, { source: 'panel' });
+	const current = $derived(speedById(micropolisReactive.speedId));
+	const index = $derived(SPEEDS.indexOf(current));
+
+	const choose = (i: number) => {
+		const s = SPEEDS[i];
+		if (s && s.id !== micropolisReactive.speedId) void commandBus.dispatch(`sim.speed.${s.id}`, { source: 'panel' });
+	};
 	const togglePause = () => void commandBus.dispatch('sim.toggle-pause', { source: 'panel' });
 </script>
 
 <div data-panel-body="speed">
 	<section class="group">
 		<h3 class="group-title">Speed</h3>
-		<div class="indent choices" role="radiogroup" aria-label="Speed">
-			{#each SPEEDS as s (s.id)}
-				<label class="choice">
-					<input type="radio" name="speed" value={s.id} checked={micropolisReactive.speedId === s.id} onchange={() => choose(s.id)} />
-					<span class="name">{s.label}</span>
-					<span class="rate" title="Simulation steps a second">{Math.round(stepsPerSecond(s))}/s</span>
-					<kbd>{s.key}</kbd>
-				</label>
-			{/each}
-		</div>
+		<label class="indent speed">
+			<span class="name">{current.label}</span>
+			<span class="rate" title="Simulation steps a second">{Math.round(stepsPerSecond(current))} steps/s</span>
+			<kbd title="Its key">{current.key}</kbd>
+			<input
+				type="range"
+				min="0"
+				max={SPEEDS.length - 1}
+				step="1"
+				value={index}
+				aria-valuetext={current.label}
+				oninput={(e) => choose(Number(e.currentTarget.value))}
+			/>
+			<span class="notches" aria-hidden="true">
+				{#each SPEEDS as s, i (s.id)}<span class:on={i === index} title={s.label}>{s.key}</span>{/each}
+			</span>
+		</label>
 	</section>
 	<label class="pause">
 		<input type="checkbox" checked={micropolisReactive.simPaused} onchange={togglePause} />
@@ -34,20 +47,37 @@
 </div>
 
 <style>
-	.choices {
-		display: flex;
-		flex-direction: column;
-		gap: 0.1rem;
+	/* The name, rate and key on one line; the slider below, the whole width; its keys under it. */
+	.speed {
+		display: grid;
+		grid-template-columns: 1fr auto auto;
+		align-items: baseline;
+		column-gap: 0.45rem;
 	}
-	.choice,
+	.speed input {
+		grid-area: 2 / 1 / 3 / 4;
+		width: 100%;
+		margin: 0.2rem 0 0;
+		accent-color: var(--mp-accent, #3b82f6);
+	}
+	.notches {
+		grid-area: 3 / 1 / 4 / 4;
+		display: flex;
+		justify-content: space-between;
+		padding: 0 0.2rem;
+		font-size: 0.62rem;
+		opacity: 0.5;
+		font-variant-numeric: tabular-nums;
+	}
+	.notches .on {
+		opacity: 1;
+		font-weight: 700;
+	}
 	.pause {
 		display: grid;
-		grid-template-columns: auto 1fr auto 1.2rem;
+		grid-template-columns: auto 1fr 1.2rem;
 		align-items: start;
 		gap: 0.45rem;
-	}
-	.pause {
-		grid-template-columns: auto 1fr 1.2rem;
 		margin-left: 0.5rem;
 	}
 	.rate {

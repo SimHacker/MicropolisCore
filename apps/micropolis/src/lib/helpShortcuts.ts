@@ -31,7 +31,7 @@ export const HELP_SECTIONS: HelpSection[] = [
 		title: 'Simulation',
 		rows: [
 			{ keys: 'Space or 0', action: 'Pause / resume' },
-			{ keys: '1–6', action: 'Speed: Super Slow, Slow, Normal, Fast, Super Fast, Flat Out' },
+			{ keys: '1–9', action: 'Speed, from Super Slow (1) through Normal (3) to Flat Out (9)' },
 			{ keys: '[ ]', action: 'Lower / raise tax rate' },
 		],
 	},

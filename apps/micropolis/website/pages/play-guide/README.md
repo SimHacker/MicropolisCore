@@ -57,8 +57,9 @@ tool is.
 
 ## Time
 
-The **Speed** panel and the keys **1** to **6** choose a speed: Super Slow, Slow, Normal, Fast,
-Super Fast and Flat Out. **Space** or **0** pauses and resumes; the city resumes at the speed you
+The **Speed** panel's slider and the keys **1** to **9** choose a speed, from Super Slow on 1,
+through Normal on 3, to Flat Out on 9; each notch is about twice as fast as the one before.
+**Space** or **0** pauses and resumes; the city resumes at the speed you
 chose.
 
 ## Panels
@@ -88,7 +89,7 @@ random city.
 
 ### Speed
 
-The six speeds, how fast each one runs, its key, and Pause.
+A slider with the nine speeds, the name and rate of the one chosen, and Pause.
 
 ### Demand
 

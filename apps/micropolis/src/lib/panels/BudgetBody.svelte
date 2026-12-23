@@ -111,14 +111,24 @@
 		border: 1px solid var(--mp-attention-border, rgba(255, 196, 64, 0.35));
 		color: var(--mp-attention-text, #ffd27a);
 	}
+	/* The label and value on one line; the slider below, the whole width, for precision. */
 	.slider {
 		display: grid;
-		grid-template-columns: 6.6rem 1fr 2.4rem;
-		align-items: center;
-		gap: 0.4rem;
+		grid-template-columns: 1fr auto;
+		align-items: baseline;
+		column-gap: 0.4rem;
+	}
+	.slider .name {
+		grid-area: 1 / 1;
+	}
+	.slider .num {
+		grid-area: 1 / 2;
 	}
 	.slider input {
+		grid-area: 2 / 1 / 3 / 3;
 		width: 100%;
+		margin: 0.15rem 0 0;
+		accent-color: var(--mp-accent, #3b82f6);
 	}
 	.name {
 		opacity: 0.85;

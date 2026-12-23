@@ -69,6 +69,32 @@
     toolPieAt = null;
   }
 
+  /**
+   * The game's keys work wherever the focus is, not only on the map: a key pressed on a panel's
+   * slider, checkbox or button goes to the map too. A text field or menu keeps its own typing,
+   * and a control keeps the keys it uses itself (arrows on a slider, Space or Enter on a button).
+   */
+  function keyIsTheControls(event: KeyboardEvent): boolean {
+    const t = event.target as HTMLElement | null;
+    if (!t || t.tagName === 'CANVAS' || t.isContentEditable) return true;
+    if (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return true;
+    if (t.tagName === 'INPUT') {
+      const type = (t as HTMLInputElement).type;
+      if (!['range', 'checkbox', 'radio', 'button', 'submit', 'reset'].includes(type)) return true;
+      if (type === 'range' && /^(Arrow|Page|Home|End)/.test(event.key)) return true;
+    }
+    if ((event.key === ' ' || event.key === 'Enter') && t.closest('input, button, [role="button"], a')) return true;
+    return false;
+  }
+  function forwardKeyDown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || keyIsTheControls(event)) return;
+    tileView?.onkeydown(event);
+  }
+  function forwardKeyUp(event: KeyboardEvent): void {
+    if ((event.target as HTMLElement | null)?.tagName === 'CANVAS') return;
+    tileView?.onkeyup(event);
+  }
+
   function getMapViewport() {
     return tileView?.getMapViewport() ?? null;
   }
@@ -158,6 +184,8 @@
   });
 
 </script>
+
+<svelte:window onkeydown={forwardKeyDown} onkeyup={forwardKeyUp} />
 
 <div class="view-container" role="application" aria-label="Micropolis" ondragstart={(e) => e.preventDefault()}>
   <Toolbar />

@@ -421,11 +421,11 @@ parts:
     names: >-
       One list of speeds (apps/micropolis/src/lib/speeds.ts), each setting the engine's speed
       (1 to 3), its passes and the tick rate together, where the Tk version had a Speed menu and
-      a separate Priority menu. Super Slow, Slow, Normal, Fast, Super Fast, Flat Out; labels
+      a separate Priority menu. Nine notches, Super Slow to Flat Out, on a slider; labels
       are translation tokens (speeds.<id>.label).
     does: [sim.speed.<id>, sim.toggle-pause]
     stage: 1
-    status: built   # Speed panel, keys 1-6 and 0
+    status: built   # Speed panel slider, keys 1-9 and 0
 
   options:
     kind: place, and a pie of check items

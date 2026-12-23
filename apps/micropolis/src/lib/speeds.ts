@@ -25,13 +25,17 @@ export interface SpeedSetting {
 	key: string;
 }
 
+/** Nine notches, slowest first, on the keys 1 to 9; 0 pauses. Each runs about twice the last. */
 export const SPEEDS: readonly SpeedSetting[] = [
 	{ id: 'super-slow', label: 'Super Slow', engineSpeed: 1, ticksPerSecond: 30, passes: 1, key: '1' },
 	{ id: 'slow', label: 'Slow', engineSpeed: 2, ticksPerSecond: 30, passes: 1, key: '2' },
 	{ id: 'normal', label: 'Normal', engineSpeed: 3, ticksPerSecond: 30, passes: 1, key: '3' },
 	{ id: 'fast', label: 'Fast', engineSpeed: 3, ticksPerSecond: 60, passes: 1, key: '4' },
-	{ id: 'super-fast', label: 'Super Fast', engineSpeed: 3, ticksPerSecond: 60, passes: 4, key: '5' },
-	{ id: 'flat-out', label: 'Flat Out', engineSpeed: 3, ticksPerSecond: 60, passes: 20, key: '6' },
+	{ id: 'faster', label: 'Faster', engineSpeed: 3, ticksPerSecond: 60, passes: 2, key: '5' },
+	{ id: 'very-fast', label: 'Very Fast', engineSpeed: 3, ticksPerSecond: 60, passes: 4, key: '6' },
+	{ id: 'super-fast', label: 'Super Fast', engineSpeed: 3, ticksPerSecond: 60, passes: 8, key: '7' },
+	{ id: 'ultra-fast', label: 'Ultra Fast', engineSpeed: 3, ticksPerSecond: 60, passes: 20, key: '8' },
+	{ id: 'flat-out', label: 'Flat Out', engineSpeed: 3, ticksPerSecond: 60, passes: 50, key: '9' },
 ];
 
 export const DEFAULT_SPEED_ID = 'normal';

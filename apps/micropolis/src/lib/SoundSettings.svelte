@@ -87,14 +87,15 @@
 		align-items: flex-start;
 		gap: 0.4rem;
 	}
+	/* The label on one line, the slider below it, the whole width. */
 	.slider {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		align-items: center;
-		gap: 0.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
 	}
 	.slider input {
 		width: 100%;
+		margin: 0;
 	}
 	.off,
 	.source:disabled {
