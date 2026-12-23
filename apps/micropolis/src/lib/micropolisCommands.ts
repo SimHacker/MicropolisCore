@@ -47,9 +47,11 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
         const micropolis = context.simulator!.micropolis!;
         const engine = context.simulator!.micropolisengine!;
         const a = context.args as { tool: ToolId; x: number; y: number };
+        // What was there before the tool acted, so the message can say why it was refused.
+        const tileBefore = micropolis.getTile(a.x, a.y) & 0x3ff;
         const result = micropolis.doTool(resolveEditingTool(engine, a.tool), a.x, a.y) as unknown as { value: number };
         context.simulator!.render();
-        const message = toolResultMessage(engine, result);
+        const message = toolResultMessage(engine, result, a.tool, tileBefore);
         return { handled: true, ...(message ? { message } : {}), data: { result: result.value } };
       },
     },

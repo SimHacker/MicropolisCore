@@ -216,12 +216,24 @@ export function toolCursor(id: ToolId, panning: boolean, shiftPanHeld = false): 
 	}
 }
 
-/** What a tool's result means to a person, or null when it worked. */
-export function toolResultMessage(module: MainModule, result: { value: number } | number): string | null {
+/**
+ * What a tool's result means to a person, or null when there is nothing to say. The engine answers
+ * "failed" for every refusal, so what to say depends on the tool and on what was under it
+ * (`tileBefore`, the tile number before the tool acted): the bulldozer on bare dirt has nothing to
+ * clear, which is not an error; on water it cannot bulldoze; the query tool never complains.
+ */
+export function toolResultMessage(module: MainModule, result: { value: number } | number, tool?: ToolId, tileBefore?: number): string | null {
 	const v = typeof result === 'number' ? result : result.value;
 	const tr = module.ToolResult;
-	if (v === tr.TOOLRESULT_NO_MONEY.value) return 'Insufficient funds';
+	if (v === tr.TOOLRESULT_NO_MONEY.value) return 'Not enough money';
 	if (v === tr.TOOLRESULT_NEED_BULLDOZE.value) return 'Bulldoze first';
-	if (v === tr.TOOLRESULT_FAILED.value) return 'Cannot build here';
-	return null;
+	if (v !== tr.TOOLRESULT_FAILED.value) return null;
+	if (tool === 'query') return null;
+	if (tool === 'bulldoze') {
+		const t = module.Tiles;
+		if (tileBefore === undefined || tileBefore === t.DIRT.value) return null;
+		if (tileBefore >= t.WATER_LOW.value && tileBefore <= t.WATER_HIGH.value) return "Can't bulldoze water";
+		return "Can't bulldoze that";
+	}
+	return "Can't build here";
 }
