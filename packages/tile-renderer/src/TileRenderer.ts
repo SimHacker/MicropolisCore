@@ -393,22 +393,13 @@ abstract class TileRenderer<TContext> {
         if (ppt <= 0 || this.viewport.screenWidth <= 0 || this.viewport.screenHeight <= 0) {
             return;
         }
-        const halfTilesX = this.viewport.screenWidth / (2 * ppt);
-        const halfTilesY = this.viewport.screenHeight / (2 * ppt);
-        let panXMin = halfTilesX;
-        let panXMax = this.mapWidth - halfTilesX;
-        let panYMin = halfTilesY;
-        let panYMax = this.mapHeight - halfTilesY;
-        if (panXMin > panXMax) {
-            const cx = this.mapWidth / 2;
-            panXMin = cx;
-            panXMax = cx;
-        }
-        if (panYMin > panYMax) {
-            const cy = this.mapHeight / 2;
-            panYMin = cy;
-            panYMax = cy;
-        }
+        // The pan point is the middle of the view, and may be any point on the map, to a fraction
+        // of a pixel: the view can be centred anywhere at any zoom and stays centred there as it
+        // zooms. Past the map's edge the renderers draw bare ground.
+        const panXMin = 0;
+        const panXMax = this.mapWidth;
+        const panYMin = 0;
+        const panYMax = this.mapHeight;
         this.viewport.configure({ panXMin, panXMax, panYMin, panYMax });
         if (
             this.viewport.panX < panXMin || this.viewport.panX > panXMax ||

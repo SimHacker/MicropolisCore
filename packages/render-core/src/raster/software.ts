@@ -91,6 +91,14 @@ export function renderMicropolisMapSoftware(
 	// conceptual model as a fragment shader: each output pixel asks "which world
 	// pixel do I sample?" That avoids tile seams at fractional zooms because no
 	// independent tile quads are being rasterized and rounded against each other.
+	// Past the map's edge is bare ground: one solid colour, the middle texel of tile 0 (dirt) in
+	// this tile set, so the view may be centred on any point of the map at any zoom.
+	const dirtIndex =
+		(clampInt(atlasY + atlas.tileHeight / 2, 0, atlas.height - 1) * atlas.width +
+			clampInt(atlasX + atlas.tileWidth / 2, 0, atlas.width - 1)) *
+		4;
+	const dirt = [atlas.data[dirtIndex] ?? 0, atlas.data[dirtIndex + 1] ?? 0, atlas.data[dirtIndex + 2] ?? 0];
+
 	for (let y = 0; y < height; y += 1) {
 		// Convert screen pixel Y into world pixel space. The viewport center is in
 		// tile coordinates, so multiply by tile size before applying screen offset.
@@ -106,6 +114,9 @@ export function renderMicropolisMapSoftware(
 			const tileX = Math.floor(worldXPixels / tileWidth);
 
 			if (tileX < 0 || tileX >= mapWidth || tileY < 0 || tileY >= mapHeight) {
+				out[outIndex] = dirt[0]!;
+				out[outIndex + 1] = dirt[1]!;
+				out[outIndex + 2] = dirt[2]!;
 				out[outIndex + 3] = 255;
 				continue;
 			}

@@ -352,13 +352,12 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
 	let policy = uniforms.policy;
 	let params = uniforms.params;
 	let tileCoord = floor(input.screenTile);
-	if (tileCoord.x < 0.0 || tileCoord.y < 0.0 || tileCoord.x >= map.x || tileCoord.y >= map.y) {
-		return vec4<f32>(0.0, 0.0, 0.0, 1.0);
-	}
-
-	let mapCoord = vec2<i32>(i32(tileCoord.y), i32(tileCoord.x));
-	let cellValue = i32(textureLoad(mapTexture, mapCoord, 0).x);
-	let mopValue = i32(textureLoad(mopTexture, mapCoord, 0).x);
+	// Past the map's edge is bare ground: one solid colour, the middle texel of tile 0 (dirt), so
+	// the view may be centred on any point of the map at any zoom.
+	let outside = tileCoord.x < 0.0 || tileCoord.y < 0.0 || tileCoord.x >= map.x || tileCoord.y >= map.y;
+	let mapCoord = vec2<i32>(clamp(i32(tileCoord.y), 0, i32(map.y) - 1), clamp(i32(tileCoord.x), 0, i32(map.x) - 1));
+	let cellValue = select(i32(textureLoad(mapTexture, mapCoord, 0).x), 0, outside);
+	let mopValue = select(i32(textureLoad(mopTexture, mapCoord, 0).x), 0, outside);
 	let tileSet = mopValue & 0xff;
 	let tilesPerRow = i32(sets.x);
 	let tilesPerSet = i32(sets.y);
@@ -367,10 +366,11 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
 	let tileCount = i32(policy.x);
 	let wrapTiles = policy.y > 0.5;
 	let rawTileValue = ((cellValue & 0x03ff) + i32(params.y) + (10 * tilesPerSet)) % tilesPerSet;
-	let tileValue = select(clamp(rawTileValue, 0, tileCount - 1), rawTileValue % tileCount, wrapTiles);
+	let mapTileValue = select(clamp(rawTileValue, 0, tileCount - 1), rawTileValue % tileCount, wrapTiles);
+	let tileValue = select(mapTileValue, 0, outside);
 	let tileCol = tileValue % tilesPerRow;
 	let tileRow = (tileValue / tilesPerRow) + ((tileSet % setsPerTexture) * rowsPerSet);
-	let positionInTile = fract(input.screenTile);
+	let positionInTile = select(fract(input.screenTile), vec2<f32>(0.5, 0.5), outside);
 	let tilePixel = atlasRect.xy + vec2<f32>(f32(tileCol), f32(tileRow)) * atlas.zw + positionInTile * atlas.xy;
 	let tileUv = tilePixel / vec2<f32>(textureDimensions(tilesTexture));
 	return textureSampleLevel(tilesTexture, tilesSampler, tileUv, 0.0);
