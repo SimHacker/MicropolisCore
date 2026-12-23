@@ -190,8 +190,11 @@ export class MicropolisSimulator {
         if (this.ticks % (this.speed?.every ?? 1) === 0) this.micropolis?.simTick();
         this.ticks += 1;
         this.micropolis?.animateTiles();
+        this.drawViews();
+    }
 
-        // Fan out to all registered views (if any)
+    /** Draw every registered view (or the default one) as the city now stands. */
+    drawViews() {
         if (this.renderCallbacks.size > 0) {
             for (const fn of this.renderCallbacks) {
                 try { fn(); } catch (e) { console.warn('MicropolisSimulator: view render failed:', e); }

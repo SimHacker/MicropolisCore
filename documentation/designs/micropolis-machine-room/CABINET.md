@@ -23,7 +23,9 @@ RECORDING.json                  the commands since the snapshot, when it is a re
   not the same bytes: road tiles are saved at the traffic frame they show, and the engine
   recomputes a few totals as it loads.
 - **The sidecar** (`city.yml`) keeps what the city file has no room for: the city's name, the
-  view (pan and zoom), the tool, the speed, paused or not, chalk strokes, notes pinned to tiles,
+  view (pan and zoom), the tool, the speed, paused or not, the whole interface as a saved game
+  keeps it (`ui`: panels, tool palette, tile set, overlay) and the recent messages, chalk
+  strokes, notes pinned to tiles,
   the journal, and later the city's rules if changed, the players and their roles, the skin.
   Unknown fields are kept, so a newer version's sidecar survives an older one.
 - **Time is simulator ticks**, `cycles` in `SNAPSHOT.yml`, the clock commands are recorded in
@@ -142,9 +144,22 @@ Sketchpad cabinet reaches Alex Warth's program through its port
 | `commands` | the command bus: dispatch, list, subscribe, preview, propose |
 | `log` | what the bus has carried out, in simulator ticks, as a stream |
 | `ticks()` | the simulator's clock |
+| `restart(seed)` | pause, seed the engine's random numbers, load the starting city again at tick 0 |
+| `step(n)` | run n ticks at once, as the clock would, then draw |
 
 Commands from outside find the simulator and the view as a click does: the bus gives every
 dispatch the host's default context (`CommandBus.setDefaultContext`).
+
+## Pictures made again [built for the link preview]
+
+`apps/micropolis/tools/make-social-preview.mjs` (`npm run social-preview`, after a build) makes
+`static/social-preview.jpg` the same every time: the page runs on a paused fake clock
+(Playwright's `page.clock`), so timers, animation frames and `performance.now` move only when
+the script moves them; `Math.random` is seeded; `restart` and `step` run the engine from a known
+start; the panels come from a stored stack. Two runs give byte-identical images, and `--check`
+prints a checksum of the city at each stage. The renderer and shaders need no seeds of their
+own: they follow the faked clock. This is the recipe a Micropolis cartridge's `shot:` would
+use, and `shots:` several of them in a row (WWSFF packages/cabinet/CARTRIDGES.md).
 
 ## The cabinet in the room [next]
 

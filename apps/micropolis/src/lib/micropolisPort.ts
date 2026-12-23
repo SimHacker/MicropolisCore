@@ -3,10 +3,15 @@
  * as its Sketchpad cabinet frames Alex Warth's program through a port (WWSFF
  * apps/ties/src/lib/sketchpad/port.svelte.js). On `window.micropolisPort` in this page:
  *
- * - `take()` and `put(files)`: a snapshot, as the room's snapshots panel asks for one.
+ * - `take()` and `put(files)`: a snapshot, as the room's snapshots panel asks for one. Its sidecar
+ *   holds the whole interface as a saved game does (`ui`: panels, palette, tile set, overlay,
+ *   view, tool, speed) and the recent messages, so putting it back puts back the screen too.
  * - `commands`: the command bus, to dispatch, list or subscribe; `log`: what it has carried out,
  *   in simulator ticks, as a stream.
  * - `ticks()`: the simulator's clock.
+ * - `restart(seed)` and `step(n)`: for a replayable run (the social preview image, tests). `restart`
+ *   pauses, seeds the engine's random numbers and loads the starting city again at tick 0; `step`
+ *   runs the simulator n ticks at once, as the clock would, then draws.
  *
  * Design: documentation/designs/micropolis-machine-room/CABINET.md.
  */
@@ -14,6 +19,8 @@ import { speedById } from './speeds';
 import type { CommandBus, CommandLog } from '@hyperties/commands';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import { restoreSnapshot, takeSnapshot, type CitySidecar, type Files } from './snapshot';
+import { applyGame, currentGame } from './gameState.svelte';
+import type { MicropolisGame } from './gameFile';
 
 export interface MicropolisPort {
 	take(): { cycles: number; files: Files };
@@ -21,6 +28,8 @@ export interface MicropolisPort {
 	commands: CommandBus;
 	log: CommandLog;
 	ticks(): number;
+	restart(seed: number): void;
+	step(n: number): void;
 }
 
 export function installMicropolisPort(
@@ -37,6 +46,7 @@ export function installMicropolisPort(
 				tool: view.tool(),
 				speed: sim.speed.id,
 				paused: sim.paused,
+				...interfaceNow(),
 			});
 		},
 		put(files) {
@@ -44,6 +54,7 @@ export function installMicropolisPort(
 			sim.ticks = header.cycles;
 			if (sidecar.view) view.set(sidecar.view);
 			if (sidecar.speed) sim.setSpeed(speedById(sidecar.speed));
+			if (sidecar.ui) applyGame({ ui: sidecar.ui } as MicropolisGame);
 			sim.syncMapViews();
 			sim.render();
 			return sidecar;
@@ -51,7 +62,43 @@ export function installMicropolisPort(
 		commands,
 		log,
 		ticks: () => sim.ticks,
+		restart(seed) {
+			sim.setPaused(true);
+			const m = sim.micropolis!;
+			// Loading scans the map with the engine's random numbers, so seed before and after.
+			m.seedRandom(seed);
+			m.loadCity(sim.cityFileName);
+			m.seedRandom(seed);
+			// The counters the engine keeps across cities, which pace its phases.
+			m.speedCycle = 0;
+			m.simLoops = 0;
+			sim.ticks = 0;
+			sim.syncMapViews();
+			sim.drawViews();
+		},
+		step(n) {
+			const m = sim.micropolis!;
+			// The engine parks its speed while it thinks it is paused: run as running, then pause again.
+			const wasPaused = m.simPaused;
+			m.simPaused = false;
+			m.setSpeed(sim.speed.engineSpeed);
+			m.setPasses(sim.speed.passes);
+			for (let i = 0; i < n; i++) {
+				if (sim.ticks % (sim.speed?.every ?? 1) === 0) m.simTick();
+				sim.ticks += 1;
+				m.animateTiles();
+			}
+			m.simPaused = wasPaused;
+			sim.syncMapViews();
+			sim.drawViews();
+		},
 	};
 	(globalThis as unknown as { micropolisPort?: MicropolisPort }).micropolisPort = port;
 	return port;
+}
+
+/** The interface and recent messages, as a saved game keeps them. */
+function interfaceNow(): Pick<MicropolisGame, 'ui' | 'messages'> {
+	const { ui, messages } = currentGame('', 'snapshot');
+	return { ui, messages };
 }

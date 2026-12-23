@@ -47,9 +47,9 @@ function toolItem(id: ToolId): Item {
 const fromTk = (initialAngle: number) => (((90 - initialAngle) % 360) + 360) % 360;
 
 export function makeToolPies(): Pie {
-	const zone = pie({ count: 6, first: fromTk(270), clockwise: false, label: 'Zone', note: 'Point at one, let go' }, (['query', 'police', 'ind', 'com', 'res', 'fire'] as ToolId[]).map(toolItem));
-	const build = pie({ count: 6, first: fromTk(270), clockwise: false, label: 'Build', note: 'Point at one, let go' }, (['airport', 'nuclear', 'seaport', 'park', 'stadium', 'coal'] as ToolId[]).map(toolItem));
-	return pie({ count: 8, first: fromTk(0), clockwise: false, label: 'Tools', note: 'Point at a tool, let go' }, [
+	const zone = pie({ count: 6, first: fromTk(270), clockwise: false, label: 'Zone', note: 'Zones, stations and the query:\npoint at one, let go' }, (['query', 'police', 'ind', 'com', 'res', 'fire'] as ToolId[]).map(toolItem));
+	const build = pie({ count: 6, first: fromTk(270), clockwise: false, label: 'Build', note: 'Power, ports, stadium and park:\npoint at one, let go' }, (['airport', 'nuclear', 'seaport', 'park', 'stadium', 'coal'] as ToolId[]).map(toolItem));
+	return pie({ count: 8, first: fromTk(0), clockwise: false, label: 'Tools', note: 'Every tool, around the pointer:\npoint at one and let go,\nor flick without looking' }, [
 		toolItem('road'),
 		toolItem('bulldoze'),
 		{ label: 'Zone', about: 'Zones, police, fire, query', submenu: zone },
