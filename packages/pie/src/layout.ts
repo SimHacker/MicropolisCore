@@ -219,3 +219,40 @@ export function packArc(ids: string[], spec: ArcSpec): Slice[] {
 		return s;
 	});
 }
+
+/** A label's box, from the pie's centre, and the direction it moves in as the radius grows. */
+export interface LabelBox {
+	left: number;
+	right: number;
+	top: number;
+	bottom: number;
+	/** The unit vector of its slice's direction. */
+	dx: number;
+	dy: number;
+}
+
+/**
+ * The smallest label radius, from `from` up, at which no two labels overlap (with `gap` between
+ * them), as NeWS's pie menus pushed their labels out. `boxes` were measured at radius
+ * `measured`; a label only slides along its own direction as the radius changes, so each box at
+ * radius r is its measured box moved by (r - measured) along it. Gives up at `max`.
+ */
+export function fitRadius(boxes: LabelBox[], measured: number, from: number, opts: { gap?: number; max?: number; step?: number } = {}): number {
+	const gap = opts.gap ?? 4;
+	const step = opts.step ?? 2;
+	const max = opts.max ?? from + 240;
+	const clash = (r: number) => {
+		const at = boxes.map((b) => {
+			const k = r - measured;
+			return { left: b.left + b.dx * k, right: b.right + b.dx * k, top: b.top + b.dy * k, bottom: b.bottom + b.dy * k };
+		});
+		for (let i = 0; i < at.length; i++)
+			for (let j = i + 1; j < at.length; j++) {
+				const a = at[i]!, b = at[j]!;
+				if (a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap) return true;
+			}
+		return false;
+	};
+	for (let r = from; r < max; r += step) if (!clash(r)) return r;
+	return max;
+}

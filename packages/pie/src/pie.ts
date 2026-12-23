@@ -98,7 +98,12 @@ export interface Pie {
 	 * each slice's group is justified and its list laid out (LabelPolicy; the renderer's default
 	 * where not given).
 	 */
-	labels?: { radius: number; rotate?: boolean } & LabelPolicy;
+	/**
+	 * Where the labels go. `fit` pushes the label radius out, past `radius`, until no two labels
+	 * overlap, as NeWS's pie menus could: off by default, for pies whose labels crowd
+	 * (`fitRadius` in layout.ts).
+	 */
+	labels?: { radius: number; rotate?: boolean; fit?: boolean | { gap?: number; max?: number } } & LabelPolicy;
 	/** Its shape was stated by hand: as a submenu, keep it and add no way back. */
 	keepShape?: boolean;
 	/**
@@ -132,9 +137,10 @@ export interface PieSpec extends Partial<RadialSpec> {
 	 * the tiny centre, as The Sims' pies did. Three become four, five six, seven eight: opposite
 	 * pairs stay opposite. A number is the largest pie it evens up to: past it, a menu is big
 	 * enough that an empty slot would be a hole, not a cancel. On by default, up to 12; `false`
-	 * keeps the count as given.
+	 * keeps the count as given; `'always'` evens any count, for a pie whose items come and go
+	 * (the menu of panels).
 	 */
-	evenify?: boolean | number;
+	evenify?: boolean | number | "always";
 	/** Shown below the pie while nothing in it is pointed at (Pie.note). */
 	note?: string;
 }
@@ -146,7 +152,7 @@ export interface PieSpec extends Partial<RadialSpec> {
  */
 export function pie(spec: PieSpec, items: (Item | undefined | null)[] = []): Pie {
 	const given = spec.count ?? items.length;
-	const most = spec.evenify === false ? 0 : spec.evenify === true || spec.evenify === undefined ? EVENIFY_UP_TO : spec.evenify;
+	const most = spec.evenify === false ? 0 : spec.evenify === 'always' ? Infinity : spec.evenify === true || spec.evenify === undefined ? EVENIFY_UP_TO : spec.evenify;
 	const count = given % 2 === 1 && given + 1 <= most ? given + 1 : given;
 	const slices = radial({ ...spec, count });
 	const map: Record<string, Item | undefined> = {};

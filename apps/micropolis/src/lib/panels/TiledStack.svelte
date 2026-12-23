@@ -340,7 +340,17 @@
 	let panelsPie = $state<{ at: { x: number; y: number }; pressed: boolean } | null>(null);
 	const panelsMenu = $derived(
 		pie(
-			{ count: stack.entries.length, first: 0, clockwise: true, label: 'Panels', note: 'Check a panel to open it,\nuncheck to close it' },
+			{
+				count: stack.entries.length,
+				first: 0,
+				clockwise: true,
+				label: 'Panels',
+				note: 'Check a panel to open it,\nuncheck to close it',
+				// So many labels crowd: an even count however many panels there are, and the labels
+				// pushed out until none overlap.
+				evenify: 'always',
+				labels: { radius: 60, fit: true },
+			},
 			stack.entries.map((e): Item => ({
 				label: PANELS[e.panel].title,
 				action: `toggle:${e.panel}`,

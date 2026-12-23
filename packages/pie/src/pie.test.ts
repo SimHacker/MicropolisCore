@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dropdown, BACK, BLENDER_ORDER, withMore, isPie, CLOCK, CLOCK_ORDER, FIXED_ORDER, packArc, readingOrder, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
+import { dropdown, fitRadius, BACK, BLENDER_ORDER, withMore, isPie, CLOCK, CLOCK_ORDER, FIXED_ORDER, packArc, readingOrder, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
 
 const eight = () => pie({ count: 8, center: { radius: 10 } }, [{ label: "N" }, { label: "NE" }, { label: "E" }]);
 
@@ -443,4 +443,20 @@ test("a flick before the menu is drawn is one notch, however far", () => {
 	t.press(0);
 	t.pointer(0, -400, 20);
 	assert.equal(t.pulled, 1);
+});
+
+test("fitRadius pushes crowded labels out, and leaves apart ones where they are", () => {
+	// Labels 20 wide and 10 high, measured at radius 60.
+	const at = (deg: number) => {
+		const a = (deg * Math.PI) / 180;
+		const dx = Math.sin(a), dy = -Math.cos(a);
+		return { left: dx * 60, right: dx * 60 + 20, top: dy * 60 - 5, bottom: dy * 60 + 5, dx, dy };
+	};
+	assert.ok(fitRadius([at(80), at(90)], 60, 60) > 60);
+	assert.equal(fitRadius([at(0), at(180)], 60, 60), 60);
+});
+
+test("evenify 'always' evens any count; the default stops at twelve", () => {
+	assert.equal(pie({ count: 13, first: 0, evenify: "always" }).shape.slices.length, 14);
+	assert.equal(pie({ count: 13, first: 0 }).shape.slices.length, 13);
 });

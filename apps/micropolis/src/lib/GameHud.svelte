@@ -257,6 +257,11 @@
 	}
 	.hud-help {
 		justify-self: end;
+		/* The ? in the middle of its circle, whatever the font's metrics. */
+		display: inline-grid;
+		place-items: center;
+		text-align: center;
+		box-sizing: border-box;
 		width: 1.35rem;
 		height: 1.35rem;
 		padding: 0;

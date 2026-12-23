@@ -134,6 +134,9 @@ reachable from several pies (Panels) is the same pie wherever it opens.
 the panels as checkboxes, clockwise in the column's order, even-ified. A blank area is always left
 at the bottom of the column ("Click here for the menu of panels") so there is somewhere to click.
 
+It is always even, however many panels there are (`evenify: 'always'`; the default stops
+at twelve), and its labels are pushed out until none overlap (`labels.fit`).
+
 **Why.** Fitts: the background is a huge target, and the pixel under the pointer is free. A pie
 of checkboxes shows the whole state at once and changes any part with one stroke. The order
 matches the column, so the pie is a map of the screen. Reserving empty space guarantees the target

@@ -115,7 +115,10 @@ Two companions go with this file:
 10. **Labels: horizontal, never overlapping, obviously theirs.** Centre the top and bottom labels
    above and below their point; justify left and right labels away from the centre; put the
    corner nearest the centre at the point for the rest (`placeLabel`). Push the label radius out
-   until no two labels overlap. Wide labels belong at the top and bottom, where they don't widen
+   until no two labels overlap, as NeWS's pie menus could (`labels: { radius, fit: true }`,
+   `fitRadius`: each label is measured once and slides along its own direction as the radius
+   grows, so the smallest clear radius is found without laying it out again). Off by default, on
+   for pies whose labels crowd. Wide labels belong at the top and bottom, where they don't widen
    the menu.
 11. **What is drawn is what is hit.** A label is selectable wherever it is drawn, even where it
    reaches into the next slice; only off every label do the slices decide (`Tracker.targets`;

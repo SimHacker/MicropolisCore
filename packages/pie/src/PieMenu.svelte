@@ -37,7 +37,7 @@
 	 * choice with no submenu reaches `onchoose`.
 	 */
 	import { onDestroy, untrack } from 'svelte';
-	import { BACK, CENTER, Tracker, colorVars, angleOf, hitDirection, hitTarget, isPie, itemOf, placeLabel, slicePath, withBack } from '../dist/index.js';
+	import { BACK, CENTER, Tracker, colorVars, angleOf, hitDirection, hitTarget, isPie, itemOf, placeLabel, fitRadius, vectorOf, slicePath, withBack } from '../dist/index.js';
 
 	/** The mark after a label for what letting go on it does; `marks` replaces any of them, `false` drops them all. */
 	const MARKS = { pie: '🥧', menu: '☰', command: '' };
@@ -93,7 +93,11 @@
 	/** @type {HTMLElement | undefined} */
 	let root = $state();
 
-	const labelRadius = $derived(shown.labels?.radius ?? 60);
+	/** The label radius `labels.fit` pushed out to, for this pie (null until measured, or without fit). */
+	/** Raw, so it holds the pie itself, not a proxy of it, to compare with. @type {{ pie: unknown, radius: number } | null} */
+	let fitted = $state.raw(null);
+	const baseRadius = $derived(shown.labels?.radius ?? 60);
+	const labelRadius = $derived(fitted && fitted.pie === shown ? fitted.radius : baseRadius);
 	const drawRadius = $derived(radius ?? labelRadius + 44);
 	const centerRadius = $derived(shown.shape.center.radius);
 	/**
@@ -482,8 +486,25 @@
 		if (!visible || !root || !at) return;
 		const el = root;
 		const origin = drawnAt ?? at;
+		// Measured again whenever the fitted radius changes it.
+		const radiusNow = labelRadius;
 		const f = requestAnimationFrame(() => {
 			if (!tracker) return;
+			// labels.fit: push the labels out until none overlap, then measure them where they land.
+			const fit = shown.labels?.fit;
+			if (fit && !linear) {
+				const boxes = [.../** @type {NodeListOf<HTMLElement>} */ (el.querySelectorAll('.group[data-dir]'))].map((g) => {
+					const r = g.getBoundingClientRect();
+					const v = vectorOf(Number(g.dataset.dir));
+					return { left: r.left - origin.x, right: r.right - origin.x, top: r.top - origin.y, bottom: r.bottom - origin.y, dx: v.x, dy: v.y };
+				});
+				const opts = typeof fit === 'object' ? fit : {};
+				const want = fitRadius(boxes, radiusNow, baseRadius, opts);
+				if (want !== radiusNow) {
+					fitted = { pie: shown, radius: want };
+					return;
+				}
+			}
 			// The labels' ring: the title goes above it and the description below.
 			const groups = [...el.querySelectorAll('.group')].map((t) => t.getBoundingClientRect());
 			if (groups.length) {
@@ -700,6 +721,7 @@
 				<!-- The label, then the slice's list, laid out away from the centre. -->
 				<div
 					class={['group', `flow-${p.flow}`]}
+					data-dir={s.direction}
 					style:left="{p.x}px"
 					style:top="{p.y}px"
 					style:translate={g.translate}
