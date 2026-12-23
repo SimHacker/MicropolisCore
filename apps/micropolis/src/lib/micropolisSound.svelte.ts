@@ -122,6 +122,27 @@ export function pieItemToken(item: Item): string | null {
 	return null;
 }
 
+/** What the speech last did, for the Sound panel: said, or why not. */
+export const speechStatus = $state({ last: '' });
+
+/** Say a name as the pies would, to try the voice: "Road". */
+export function tryVoice(): void {
+	if (!soundPrefs.speech) {
+		speechStatus.last = 'Speech is off';
+		return;
+	}
+	if (soundPrefs.speechSource === 'synth' && !globalThis.speechSynthesis) {
+		speechStatus.last = 'This browser has no speech synthesizer';
+		return;
+	}
+	speechStatus.last = 'Trying…';
+	lastSaid = { token: '', at: 0, heard: false };
+	say(toolToken('road'), 'Road');
+	setTimeout(() => {
+		if (speechStatus.last === 'Trying…') speechStatus.last = 'Nothing started in two seconds: the synthesizer may be stuck. Reloading the page usually frees it.';
+	}, 2000);
+}
+
 /**
  * What was said last, when, and whether it was heard: choosing the item just spoken does not
  * say it twice, but a name cut off before it started (a mouse-ahead pie) is said on choosing.
@@ -140,7 +161,10 @@ function say(token: string | null, text: string, loudness = 1): void {
 	hushSynth();
 	void voicePlayer.play(recording, { cut: true, volume: voice.volume * loudness }).then((played) => {
 		if (lastSaid !== asked) return;
-		if (played) asked.heard = true;
+		if (played) {
+			asked.heard = true;
+			speechStatus.last = `Recording said "${text}"`;
+		}
 		else synthesize(text, loudness, asked);
 	});
 }
@@ -167,6 +191,11 @@ function synthesize(text: string, loudness: number, asked: typeof lastSaid): voi
 		u.volume *= loudness;
 		u.onstart = () => {
 			asked.heard = true;
+			speechStatus.last = `Synthesizer said "${text}"${u.voice ? ` (${u.voice.name})` : ''}`;
+		};
+		u.onerror = (e) => {
+			// Cut off by the next name is normal; anything else is worth showing.
+			if (e.error !== 'interrupted' && e.error !== 'canceled') speechStatus.last = `Synthesizer could not say "${text}": ${e.error}`;
 		};
 		if (synth.paused) synth.resume();
 		synth.speak(u);
@@ -250,6 +279,11 @@ export function pieHighlight(item: Item | null | undefined): void {
 	const label = item.label ?? '';
 	// A disabled item is named quietly: it is there, but not to be chosen.
 	say(pieItemToken(item), item.submenu && label ? `${label}?` : label, item.disabled ? soundPrefs.disabledVolume : 1);
+}
+
+/** Asked for what is already going (a second monster or tornado): a low boop, not a Sorry. */
+export function stillGoing(): void {
+	player.play('bop', { volume: 0.8, speed: 0.7 });
 }
 
 /** A pie item was chosen: a short click, before the tool's name (if spoken). */

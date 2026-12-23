@@ -7,6 +7,10 @@
 	import { commandBus } from '$lib/commands';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { DISASTERS, OPTION_BY_ID } from '$lib/options';
+	import { stillGoing, toolRefused } from '$lib/micropolisSound.svelte';
+	import { toolState } from '$lib/ToolState.svelte';
+	import { notice } from './notice.svelte';
+	import { reveal } from './stack.svelte';
 
 	const onTheirOwn = $derived.by(() => {
 		void micropolisReactive.optionsRevision;
@@ -14,7 +18,27 @@
 		return m ? OPTION_BY_ID['disasters']!.get(m) : false;
 	});
 
-	const make = (id: string) => void commandBus.dispatch(`disaster.${id}`, { source: 'panel' });
+	/** The notice each ongoing disaster gave when it began (engine message numbers). */
+	const BEGAN: Record<string, number> = { monster: 21, tornado: 22 };
+
+	/**
+	 * Make one happen. One already going is left alone: a boop, and its notice shown. One that
+	 * cannot happen here says Sorry and why, in the HUD.
+	 */
+	async function make(id: string) {
+		const r = await commandBus.dispatch(`disaster.${id}`, { source: 'panel' });
+		if (r.handled !== false) return;
+		if ((r.data as { busy?: boolean } | undefined)?.busy) {
+			stillGoing();
+			if (BEGAN[id] !== undefined && notice.show(BEGAN[id]!)) reveal('notice');
+			toolState.setLastToolFeedback(r.message ?? null);
+			return;
+		}
+		if (r.message) {
+			toolRefused();
+			toolState.setLastToolFeedback(r.message);
+		}
+	}
 
 	async function setOnTheirOwn(on: boolean) {
 		await commandBus.dispatch('options.set', { source: 'panel', args: { option: 'disasters', on } });

@@ -142,8 +142,10 @@
 	}
 
 	.hud-tax,
+	/* One line always: a longer speed name widens the HUD rather than making it taller. */
 	.hud-speed {
 		text-align: right;
+		white-space: nowrap;
 	}
 
 	.hud-feedback {

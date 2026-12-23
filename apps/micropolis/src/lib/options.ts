@@ -27,20 +27,100 @@ export const OPTIONS: readonly CityOption[] = [
 
 export const OPTION_BY_ID: Record<string, CityOption> = Object.fromEntries(OPTIONS.map((o) => [o.id, o]));
 
+/**
+ * What came of asking for a disaster. It happens, or it cannot happen now and says why. `busy`
+ * means one is already going (the monster, a tornado): there is only one at a time, and the one
+ * going is left alone rather than cut short.
+ */
+export type DisasterOutcome = { ok: true } | { ok: false; why: string; busy?: boolean };
+
 export interface Disaster {
 	id: string;
 	label: string;
-	make(m: Micropolis): void;
+	/** `map` is the engine's map, cell (x, y) at x × height + y. */
+	make(m: Micropolis, map: Uint16Array | null): DisasterOutcome;
 }
+
+const LOMASK = 0x3ff;
+/** The engine's tile numbers and sprite types used here (tile.h, sprite.h). */
+const NUCLEAR = 816;
+const SPRITE_MONSTER = 5;
+const SPRITE_TORNADO = 6;
+
+const spriteAbout = (m: Micropolis, type: number): boolean => {
+	try {
+		return ((m.getActiveSprites() as { type: number; frame: number }[]) ?? []).some((s) => s.type === type && s.frame !== 0);
+	} catch {
+		return false;
+	}
+};
+
+/** A quick sum of the map, to tell whether an attempt changed anything. */
+const mapSum = (map: Uint16Array | null): number => {
+	if (!map) return 0;
+	let h = 0;
+	for (let i = 0; i < map.length; i++) h = (h * 31 + map[i]!) | 0;
+	return h;
+};
+
+/**
+ * The engine tries a fire or a flood at a few random places and gives up quietly; asked by a
+ * person, it is tried until it takes, or until it is clear nothing can.
+ */
+function untilItTakes(map: Uint16Array | null, tries: number, attempt: () => void, why: string): DisasterOutcome {
+	if (!map) {
+		attempt();
+		return { ok: true };
+	}
+	const before = mapSum(map);
+	for (let i = 0; i < tries; i++) {
+		attempt();
+		if (mapSum(map) !== before) return { ok: true };
+	}
+	return { ok: false, why };
+}
+
+const ok: DisasterOutcome = { ok: true };
 
 /** In the order of the Tk version's Disasters menu. */
 export const DISASTERS: readonly Disaster[] = [
-	{ id: 'monster', label: 'Monster', make: (m) => m.makeMonster() },
-	{ id: 'fire', label: 'Fire', make: (m) => m.makeFire() },
-	{ id: 'flood', label: 'Flood', make: (m) => m.makeFlood() },
-	{ id: 'meltdown', label: 'Meltdown', make: (m) => m.makeMeltdown() },
-	{ id: 'tornado', label: 'Tornado', make: (m) => m.makeTornado() },
-	{ id: 'earthquake', label: 'Earthquake', make: (m) => m.makeEarthquake() },
+	{
+		id: 'monster',
+		label: 'Monster',
+		make: (m) => {
+			if (spriteAbout(m, SPRITE_MONSTER)) return { ok: false, busy: true, why: 'The monster is still about' };
+			m.makeMonster();
+			return ok;
+		},
+	},
+	{ id: 'fire', label: 'Fire', make: (m, map) => untilItTakes(map, 40, () => m.makeFire(), 'Nothing here will burn') },
+	{ id: 'flood', label: 'Flood', make: (m, map) => untilItTakes(map, 20, () => m.makeFlood(), 'There is no shore to flood') },
+	{
+		id: 'meltdown',
+		label: 'Meltdown',
+		make: (m, map) => {
+			if (map && !map.some((c) => (c & LOMASK) === NUCLEAR)) return { ok: false, why: 'There is no nuclear power plant to melt down' };
+			m.makeMeltdown();
+			return ok;
+		},
+	},
+	{
+		id: 'tornado',
+		label: 'Tornado',
+		make: (m) => {
+			if (spriteAbout(m, SPRITE_TORNADO)) return { ok: false, busy: true, why: 'The tornado is still about' };
+			m.makeTornado();
+			return ok;
+		},
+	},
+	{
+		id: 'earthquake',
+		label: 'Earthquake',
+		make: (m) => {
+			m.makeEarthquake();
+			return ok;
+		},
+	},
 ];
 
 export const GAME_LEVELS = [

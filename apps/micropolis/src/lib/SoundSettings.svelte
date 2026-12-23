@@ -7,7 +7,7 @@
 	import VoicePicker from '@hyperties/ui/VoicePicker.svelte';
 	import VoiceTone from '@hyperties/ui/VoiceTone.svelte';
 	import './panels/panel.css';
-	import { setSoundPrefs, soundPrefs } from '$lib/micropolisSound.svelte';
+	import { setSoundPrefs, soundPrefs, speechStatus, tryVoice } from '$lib/micropolisSound.svelte';
 </script>
 
 <div class="sound-settings" data-part="sound-settings" data-panel-body="sound" role="group" aria-label="Sound and speech">
@@ -64,6 +64,10 @@
 					The synthesizer only
 				</label>
 			</fieldset>
+			<div class="try indent">
+				<button type="button" onclick={tryVoice} disabled={!soundPrefs.speech}>Try it</button>
+				{#if speechStatus.last}<span class="status">{speechStatus.last}</span>{/if}
+			</div>
 		</div>
 	</section>
 
@@ -113,5 +117,15 @@
 		padding: 0;
 		margin-bottom: 0.15rem;
 		opacity: 0.85;
+	}
+	.try {
+		display: flex;
+		align-items: baseline;
+		gap: 0.45rem;
+		flex-wrap: wrap;
+	}
+	.status {
+		font-size: 0.7rem;
+		opacity: 0.75;
 	}
 </style>

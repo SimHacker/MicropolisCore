@@ -57,7 +57,10 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
         const result = micropolis.doTool(resolveEditingTool(engine, a.tool), a.x, a.y) as unknown as { value: number };
         context.simulator!.render();
         const message = toolResultMessage(engine, result, a.tool, tileBefore, sameKindUnder);
-        return { handled: true, ...(message ? { message } : {}), data: { result: result.value } };
+        // Built: the tool's sound. Refused: its message (and "Sorry"). Neither, as over a building
+        // of the same kind or a bulldozer with nothing to do: nothing at all.
+        const built = result.value === engine.ToolResult.TOOLRESULT_OK.value;
+        return { handled: built, ...(message ? { message } : {}), data: { result: result.value } };
       },
     },
     {
@@ -101,9 +104,12 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       context: ['simulator', 'pie-menu', 'chat', 'llm'],
       policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
       enabled: hasMicropolis,
+      // It happens, or it says why not: `data.busy` when one is already going.
       run: ({ simulator }) => {
         if (!simulator?.micropolis) return;
-        disaster.make(simulator.micropolis);
+        simulator.syncMapViews();
+        const out = disaster.make(simulator.micropolis, simulator.mapData);
+        return out.ok ? { handled: true } : { handled: false, message: out.why, data: { busy: !!out.busy } };
       },
     })),
     {

@@ -500,8 +500,9 @@
 				// Room for a description only if this pie can show one: a pie with no notes or abouts
 				// is kept on screen by its own labels, not moved in for a box it never draws.
 				const describes = describe && (!!shown.note || Object.values(shown.items).some((it) => it?.about));
-				const descW = Math.min(describes ? describedWidth(el) : 0, innerWidth - 2 * m);
-				const rects = describes ? [...groups, { left: origin.x - descW / 2, right: origin.x + descW / 2, top: origin.y + ring.bottom + GAP, bottom: origin.y + ring.bottom + GAP + DESC_MAX_H }] : [...groups];
+				// Across, the description slides along the window's edge on its own (aboutShift), so
+				// only its height counts here: the pie moves in for its labels and title alone.
+				const rects = describes ? [...groups, { left: origin.x, right: origin.x, top: origin.y + ring.bottom + GAP, bottom: origin.y + ring.bottom + GAP + DESC_MAX_H }] : [...groups];
 				if (t) rects.push({ left: origin.x - t.width / 2, right: origin.x + t.width / 2, top: origin.y + ring.top - GAP - t.height, bottom: origin.y + ring.top - GAP });
 				const left = Math.min(...rects.map((r) => r.left));
 				const right = Math.max(...rects.map((r) => r.right));
@@ -572,28 +573,26 @@
 	});
 
 	/**
-	 * How wide the description box gets for the longest thing this pie can say (its note or an
-	 * item's about), measured in the box's own type, so the pie is moved in from an edge only as
-	 * far as its descriptions need, not for the widest box any pie could have.
-	 * @param {HTMLElement} el
+	 * The description, kept inside the window: centred under the pie where it fits, else slid
+	 * along the edge, so the pie itself is never moved in for it.
 	 */
-	function describedWidth(el) {
-		const texts = [shown.note, ...Object.values(shown.items).map((it) => it?.about)].filter(Boolean);
-		if (!texts.length) return 0;
-		const probe = document.createElement('span');
-		// The box's scoped class too, so the probe has its type and padding.
-		const scoped = [...el.classList, ...(el.firstElementChild?.classList ?? [])].find((c) => c.startsWith('svelte-'));
-		probe.className = scoped ? `about ${scoped}` : 'about';
-		probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;width:auto;max-width:none;left:0;top:0';
-		el.appendChild(probe);
-		let w = 0;
-		for (const t of texts) {
-			probe.textContent = /** @type {string} */ (t);
-			w = Math.max(w, probe.getBoundingClientRect().width);
-		}
-		probe.remove();
-		return Math.min(DESC_MAX_W, Math.ceil(w) + 2);
-	}
+	let aboutEl = $state(/** @type {HTMLElement | null} */ (null));
+	let aboutShift = $state(0);
+	$effect(() => {
+		void description;
+		void drawnAt;
+		void shift;
+		const el = aboutEl;
+		if (!el || typeof innerWidth !== 'number') return;
+		const f = requestAnimationFrame(() => {
+			const r = el.getBoundingClientRect();
+			const m = 4;
+			const left = r.left - aboutShift;
+			const right = r.right - aboutShift;
+			aboutShift = left < m ? m - left : right > innerWidth - m ? innerWidth - m - right : 0;
+		});
+		return () => cancelAnimationFrame(f);
+	});
 
 	/** What the current item says about itself. */
 	const about = $derived(current && current !== CENTER ? (itemOf(shown, current)?.about ?? '') : '');
@@ -715,7 +714,7 @@
 		{/each}
 		{#if title && shown.label}<span class="title" style:--t="{ring.top - GAP}px">{shown.label}</span>{/if}
 		{#if describe && description}
-			<span class={['about', { note: !about }]} style:--d="{ring.bottom + GAP}px" style:--dw="{DESC_MAX_W}px" style:--dh="{DESC_MAX_H}px">{description}</span>
+			<span bind:this={aboutEl} class={['about', { note: !about }]} style:--d="{ring.bottom + GAP}px" style:--dw="{DESC_MAX_W}px" style:--dh="{DESC_MAX_H}px" style:--ds="{aboutShift}px">{description}</span>
 		{/if}
 		<span class="spoken" aria-live="assertive">{current === CENTER ? 'Centre' : current ? `${said(labelOf(itemOf(shown, current), current))}${kindOf(itemOf(shown, current))}${about ? `. ${about}` : ''}` : ''}</span>
 		<span class="spoken" aria-live="polite">{reading}</span>
@@ -893,7 +892,7 @@
 		position: absolute;
 		left: 0;
 		top: var(--d);
-		translate: -50% 0;
+		translate: calc(-50% + var(--ds, 0px)) 0;
 		width: max-content;
 		max-width: min(var(--dw), calc(100vw - 8px));
 		white-space: pre-line;
