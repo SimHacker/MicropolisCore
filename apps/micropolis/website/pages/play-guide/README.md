@@ -33,8 +33,8 @@ Choose a tool from the palette, by its key, or from the tool pie. Then click or 
 - **Roads, rails and wires** follow your drag tile by tile, so they always join up, however fast
   you move.
 - **Zones and buildings** are placed side by side as you drag.
-- **A refused tool** says so in the HUD and plays "Sorry". The bulldozer is quiet when there is
-  nothing for it to do. Dragging a zone over one of its own kind is quiet too.
+- **A refused tool** says so in the HUD and plays "Sorry", or a quiet boop if you turn Sorry off
+  in the Sound panel. The bulldozer is quiet when there is nothing for it to do. Dragging a zone over one of its own kind is quiet too.
 - **Ctrl** keeps a drag straight: hold it while drawing a road, rail, wire or a row of zones,
   and the stroke stays on the row or column it started on, whichever way you have gone further.
   You can press it partway through.

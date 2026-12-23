@@ -18,6 +18,10 @@
 				<input type="checkbox" checked={soundPrefs.effects} onchange={(e) => setSoundPrefs({ effects: e.currentTarget.checked })} />
 				Play sound effects
 			</label>
+			<label class="check" class:off={!soundPrefs.effects} title="Polite Canadian sorrow: off, a refusal is a quiet boop instead">
+				<input type="checkbox" checked={soundPrefs.sorry} disabled={!soundPrefs.effects} onchange={(e) => setSoundPrefs({ sorry: e.currentTarget.checked })} />
+				Say "Sorry" when a tool can't
+			</label>
 			<label class="slider" class:off={!soundPrefs.effects}>
 				<span>Volume:</span>
 				<input

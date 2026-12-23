@@ -37,10 +37,12 @@ interface SoundPrefs {
 	speechSource: SpeechSource;
 	/** 0 to 1: how loud a disabled item's name is, against an enabled one's. */
 	disabledVolume: number;
+	/** A refusal says "Sorry", at a random pitch; off, a quiet boop instead. */
+	sorry: boolean;
 }
 
 function load(): SoundPrefs {
-	const fallback: SoundPrefs = { effects: true, volume: 0.7, speech: true, speechSource: 'custom', disabledVolume: 0.3 };
+	const fallback: SoundPrefs = { effects: true, volume: 0.7, speech: true, speechSource: 'custom', disabledVolume: 0.3, sorry: true };
 	try {
 		const saved = JSON.parse(globalThis.localStorage?.getItem(KEY) ?? '{}');
 		if (typeof saved.speakPies === 'boolean' && saved.speech === undefined) saved.speech = saved.speakPies;
@@ -263,6 +265,10 @@ const SORRY_HIGH = 1.8;
 
 /** A tool was refused: "Sorry", each time at a pitch picked evenly in octaves across that range. */
 export function toolRefused(): void {
+	if (!soundPrefs.sorry) {
+		player.play('bop', { volume: 0.5, speed: 0.6 });
+		return;
+	}
 	const speed = SORRY_LOW * (SORRY_HIGH / SORRY_LOW) ** Math.random();
 	player.play('Sorry', { speed });
 }
