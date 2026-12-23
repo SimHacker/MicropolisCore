@@ -27,6 +27,19 @@ In the cabinet:
   point at a part of the model and say what they think it gets wrong. That is the criticism made
   into play. **[later]**
 
+- **GOAL (Don, 23 December 2026): the simulator in Korz, with children adding slots and guards
+  themselves.** Reverse engineer the Micropolis simulator into Korz, the Machine Room's
+  context-oriented language (WWSFF `packages/cabinet/SEA-OF-SLOTS.md`, "Slots, guards, and
+  contexts"), so every rule is a slot a person can see and change. A slot has a guard saying when
+  it applies; the most specific match runs. So a child can add their own rule beside the original
+  without deleting it: a `growResidential` guarded on "next to a park", a fire rule guarded on
+  "this city, this player", a tax rule for their own scenario. The original stays, their rule
+  wins where it is more specific, and either can be switched off to compare. This is Kay's request
+  answered: the model is visible, and changing it is playing it. The engine side is WWSFF's
+  Micropolis CPU (`ROADMAP.md` §17: the C++ engine as the oracle, a TypeScript engine, then Korz
+  rungs, every simulation phase a slot); this goal is the other half, the slots opened to children,
+  with blocks (Snap!) and pies to make them. **[later]**, and the reason for much of the rest.
+
 ## Chaim Gingold: the SimCity Reverse Diagrams
 
 Gingold's diagrams of SimCity's simulation (in *Building SimCity: How to Put the World in a

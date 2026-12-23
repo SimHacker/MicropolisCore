@@ -63,6 +63,9 @@ helicopter, plane, monster, tornado), the Apple ][ card (AppleSoft and Forth dri
 rules inspector and sandbox rules, the cellular automata, the timeline with branches, the
 newspaper, comparing branches.
 
+**GOAL in this stage:** the simulator in Korz, with children adding their own slots and guards
+beside the original rules (IDEAS.md, under Alan Kay; WWSFF `ROADMAP.md` §17 for the engine).
+
 ## Stage 6: the HyperLook line
 
 As in `HYPERLOOK.md`: the modern engine behind HyperLook SimCity on the SPARCstation, both
