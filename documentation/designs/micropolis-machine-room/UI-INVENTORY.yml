@@ -1,0 +1,668 @@
+# Micropolis in the Machine Room: every part of the interface we will make.
+#
+# In the spirit of Don's outline of the multiplayer interface and its HyperLook stacks
+# (documentation/notes/legacy/outline.txt) and the OLPC "surfaces to implement"
+# (documentation/notes/legacy/UserInterfacePlan.txt). What those had that we don't need is left
+# out (license keys, printer commands, splash, X displays, process nice); what they lacked is
+# added (the simulator's inside, scripting, presence, the journal, skins).
+#
+# Each part says:
+#   kind:     the Machine Room structure it is built from (see `structures` below)
+#   component: the Svelte component (in the new package, working name @micropolis/ui, so
+#              micropolisweb.com and the cabinet share them)
+#   reads:    what it reads from the CityModel (runes, revision counters, heap views)
+#   does:     the commands it issues (ids on the one command list; a window never does what a
+#              script cannot)
+#   hears:    engine events it reacts to
+#   skin:     the skin slots it draws with (tokens, frames, icons, sounds)
+#   was:      where earlier versions had it (Tk, HyperLook stack, PyGTK, OpenLaszlo, Java, web)
+#   stage:    when, from PLAN.md (1 first ... 6 last)
+#   status:   built | partial | new   (in apps/micropolis today)
+#
+# Status of this file: design, 23 December 2026. Change it as the parts are built.
+
+conventions:
+  svelte:
+    - >-
+      Svelte 5 runes only: $state, $derived, $effect where a side effect is the point, $props,
+      $bindable for the few two-way controls (sliders), snippets instead of slots.
+    - Components are small and take a `city` (a CityModel) as a prop or from context
+      (setContext/getContext with a typed key), never from a module singleton, so several cities
+      can be on one page.
+    - Big data is never copied into runes. A component reads a revision counter
+      (`city.rev.map`, `city.rev.budget`...) in a $derived and pulls from heap views or the engine
+      then. Pull, not push, as UserInterfacePlan.txt said.
+    - >-
+      Every control is a command: `city.do('budget.fund', { which: 'police', percent: 80 })`.
+      Buttons, keys, pies, scripts, agents and other players all go through it, so it records,
+      replays, previews and undoes.
+    - TypeScript in packages, strict. Plain, readable code; no cleverness for its own sake.
+    - >-
+      Accessible by default: real buttons and sliders under any skin, labels, keyboard paths,
+      what changes announced politely. Pies read their items aloud already.
+  skinning:
+    - >-
+      A skin is data: a YAML file of tokens (colours, fonts, spacing, radii, shadows), frames
+      (nine-slice images, documentation/designs/ui-frame-nine-slice.md), icons (from atlases,
+      named by part and state), sounds, and tile sets. Loaded at run time; switchable per page,
+      per window, per player.
+    - Components draw only with CSS custom properties named `--mp-<part>-<slot>` and with
+      `<Frame part="budget">`, `<Icon name="tool.road">`, never fixed colours or images. Every
+      part has a `data-part` attribute so a skin can reach it with plain CSS too.
+    - Layout belongs to the room (outline, windows, tabs); look belongs to the skin. A skin may
+      not move a control out of the keyboard order.
+    - >-
+      Skins to make, to prove it: `classic` (the 1989 look), `hyperlook` (Open Look grey, as on
+      the SPARCstation), `tk` (Motif, SimCityNet), `olpc` (grayscale-readable, large),
+      `gonzo` (documentation/designs/GONZO-UI-MANIFEST.md), `room` (the Machine Room's own).
+
+structures:
+  # What the Machine Room offers today (WWSFF apps/ties/src/lib) and what this needs added.
+  place:      an outline node on the machine page (Outline.svelte), opened and closed, ordered,
+              kept per person by the Shelf; can be detached into a window (NodeWindowHost)
+  window:     a detached place, overlapping, moveable; several of one kind (two editors)
+  tabs:       places grouped as tabs; tabs can be dragged between groups (as PyGTK's notebooks
+              did). The room has outline mode only; tabs and tiling are on its roadmap (WEBTOP.md)
+  toolbar:    the room's pinned toolbar (bar.offer, Pinnable), small parts pinned by the person
+  canvas:     a WebGPU canvas drawn by @micropolis/render-core and tile-renderer; one map upload
+              shared by every view of a city
+  overlay:    drawn on top of a canvas, in the same frame (cursors, ghosts, chalk, labels)
+  pie:        the PieMenu of @micropolis/pie; every pie also has a linear and keyboard path
+  dialog:     a place that asks and waits (in multiplayer, a vote); never modal over the page
+  readout:    a small live value that is also a control (click, drag, scroll)
+  viewer:     the room's viewer panel (WebPanel) for guides, the manual, links opened beside
+
+model:
+  CityModel:
+    what: >
+      The engine wrapped once, as a class, many per page. Grows out of
+      apps/micropolis/src/lib/MicropolisReactive.svelte.ts (which becomes one instance). Holds
+      the Embind Micropolis, the heap views, the runes, the revision counters, the event stream,
+      the command list. Implements the shared SimCity API of @micropolis/city.
+    runes:
+      scalars: [funds, year, month, cityTime, name, fileName, level, speed, passes, paused,
+                tax, pop, score, scoreDelta, cityClass, demand (r c i), options]
+      revisions: [map, mop, sprites, budget, evaluation, history, camera, options]
+    events: >
+      Every engine callback becomes an event on one stream, with its arguments kept
+      (makeSound's channel and place, didTool's tool and place, sendMessage's number and place,
+      startEarthquake's strength, autoGoto's place). The recorder, the journal, sound, other
+      players and scripts subscribe.
+    clock: >
+      Stepped by the Machine Room's scheduler, not its own setInterval. Speed is passes per
+      frame and frames per second, as today, but the room can pause, single-step and record.
+    needs_from_engine:  # one line each in emscripten.cpp unless said
+      - budget fund percents, requests and spending (road, fire, police)
+      - evaluation problemVotes, problemOrder, cityYes, cityNo, migration, assessed value
+      - every history array (res com ind money crime pollution) at both scales
+      - tool down, drag, up (lines and fills while dragging), and a dry run that returns the
+        cost and the effect without applying it (for ghosts and previews)
+      - save a city to bytes (today only load by path); scenario start
+      - the phase within the simulation cycle, reported, for the inside view
+      - stepping one phase at a time (the Micropolis CPU plan in WWSFF ROADMAP §17)
+
+parts:
+
+  # ---------------------------------------------------------------- the machine page
+  machine_page:
+    kind: the cabinet's page (a Machine Room machine adapter, like SketchpadMachine.svelte)
+    component: MicropolisMachine.svelte (in WWSFF apps/ties/src/lib/machines/)
+    what: >
+      Registers the places below with the Shelf, offers toolbar parts, holds the CityModel,
+      takes and restores snapshots (the city's .cty plus the page's state), records and replays
+      (commands stamped with the city's tick), and gives the room's standard places (guide,
+      tape, snaps, viewer, prefs, about, pie guide).
+    stage: 1
+    status: new
+
+  # ---------------------------------------------------------------- starting
+  city_chooser:
+    kind: place (opens first when there is no city)
+    component: CityChooser.svelte
+    contains:
+      - >-
+        name: city name, editable
+      - >-
+        level: easy, medium, hard
+      - >-
+        preview: canvas of the chosen city, small
+      - >-
+        terrains: generated terrains as thumbnails, paged back and forth (the Tk version kept
+          the seeds); generate another; tune it (trees, lakes, curves, island)
+      - >-
+        scenarios: the eight, with their pictures, years and descriptions (Dullsville 1900,
+          San Francisco 1906, Hamburg 1944, Bern 1965, Tokyo 1957, Detroit 1972, Boston 2010,
+          Rio de Janeiro 2047)
+      - >-
+        cities: the cities in content/micropolis/cities, and the person's own from the
+          snapshot shelf
+      - >-
+        play: use this city
+    does: [city.generate, city.load, scenario.start, city.name.set, game.level.set, game.play]
+    multiplayer: choosing the city is a vote (Tk's "Use This Map")
+    was: {tk: wscen.tcl, hyperlook: Map stack scenario screen and terrain generator,
+          pygtk: start panel, openlaszlo: startscreen scenariosview generatorview libraryview,
+          java: NewCityDialog}
+    stage: 2
+    status: new
+
+  # ---------------------------------------------------------------- the city
+  editor:
+    kind: canvas in a place; may be detached; several at once
+    component: EditorView.svelte
+    contains:
+      - tiles at any zoom, animated; sprites; the tool's cursor and ghost; other players'
+        cursors; chalk; the selected overlay, blended
+      - pan by dragging, arrow keys, edges (auto scroll); zoom by wheel, pinch, keys; zoom reset
+      - tools by down, drag, up; constrained drag; tools connect corners
+      - auto goto (per editor), follow a sprite
+      - earthquake shake
+    reads: [map heap view, mop, sprites, camera, tool]
+    does: [tool.down, tool.drag, tool.up, view.pan, view.zoom, view.follow]
+    hears: [startEarthquake, autoGoto, didTool]
+    skin: [tile set, cursor colours per tool (outline.txt's table), chalk pen]
+    was: {tk: weditor.tcl editorview, hyperlook: Editor stack, pygtk: EditableMicropolisDrawingArea,
+          openlaszlo: tileview edittileview, java: MainWindow, web: TileView}
+    stage: 1
+    status: partial
+
+  tool_palette:
+    kind: toolbar part (pinnable) or place
+    component: ToolPalette.svelte
+    contains:
+      - >-
+        the tools: query, bulldoze, road, rail, wire, park, residential, commercial,
+          industrial, police, fire, stadium, seaport, coal, nuclear, airport, chalk, eraser
+      - each with its icon, name, cost, key; disabled when funds are short
+      - laid out as a map of the tool pies, tools of different shapes, pairs side by side
+          (simcity-tool-palette-design.md), not a grid
+      - the current tool, its name and cost
+    does: [tool.select]
+    skin: [tool icons by state, palette frame]
+    was: {tk: 18 buttons, hyperlook: Editing Icons, pygtk: yes, openlaszlo: toolpalette, web: Toolbar}
+    stage: 1
+    status: partial
+
+  tool_pie:
+    kind: pie, from a press in the editor
+    component: pies.ts (data) shown by @micropolis/pie PieMenu
+    contains:
+      - >-
+        top: road, rail, wire, bulldoze, chalk, eraser, Zone ▸, Build ▸
+      - >-
+        Zone: residential, commercial, industrial, police, fire, query
+      - >-
+        Build: stadium, park, seaport, coal, nuclear, airport
+      - >-
+        previews while pointing: the cost and the footprint on the map
+    does: [tool.select]
+    was: {tk: toolpie zonepie buildpie, hyperlook: Editing Icons pie, pygtk: micropolispiemenus.py,
+          openlaszlo: piemenu}
+    stage: 1
+    status: new
+
+  tile_pie:
+    kind: pie, from a press on a tile with a modifier, or the context key
+    component: pies.ts
+    contains:
+      - what this tile is, as an info item read aloud
+      - query (density, land value, crime, pollution, growth) and why (IDEAS.md)
+      - bulldoze, upgrade, fund nearby services
+      - >-
+        look inside: open the inside view at this tile
+      - >-
+        follow: traffic from here, the nearest sprite
+      - chalk a note here
+    does: [query, tool.apply, inside.trace, view.follow, chalk.note]
+    stage: 2
+    status: new
+
+  overview_map:
+    kind: canvas in a place
+    component: OverviewMap.svelte
+    contains:
+      - the whole city small, with every editor's rectangle; drag one to move that editor;
+          click to bring it forward; draw a new rectangle for a new editor
+      - the zone filter (all, residential, commercial, industrial, transport)
+      - the overlays (population density, rate of growth, land value, crime, pollution,
+          traffic, power, fire coverage, police coverage), each with its legend
+      - several at once, each with another overlay, as a grid (the OLPC notes' idea)
+    reads: [map, overlay maps, camera of each editor]
+    does: [view.pan, overlay.select, editor.new]
+    skin: [overlay colormaps, legend frame]
+    was: {tk: wmap.tcl, hyperlook: Map stack City Map and Surveyor, pygtk: navigation view and map panel,
+          openlaszlo: mapview navigationmapview, java: OverlayMapView}
+    stage: 2
+    status: new
+
+  overlay_pie:
+    kind: pie, from the overview or the editor
+    contains: [the nine overlays and none; zone filters; filter ▸]
+    was: {openlaszlo: edittileviewpie}
+    stage: 2
+    status: new
+
+  zone_filter:
+    kind: place, with the editor and the overview in "dynamic" overlay mode
+    component: ZoneFilter.svelte
+    what: >
+      The Frob-O-Matic back, as Ben Shneiderman's Dynamic HomeFinder meant it: dynamic queries.
+      A range slider per data layer (population density, growth, traffic, pollution, crime,
+      land value, police, fire, and any layer a script adds); tiles that fail any range fade
+      out on the map at once, as the sliders move. The Tk version hid them abruptly with no
+      account of why. This one explains itself: each slider shows the layer's histogram with
+      the chosen range shaded and how many tiles pass; pointing at a faded tile says which
+      range it failed and by how much; the passing tiles can be counted, listed, exported to a
+      spreadsheet, or saved as a named filter ("cheap land near transit") that a script, a
+      Snap! predicate or a pie item can reuse. Faded tiles stay visible, dimmed or desaturated
+      by the skin, so the city never disappears.
+    reads: [every overlay map, by revision]
+    does: [filter.set, filter.save, export.tiles]
+    was: {tk: wfrob.tcl, Dynamic.tcl, and the map's dynamic overlay mode (state 14)}
+    lineage: Shneiderman, Williamson, Ahlberg, Dynamic HomeFinder (Maryland HCIL, 1992)
+    stage: 3
+    status: new
+
+  # ---------------------------------------------------------------- readouts and controls
+  date:
+    kind: readout (toolbar part)
+    component: DateReadout.svelte
+    does: [sim.pause by click, sim.speed by drag or scroll]
+    stage: 1
+    status: partial   # GameHud shows it; not a control yet
+
+  funds:
+    kind: readout
+    does: [budget.open by click]
+    stage: 1
+    status: partial
+
+  tax:
+    kind: readout with a slider
+    does: [budget.tax.set without pausing, budget.open by click]
+    stage: 1
+    status: partial   # keys only
+
+  demand:
+    kind: readout (toolbar part)
+    component: DemandGauge.svelte
+    contains: [residential, commercial, industrial valves]
+    does: [evaluation.open or graphs.open by click on a letter]
+    was: {tk: head window canvas, hyperlook: Editor stack gauge, pygtk: gauge view,
+          openlaszlo: demandgauge, java: DemandIndicator, web: GameHud}
+    stage: 1
+    status: partial
+
+  speed:
+    kind: readout, pie
+    contains: [paused, the speeds]
+    names: >-
+      Speed names from ASSETS.txt that a skin may use: Snore Snore, Drip Drip, Putter Putter,
+      Buzz Buzz, Whoosh Whoosh, Zoom Zoom, Flat Out!
+    does: [sim.speed, sim.pause, sim.step]
+    stage: 1
+    status: partial   # keys 1-9
+
+  options:
+    kind: place, and a pie of check items
+    contains: [auto budget, auto bulldoze, auto goto, disasters, sound, animation, messages, notices]
+    does: [options.set]
+    stage: 2
+    status: new
+
+  disasters:
+    kind: pie, and a place
+    contains: [monster, fire, flood, meltdown, air crash, tornado, earthquake (with a strength,
+               as the HyperLook Earthquake Control had a Richter slider)]
+    does: [disaster.*]
+    policy: destructive; asks first; in multiplayer a vote
+    stage: 2
+    status: new
+
+  # ---------------------------------------------------------------- the city's books
+  budget:
+    kind: dialog (a place that also opens itself when the budget is due)
+    component: Budget.svelte
+    contains:
+      - tax rate, slider 0 to 20%
+      - >-
+        for road, fire and police: requested, a percent slider, allocated
+      - taxes collected, cash flow, previous funds, current funds
+      - continue with these figures, reset, cancel
+      - >-
+        the hourglass: continues by itself after a time, which can be turned off
+      - auto budget
+    does: [budget.tax.set, budget.fund, budget.continue, budget.reset, options.set autoBudget]
+    hears: [showBudgetAndWait, updateBudget]
+    multiplayer: continue is a vote; each player may also just look
+    was: {tk: wbudget.tcl, hyperlook: Budget stack, pygtk: budget panel, openlaszlo: budgetview,
+          java: BudgetDialog, web: BudgetModal}
+    stage: 2
+    status: partial
+
+  evaluation:
+    kind: place
+    component: Evaluation.svelte
+    contains:
+      - >-
+        public opinion: is the mayor doing a good job, yes and no
+      - the worst problems, four, with percents
+      - >-
+        statistics: population, net migration, assessed value, class, level
+      - score, 0 to 1000, and its change
+      - each figure opens its graph or its overlay
+    hears: [updateEvaluation]
+    was: {tk: weval.tcl, hyperlook: Evaluation stack, pygtk: evaluation panel,
+          openlaszlo: evaluationview, java: EvaluationPane}
+    stage: 2
+    status: new
+
+  graphs:
+    kind: canvas in a place
+    component: Graphs.svelte
+    contains:
+      - residential, commercial, industrial, cash flow, crime, pollution; toggles
+      - 10 years or 120 years; later, scrolling through the whole recorded history
+      - pointing highlights a series and shows its scale and value
+      - pointing at a year can take the city back there, once snapshots allow it
+    reads: [history arrays]
+    hears: [updateHistory]
+    was: {tk: wgraph.tcl, hyperlook: Graph stack, pygtk: history view, openlaszlo: historyview,
+          java: GraphsPane}
+    stage: 2
+    status: new
+
+  # ---------------------------------------------------------------- what happens
+  messages:
+    kind: toolbar part (the current message) and a place (the journal)
+    component: MessageLine.svelte, Journal.svelte
+    contains:
+      - the current message; click to go there
+      - >-
+        the journal: every message, notice, vote, chat line and the player's own notes, with
+          dates; click a message to go there; click a date to go back to that moment
+      - later, the newspaper of the year made from it (IDEAS.md, family album)
+    hears: [sendMessage, all events]
+    was: {tk: head message log, hyperlook: Editor Message field, pygtk: messages panel,
+          openlaszlo: wallview, java: MessagesPane, web: MessageOverlay}
+    stage: 2
+    status: partial
+
+  notice:
+    kind: window that comes forward, and stays in the journal
+    component: Notice.svelte
+    contains:
+      - title in the notice's colour, text, a live editor of the place that follows it
+      - >-
+        the kinds: welcome, scenario introductions, warnings (pollution, crime, traffic,
+          fire, monster, tornado, earthquake, crashes, flood, meltdown, riots), promotions
+          (town to megalopolis), win, lose and impeachment, about
+    hears: [sendMessage with picture, didWinGame, didLoseGame, startScenario]
+    was: {tk: wnotice.tcl, hyperlook: Notice stack, pygtk: notice panel, openlaszlo: noticeview,
+          java: NotificationPane}
+    stage: 2
+    status: new
+
+  query:
+    kind: place, or a notice that follows the queried tile
+    component: ZoneStatus.svelte
+    contains: [zone type, density, value, crime, pollution, growth, a live view of the place,
+               and why (IDEAS.md)]
+    hears: [showZoneStatus]
+    was: {tk: notice 9, hyperlook: Notice stack Zone Status, pygtk: yes, openlaszlo: yes, java: ZoneStatus, web: ZoneStatusPanel}
+    stage: 1
+    status: partial
+
+  ask:
+    kind: dialog
+    component: Ask.svelte
+    what: >
+      A question with up to three answers. In multiplayer a vote: who has voted, how many are
+      needed, a veto; the frame shows the count. Used for plans, the budget, choosing a city,
+      disasters, quitting a shared game.
+    was: {tk: wask.tcl, hyperlook: Notice Are You Sure, openlaszlo: questiondialog}
+    stage: 4
+    status: new
+
+  # ---------------------------------------------------------------- files, snapshots, time
+  files:
+    kind: place (with the room's snapshots place)
+    contains: [save a city file, load one, download, drop a .cty on the page, the snapshot
+               shelf, share a link]
+    does: [city.save, city.load, snapshot.take, snapshot.put]
+    stage: 1
+    status: new
+
+  timeline:
+    kind: place, canvas
+    what: >
+      The city's recorded history as a line of checkpoints and branches; scrub back, branch
+      from any moment, compare branches. command-timeline-git-branches.md.
+    stage: 5
+    status: new
+
+  # ---------------------------------------------------------------- inside the simulator
+  inside:
+    kind: place, canvas
+    component: Inside.svelte
+    what: >
+      The simulator as a diagram, live: each map (tile map and the 2x2, 4x4, 8x8 maps) as a
+      small heat map; each scan as an edge from what it reads to what it writes, lit in its
+      phase; click a map to overlay it on the city; pick a tile and see it in every map. After
+      Gingold's reverse diagrams, drawn from the source (IDEAS.md).
+    reads: [overlay maps, phase]
+    stage: 3
+    status: new
+
+  rules:
+    kind: place
+    what: >
+      The numbers the game runs on, shown and, in a sandbox city, changeable: tool costs, tax
+      effects, valves, disaster odds. A city played under other rules says so.
+    stage: 5
+    status: new
+
+  cellular_automata:
+    kind: canvas in a place
+    what: The engine's heat rules (heatSteps, heatFlow, heatRule) on the city, as the CAM view had.
+    was: {tk: camview, pygtk: cellEngine}
+    stage: 5
+    status: new
+
+  # ---------------------------------------------------------------- scripting
+  console:
+    kind: place (the room's TextConsole)
+    what: >
+      Type commands from the command list, with completion and help; see what the page did as
+      commands. The Tk version's command field and its Tcl evaluator, made safe.
+    stage: 3
+    status: new
+
+  snap_blocks:
+    kind: place, holding Snap! in a frame (as Sketchpad holds Alex's program)
+    what: Blocks over the shared SimCity API; hat blocks for engine events; programmable sprites.
+    stage: 5
+    status: new
+
+  apple_card:
+    kind: device on the Apple ][ machine
+    what: >
+      A slot card through which AppleSoft or Forth reaches the command list (POKE and PEEK a
+      mailbox, or PR#/IN# a text line of the JSON protocol). Built in WWSFF.
+    stage: 5
+    status: new
+
+  # ---------------------------------------------------------------- together
+  players:
+    kind: place
+    contains: [who is here, their roles, their cursors' colours, invite, watch, pass the city]
+    stage: 4
+    status: new
+
+  presence:
+    kind: overlay on every editor and the overview
+    contains: [everyone's cursor and current tool, their editors' rectangles, their chalk,
+               plans waiting for votes as ghosts]
+    stage: 4
+    status: partial   # CursorLayer has presences with player ids
+
+  chat:
+    kind: place, and lines in the journal
+    what: Players and agents (ChatAgent in @micropolis/city) on one Talk line.
+    stage: 4
+    status: new
+
+  chalk:
+    kind: tool and overlay
+    what: Draw and erase on the map; shared; kept with the city; exported as vectors.
+    was: {tk: chalk and eraser tools}
+    stage: 2
+    status: new
+
+  # ---------------------------------------------------------------- around it
+  sound:
+    kind: service, with a toolbar switch
+    what: The engine's makeSound by channel and place, louder near the editor's centre;
+          the sounds in content/micropolis/sounds.
+    hears: [makeSound]
+    stage: 2
+    status: new
+
+  sprites:
+    kind: overlay on the editor
+    what: Train, helicopter, airplane, ship, monster, tornado, explosion, bus; later robots and
+          Snap! sprites.
+    stage: 1
+    status: built   # SoftwareSpriteLayer, DOM; moves to WebGPU with the editor
+
+  help:
+    kind: viewer, and info items in every pie
+    what: The manual (documentation/manual) in the room's viewer, opened at the part pointed at.
+    was: {tk: whelp.tcl with help ids on every widget, web: HelpModal}
+    stage: 2
+    status: partial
+
+  postcard:
+    kind: command and place
+    what: A picture of the city, or of one editor, with a caption, to the snapshot shelf or a
+          download; the newspaper later. Replaces printing.
+    was: {hyperlook: Print City, openlaszlo: screencapture}
+    stage: 3
+    status: new
+
+  skin_chooser:
+    kind: place (in the page's prefs)
+    what: Choose a skin for the page, a window or yourself; see it at once.
+    stage: 2
+    status: new
+
+  hyperlook_beside:
+    kind: place holding the SPARCstation machine
+    what: HyperLook SimCity on the emulated SPARCstation driving the same CityModel, beside the
+          new interface, both live (HYPERLOOK.md).
+    stage: 6
+    status: new
+
+optional_panels:
+  # Places a person opens when they want them, like the Zork Dashboard, the object browser and
+  # the job pie on the PDP-10's page (WWSFF apps/ties/src/lib/ZorkDashboard.svelte,
+  # ObjectBrowser.svelte, JobPie.svelte): each reads only while it is open ({@attach} starts
+  # the watching and stops it), so a closed panel costs nothing. In priority order.
+  - id: city_dashboard
+    priority: 1
+    what: >
+      The city at a glance, like the Zork Dashboard: population by kind, jobs and housing,
+      power plants and what they feed, the worst places for crime, pollution and traffic, every
+      sprite and where it is going, the score and what moved it. Each line is a link to the place.
+  - id: data_layers
+    priority: 1
+    what: >
+      Every per-tile data layer as a small multiple (the overview grid of the OLPC notes), with
+      its scale and histogram; click one to put it on the editor; drag two together to see one
+      against the other as a scatter plot of tiles.
+  - id: spreadsheet
+    priority: 2
+    what: >
+      Export and import as spreadsheets (CSV, and .xlsx and Google Sheets through the user's own
+      tools): the histories, the census, the budget by year, every tile with every layer, the
+      journal, the votes. Import a column back to set funding by year, or a sheet of tiles to
+      build from. For Upmanu Lall's goal in the 2002 OPTIMUS proposal at Columbia: students
+      learn data analysis on a city they made (../optimus-2002-lall-nsf-proposal.md). The
+      @micropolis/city CLI already exports a map as CSV.
+  - id: object_browser
+    priority: 2
+    what: >
+      The room's ObjectBrowser over the CityModel and the engine: every property, map and sprite
+      as an outline, live, with search. The Machine Room's Inside level for the city.
+  - id: scan_jobs
+    priority: 3
+    what: >
+      The simulator's work as jobs, like the PDP-10's job pie: the 16 phases of a cycle, which
+      is running, how long each takes, what it read and wrote. Pause on a phase, step one.
+      Feeds and is fed by the inside view.
+  - id: traffic_trips
+    priority: 3
+    what: >
+      Follow trips: where the traffic from a zone tried to go, the route it found or failed to
+      find, drawn on the map. The engine's trip generation, made visible.
+  - id: why_tile
+    priority: 3
+    what: The query tool's "why" as a panel that stays open and follows the pointer (IDEAS.md).
+  - id: compare
+    priority: 4
+    what: Two cities, or two branches of one, side by side with their differences drawn and counted.
+  - id: newspaper
+    priority: 4
+    what: >
+      The city's newspaper: headlines from events, articles by the journalist role and by
+      agents, pictures from postcards, polls of the residents (the evaluation's public
+      opinion), letters to the editor from chat. A page per year, kept with the city.
+  - id: rules_inspector
+    priority: 5
+    what: The rules panel above, opened at the rule behind whatever is pointed at.
+
+sugar_and_olpc:
+  # Ideas from the OLPC project (documentation/notes/legacy/OLPC-notes.txt, PLAN.txt) carried over.
+  - activities, not applications; modes as arrangements of places (build, analyse, money, talk)
+  - presence is always present; everyone's cursor; sharing a city is one gesture
+  - the journal keeps everything you did, and you can go back to any of it
+  - readable in grayscale and large; works on small, slow machines
+  - collaboration through the network the children are on, no server needed (the room's WebRTC)
+
+voting:
+  kind: service, shown through ask, presence and the journal
+  what: >
+    Plans, the budget, the city chosen, disasters and any command marked as needing consent
+    become proposals that others see as ghosts on the map and vote on: support, veto, go there.
+    Rules per room: unanimous (as the Tk version), majority, the mayor decides with advice, or
+    by role. Every vote goes in the journal. The command bus already has proposals with
+    pending, approved, rejected and executed (CommandBus.ts).
+  stage: 4
+
+roles:
+  # Who you are in the city decides your tools, your view and your panels: an arrangement of
+  # places (the Eclipse perspectives of MultiPlayerIdeas.txt) and an allowance of commands
+  # (../micropolis-role-sheets.md). Several people can hold one role; agents can hold any.
+  mayor:      the budget, taxes, the evaluation; final say where the room says so
+  planner:    zones, the overview and data layers, the zone filter; proposes, others build
+  builder:    roads, rails, wires, buildings; works where plans were approved
+  bulldozer:  clears; drives the bulldozer through the city as a vehicle (PLAN.txt's tools as vehicles)
+  surveyor:   the overview, several editors, chalk and signs; the Surveyor stack of HyperLook
+  journalist: rides the news helicopter, takes postcards, writes the newspaper, interviews residents
+  treasurer:  the budget and the spreadsheet panels
+  monster:    walks the city as the monster, steered by the player; a disaster with a driver
+  tornado:    the same, as the tornado
+  pilot:      flies the helicopter or a plane over the map; the view follows; can report traffic
+  god:        everything, including rules and disasters; the teacher's role in a class
+  watcher:    sees all, changes nothing
+
+left_out:
+  - >-
+    license keys (Get Key, Install Key): the HyperLook adaptor answers as licensed
+  - >-
+    printer dialog and printer command: replaced by postcard
+  - >-
+    splash screen: the room's intro panel
+  - >-
+    players by X display, process nice and priority: the room's players and clock
+  - separate sound server

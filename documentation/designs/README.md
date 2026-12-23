@@ -29,6 +29,10 @@ Read these alongside:
 - **[playable-pie-publishing-cauldron/](playable-pie-publishing-cauldron/README.md)** — **the gathering.** A MOOLLM `cauldron` brew for three entangled pillars: **playable game**, **pie/cursor/graph substrate**, **federated publishing**. Phase 1 monolith: [GATHERING.md](playable-pie-publishing-cauldron/GATHERING.md). **Batch 1 runbooks** (playable vertical slice): [playbooks/](playable-pie-publishing-cauldron/playbooks/) + [PLAYABLE-SLICE-ATLAS.md](playable-pie-publishing-cauldron/PLAYABLE-SLICE-ATLAS.md).
 - **[micropolis-playable-game-readiness.md](micropolis-playable-game-readiness.md)** — **evidence-based ground truth + the minimal playable vertical slice** (Phases A–C: auto-start sim, HUD, `ToolState` + click-to-build, messages/zone/budget). The engine and reactive bridge are *ahead of* the UI; this is the fastest path to "playable." Pre-scoped as the cauldron's first ladle.
 
+### 🕹️ Micropolis in the Machine Room (start here for the new interface)
+
+- **[micropolis-machine-room/](micropolis-machine-room/README.md)**: the complete Micropolis interface built as a Machine Room cabinet (WillWrightShowForFood), sharing the room's windows, pies, snapshots and recording; the earlier interfaces as its spec; every part in [UI-INVENTORY.yml](micropolis-machine-room/UI-INVENTORY.yml); the plan in stages; then HyperLook SimCity on the modern engine.
+
 ### Interaction design articles (HCI / pie menus / accessibility / agents)
 
 [interaction-design-articles-index.md](interaction-design-articles-index.md) — includes [Brad Myers / Garnet / VPL HN corpus](brad-myers-visual-programming-hn.md)
