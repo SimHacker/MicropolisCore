@@ -55,7 +55,7 @@ import { defaultHooks } from '../hooks/defaults.js';
 import { ContentLoader } from './content-loader.js';
 import type { ContentIndex, CharacterDef, SceneDef } from './content-loader.js';
 import type { Body, Vec3 } from './types.js';
-import { SpinController } from '../interaction/spin-controller.js';
+import { SpinController } from '@hyperties/ui';
 import { tickTopPhysics, applyTopTransform, applyTopRotation, topPhysicsToPreRotation, TOP_MAX_TILT } from '../interaction/top-physics.js';
 import { SoundEngine } from '../audio/sound-engine.js';
 

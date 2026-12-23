@@ -40,7 +40,7 @@
     keyPanScreenDeltaCombined,
     type KeyPanDirection,
     type KeyPanRampPolicy,
-  } from '$lib/input/keyPanRamp';
+  } from '@hyperties/ui';
 
   /** Tweak arrow-key scroll ramp (full speed, ramp duration, curve). */
   const KEY_PAN_RAMP: KeyPanRampPolicy = { ...DEFAULT_KEY_PAN_RAMP };

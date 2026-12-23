@@ -61,8 +61,8 @@ export {
     createDeformedMeshBuffer,
     BONE_TRANSFORM_FLOATS,
     DEFORMED_VERTEX_FLOATS,
-} from './pipeline-buffer.js';
-export type { PipelineBufferAuthority, PipelineBufferOptions } from './pipeline-buffer.js';
+} from '@hyperties/render-core/webgpu';
+export type { PipelineBufferAuthority, PipelineBufferOptions } from '@hyperties/render-core/webgpu';
 
 export { GpuMeshCache, GPU_MESH_RAW_BONE_BIND_CACHE_KEY } from './gpu-mesh-cache.js';
 export type { CachedMeshGpuData, GpuMeshBoneBindContext } from './gpu-mesh-cache.js';
@@ -74,7 +74,7 @@ export { GpuSkillCache, skeletonGpuBindingKey } from './gpu-skill-cache.js';
 export type { CachedSkillGpuData } from './gpu-skill-cache.js';
 export { GpuWorldTransform, worldTransformIdentity } from './gpu-world-transform.js';
 export type { WorldTransformParams } from './gpu-world-transform.js';
-export { GpuUniformPool, GpuVertexBufferPool } from './gpu-buffer-pool.js';
+export { GpuUniformPool, GpuVertexBufferPool } from '@hyperties/render-core/webgpu';
 export {
     Renderer,
     ObjectIdType,
@@ -89,14 +89,14 @@ export type {
     GpuResourceAllocatedEvent,
     GpuResourceDestroyedEvent,
     GpuInstrumentationCallbacks,
-} from './gpu-instrumentation.js';
+} from '@hyperties/render-core/webgpu';
 export {
     DataReader, TextReader, BinaryReader, BinaryWriter,
     buildDeltaTable, decompressFloats, compressFloats,
 } from './reader.js';
 
-export { parseBMP, loadTexture } from './texture.js';
-export type { TextureHandle } from './texture.js';
+export { parseBMP, loadTexture } from '@hyperties/render-core/webgpu';
+export type { TextureHandle } from '@hyperties/render-core/webgpu';
 export { Practice, RepeatMode, applyPractices } from './animation.js';
 export type { RepeatModeType, PracticeOptions, SkeletonEventHandler } from './animation.js';
 

@@ -15,7 +15,7 @@
 
 /// <reference types="@webgpu/types" />
 
-import type { GpuInstrumentationCallbacks } from './gpu-instrumentation.js';
+import type { GpuInstrumentationCallbacks } from './instrumentation.js';
 
 export type PipelineBufferAuthority = 'cpu' | 'gpu' | 'none';
 

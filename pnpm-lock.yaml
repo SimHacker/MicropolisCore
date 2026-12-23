@@ -254,6 +254,9 @@ importers:
 
   packages/mooshow:
     dependencies:
+      '@hyperties/ui':
+        specifier: workspace:*
+        version: link:../ui
       vitamoo:
         specifier: workspace:*
         version: link:../vitamoo

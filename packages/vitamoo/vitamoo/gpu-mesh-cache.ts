@@ -12,7 +12,7 @@
 /// <reference types="@webgpu/types" />
 
 import type { MeshData, Vec2 } from './types.js';
-import type { GpuInstrumentationCallbacks } from './gpu-instrumentation.js';
+import type { GpuInstrumentationCallbacks } from '@hyperties/render-core/webgpu';
 
 /** Cache key + name map so mesh bone-binding indices match `packBoneTransforms` / skeleton order. */
 export interface GpuMeshBoneBindContext {

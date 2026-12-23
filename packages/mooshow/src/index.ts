@@ -39,5 +39,5 @@ export {
 export type { Body, BodyMeshEntry, Vec3, TopPhysicsState } from './runtime/types.js';
 export type { MooShowHooks, KeyAction, OrbitViewState } from './hooks/types.js';
 export { defaultHooks } from './hooks/defaults.js';
-export { SpinController } from './interaction/spin-controller.js';
+export { SpinController } from '@hyperties/ui';
 export { SoundEngine } from './audio/sound-engine.js';

@@ -15,7 +15,7 @@
 /// <reference types="@webgpu/types" />
 
 import type { SkillData, MotionData, BoneData } from './types.js';
-import type { GpuInstrumentationCallbacks } from './gpu-instrumentation.js';
+import type { GpuInstrumentationCallbacks } from '@hyperties/render-core/webgpu';
 
 export interface CachedSkillGpuData {
     translationsBuffer: GPUBuffer;

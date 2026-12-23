@@ -12,9 +12,9 @@
 /// <reference types="@webgpu/types" />
 
 import type { CachedMeshGpuData } from './gpu-mesh-cache.js';
-import type { PipelineBuffer } from './pipeline-buffer.js';
-import type { GpuInstrumentationCallbacks } from './gpu-instrumentation.js';
-import type { GpuUniformPool } from './gpu-buffer-pool.js';
+import type { PipelineBuffer } from '@hyperties/render-core/webgpu';
+import type { GpuInstrumentationCallbacks } from '@hyperties/render-core/webgpu';
+import type { GpuUniformPool } from '@hyperties/render-core/webgpu';
 
 const DEFORM_TRANSFORM_WGSL = `
 // Bone transforms: flat array<f32>, 8 floats per bone (px py pz rx ry rz rw pad).

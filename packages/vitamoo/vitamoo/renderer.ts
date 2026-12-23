@@ -14,17 +14,17 @@ import { GpuSkillCache } from './gpu-skill-cache.js';
 import type { CachedSkillGpuData } from './gpu-skill-cache.js';
 import { GpuWorldTransform } from './gpu-world-transform.js';
 import type { WorldTransformParams } from './gpu-world-transform.js';
-import { GpuUniformPool, GpuVertexBufferPool } from './gpu-buffer-pool.js';
+import { GpuUniformPool, GpuVertexBufferPool } from '@hyperties/render-core/webgpu';
 import type {
     GpuInstrumentationCallbacks,
     GpuResourceAllocatedEvent,
     GpuResourceDestroyedEvent,
-} from './gpu-instrumentation.js';
-import { loadTexture } from './texture.js';
+} from '@hyperties/render-core/webgpu';
+import { loadTexture } from '@hyperties/render-core/webgpu';
 import { createDiamondMesh } from './procedural/diamond.js';
 import { transformMesh, transformMeshUpright } from './display-list.js';
 
-export type TextureHandle = import('./texture.js').TextureHandle;
+export type TextureHandle = import('@hyperties/render-core/webgpu').TextureHandle;
 
 /**
  * Highest `PickDebugUniforms.debugMode` value (binding 3) in WGSL (`fragmentMain` + `fragmentMainColorOnly`).

@@ -12,8 +12,8 @@
 
 /// <reference types="@webgpu/types" />
 
-import type { GpuInstrumentationCallbacks } from './gpu-instrumentation.js';
-import type { GpuUniformPool } from './gpu-buffer-pool.js';
+import type { GpuInstrumentationCallbacks } from '@hyperties/render-core/webgpu';
+import type { GpuUniformPool } from '@hyperties/render-core/webgpu';
 
 const WORLD_PARAMS_SIZE = 80;
 

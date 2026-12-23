@@ -1,8 +1,8 @@
-// VitaMoo texture loader — reads BMP files (Sims native format),
-// plus PNG and JPG when the file extension says so.
+// Texture loader: reads BMP files (the Sims' native format, 8-bit indexed), and anything else
+// the browser's image decoder reads (PNG, JPG, GIF, WebP...) by the file's extension.
 /// <reference types="@webgpu/types" />
 
-import type { GpuInstrumentationCallbacks } from './gpu-instrumentation.js';
+import type { GpuInstrumentationCallbacks } from './instrumentation.js';
 //
 // BMP is the canonical format for Sims 1 skin textures. They're 8-bit
 // indexed color with a 256-entry palette. We read them directly because

@@ -84,5 +84,13 @@ interfaces to the same model, side by side on one page.
 | The HyperLook protocol adaptor | WWSFF (it carries PostScript), per `../one-simcity-api.md` |
 | HyperLook's sources, decoded runtime and SimCity stacks | [SimHacker/hyperlook](https://github.com/SimHacker/hyperlook), private for now, to be opened |
 
+**The reusable packages are `@hyperties/*`** (pie, stream, commands, render-core, ui): MIT, kept
+in MicropolisCore until a public HyperTIES repository of their own. `render-core` holds the WebGPU
+plumbing VitaMoo and the map share (device, holodeck, picking, buffer pools, instrumentation,
+CPU/GPU buffers, textures); `ui` the afterimage, the spin controller and the key-pan ramp. Next
+candidates, when they are wanted elsewhere: the markdown content system and navigation tree
+(`apps/micropolis/src/lib/server/markdownContent.js`, `navigationTree.ts`), the header and footer,
+the cursor layer and pointer grab toggle (`src/lib/input/`).
+
 The repos are checked out side by side under `~/GroundUp/git`; WWSFF already builds
 `@micropolis/city` from a sibling MicropolisCore (`scripts/lib/micropoliscore.sh`).
