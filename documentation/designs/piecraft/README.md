@@ -10,7 +10,7 @@
 
 | Doc                                          | Contents                                                                                   |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [PIECRAFT.md](./PIECRAFT.md)                 | Game vision — craftable pie artifacts, combat pressure, UI literacy, business model (2012) |
+| [PIECRAFT.md](./PIECRAFT.md)                 | The game: interface design taught by play; what @hyperties/pie already gives it; PieCraft in Micropolis first, then the RPG |
 | [PIE-MENU-MODEL.md](./PIE-MENU-MODEL.md)     | Target → Pie → Slice → Item; roles; sibmenus; Method of Loci                               |
 | [cmu-05640-pie-menus-guest-lecture.md](./cmu-05640-pie-menus-guest-lecture.md) | CMU 05-640 Brad Myers class — full slide outline (Definitions / Roles / Future)        |
 | [../brad-myers-visual-programming-hn.md](../brad-myers-visual-programming-hn.md) | Brad Myers corpus — Garnet, All the Widgets, VPL taxonomy, HN threads, 05-640 archive   |
