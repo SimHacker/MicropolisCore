@@ -43,6 +43,7 @@
 			</button>
 		{/each}
 	{/each}
+	<a class="support" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Don Hopkins on Patreon: Micropolis is free software">Please Support Free Software</a>
 </nav>
 {/if}
 
@@ -181,6 +182,23 @@
 		background: #304878;
 		color: #fff;
 		box-shadow: inset 2px 0 0 #8ab8ff;
+	}
+
+	/* At the foot of the palette, below every tool. */
+	.support {
+		margin-top: auto;
+		padding: 0.45rem 0.45rem 0.35rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		font-size: 0.54rem;
+		font-weight: 700;
+		color: #ffc840;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.support:hover {
+		background: rgba(46, 46, 80, 0.85);
+		color: #ffe566;
 	}
 
 	.tool-item.active .tool-key {
