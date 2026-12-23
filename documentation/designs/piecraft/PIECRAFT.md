@@ -77,7 +77,14 @@ consequence:
 | A loadout per fight: a fast four-slice reflex pie and a deep twelve-slice ring | Even counts and when to use them; submenus by group |
 | A dangerous spell sits behind a turn: up, then down to cast it | Dangerous items behind a change of direction |
 | Better pies come with progress: more slices, pull-outs, rings | Each technique arrives when the player needs it |
+| A spell's power is how far you pull its slice out: each notch spends more mana for a stronger cast, shown live as you pull | Distance as a value: direction picks the spell, distance its strength, so changing the strength never changes the choice |
 | A pie's labels and its descriptions are part of the craft | Self-revelation: the front door says what the pie is |
+
+**Spells have power settings.** Pointing at a spell chooses it; pulling further out along its
+slice spends more mana on it, a notch at a time (pull-out slices, `Item.pull`, with the notches
+drawn and the amount shown as you go). A quick flick casts it at its least; a long, deliberate
+pull casts it at full strength, and costs both mana and the moment the pie is open. The trade
+between speed and power is the player's to make, every cast, by hand.
 
 **Pies are typed containers, and geometry is part of the type.** A pie's slot count is its
 valence: a four-slot compass pie, an eight-slot combat wheel and a twelve-slot spell ring are
