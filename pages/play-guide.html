@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!--
+        <script src="https://snap.berkeley.edu/snap/src/morphic.js?version=2024-03-01"></script>
+        <script src="https://snap.berkeley.edu/snap/src/symbols.js?version=2024-01-24"></script>
+        <script src="https://snap.berkeley.edu/snap/src/widgets.js?version=2023-05-24"></script>
+        <script src="https://snap.berkeley.edu/snap/src/blocks.js?version=2024-06-04"></script>
+        <script src="https://snap.berkeley.edu/snap/src/threads.js?version=2024-04-17"></script>
+        <script src="https://snap.berkeley.edu/snap/src/objects.js?version=2024-01-15"></script>
+        <script src="https://snap.berkeley.edu/snap/src/scenes.js?version=2022-10-29"></script>
+        <script src="https://snap.berkeley.edu/snap/src/gui.js?version=2024-06-04"></script>
+        <script src="https://snap.berkeley.edu/snap/src/paint.js?version=2023-05-24"></script>
+        <script src="https://snap.berkeley.edu/snap/src/lists.js?version=2024-04-05"></script>
+        <script src="https://snap.berkeley.edu/snap/src/byob.js?version=2024-04-17"></script>
+        <script src="https://snap.berkeley.edu/snap/src/tables.js?version=2023-07-05"></script>
+        <script src="https://snap.berkeley.edu/snap/src/sketch.js?version=2023-05-24"></script>
+        <script src="https://snap.berkeley.edu/snap/src/video.js?version=2019-06-27"></script>
+        <script src="https://snap.berkeley.edu/snap/src/maps.js?version=2021-06-15"></script>
+        <script src="https://snap.berkeley.edu/snap/src/extensions.js?version=2024-02-13"></script>
+        <script src="https://snap.berkeley.edu/snap/src/xml.js?version=2021-07-05"></script>
+        <script src="https://snap.berkeley.edu/snap/src/store.js?version=2023-07-27"></script>
+        <script src="https://snap.berkeley.edu/snap/src/locale.js?version=2024-06-04"></script>
+        <script src="https://snap.berkeley.edu/snap/src/cloud.js?version=2023-04-12"></script>
+        <script src="https://snap.berkeley.edu/snap/src/api.js?version=2024-02-22"></script>
+        <script src="https://snap.berkeley.edu/snap/src/sha512.js?version=2019-06-27"></script>
+        <script src="https://snap.berkeley.edu/snap/src/FileSaver.min.js?version=2019-06-27"></script>
+-->
+		<link href="../_app/immutable/entry/start.BBdGZnxc.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/C5-g-HyH.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BPZvntZR.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CHus_oDB.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.H9xz-wiK.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DXFHK7JX.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DI2Qphga.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BDLH_9VD.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/B8bUjyzX.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/uM4Bw_GR.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.DNkq_oQ0.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CDvuLx0b.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/KNb5OOTe.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BSBYg75e.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DZ0eVbnv.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BLoal8YV.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/sOBOGnQu.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/2u7M6wXz.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/5.B-fwTYHf.js" rel="modulepreload">
+		<!--12qhfyh--><link rel="icon" href="/favicon.png"/><!----><!--1hineet--><!--[0--><meta name="description" content="How to play Micropolis in the browser: the screen, building, panels, time and keys."/><!--]--><!----><title>Playing Micropolis - Micropolis</title>
+		<link href="../_app/immutable/assets/0.Ci6HwMn_.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/5.Bd69jrVG.css" rel="stylesheet">
+	</head>
+	<body data-sveltekit-preload-data="hover" tabindex="-1">
+		  <div style="display: contents"><!--[--><!--[0--><!--[--><div class="app-container svelte-12qhfyh"><!--[0--><div class="navigation-area svelte-12qhfyh"><header class="svelte-vny38x"><nav class="main-nav svelte-vny38x"><ul class="svelte-vny38x"><li class="logo-item svelte-vny38x"><a href="/" class="logo-link svelte-vny38x" title="Go to Micropolis Web Home"><div class="logo-placeholder svelte-vny38x"><svg width="40" height="40" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="svelte-vny38x"><rect width="100" height="100" rx="10" fill="#ddd"></rect><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="12" fill="#555">LOGO</text></svg></div></a></li> <!--[--><!--[-1--><li class="svelte-vny38x"><a href="/" title="Home — Micropolis City hub" class="svelte-vny38x"><span class="tab-label svelte-vny38x"><!---->Home<!----></span></a></li><!--]--><!--[-1--><li class="svelte-vny38x"><a href="/play/micropolis" title="Play Micropolis City" class="svelte-vny38x"><span class="tab-label svelte-vny38x"><!---->Micropolis<br/>City<!----></span></a></li><!--]--><!--[-1--><li aria-current="page" class="svelte-vny38x"><a href="/pages/play-guide" title="How to play Micropolis in the browser" class="svelte-vny38x"><span class="tab-label svelte-vny38x"><!---->Playing<br/>Micropolis<!----></span></a></li><!--]--><!--[-1--><li class="svelte-vny38x"><a href="/play/sims" title="Play The Sims — VitaMoo" class="svelte-vny38x"><span class="tab-label svelte-vny38x"><!---->The<br/>Sims<!----></span></a></li><!--]--><!--[-1--><li class="svelte-vny38x"><a href="/pages/about" title="Learn about Micropolis history and concepts" class="svelte-vny38x"><span class="tab-label svelte-vny38x"><!---->About<br/>Micropolis<!----></span></a></li><!--]--><!--[-1--><li class="svelte-vny38x"><a href="/pages/building-simcity" title="Read about the making of SimCity" class="svelte-vny38x"><span class="tab-label svelte-vny38x"><!---->Building<br/>SimCity<!----></span></a></li><!--]--><!--[-1--><li class="svelte-vny38x"><a href="/pages/reverse-diagrams" title="Explore SimCity Classic mechanics through visual diagrams" class="svelte-vny38x"><span class="tab-label svelte-vny38x"><!---->Reverse<br/>Diagrams<!----></span></a></li><!--]--><!--[-1--><li class="svelte-vny38x"><a href="/pages/micropolis-license" title="View licensing information for Micropolis" class="svelte-vny38x"><span class="tab-label svelte-vny38x"><!---->Micropolis<br/>License<!----></span></a></li><!--]--><!--[0--><li class="svelte-vny38x"><a href="https://github.com/SimHacker/MicropolisCore" target="_blank" rel="noopener noreferrer" title="View MicropolisCore Source Code on GitHub" class="svelte-vny38x"><span class="tab-label svelte-vny38x"><!---->Source<br/>Code<!----></span> <span class="external-link-icon svelte-vny38x">↗️</span></a></li><!--]--><!--[0--><li class="svelte-vny38x"><a href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Please Support Don Hopkins on Patreon" class="svelte-vny38x"><span class="tab-label svelte-vny38x"><!---->Please<br/>Support<!----></span> <span class="external-link-icon svelte-vny38x">↗️</span></a></li><!--]--><!--]--></ul></nav></header><!----> <!--[-1--><!--]--> <!--[-1--><!--]--></div><!--]--> <main class="content-area svelte-12qhfyh"><!--[--><h1 class="content-title svelte-1hineet">Playing Micropolis</h1> <!--[0--><p class="content-description svelte-1hineet">How to play Micropolis in the browser: the screen, building, panels, time and keys.</p><!--]--> <div class="markdown-content svelte-1hineet"><!----><p>This guide is for the full-screen game at <a href="/play/micropolis">/play/micropolis</a>. Press <strong>?</strong> while
+playing, or click the <strong>?</strong> in the top left, for the list of keys.</p>
+<h2 id="the-screen">The screen</h2>
+<ul>
+<li>
+<p><strong>The map</strong> fills most of the window.</p>
+</li>
+<li>
+<p><strong>The tool palette</strong> runs down the left edge. Each tool shows its price and its key.</p>
+</li>
+<li>
+<p><strong>The heads-up display</strong> is in the top left corner. It shows:</p>
+<ul>
+<li>your money, the date and the city's name;</li>
+<li>the demand bars for residential (R), commercial (C) and industrial (I);</li>
+<li>the tax rate and the speed.</li>
+</ul>
+<p>Clicks pass through it to the map. When you point at it, its background clears so you can see
+what you are building underneath.</p>
+</li>
+<li>
+<p><strong>The panels</strong> are in a column on the right. The <strong>»</strong> button in the top right corner hides
+them, and <strong>«</strong> brings them back. The button never moves.</p>
+</li>
+</ul>
+<h2 id="building">Building</h2>
+<p>Choose a tool from the palette, by its key, or from the tool pie. Then click or drag on the map.</p>
+<ul>
+<li><strong>Roads, rails and wires</strong> follow your drag tile by tile, so they always join up, however fast
+you move.</li>
+<li><strong>Zones and buildings</strong> are placed side by side as you drag.</li>
+<li><strong>A refused tool</strong> says so in the HUD and plays "Sorry". The bulldozer is quiet when there is
+nothing for it to do. Dragging a zone over one of its own kind is quiet too.</li>
+<li><strong>Ctrl</strong> keeps a drag straight: hold it while drawing a road, rail, wire or a row of zones,
+and the stroke stays on the row or column it started on, whichever way you have gone further.
+You can press it partway through.</li>
+<li><strong>The bulldozer</strong> clears a building from its centre tile.</li>
+<li><strong>The query tool</strong> opens a report on the tile you click: what kind of tile or zone it is, and
+its density, land value, crime, pollution and growth.</li>
+</ul>
+<h3 id="the-tool-pie">The tool pie</h3>
+<p>Hold the right mouse button on the map and a pie menu opens around the pointer. Move toward a
+tool and let go to choose it. Zone and Build open smaller pies with the zones and the larger
+buildings. The layout is the one the X11 version of SimCity used, so your hand learns where each
+tool is.</p>
+<p>The pie has every tool, so the Tools palette on the left can be closed with the <strong>«</strong> button in
+its corner, for more map. The button stays in the corner; <strong>»</strong> opens the palette again.</p>
+<h2 id="moving-around">Moving around</h2>
+<ul>
+<li><strong>Pan:</strong> drag with the middle button, or hold Shift and drag. The pointer becomes a hand. Hold
+Ctrl as well to pan only across or only up and down.</li>
+<li><strong>Zoom:</strong> the mouse wheel, or the <code>,</code> and <code>.</code> keys.</li>
+<li><strong>Arrow keys</strong> pan, faster the longer you hold them.</li>
+<li><strong>Edge scrolling:</strong> hold the pointer near the edge of the map while drawing and the map scrolls
+that way, faster nearer the edge. While panning it scrolls the other way, so the drag carries
+on. Zoomed out, the same speed on screen covers more of the city.</li>
+</ul>
+<h2 id="time">Time</h2>
+<p>The <strong>Speed</strong> panel's slider and the keys <strong>1</strong> to <strong>9</strong> choose a speed, from Super Slow on 1,
+through Normal on 3, to Flat Out on 9; each notch is two or three times as fast as the one
+before. The slowest speeds still animate smoothly.
+<strong>Space</strong> or <strong>0</strong> pauses and resumes; the city resumes at the speed you
+chose.</p>
+<h2 id="panels">Panels</h2>
+<p>Each panel can be opened and closed from the row of buttons at the top of the column.</p>
+<ul>
+<li><strong>Panel pie:</strong> press on a panel's title bar for its pie.
+<ul>
+<li>Up and Down move it past the next open panel.</li>
+<li>Top and Bottom move it to either end.</li>
+<li>Fit returns it to its own height.</li>
+<li>Close closes it.</li>
+<li>The choices that do not apply are greyed out.</li>
+</ul>
+</li>
+<li><strong>Resizing:</strong>
+<ul>
+<li>Drag a panel's bottom edge to make it taller or shorter. Double-click the edge to give it
+back its own height.</li>
+<li>Drag the column's left edge to make it wider or narrower.</li>
+<li>Drag the column's edge well past its narrowest and it reads "Release to close". Let go to
+close it, or drag back out to keep it.</li>
+</ul>
+</li>
+</ul>
+<p>The panels and their order are remembered for your next visit.</p>
+<h3 id="map">Map</h3>
+<p>The whole city, small. The white rectangle is what the big map shows. Press or drag in it to move
+the big map there, and scroll or pinch over it to zoom the big map. Drag the panel's bottom edge
+to make it bigger or smaller.</p>
+<p>The <strong>Overlay</strong> menu shows one of the city's maps over it: population density, rate of growth,
+traffic, pollution, crime, land value, the power grid, or fire and police coverage. The more there
+is in a place, the more of its pixels take the overlay's colour, up to half of them. The pixels are
+picked at random each time, so the overlay shimmers. Rate of growth shows rises in green and falls
+in red.</p>
+<h3 id="city">City</h3>
+<p>Save the city in this browser, under a name, and load it again later. Download it as a <code>.cty</code>
+file, or open one. Start one of the scenarios, load one of the bundled cities, or make a new
+random city.</p>
+<h3 id="speed">Speed</h3>
+<p>A slider with the nine speeds, the name and rate of the one chosen, and Pause.</p>
+<h3 id="demand">Demand</h3>
+<p>The residential, commercial and industrial demand bars. A bar up from the middle line means
+people want more of that kind of zone. A bar down means there is too much.</p>
+<h3 id="graphs">Graphs</h3>
+<p>The city's history over 10 or 120 years: residential, commercial and industrial population, cash
+flow, crime and pollution. Click the legend to show or hide each line.</p>
+<h3 id="evaluation">Evaluation</h3>
+<p>What the people think of the mayor, the problems they complain about most, and the city's
+statistics and score.</p>
+<h3 id="budget">Budget</h3>
+<p>The tax rate and the funding for transportation, police and fire, with the year's taxes, cash
+flow and funds.</p>
+<ul>
+<li><strong>Auto-budget</strong> lets the city set its own funding each year.</li>
+<li><strong>Without auto-budget,</strong> the city pauses at the end of each year and the Budget panel opens.
+Adjust the sliders, then choose <strong>Accept and continue</strong>, or <strong>Cancel</strong> to keep last year's
+budget.</li>
+<li><strong>Pause</strong> stops the city. The large <strong>Continue</strong> button resumes it.</li>
+</ul>
+<h3 id="notice">Notice</h3>
+<p>The latest important news, such as a disaster, a crash or a milestone, with a live view of the
+place. A notice about the monster, a tornado or the traffic helicopter follows it while it is
+about. <strong>‹</strong> and <strong>›</strong> step through earlier notices; at the newest, new ones show as they come.
+Press the view to slide the big map there, and scroll over it to zoom the view. Clicking the
+message bar under the map opens its notice here.</p>
+<h3 id="messages">Messages</h3>
+<p>Everything the city has told you, newest first, with the month. Scroll down for older messages.
+Click a message about a place to slide the map there.</p>
+<h3 id="options">Options</h3>
+<ul>
+<li><strong>The city's options:</strong> auto budget, auto bulldoze, auto goto, disasters, the city's own
+sounds, animation, messages and notices. With auto goto on, the map slides to where something
+happens.</li>
+<li><strong>The tile set:</strong> ten looks for the same city. You can also step through them with <code>-</code> and <code>=</code>.</li>
+<li><strong>The game level.</strong></li>
+</ul>
+<h3 id="disasters">Disasters</h3>
+<p>Make a monster, fire, flood, meltdown, tornado or earthquake happen now, and choose whether
+disasters also happen on their own. An earthquake shakes the whole screen for a few seconds: the
+map, the minimap, every panel and bar, each its own way. The pies stay still.</p>
+<h3 id="sound">Sound</h3>
+<ul>
+<li><strong>Effects:</strong> sound effects and their volume.</li>
+<li><strong>Speech:</strong> whether the names of tools and pie items are spoken.
+<ul>
+<li>They can be spoken with the original recordings, or with your computer's speech synthesizer.</li>
+<li>Names without a recording use the synthesizer.</li>
+<li>Items you cannot choose are spoken quietly, at a volume you set.</li>
+</ul>
+</li>
+<li><strong>Voice:</strong> the voice for the synthesizer, with its volume, speed and pitch.</li>
+</ul>
+<h2 id="keys">Keys</h2>
+<table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>What they do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tool letters (shown in the palette)</td>
+<td>Choose a tool</td>
+</tr>
+<tr>
+<td>Right button on the map</td>
+<td>Tool pie</td>
+</tr>
+<tr>
+<td>Middle drag, Shift+drag</td>
+<td>Pan</td>
+</tr>
+<tr>
+<td>Ctrl while dragging</td>
+<td>Keep the stroke or pan straight</td>
+</tr>
+<tr>
+<td>Wheel, <code>,</code> <code>.</code></td>
+<td>Zoom</td>
+</tr>
+<tr>
+<td>Arrow keys</td>
+<td>Pan</td>
+</tr>
+<tr>
+<td>Space, <code>0</code></td>
+<td>Pause and resume</td>
+</tr>
+<tr>
+<td><code>1</code> to <code>6</code></td>
+<td>Speed</td>
+</tr>
+<tr>
+<td><code>[</code> <code>]</code></td>
+<td>Lower and raise taxes</td>
+</tr>
+<tr>
+<td><code>-</code> <code>=</code></td>
+<td>Previous and next tile set</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>Keys and help</td>
+</tr>
+</tbody>
+</table>
+<h2 id="more">More</h2>
+<ul>
+<li><a href="/manual/index.html">The Micropolis manual</a>: the <a href="/manual/tutorial.html">tutorial</a>, the
+<a href="/manual/reference.html">reference</a>, and <a href="/manual/inside.html">inside the simulator</a>.</li>
+<li><a href="/pages/about">About Micropolis</a>: its history and the people behind it.</li>
+</ul><!----></div><!--]--><!----></main> <!--[0--><footer class="site-footer svelte-lx0fvn"><div class="footer-content svelte-lx0fvn"><div class="copyright svelte-lx0fvn">© 2026 Micropolis. <a href="/pages/micropolis-license" class="svelte-lx0fvn">License</a></div> <div class="footer-links svelte-lx0fvn"><a href="https://github.com/SimHacker/MicropolisCore" target="_blank" rel="noopener noreferrer" class="svelte-lx0fvn">GitHub</a> <span class="footer-separator svelte-lx0fvn">|</span> <a href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" class="svelte-lx0fvn">Support on Patreon</a></div></div></footer><!--]--></div><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_kvfjxs = {
+						base: new URL("..", location).pathname.slice(0, -1)
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("../_app/immutable/entry/start.BBdGZnxc.js"),
+						import("../_app/immutable/entry/app.H9xz-wiK.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 5],
+							data: [null,{type:"data",data:{title:"Playing Micropolis",header:"Playing Micropolis",description:"How to play Micropolis in the browser: the screen, building, panels, time and keys.",children:[],fullPath:[{comment:"Play guide — how to play the full-screen game",url:"/pages/play-guide",title:"Playing Micropolis",header:"Playing Micropolis",contentSlug:"play-guide",description:"How to play Micropolis in the browser: the screen, building, panels, time and keys.",tooltip:"How to play Micropolis in the browser"}],pageContent:"\u003Cp>This guide is for the full-screen game at \u003Ca href=\"/play/micropolis\">/play/micropolis\u003C/a>. Press \u003Cstrong>?\u003C/strong> while\nplaying, or click the \u003Cstrong>?\u003C/strong> in the top left, for the list of keys.\u003C/p>\n\u003Ch2 id=\"the-screen\">The screen\u003C/h2>\n\u003Cul>\n\u003Cli>\n\u003Cp>\u003Cstrong>The map\u003C/strong> fills most of the window.\u003C/p>\n\u003C/li>\n\u003Cli>\n\u003Cp>\u003Cstrong>The tool palette\u003C/strong> runs down the left edge. Each tool shows its price and its key.\u003C/p>\n\u003C/li>\n\u003Cli>\n\u003Cp>\u003Cstrong>The heads-up display\u003C/strong> is in the top left corner. It shows:\u003C/p>\n\u003Cul>\n\u003Cli>your money, the date and the city's name;\u003C/li>\n\u003Cli>the demand bars for residential (R), commercial (C) and industrial (I);\u003C/li>\n\u003Cli>the tax rate and the speed.\u003C/li>\n\u003C/ul>\n\u003Cp>Clicks pass through it to the map. When you point at it, its background clears so you can see\nwhat you are building underneath.\u003C/p>\n\u003C/li>\n\u003Cli>\n\u003Cp>\u003Cstrong>The panels\u003C/strong> are in a column on the right. The \u003Cstrong>»\u003C/strong> button in the top right corner hides\nthem, and \u003Cstrong>«\u003C/strong> brings them back. The button never moves.\u003C/p>\n\u003C/li>\n\u003C/ul>\n\u003Ch2 id=\"building\">Building\u003C/h2>\n\u003Cp>Choose a tool from the palette, by its key, or from the tool pie. Then click or drag on the map.\u003C/p>\n\u003Cul>\n\u003Cli>\u003Cstrong>Roads, rails and wires\u003C/strong> follow your drag tile by tile, so they always join up, however fast\nyou move.\u003C/li>\n\u003Cli>\u003Cstrong>Zones and buildings\u003C/strong> are placed side by side as you drag.\u003C/li>\n\u003Cli>\u003Cstrong>A refused tool\u003C/strong> says so in the HUD and plays \"Sorry\". The bulldozer is quiet when there is\nnothing for it to do. Dragging a zone over one of its own kind is quiet too.\u003C/li>\n\u003Cli>\u003Cstrong>Ctrl\u003C/strong> keeps a drag straight: hold it while drawing a road, rail, wire or a row of zones,\nand the stroke stays on the row or column it started on, whichever way you have gone further.\nYou can press it partway through.\u003C/li>\n\u003Cli>\u003Cstrong>The bulldozer\u003C/strong> clears a building from its centre tile.\u003C/li>\n\u003Cli>\u003Cstrong>The query tool\u003C/strong> opens a report on the tile you click: what kind of tile or zone it is, and\nits density, land value, crime, pollution and growth.\u003C/li>\n\u003C/ul>\n\u003Ch3 id=\"the-tool-pie\">The tool pie\u003C/h3>\n\u003Cp>Hold the right mouse button on the map and a pie menu opens around the pointer. Move toward a\ntool and let go to choose it. Zone and Build open smaller pies with the zones and the larger\nbuildings. The layout is the one the X11 version of SimCity used, so your hand learns where each\ntool is.\u003C/p>\n\u003Cp>The pie has every tool, so the Tools palette on the left can be closed with the \u003Cstrong>«\u003C/strong> button in\nits corner, for more map. The button stays in the corner; \u003Cstrong>»\u003C/strong> opens the palette again.\u003C/p>\n\u003Ch2 id=\"moving-around\">Moving around\u003C/h2>\n\u003Cul>\n\u003Cli>\u003Cstrong>Pan:\u003C/strong> drag with the middle button, or hold Shift and drag. The pointer becomes a hand. Hold\nCtrl as well to pan only across or only up and down.\u003C/li>\n\u003Cli>\u003Cstrong>Zoom:\u003C/strong> the mouse wheel, or the \u003Ccode>,\u003C/code> and \u003Ccode>.\u003C/code> keys.\u003C/li>\n\u003Cli>\u003Cstrong>Arrow keys\u003C/strong> pan, faster the longer you hold them.\u003C/li>\n\u003Cli>\u003Cstrong>Edge scrolling:\u003C/strong> hold the pointer near the edge of the map while drawing and the map scrolls\nthat way, faster nearer the edge. While panning it scrolls the other way, so the drag carries\non. Zoomed out, the same speed on screen covers more of the city.\u003C/li>\n\u003C/ul>\n\u003Ch2 id=\"time\">Time\u003C/h2>\n\u003Cp>The \u003Cstrong>Speed\u003C/strong> panel's slider and the keys \u003Cstrong>1\u003C/strong> to \u003Cstrong>9\u003C/strong> choose a speed, from Super Slow on 1,\nthrough Normal on 3, to Flat Out on 9; each notch is two or three times as fast as the one\nbefore. The slowest speeds still animate smoothly.\n\u003Cstrong>Space\u003C/strong> or \u003Cstrong>0\u003C/strong> pauses and resumes; the city resumes at the speed you\nchose.\u003C/p>\n\u003Ch2 id=\"panels\">Panels\u003C/h2>\n\u003Cp>Each panel can be opened and closed from the row of buttons at the top of the column.\u003C/p>\n\u003Cul>\n\u003Cli>\u003Cstrong>Panel pie:\u003C/strong> press on a panel's title bar for its pie.\n\u003Cul>\n\u003Cli>Up and Down move it past the next open panel.\u003C/li>\n\u003Cli>Top and Bottom move it to either end.\u003C/li>\n\u003Cli>Fit returns it to its own height.\u003C/li>\n\u003Cli>Close closes it.\u003C/li>\n\u003Cli>The choices that do not apply are greyed out.\u003C/li>\n\u003C/ul>\n\u003C/li>\n\u003Cli>\u003Cstrong>Resizing:\u003C/strong>\n\u003Cul>\n\u003Cli>Drag a panel's bottom edge to make it taller or shorter. Double-click the edge to give it\nback its own height.\u003C/li>\n\u003Cli>Drag the column's left edge to make it wider or narrower.\u003C/li>\n\u003Cli>Drag the column's edge well past its narrowest and it reads \"Release to close\". Let go to\nclose it, or drag back out to keep it.\u003C/li>\n\u003C/ul>\n\u003C/li>\n\u003C/ul>\n\u003Cp>The panels and their order are remembered for your next visit.\u003C/p>\n\u003Ch3 id=\"map\">Map\u003C/h3>\n\u003Cp>The whole city, small. The white rectangle is what the big map shows. Press or drag in it to move\nthe big map there, and scroll or pinch over it to zoom the big map. Drag the panel's bottom edge\nto make it bigger or smaller.\u003C/p>\n\u003Cp>The \u003Cstrong>Overlay\u003C/strong> menu shows one of the city's maps over it: population density, rate of growth,\ntraffic, pollution, crime, land value, the power grid, or fire and police coverage. The more there\nis in a place, the more of its pixels take the overlay's colour, up to half of them. The pixels are\npicked at random each time, so the overlay shimmers. Rate of growth shows rises in green and falls\nin red.\u003C/p>\n\u003Ch3 id=\"city\">City\u003C/h3>\n\u003Cp>Save the city in this browser, under a name, and load it again later. Download it as a \u003Ccode>.cty\u003C/code>\nfile, or open one. Start one of the scenarios, load one of the bundled cities, or make a new\nrandom city.\u003C/p>\n\u003Ch3 id=\"speed\">Speed\u003C/h3>\n\u003Cp>A slider with the nine speeds, the name and rate of the one chosen, and Pause.\u003C/p>\n\u003Ch3 id=\"demand\">Demand\u003C/h3>\n\u003Cp>The residential, commercial and industrial demand bars. A bar up from the middle line means\npeople want more of that kind of zone. A bar down means there is too much.\u003C/p>\n\u003Ch3 id=\"graphs\">Graphs\u003C/h3>\n\u003Cp>The city's history over 10 or 120 years: residential, commercial and industrial population, cash\nflow, crime and pollution. Click the legend to show or hide each line.\u003C/p>\n\u003Ch3 id=\"evaluation\">Evaluation\u003C/h3>\n\u003Cp>What the people think of the mayor, the problems they complain about most, and the city's\nstatistics and score.\u003C/p>\n\u003Ch3 id=\"budget\">Budget\u003C/h3>\n\u003Cp>The tax rate and the funding for transportation, police and fire, with the year's taxes, cash\nflow and funds.\u003C/p>\n\u003Cul>\n\u003Cli>\u003Cstrong>Auto-budget\u003C/strong> lets the city set its own funding each year.\u003C/li>\n\u003Cli>\u003Cstrong>Without auto-budget,\u003C/strong> the city pauses at the end of each year and the Budget panel opens.\nAdjust the sliders, then choose \u003Cstrong>Accept and continue\u003C/strong>, or \u003Cstrong>Cancel\u003C/strong> to keep last year's\nbudget.\u003C/li>\n\u003Cli>\u003Cstrong>Pause\u003C/strong> stops the city. The large \u003Cstrong>Continue\u003C/strong> button resumes it.\u003C/li>\n\u003C/ul>\n\u003Ch3 id=\"notice\">Notice\u003C/h3>\n\u003Cp>The latest important news, such as a disaster, a crash or a milestone, with a live view of the\nplace. A notice about the monster, a tornado or the traffic helicopter follows it while it is\nabout. \u003Cstrong>‹\u003C/strong> and \u003Cstrong>›\u003C/strong> step through earlier notices; at the newest, new ones show as they come.\nPress the view to slide the big map there, and scroll over it to zoom the view. Clicking the\nmessage bar under the map opens its notice here.\u003C/p>\n\u003Ch3 id=\"messages\">Messages\u003C/h3>\n\u003Cp>Everything the city has told you, newest first, with the month. Scroll down for older messages.\nClick a message about a place to slide the map there.\u003C/p>\n\u003Ch3 id=\"options\">Options\u003C/h3>\n\u003Cul>\n\u003Cli>\u003Cstrong>The city's options:\u003C/strong> auto budget, auto bulldoze, auto goto, disasters, the city's own\nsounds, animation, messages and notices. With auto goto on, the map slides to where something\nhappens.\u003C/li>\n\u003Cli>\u003Cstrong>The tile set:\u003C/strong> ten looks for the same city. You can also step through them with \u003Ccode>-\u003C/code> and \u003Ccode>=\u003C/code>.\u003C/li>\n\u003Cli>\u003Cstrong>The game level.\u003C/strong>\u003C/li>\n\u003C/ul>\n\u003Ch3 id=\"disasters\">Disasters\u003C/h3>\n\u003Cp>Make a monster, fire, flood, meltdown, tornado or earthquake happen now, and choose whether\ndisasters also happen on their own. An earthquake shakes the whole screen for a few seconds: the\nmap, the minimap, every panel and bar, each its own way. The pies stay still.\u003C/p>\n\u003Ch3 id=\"sound\">Sound\u003C/h3>\n\u003Cul>\n\u003Cli>\u003Cstrong>Effects:\u003C/strong> sound effects and their volume.\u003C/li>\n\u003Cli>\u003Cstrong>Speech:\u003C/strong> whether the names of tools and pie items are spoken.\n\u003Cul>\n\u003Cli>They can be spoken with the original recordings, or with your computer's speech synthesizer.\u003C/li>\n\u003Cli>Names without a recording use the synthesizer.\u003C/li>\n\u003Cli>Items you cannot choose are spoken quietly, at a volume you set.\u003C/li>\n\u003C/ul>\n\u003C/li>\n\u003Cli>\u003Cstrong>Voice:\u003C/strong> the voice for the synthesizer, with its volume, speed and pitch.\u003C/li>\n\u003C/ul>\n\u003Ch2 id=\"keys\">Keys\u003C/h2>\n\u003Ctable>\n\u003Cthead>\n\u003Ctr>\n\u003Cth>Keys\u003C/th>\n\u003Cth>What they do\u003C/th>\n\u003C/tr>\n\u003C/thead>\n\u003Ctbody>\n\u003Ctr>\n\u003Ctd>Tool letters (shown in the palette)\u003C/td>\n\u003Ctd>Choose a tool\u003C/td>\n\u003C/tr>\n\u003Ctr>\n\u003Ctd>Right button on the map\u003C/td>\n\u003Ctd>Tool pie\u003C/td>\n\u003C/tr>\n\u003Ctr>\n\u003Ctd>Middle drag, Shift+drag\u003C/td>\n\u003Ctd>Pan\u003C/td>\n\u003C/tr>\n\u003Ctr>\n\u003Ctd>Ctrl while dragging\u003C/td>\n\u003Ctd>Keep the stroke or pan straight\u003C/td>\n\u003C/tr>\n\u003Ctr>\n\u003Ctd>Wheel, \u003Ccode>,\u003C/code> \u003Ccode>.\u003C/code>\u003C/td>\n\u003Ctd>Zoom\u003C/td>\n\u003C/tr>\n\u003Ctr>\n\u003Ctd>Arrow keys\u003C/td>\n\u003Ctd>Pan\u003C/td>\n\u003C/tr>\n\u003Ctr>\n\u003Ctd>Space, \u003Ccode>0\u003C/code>\u003C/td>\n\u003Ctd>Pause and resume\u003C/td>\n\u003C/tr>\n\u003Ctr>\n\u003Ctd>\u003Ccode>1\u003C/code> to \u003Ccode>6\u003C/code>\u003C/td>\n\u003Ctd>Speed\u003C/td>\n\u003C/tr>\n\u003Ctr>\n\u003Ctd>\u003Ccode>[\u003C/code> \u003Ccode>]\u003C/code>\u003C/td>\n\u003Ctd>Lower and raise taxes\u003C/td>\n\u003C/tr>\n\u003Ctr>\n\u003Ctd>\u003Ccode>-\u003C/code> \u003Ccode>=\u003C/code>\u003C/td>\n\u003Ctd>Previous and next tile set\u003C/td>\n\u003C/tr>\n\u003Ctr>\n\u003Ctd>\u003Ccode>?\u003C/code>\u003C/td>\n\u003Ctd>Keys and help\u003C/td>\n\u003C/tr>\n\u003C/tbody>\n\u003C/table>\n\u003Ch2 id=\"more\">More\u003C/h2>\n\u003Cul>\n\u003Cli>\u003Ca href=\"/manual/index.html\">The Micropolis manual\u003C/a>: the \u003Ca href=\"/manual/tutorial.html\">tutorial\u003C/a>, the\n\u003Ca href=\"/manual/reference.html\">reference\u003C/a>, and \u003Ca href=\"/manual/inside.html\">inside the simulator\u003C/a>.\u003C/li>\n\u003Cli>\u003Ca href=\"/pages/about\">About Micropolis\u003C/a>: its history and the people behind it.\u003C/li>\n\u003C/ul>"},uses:{params:["path"]}}],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

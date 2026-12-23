@@ -57,8 +57,9 @@ var NAVTREEINDEX =
 "classMicropolis.html#a72e844683a0a2d3b975dcab2f0d8304a",
 "classMicropolis.html#af18fdce89580a5b8ffd2ce5f73214354",
 "micropolis_8h.html#a4c73d8aa04c5b31558f468b95d4748b3ad2486a876901e06ff3df5f680f88860f",
-"micropolis_8h.html#abcc5c3cd363c8fcfb49f97ac4a7abe6ba4d8adca477a8ce17f6f58b773f5f8c4a"
+"tool_8cpp.html#af197a79d7183f1256efb1bdd2bd4f1aa"
 ];
 
-var SYNCONMSG = 'click to disable panel synchronisation';
-var SYNCOFFMSG = 'click to enable panel synchronisation';
+var SYNCONMSG = 'click to disable panel synchronization';
+var SYNCOFFMSG = 'click to enable panel synchronization';
+var LISTOFALLMEMBERS = 'List of all members';

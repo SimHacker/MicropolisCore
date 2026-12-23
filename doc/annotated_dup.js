@@ -1,5 +1,8 @@
 var annotated_dup =
 [
+    [ "emscripten", null, [
+      [ "val", "classemscripten_1_1val.html", null ]
+    ] ],
     [ "BuildingProperties", "classBuildingProperties.html", "classBuildingProperties" ],
     [ "Callback", "classCallback.html", null ],
     [ "ConsoleCallback", "classConsoleCallback.html", null ],
