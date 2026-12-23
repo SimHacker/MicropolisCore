@@ -13,11 +13,14 @@ export interface SavedCity {
 	month: number;
 	population: number;
 	funds: number;
+	/** The engine's save: the .cty and each tile's tile set after it (a .mop). */
 	bytes: Uint8Array;
+	/** The game around it, as MICROPOLIS-GAME.yml says it (gameFile.ts): the interface and the rest. */
+	game?: string;
 }
 
 /** What a list shows, without the bytes. */
-export type SavedCityInfo = Omit<SavedCity, 'bytes'>;
+export type SavedCityInfo = Omit<SavedCity, 'bytes' | 'game'>;
 
 const DB = 'micropolis';
 const STORE = 'cities';
@@ -48,13 +51,13 @@ async function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStor
 
 export async function listCities(): Promise<SavedCityInfo[]> {
 	const all = await withStore<SavedCity[]>('readonly', (s) => s.getAll() as IDBRequest<SavedCity[]>);
-	return all.map(({ bytes: _bytes, ...info }) => info).sort((a, b) => b.savedAt - a.savedAt);
+	return all.map(({ bytes: _bytes, game: _game, ...info }) => info).sort((a, b) => b.savedAt - a.savedAt);
 }
 
 export async function saveCity(city: Omit<SavedCity, 'id' | 'savedAt'> & { id?: string }): Promise<SavedCityInfo> {
 	const record: SavedCity = { ...city, id: city.id ?? crypto.randomUUID(), savedAt: Date.now() };
 	await withStore('readwrite', (s) => s.put(record));
-	const { bytes: _bytes, ...info } = record;
+	const { bytes: _bytes, game: _game, ...info } = record;
 	return info;
 }
 

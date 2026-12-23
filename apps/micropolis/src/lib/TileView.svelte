@@ -465,6 +465,7 @@
     micropolisSimulator.setTileSet(savedTileSet());
 
     micropolisReactive.registerEarthquake((strength) => shake(strength));
+    micropolisReactive.registerMapCamera({ get: getView, set: setView });
     micropolisReactive.registerMapPan((x, y, slide) => {
       if (slide) slideTo(x, y);
       else {

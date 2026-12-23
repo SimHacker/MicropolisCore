@@ -106,6 +106,13 @@ function syncFromEngine(): void {
  * Singleton so the simulator always feeds the same reactive store.
  * (Embind adds ClassHandle methods on the wrapped object; plain TS class matches call surface.)
  */
+/** The big map's camera, for a saved game: its centre in tiles and its zoom. */
+export interface MapCamera {
+	panX: number;
+	panY: number;
+	zoom: number;
+}
+let cameraIO: { get(): MapCamera | null; set(c: MapCamera): void } | null = null;
 let mapPanHandler = $state<((x: number, y: number, slide: boolean) => void) | null>(null);
 
 /** Who plays the engine's sounds (micropolisSound.svelte.ts), if anyone. */
@@ -645,6 +652,16 @@ export const micropolisReactive = {
 	/** The messages the engine has sent, newest last. */
 	get messageLog(): readonly LoggedMessage[] {
 		return messageLog;
+	},
+	/** The big map registers how to read and set its camera (TileView). */
+	registerMapCamera(io: { get(): MapCamera | null; set(c: MapCamera): void } | null): void {
+		cameraIO = io;
+	},
+	get mapCamera(): MapCamera | null {
+		return cameraIO?.get() ?? null;
+	},
+	setMapCamera(c: MapCamera): void {
+		cameraIO?.set(c);
 	},
 	/** Pan the map views to a tile: sliding there (as auto-goto does), or at once (a drag on the minimap). */
 	panMapTo(x: number, y: number, slide = false): void {

@@ -14,6 +14,45 @@
 	import { commandBus } from '$lib/commands';
 	import tilesUrl from '$lib/images/tilessm.png?url';
 	import { MAX_COVER, OVERLAYS, overlayAmounts, overlayById, packColor, type DataMap } from '$lib/overlays';
+	import { mapOverlay, setMapOverlay } from '$lib/mapOverlay.svelte';
+	import PieMenu from '@hyperties/pie/PieMenu.svelte';
+	import { pie, type Item } from '@hyperties/pie';
+	import { pieCancelled, pieChosen, pieHighlight } from '$lib/micropolisSound.svelte';
+
+	/**
+	 * The same ten choices as the menu beside it, as a pie: None straight down, the overlays round
+	 * the rest, clockwise from the top. Both side by side, so the pie can be compared with the list.
+	 */
+	const overlayPie = pie({ count: 10, first: 0, clockwise: true, label: 'Overlay' }, [
+		...OVERLAYS.slice(0, 5).map((o): Item => ({ label: o.label, action: o.id })),
+		{ label: 'None', action: '' },
+		...OVERLAYS.slice(5).map((o): Item => ({ label: o.label, action: o.id })),
+	]);
+	let pieAt = $state<{ x: number; y: number } | null>(null);
+	let piePressed = $state(true);
+
+	function openOverlayPie(e: PointerEvent) {
+		if (e.button !== 0) return;
+		e.preventDefault();
+		piePressed = true;
+		pieAt = { x: e.clientX, y: e.clientY };
+	}
+	function keyOverlayPie(e: KeyboardEvent) {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+		e.preventDefault();
+		const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+		piePressed = false;
+		pieAt = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+	}
+	function choseOverlay(_id: string, item: Item | undefined) {
+		pieAt = null;
+		pieChosen();
+		if (typeof item?.action === 'string') setMapOverlay(item.action);
+	}
+	function cancelledOverlay() {
+		pieAt = null;
+		pieCancelled();
+	}
 
 	const TILE = 3;
 	const LOMASK = 0x3ff;
@@ -21,7 +60,6 @@
 	const CITY_MS = 250;
 	/** How often the overlay's dither is drawn again. */
 	const DITHER_MS = 100;
-	const OVERLAY_KEY = 'micropolis-map-overlay';
 
 	let box = $state<HTMLDivElement | null>(null);
 	let canvas = $state<HTMLCanvasElement | null>(null);
@@ -31,16 +69,7 @@
 	/** Where the city's picture sits in the box (object-fit: contain), in CSS pixels. */
 	let picture = $state({ left: 0, top: 0, width: 0, height: 0 });
 
-	/** The chosen overlay, as last chosen: read before anything can save over it. */
-	function savedOverlay(): string {
-		try {
-			return overlayById(localStorage.getItem(OVERLAY_KEY))?.id ?? '';
-		} catch {
-			return '';
-		}
-	}
-	let overlayId = $state<string>(savedOverlay());
-	const overlay = $derived(overlayById(overlayId));
+	const overlay = $derived(overlayById(mapOverlay.id));
 
 	/** Each small tile's 9 pixels, as packed RGBA words: tile i's pixels at 9i..9i+8. */
 	let tilePixels: Uint32Array | null = null;
@@ -194,17 +223,11 @@
 		paintCity();
 		readOverlay();
 	});
-	// A new overlay is shown at once, and remembered.
+	// A new overlay is shown at once.
 	$effect(() => {
-		const id = overlayId;
+		void mapOverlay.id;
 		readOverlay();
 		drawOver();
-		try {
-			if (id) localStorage.setItem(OVERLAY_KEY, id);
-			else localStorage.removeItem(OVERLAY_KEY);
-		} catch {
-			/* private mode */
-		}
 	});
 
 	/**
@@ -284,7 +307,8 @@
 <div data-panel-body="map" class="map-panel">
 	<label class="choose">
 		<span>Overlay:</span>
-		<select bind:value={overlayId}>
+		<button type="button" class="pie-button" title="Choose an overlay from a pie menu" aria-label="Choose an overlay from a pie menu" onpointerdown={openOverlayPie} onkeydown={keyOverlayPie}>🥧</button>
+		<select value={mapOverlay.id} onchange={(e) => setMapOverlay(e.currentTarget.value)}>
 			<option value="">None</option>
 			{#each OVERLAYS as o (o.id)}
 				<option value={o.id}>{o.label}</option>
@@ -318,6 +342,10 @@
 		></canvas>
 	</div>
 </div>
+
+{#if pieAt}
+	<PieMenu pie={overlayPie} at={pieAt} pressed={piePressed} onchoose={choseOverlay} oncancel={cancelledOverlay} onhighlight={(_id, item) => pieHighlight(item)} />
+{/if}
 
 <style>
 	.map-panel {
@@ -365,6 +393,19 @@
 		flex: 1 1 auto;
 		min-width: 0;
 		font: inherit;
+	}
+	.pie-button {
+		flex: none;
+		padding: 0 0.2rem;
+		font-size: 0.95rem;
+		line-height: 1.2;
+		background: none;
+		border: 1px solid rgba(255, 255, 255, 0.15);
+		border-radius: 4px;
+		cursor: pointer;
+	}
+	.pie-button:hover {
+		background: rgba(255, 255, 255, 0.08);
 	}
 	.swatch {
 		width: 0.7rem;

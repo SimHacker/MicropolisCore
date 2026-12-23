@@ -198,6 +198,7 @@
     stopSound?.();
     stopBudget?.();
     micropolisReactive.registerMapPan(null);
+    micropolisReactive.registerMapCamera(null);
     micropolisReactive.registerEarthquake(null);
     micropolisReactive.detach();
     releaseSharedSimulator(viewRenderRef || undefined);

@@ -69,6 +69,66 @@ analysis, a teacher's assignment) is a cartridge whose sidecar carries its quest
 spreadsheet exports. A snapshot can be made into a cartridge by moving its city and sidecar into
 a directory and writing the `cartridge.yml`.
 
+## The game [built], and how it holds snapshots [to come]
+
+A game is the player's own: one city as it goes, with everything about how it is being played
+(skill: `skills/micropolis-game`). Download Game and Save in browser write it; Open file and a
+double click on a saved game read it back.
+
+```
+MICROPOLIS-GAME.yml           inherits: [skills/micropolis-game], type: micropolis-game, id, name,
+                              city facts, music, ui (view, tool, speed, tile set, overlay, panels,
+                              tool palette), messages, and lists of what the folders hold
+city.cty                      the city now, the standard file any SimCity plays
+city.mop                      the same with each tile's tile set
+snapshots/<tick>/             each a Machine Room snapshot, laid out as above: SNAPSHOT.yml,
+                              programs/micropolis/city.mop, programs/micropolis/city.yml
+recordings/<from>-<to>.json   RECORDING.json tapes: the commands from one snapshot to the next
+journal/                      the journal, when it outgrows the YAML
+```
+
+How the three fit:
+
+- **A cartridge is where you start; a game is where you are.** A cartridge is read-only (a
+  scenario, a lesson, a seed). Starting from one makes a game, whose YAML records
+  `from_cartridge: <id>`. A game can be turned back into a cartridge whose start is any of its
+  snapshots, to hand someone a puzzle from the middle of your city.
+- **A snapshot in a game is a Machine Room snapshot as it is**, in its own folder, so the room's
+  snapshot shelf reads a game's snapshots without converting them, and a snapshot taken in the
+  room can be dropped into a game. The game's `snapshots:` list gives each its tick and title.
+- **Snapshots and recordings alternate:** snapshot, the commands until the next, snapshot. Any
+  moment can be reached by restoring the snapshot before it and replaying the tape, exactly once
+  the engine saves its random state (see "Not yet the same run" above). Branching is a snapshot
+  with two tapes after it.
+- **The snapshot's sidecar and the game's `ui` should be the same shape.** Both keep the view, the
+  tool, the speed and paused; the game adds the panels, the tile set, the overlay and the tool
+  palette. The snapshot sidecar takes the game's `ui` block as it is, so a snapshot restored on its
+  own brings the interface back too.
+
+## One city, two hosts [next]
+
+There is one city, with its panels and their state, and two ways to show it:
+
+- **The play page** (`/`, `/play/micropolis`): the map, the tool palette and the tiled column of
+  panels, simple and streamlined.
+- **The Machine Room**: the same panel bodies (they know nothing of their host) in the room's
+  frames, which can be moved, sized, stacked and managed as windows, beside other machines, with
+  the room's shelves, recording, rewinding and shared activities. This is the expert mode: edit
+  mode, machine room mode.
+
+Moving the city across:
+
+1. The play page takes a game (as Download Game does, the city running on).
+2. The room's Micropolis cabinet opens it through the port (`micropolisPort.ts`): it restores the
+   city and the interface, and each open panel in the game's `ui.panels` becomes a frame, at the
+   same size, in the same order.
+3. The room's shelves see the game's snapshots and recordings, and can add to them.
+
+And back: **focusing** on the Micropolis cabinet in the room gives the streamlined interface
+again, the play page's layout inside the cabinet, with the room's frames out of the way, as if
+the city were on its own page. The panel stack JSON is the shared description both hosts read:
+the tiled column lays it out down the side; the room lays it out as frames.
+
 ## The port [built]
 
 A page that frames the game reaches it through `window.micropolisPort`, as the Machine Room's

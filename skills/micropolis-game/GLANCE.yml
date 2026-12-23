@@ -1,0 +1,27 @@
+# GLANCE.yml — micropolis-game
+# Status: IMPLEMENTING
+# 🎮 "A city, and how it was being played."
+
+status: implementing
+
+what: |
+  The Micropolis game package: one zip with the city and everything about how it was being
+  played. Its MICROPOLIS-GAME.yml is an instance of this skill.
+
+why: |
+  A .cty keeps the city and nothing else. A game keeps the view, the panels, the tool, the speed,
+  the tile set, the overlay, the music and the messages, and makes room for recorded play,
+  snapshots and the journal, so a game can be put down and picked up as it was, or handed on.
+
+k_lines:
+  activates:
+    - MICROPOLIS-GAME
+    - SAVE-FILE
+    - SNAPSHOT
+    - RECORDING
+
+interfaces:
+  format: "apps/micropolis/src/lib/gameFile.ts"
+  gather_and_apply: "apps/micropolis/src/lib/gameState.svelte.ts"
+  zip: "apps/micropolis/src/lib/zip.ts"
+  panel: "apps/micropolis/src/lib/panels/CityBody.svelte"

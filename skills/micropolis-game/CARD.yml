@@ -1,0 +1,52 @@
+# CARD.yml — micropolis-game
+# Interface summary for skill activation.
+# Full details: SKILL.md
+
+id: micropolis-game
+name: "Micropolis Game"
+type: skill
+inherits: [skills/micropolis]
+tags: [micropolis, save-file, game, snapshot, recording]
+emoji: 🎮
+tier: 2
+tagline: "A city, and how it was being played."
+
+description: |
+  The type of a saved Micropolis game. A game is a zip; its MICROPOLIS-GAME.yml says
+  `inherits: [skills/micropolis-game]` and `type: micropolis-game`, which makes it an instance
+  of this skill, readable by any tool or character that knows the skill.
+
+package:
+  MICROPOLIS-GAME.yml: "the instance: what it is, the city's facts, the interface, music, messages"
+  city.cty: "the city, the standard SimCity file (27,120 bytes) any SimCity plays"
+  city.mop: "the same, with each tile's tile set after it, as this engine saves it"
+  recordings/: "recorded play: the command bus's tapes (to come)"
+  snapshots/: "snapshots of the city as it went, each a Machine Room snapshot as it is (to come)"
+  journal/: "the city's journal (to come)"
+
+instance_fields:
+  inherits: "[skills/micropolis-game]"
+  type: "micropolis-game"
+  version: "1"
+  id: "the game's identity, kept across saves"
+  name: "the city's name"
+  saved: "ISO time"
+  saved_by: "the program that saved it"
+  city: "file, tiles, year, month, population, funds, score, level"
+  music: "the city's own music: a track we have, or a url to play from (MUSIC.md, the Jukebox)"
+  ui: "view (panX, panY, zoom), tool, speed, paused, tile_set, overlay, panels, tool_palette"
+  messages: "the latest messages: year, month, index, text, x, y, important"
+  recordings: "[{file, title, ticks}] in recordings/"
+  snapshots: "[{file, tick, title}] in snapshots/"
+  journal: "[{tick, kind, text, by}]"
+
+methods:
+  download_city: "City panel, Download City: the .cty alone"
+  download_game: "City panel, Download Game: the zip"
+  save_in_browser: "City panel, Save in browser: the city and MICROPOLIS-GAME.yml, in IndexedDB"
+  open: "City panel, Open file: a game zip, a .cty or a .mop; a game puts its interface back"
+
+rules:
+  - "Unknown fields and files are kept when a game is read and saved again."
+  - "Sound settings are the player's own and are not saved in a game."
+  - "city.cty stays standard: anything this edition adds goes beside it, never inside it."
