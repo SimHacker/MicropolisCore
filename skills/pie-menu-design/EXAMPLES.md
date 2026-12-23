@@ -24,6 +24,23 @@ its own. Write what the item *does*, not only its name.
 
 (`toolPies.ts` DOES, `panels/registry.ts` about, `overlays.ts` about, `pie({note})`.)
 
+## Descriptions: short lines, and more of them
+
+**What.** Descriptions are written as several short lines with explicit line breaks, not one long
+line: the item's name and price first, then what it does, broken where a reader would pause
+("Wire, $5" / "Carries power from plants to zones;" / "zones need it to grow"). The box keeps the
+breaks (`white-space: pre-line`) and is only as wide as its longest line.
+
+**Why.** The description sits under the pie, and a wide one covers the city on both sides and
+reaches past the labels. The pie's room is round: it has space below for a few more lines, but
+not for width. A narrow box stays inside the pie's footprint, is read in one glance, and moves
+less near an edge. Breaking by hand, at phrase boundaries, reads better than letting the browser
+wrap at a fixed width, which splits phrases where the width happens to end.
+
+**Checking it.** A single long line can run nearly the width of the screen under a small pie;
+explicit breaks fix that without cutting what the text says. Look at a pie in use with its longest description before
+deciding how much to write.
+
 ## Speaking the choice
 
 **What.** Pointing at an item speaks its name: a recording found by its translation token if
@@ -200,6 +217,15 @@ principles or just pie habits:
 - **Feedback that teaches.** Instant tooltips on the heads-up display, with the shortcuts listed.
 - **The world shows events.** A notice panel follows the monster or tornado that caused it, at a
   zoom chosen per kind of event, the way a pie's preview shows the effect of a choice.
+
+## Tuning by use
+
+Most of these examples were found by using the program and fixing what got in the way, one
+small change at a time: a pie that moved too far from an edge, a shadow too dark to see the
+overlay through, a note too wide, a label crushed with an ellipsis, speech that went silent with
+one kind of voice. Each change is small, and each was checked by looking at the real thing. Keep
+that loop: open the pie where people will open it, at the size they will see it, and change one
+thing at a time.
 
 ## How to use these
 

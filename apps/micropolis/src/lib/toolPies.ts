@@ -13,22 +13,22 @@ import { TOOL_BY_ID, toolPrice, type ToolId } from './gameTools';
 
 /** What each tool does, in a line, for the pie's description of the item pointed at. */
 const DOES: Partial<Record<ToolId, string>> = {
-	query: 'Click a tile to see what is there and how it is doing',
-	bulldoze: 'Clears land, rubble and buildings; on a building, click its centre',
-	wire: 'Carries power from plants to zones; zones need it to grow',
-	road: 'Joins zones so people and goods can get about; traffic runs on it',
-	rail: 'Moves people without traffic jams; costs more than road',
-	res: 'Homes: people move in when there are jobs and services',
-	com: 'Shops and offices: jobs, and somewhere to spend',
+	query: 'Click a tile to see what is there\nand how it is doing',
+	bulldoze: 'Clears land, rubble and buildings;\non a building, click its centre',
+	wire: 'Carries power from plants to zones;\nzones need it to grow',
+	road: 'Joins zones so people and goods\ncan get about; traffic runs on it',
+	rail: 'Moves people without traffic jams;\ncosts more than road',
+	res: 'Homes: people move in\nwhen there are jobs and services',
+	com: 'Shops and offices:\njobs, and somewhere to spend',
 	ind: 'Factories: jobs, and pollution',
-	police: 'Brings crime down around it; needs funding',
-	fire: 'Puts fires out around it; needs funding',
+	police: 'Brings crime down around it;\nneeds funding',
+	fire: 'Puts fires out around it;\nneeds funding',
 	park: 'Raises land value around it',
-	stadium: 'A big city wants one; residents grow restless without',
-	coal: 'Power for many zones, cheap, but it pollutes',
-	nuclear: 'More power, clean, but it can melt down',
-	seaport: 'Lets industry grow; build on the shore',
-	airport: 'Lets commerce grow; needs a lot of room',
+	stadium: 'A big city wants one;\nresidents grow restless without',
+	coal: 'Power for many zones, cheap,\nbut it pollutes',
+	nuclear: 'More power, clean,\nbut it can melt down',
+	seaport: 'Lets industry grow;\nbuild on the shore',
+	airport: 'Lets commerce grow;\nneeds a lot of room',
 	chalk: 'Drawing on the map: coming',
 	eraser: 'Rubbing drawings out: coming',
 };
@@ -37,7 +37,7 @@ function toolItem(id: ToolId): Item {
 	const tool = TOOL_BY_ID[id];
 	return {
 		label: tool.label,
-		about: tool.disabled ? `${tool.label}: not yet` : `${tool.label}, ${toolPrice(tool)}: ${DOES[id] ?? ''}`.replace(/: $/, ''),
+		about: tool.disabled ? `${tool.label}: not yet` : [`${tool.label}, ${toolPrice(tool)}`, DOES[id]].filter(Boolean).join('\n'),
 		action: id,
 		...(tool.disabled ? { disabled: true } : {}),
 	};

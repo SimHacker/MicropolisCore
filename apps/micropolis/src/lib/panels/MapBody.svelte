@@ -24,7 +24,7 @@
 	 * The same ten choices as the menu beside it, as a pie: None straight down, the overlays round
 	 * the rest, clockwise from the top. Both side by side, so the pie can be compared with the list.
 	 */
-	const overlayPie = pie({ count: 10, first: 0, clockwise: true, label: 'Overlay', note: 'Point to see one on the map, let go to keep it' }, [
+	const overlayPie = pie({ count: 10, first: 0, clockwise: true, label: 'Overlay', note: 'Point to see one on the map,\nlet go to keep it' }, [
 		// Each action is overlay:<id>, so no overlay's id is mistaken for a tool's (fire, police) and
 		// spoken with that tool's recording.
 		...OVERLAYS.slice(0, 5).map((o): Item => ({ label: o.label, about: o.about, action: `overlay:${o.id}` })),

@@ -33,7 +33,7 @@ export const PANELS: Record<PanelId, PanelInfo> = {
 	speed: { id: 'speed', title: 'Speed', about: 'How fast time goes, and pause', body: SpeedBody },
 	demand: { id: 'demand', title: 'Demand', about: 'What the city wants built next', body: DemandBody as Component },
 	budget: { id: 'budget', title: 'Budget', about: 'Taxes and what the city spends', body: BudgetBody },
-	evaluation: { id: 'evaluation', title: 'Evaluation', about: 'How the city is doing, and what people think', body: EvaluationBody },
+	evaluation: { id: 'evaluation', title: 'Evaluation', about: 'How the city is doing,\nand what people think', body: EvaluationBody },
 	graph: { id: 'graph', title: 'Graphs', about: 'The city over ten or 120 years', body: GraphBody },
 	notice: { id: 'notice', title: 'Notice', about: 'The latest news, with a live view of it', body: NoticeBody },
 	messages: { id: 'messages', title: 'Messages', about: 'Everything the city has said', body: MessagesBody },
