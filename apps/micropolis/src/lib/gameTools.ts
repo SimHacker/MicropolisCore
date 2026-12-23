@@ -45,6 +45,8 @@ export interface ToolGroup {
 export const GAME_TOOL_GROUPS: ToolGroup[] = [
 	{
 		id: 'inspect',
+		// Over Query and the Bulldozer both: the next group has no label of its own.
+		label: 'Query & Clear',
 		tools: [{ id: 'query', label: 'Query', shortcut: 'Q', cost: 0 }],
 	},
 	{

@@ -94,6 +94,26 @@
   let animationFrame = 0;
   // Future drawing autoscroll should be time-driven/world-tile based; pan autoscroll runs the opposite direction.
   let lastAppliedToolTile: [number, number] | null = null;
+  /**
+   * Ctrl held keeps a drag straight: a tool stroke along the row or column it started on, a pan
+   * across or up and down, whichever way it has gone further. It can be pressed mid-drag.
+   */
+  let constrainHeld = false;
+  let strokeStart: [number, number] | null = null;
+  /** Snap a tile onto the stroke's row or column, while Ctrl is held. */
+  function constrainTile(x: number, y: number): [number, number] {
+    if (!constrainHeld || !strokeStart) return [x, y];
+    const dx = x - strokeStart[0];
+    const dy = y - strokeStart[1];
+    return Math.abs(dx) >= Math.abs(dy) ? [x, strokeStart[1]] : [strokeStart[0], y];
+  }
+  /** Snap a pan's pointer onto the line across or up and down from where it was pressed. */
+  function constrainScreen(p: [number, number]): [number, number] {
+    if (!constrainHeld || !screenPosDown) return p;
+    const dx = p[0] - screenPosDown[0];
+    const dy = p[1] - screenPosDown[1];
+    return Math.abs(dx) >= Math.abs(dy) ? [p[0], screenPosDown[1]] : [screenPosDown[0], p[1]];
+  }
   let shiftPanHeld = $state(false);
   let screenPos: [number, number] = [0, 0];
   let tilePos: [number, number] = [0, 0];
@@ -140,10 +160,11 @@
     if (!tileRenderer || !panning || !panGrabWorld) return;
     syncViewportScreenScale(tileRenderer, false);
     screenPos = canvasOffsetFromEvent(event);
+    constrainHeld = event.ctrlKey;
     if (event.shiftKey !== shiftPanHeld) {
       shiftPanHeld = event.shiftKey;
     }
-    panToKeepWorldAtScreen(tileRenderer, panGrabWorld, screenPos);
+    panToKeepWorldAtScreen(tileRenderer, panGrabWorld, constrainScreen(screenPos));
     syncCameraRevision();
     render();
     maybeAutoscroll();
@@ -172,6 +193,11 @@
     autoscrollFrame = 0;
     if (!(toolDragging || panning) || !tileRenderer) return;
     const v = edgeVelocity();
+    // Kept straight with Ctrl: only along the line the drag is held to.
+    if (constrainHeld && panning && screenPosDown) {
+      if (Math.abs(screenPos[0] - screenPosDown[0]) >= Math.abs(screenPos[1] - screenPosDown[1])) v.vy = 0;
+      else v.vx = 0;
+    }
     if (!v.vx && !v.vy) return;
     const dt = Math.min(0.05, Math.max(0, (now - autoscrollLast) / 1000));
     autoscrollLast = now;
@@ -735,6 +761,7 @@
     tilePosLast = tilePos;
 
     screenPos = canvasOffsetFromEvent(event);
+    constrainHeld = event.ctrlKey;
 
     if (event.shiftKey !== shiftPanHeld) {
       shiftPanHeld = event.shiftKey;
@@ -751,8 +778,8 @@
   function applyToolAt(tx: number, ty: number): void {
     if (!micropolisSimulator?.micropolis) return;
 
-    const tileX = Math.floor(tx);
-    const tileY = Math.floor(ty);
+    if (!lastAppliedToolTile) strokeStart = [Math.floor(tx), Math.floor(ty)];
+    const [tileX, tileY] = constrainTile(Math.floor(tx), Math.floor(ty));
     if (lastAppliedToolTile?.[0] === tileX && lastAppliedToolTile[1] === tileY) return;
     // A drag that moved more than a tile since the last (fast, or autoscrolling zoomed out)
     // fills the stroke between, so roads join and zones sit side by side.
@@ -866,6 +893,7 @@
     if (key === 'Shift') {
       shiftPanHeld = true;
     }
+    if (key === 'Control') constrainHeld = true;
 
     if (
       key.length === 1 &&
@@ -968,6 +996,7 @@
     if (key === 'Shift') {
       shiftPanHeld = false;
     }
+    if (key === 'Control') constrainHeld = false;
 
     switch (key) {
 

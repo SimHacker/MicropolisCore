@@ -1,13 +1,29 @@
 <script lang="ts">
 	import { GAME_TOOL_GROUPS, toolMenuLabel, toolPrice, type ToolId } from '$lib/gameTools';
 	import { toolState } from '$lib/ToolState.svelte';
+	import { toggleToolPalette, toolPalette } from '$lib/toolPalette.svelte';
 
 	function selectTool(id: ToolId) {
 		toolState.setActiveTool(id);
 	}
+
+	// Its toggle stays in the top left corner, the same size open or closed, as the panels' does in
+	// the top right; only its arrow turns.
 </script>
 
+<button
+	type="button"
+	class="toggle"
+	data-shake
+	aria-expanded={toolPalette.shown}
+	title={toolPalette.shown ? 'Hide the tools (the tool pie has them all)' : 'Show the tools'}
+	aria-label={toolPalette.shown ? 'Hide the tools' : 'Show the tools'}
+	onclick={toggleToolPalette}>{toolPalette.shown ? '«' : '»'}</button
+>
+
+{#if toolPalette.shown}
 <nav class="toolbar" aria-label="City tools" data-shake>
+	<h2 class="title">Tools</h2>
 	{#each GAME_TOOL_GROUPS as group (group.id)}
 		{#if group.label}
 			<div class="tool-group-label">{group.label}</div>
@@ -28,8 +44,41 @@
 		{/each}
 	{/each}
 </nav>
+{/if}
 
 <style>
+	.toggle {
+		position: absolute;
+		top: 0.4rem;
+		left: 0.4rem;
+		z-index: 26;
+		width: 1.8rem;
+		height: 1.8rem;
+		padding: 0;
+		border-radius: 5px;
+		border: 1px solid var(--mp-panel-border, #4a4a66);
+		background: rgba(8, 12, 20, 0.88);
+		color: var(--mp-panel-text, #e8eeff);
+		font-size: 1rem;
+		line-height: 1;
+		cursor: pointer;
+	}
+
+	/* Beside the toggle, on its line. */
+	.title {
+		margin: -0.2rem 0 0;
+		height: 2.6rem;
+		padding: 0.4rem 0.6rem 0.4rem 2.6rem;
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		font-family: system-ui, sans-serif;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: #e8eeff;
+		user-select: none;
+	}
+
 	.toolbar {
 		flex-shrink: 0;
 		width: max-content;

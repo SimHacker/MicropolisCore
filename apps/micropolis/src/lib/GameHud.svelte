@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toolPalette } from '$lib/toolPalette.svelte';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { toolState } from '$lib/ToolState.svelte';
 	import DateAfterimage from '@hyperties/ui/DateAfterimage.svelte';
@@ -33,7 +34,7 @@
 	});
 </script>
 
-<div class="game-hud" data-shake class:see-through={seeThrough} aria-live="polite" bind:this={hud}>
+<div class="game-hud" data-shake class:beside-toggle={!toolPalette.shown} class:see-through={seeThrough} aria-live="polite" bind:this={hud}>
 	<div class="hud-row hud-row-primary">
 		<span class="hud-funds"><Afterimage value={`$${funds.toLocaleString()}`} /></span>
 		<span class="hud-date" title={dateLabel}>
@@ -161,5 +162,9 @@
 
 	.paused {
 		color: #ffb347;
+	}
+	/* With the palette closed, its toggle sits in the map's corner: the HUD moves over beside it. */
+	.game-hud.beside-toggle {
+		left: 2.6rem;
 	}
 </style>

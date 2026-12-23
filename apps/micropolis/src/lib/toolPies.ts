@@ -27,7 +27,7 @@ const fromTk = (initialAngle: number) => (((90 - initialAngle) % 360) + 360) % 3
 export function makeToolPies(): Pie {
 	const zone = pie({ count: 6, first: fromTk(270), clockwise: false, label: 'Zone' }, (['query', 'police', 'ind', 'com', 'res', 'fire'] as ToolId[]).map(toolItem));
 	const build = pie({ count: 6, first: fromTk(270), clockwise: false, label: 'Build' }, (['airport', 'nuclear', 'seaport', 'park', 'stadium', 'coal'] as ToolId[]).map(toolItem));
-	return pie({ count: 8, first: fromTk(0), clockwise: false, label: 'Tool' }, [
+	return pie({ count: 8, first: fromTk(0), clockwise: false, label: 'Tools' }, [
 		toolItem('road'),
 		toolItem('bulldoze'),
 		{ label: 'Zone', about: 'Zones and services: residential, commercial, industrial, police, fire, query', submenu: zone },

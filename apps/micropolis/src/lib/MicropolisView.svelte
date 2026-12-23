@@ -105,6 +105,16 @@
     return shakeAll(viewContainer, q.strength, q.at);
   });
 
+  /**
+   * An application has no browser menu on the right button: it is the tool pie's on the map, and
+   * nothing elsewhere. A text field keeps its menu, for copy and paste.
+   */
+  function noBrowserMenu(event: MouseEvent): void {
+    const t = event.target as HTMLElement | null;
+    if (t?.closest('input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, [contenteditable="true"]')) return;
+    event.preventDefault();
+  }
+
   function getMapViewport() {
     return tileView?.getMapViewport() ?? null;
   }
@@ -197,7 +207,7 @@
 
 <svelte:window onkeydown={forwardKeyDown} onkeyup={forwardKeyUp} />
 
-<div class="view-container" bind:this={viewContainer} role="application" aria-label="Micropolis" ondragstart={(e) => e.preventDefault()}>
+<div class="view-container" bind:this={viewContainer} role="application" aria-label="Micropolis" ondragstart={(e) => e.preventDefault()} oncontextmenu={noBrowserMenu}>
   <Toolbar />
   <div class="play-main">
     <div class="map-stack">
