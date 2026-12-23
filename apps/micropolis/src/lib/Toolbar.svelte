@@ -44,7 +44,7 @@
 			</button>
 		{/each}
 	{/each}
-	<a class="support" onclick={sayThanks} href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Don Hopkins on Patreon: Micropolis is free software">Please Support Free Software</a>
+	<a class="support" onclick={sayThanks} href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Don Hopkins on Patreon: Micropolis is free software">Please Support<br />Free Software <span class="heart" aria-hidden="true">♥</span></a>
 </nav>
 {/if}
 
@@ -185,9 +185,12 @@
 		box-shadow: inset 2px 0 0 #8ab8ff;
 	}
 
-	/* At the foot of the palette, below every tool: a quiet button the palette's width. */
+	/* At the foot of the palette, below every tool: a quiet button as wide as the tools make the
+	   palette, never wider. Its own text does not count toward the palette's width (inline-size
+	   containment), so it wraps to fit instead. */
 	.support {
 		display: block;
+		contain: inline-size;
 		margin: auto 0.35rem 0.3rem;
 		padding: 0.3rem 0.4rem;
 		border-radius: 5px;
@@ -200,6 +203,10 @@
 		text-align: center;
 		color: #ffd166;
 		text-decoration: none;
+	}
+
+	.heart {
+		color: #ff6b8a;
 	}
 
 	.support:hover {
