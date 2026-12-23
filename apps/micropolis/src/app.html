@@ -51,7 +51,7 @@
 			(function () {
 				var q = new URLSearchParams(location.search);
 				if (!q.has('reset')) return;
-				var keys = ['micropolis-sound', 'micropolis-stack', 'micropolis-tools-shown', 'micropolis-tools-width', 'micropolis-map-overlay', 'micropolis-tile-set', 'micropolis-strip-height', 'cabinet-voice', 'cabinet-voice-you', 'cabinet-voice-volume', 'cabinet-voice-rate', 'cabinet-voice-pitch'];
+				var keys = ['micropolis-sound', 'micropolis-stack', 'micropolis-tools-shown', 'micropolis-tools-width', 'micropolis-map-overlay', 'micropolis-tile-set', 'micropolis-strip-height', 'micropolis-graph-histories-folded', 'cabinet-voice', 'cabinet-voice-you', 'cabinet-voice-volume', 'cabinet-voice-rate', 'cabinet-voice-pitch'];
 				try { keys.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
 				q.delete('reset');
 				var rest = q.toString();

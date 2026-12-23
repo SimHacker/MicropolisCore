@@ -12,6 +12,19 @@
 	 * graph taking the difference. Double-click gives the panel back its own height.
 	 */
 	let splitHeld = $state(false);
+
+	/** The histories' checkboxes fold away under their title; folded, the title is a footer. */
+	const FOLD_KEY = 'micropolis-graph-histories-folded';
+	let folded = $state(globalThis.localStorage?.getItem(FOLD_KEY) === '1');
+	function toggleFolded() {
+		folded = !folded;
+		try {
+			if (folded) localStorage.setItem(FOLD_KEY, '1');
+			else localStorage.removeItem(FOLD_KEY);
+		} catch {
+			/* private mode */
+		}
+	}
 	function startSplit(e: PointerEvent) {
 		if (e.button !== 0) return;
 		const edge = e.currentTarget as HTMLElement;
@@ -48,14 +61,6 @@
 </script>
 
 <div class="graph" data-panel-body="graph">
-	<div class="scales" role="radiogroup" aria-label="Time span">
-		{#each Object.entries(SCALE_LABEL) as [id, label] (id)}
-			<label>
-				<input type="radio" name="graph-scale" value={id} checked={scale === id} onchange={() => (scale = id as HistoryScale)} />
-				{label}
-			</label>
-		{/each}
-	</div>
 
 	<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label="City history graph">
 		<rect width={W} height={H} fill="#bfbfbf" />
@@ -80,6 +85,22 @@
 		ondblclick={() => setHeight('graph', null)}
 	></div>
 
+	<div class="scales" role="radiogroup" aria-label="Time span">
+		{#each Object.entries(SCALE_LABEL) as [id, label] (id)}
+			<label>
+				<input type="radio" name="graph-scale" value={id} checked={scale === id} onchange={() => (scale = id as HistoryScale)} />
+				{label}
+			</label>
+		{/each}
+	</div>
+
+	<button type="button" class="fold" aria-expanded={!folded} onclick={toggleFolded} title={folded ? 'Show the histories to choose from' : 'Fold the histories away'}>
+		<span class="chevron" class:open={!folded} aria-hidden="true">▸</span>
+		Histories
+		{#if folded}<span class="shown-count">{SERIES.filter((i) => shown[i.id]).length} of {SERIES.length} shown</span>{/if}
+	</button>
+
+	{#if !folded}
 	<div class="legend">
 		{#each SERIES as info (info.id)}
 			<label class="key">
@@ -89,6 +110,7 @@
 			</label>
 		{/each}
 	</div>
+	{/if}
 </div>
 
 <style>
@@ -122,6 +144,41 @@
 	}
 	/* As many columns as fit, each wide enough for its whole label: three across when there is
 	   room, two or one in a narrow panel, never one cut short. */
+	.fold {
+		flex: none;
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin: 0;
+		padding: 0.1rem 0.15rem;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-weight: 600;
+		text-align: left;
+		cursor: pointer;
+		border-radius: 3px;
+	}
+	.fold:hover {
+		background: rgba(255, 255, 255, 0.07);
+	}
+	.chevron {
+		display: inline-block;
+		width: 1em;
+		font-size: 1.1em;
+		line-height: 1;
+		text-align: center;
+		transition: transform 0.12s;
+	}
+	.chevron.open {
+		transform: rotate(90deg);
+	}
+	.shown-count {
+		margin-left: auto;
+		font-weight: 400;
+		opacity: 0.6;
+	}
 	/* The edge between the graph and its legend, lit under the pointer and while dragged. */
 	.split {
 		flex: none;

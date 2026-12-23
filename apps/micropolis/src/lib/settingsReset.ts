@@ -21,6 +21,7 @@ export const INTERFACE_KEYS = [
 	'micropolis-map-overlay',
 	'micropolis-tile-set',
 	'micropolis-strip-height',
+	'micropolis-graph-histories-folded',
 	'cabinet-voice',
 	'cabinet-voice-you',
 	'cabinet-voice-volume',
