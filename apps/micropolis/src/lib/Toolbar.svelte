@@ -296,14 +296,14 @@
 		display: block;
 		contain: inline-size;
 		margin: auto 0.35rem 0.3rem;
-		padding: 0.3rem 0.4rem;
+		padding: 0.35rem 0.4rem;
 		border-radius: 5px;
 		border: 1px solid rgba(255, 200, 64, 0.45);
 		background: rgba(255, 200, 64, 0.1);
 		font-family: system-ui, sans-serif;
 		font-size: 0.62rem;
 		font-weight: 700;
-		line-height: 1.2;
+		line-height: 1.5;
 		text-align: center;
 		color: #ffd166;
 		text-decoration: none;
