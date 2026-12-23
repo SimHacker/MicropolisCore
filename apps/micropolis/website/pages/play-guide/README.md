@@ -78,7 +78,11 @@ chose.
 
 ## Panels
 
-Each panel can be opened and closed from the row of buttons at the top of the column.
+Each panel can be opened and closed from the row of buttons at the top of the column, or from the
+**menu of panels**: click the column's empty background (there is always room at the bottom of the
+column to click on), or press the right button there, for a pie of every panel, checked when it
+is open. The row of buttons has an edge under it: click it to hide the buttons or bring them back,
+or drag it to make the row shorter.
 
 - **Panel pie:** press on a panel's title bar for its pie.
   - Up and Down move it past the next open panel.
@@ -125,7 +129,9 @@ people want more of that kind of zone. A bar down means there is too much.
 ### Graphs
 
 The city's history over 10 or 120 years: residential, commercial and industrial population, cash
-flow, crime and pollution. Click the legend to show or hide each line.
+flow, crime and pollution. Under the graph, choose 10 or 120 years, and tick the **Histories** to
+show or hide each line; the arrow beside Histories folds the list away. Drag the edge under the
+graph to make it taller or shorter.
 
 ### Evaluation
 
@@ -163,6 +169,10 @@ Click a message about a place to slide the map there.
   happens.
 - **The tile set:** ten looks for the same city. You can also step through them with `-` and `=`.
 - **The game level.**
+- **Start fresh:** **Reset Options** puts the options back as a new city has them and the tile
+  set back to Classic. **Reset Interface** puts the panels, the tool palette, the overlay, sound
+  and the voice back as a new player finds them; your saved games are kept. Adding `?reset` to the
+  address does the same as Reset Interface.
 
 ### Disasters
 
