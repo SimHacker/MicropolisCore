@@ -1,0 +1,1 @@
+{"type":"data","nodes":[null,{"type":"data","data":[{"node":1,"fullPath":7},{"comment":2,"url":3,"title":4,"header":4,"description":5,"tooltip":6},"Play — Micropolis city tile view","/play/micropolis","Micropolis City","🏙️ Pan and zoom the SimCity tile engine in the browser (WASM + WebGL/WebGPU).","Play Micropolis City",[1]],"uses":{}}]}
