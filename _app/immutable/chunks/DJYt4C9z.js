@@ -12299,22 +12299,36 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     }), Y(n, S), Pt();
   }
   const Jy = {
-    query: "Click a tile to see what is there and how it is doing",
-    bulldoze: "Clears land, rubble and buildings; on a building, click its centre",
-    wire: "Carries power from plants to zones; zones need it to grow",
-    road: "Joins zones so people and goods can get about; traffic runs on it",
-    rail: "Moves people without traffic jams; costs more than road",
-    res: "Homes: people move in when there are jobs and services",
-    com: "Shops and offices: jobs, and somewhere to spend",
+    query: `Click a tile to see what is there
+and how it is doing`,
+    bulldoze: `Clears land, rubble and buildings;
+on a building, click its centre`,
+    wire: `Carries power from plants to zones;
+zones need it to grow`,
+    road: `Joins zones so people and goods
+can get about; traffic runs on it`,
+    rail: `Moves people without traffic jams;
+costs more than road`,
+    res: `Homes: people move in
+when there are jobs and services`,
+    com: `Shops and offices:
+jobs, and somewhere to spend`,
     ind: "Factories: jobs, and pollution",
-    police: "Brings crime down around it; needs funding",
-    fire: "Puts fires out around it; needs funding",
+    police: `Brings crime down around it;
+needs funding`,
+    fire: `Puts fires out around it;
+needs funding`,
     park: "Raises land value around it",
-    stadium: "A big city wants one; residents grow restless without",
-    coal: "Power for many zones, cheap, but it pollutes",
-    nuclear: "More power, clean, but it can melt down",
-    seaport: "Lets industry grow; build on the shore",
-    airport: "Lets commerce grow; needs a lot of room",
+    stadium: `A big city wants one;
+residents grow restless without`,
+    coal: `Power for many zones, cheap,
+but it pollutes`,
+    nuclear: `More power, clean,
+but it can melt down`,
+    seaport: `Lets industry grow;
+build on the shore`,
+    airport: `Lets commerce grow;
+needs a lot of room`,
     chalk: "Drawing on the map: coming",
     eraser: "Rubbing drawings out: coming"
   };
@@ -12322,7 +12336,11 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     const e = hs[n];
     return {
       label: e.label,
-      about: e.disabled ? `${e.label}: not yet` : `${e.label}, ${kl(e)}: ${Jy[n] ?? ""}`.replace(/: $/, ""),
+      about: e.disabled ? `${e.label}: not yet` : [
+        `${e.label}, ${kl(e)}`,
+        Jy[n]
+      ].filter(Boolean).join(`
+`),
       action: n,
       ...e.disabled ? {
         disabled: true
@@ -17038,7 +17056,8 @@ ${t.comment}` : t.comment;
     {
       id: "population",
       label: "Population density",
-      about: "Where people live, thickest where most do",
+      about: `Where people live,
+thickest where most do`,
       which: 0,
       color: "#ff40ff",
       range: "max",
@@ -17047,7 +17066,8 @@ ${t.comment}` : t.comment;
     {
       id: "growth",
       label: "Rate of growth",
-      about: "Green where the city grows, red where it shrinks",
+      about: `Green where the city grows,
+red where it shrinks`,
       which: 6,
       color: "#30ff60",
       negative: "#ff3030",
@@ -17083,7 +17103,8 @@ ${t.comment}` : t.comment;
     {
       id: "land-value",
       label: "Land value",
-      about: "What the land is worth: high near parks and water",
+      about: `What the land is worth:
+high near parks and water`,
       which: 3,
       color: "#00e0ff",
       range: "max",
@@ -17092,7 +17113,8 @@ ${t.comment}` : t.comment;
     {
       id: "power",
       label: "Power grid",
-      about: "What has power; zones without it do not grow",
+      about: `What has power;
+zones without it do not grow`,
       which: 5,
       color: "#ffff00",
       range: 1
@@ -18177,7 +18199,8 @@ ${t.comment}` : t.comment;
       first: 0,
       clockwise: true,
       label: "Overlay",
-      note: "Point to see one on the map, let go to keep it"
+      note: `Point to see one on the map,
+let go to keep it`
     }, [
       ...to.slice(0, 5).map((X) => ({
         label: X.label,
@@ -18876,7 +18899,8 @@ ${t.comment}` : t.comment;
     evaluation: {
       id: "evaluation",
       title: "Evaluation",
-      about: "How the city is doing, and what people think",
+      about: `How the city is doing,
+and what people think`,
       body: T0
     },
     graph: {
@@ -19029,7 +19053,8 @@ ${t.comment}` : t.comment;
         first: 0,
         clockwise: true,
         label: Hr[N].title,
-        note: `${Hr[N].about}. Move it, size it, or close it`
+        note: `${Hr[N].about}
+Move it, size it, or close it`
       }, [
         Me("Up", "up", K, "Up past the panel above"),
         Me("Close", "close", false, "Close this panel"),
@@ -19193,12 +19218,14 @@ ${t.comment}` : t.comment;
       first: 0,
       clockwise: true,
       label: "Panels",
-      note: "Check a panel to open it, uncheck to close it"
+      note: `Check a panel to open it,
+uncheck to close it`
     }, ut.entries.map((N) => ({
       label: Hr[N.panel].title,
       action: `toggle:${N.panel}`,
       checked: N.open,
-      about: `${N.open ? "Close" : "Open"} ${Hr[N.panel].title}: ${Hr[N.panel].about}`
+      about: `${N.open ? "Close" : "Open"} ${Hr[N.panel].title}
+${Hr[N.panel].about}`
     }))));
     function be(N, K) {
       M(me, null), ho();
