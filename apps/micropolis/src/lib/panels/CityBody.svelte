@@ -20,15 +20,19 @@
 
 	const sim = () => micropolisReactive.attachedSimulator;
 
-	/** The bundled cities and scenarios, by their file names. */
+	/** The bundled cities and scenarios, by their file names: scenarios first, then cities. */
 	const bundledCities = $derived(
-		(sim()?.cityFileNames ?? []).map((path) => {
-			const file = path.split('/').pop()!.replace(/\.cty$/, '');
-			const scenario = file.startsWith('scenario_');
-			const words = file.replace(/^scenario_/, '').replace(/_/g, ' ');
-			return { path, label: (scenario ? 'Scenario: ' : '') + words.replace(/\b\w/g, (c) => c.toUpperCase()), scenario };
-		}),
+		(sim()?.cityFileNames ?? [])
+			.map((path) => {
+				const file = path.split('/').pop()!.replace(/\.cty$/, '');
+				const scenario = file.startsWith('scenario_');
+				const name = file.replace(/^scenario_/, '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+				return { path, name, scenario };
+			})
+			.sort((a, b) => Number(b.scenario) - Number(a.scenario) || a.name.localeCompare(b.name)),
 	);
+	const scenarios = $derived(bundledCities.filter((c) => c.scenario));
+	const cities = $derived(bundledCities.filter((c) => !c.scenario));
 
 	async function refresh() {
 		try {
@@ -109,8 +113,9 @@
 	function loadBundled(path: string) {
 		const s = sim();
 		if (!s?.micropolis || !path) return;
-		const label = bundledCities.find((c) => c.path === path)?.label ?? path;
-		if (s.micropolis.loadCity(path)) loaded(label, label.replace(/^Scenario: /, ''));
+		const c = bundledCities.find((b) => b.path === path);
+		const what = c ? (c.scenario ? `the ${c.name} scenario` : c.name) : path;
+		if (s.micropolis.loadCity(path)) loaded(what, c?.name);
 		else note = `Could not load ${path}.`;
 		bundled = '';
 	}
@@ -163,11 +168,19 @@
 	<section class="group">
 		<h3 class="group-title">Start over</h3>
 		<div class="indent stack">
-			<select bind:value={bundled} onchange={() => loadBundled(bundled)} aria-label="Load a bundled city or scenario">
-				<option value="">Load a city or scenario…</option>
-				{#each bundledCities as c (c.path)}
-					<option value={c.path}>{c.label}</option>
-				{/each}
+			<select bind:value={bundled} onchange={() => loadBundled(bundled)} aria-label="Load scenario or city">
+				<option value="">Load scenario or city…</option>
+				<optgroup label="Scenarios">
+					{#each scenarios as c (c.path)}
+						<option value={c.path}>{c.name}</option>
+					{/each}
+				</optgroup>
+				<hr />
+				<optgroup label="Cities">
+					{#each cities as c (c.path)}
+						<option value={c.path}>{c.name}</option>
+					{/each}
+				</optgroup>
 			</select>
 			<button type="button" onclick={random}>New random city</button>
 		</div>
