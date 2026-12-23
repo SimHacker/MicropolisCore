@@ -21,8 +21,22 @@
 	import { followsSprite, notice, SPRITE, takesOver } from './notice.svelte';
 
 	const TILE_PX = 16;
-	/** CSS pixels a tile is drawn at, to start with. */
-	const START_PIXELS_PER_TILE = 20;
+	/**
+	 * How close each notice's view starts, in CSS pixels a tile; the wheel changes it until the next
+	 * notice. An earthquake shows the whole city (WHOLE_CITY), to watch it shake and burn; a flood
+	 * spreads, so it is wide; the monster, a tornado and the helicopter are close in, to see what
+	 * they do underneath.
+	 */
+	const WHOLE_CITY = 0;
+	const ZOOM_BY_MESSAGE: Record<number, number> = {
+		23: WHOLE_CITY, // Major earthquake reported!!!
+		42: 9, // Flooding reported!!
+		20: 18, // Fire reported!
+		21: 30, // A Monster has been sighted!!
+		22: 30, // Tornado reported!!
+		41: 30, // Heavy Traffic reported. (the helicopter)
+	};
+	const DEFAULT_PIXELS_PER_TILE = 24;
 
 	const current = $derived(notice.current);
 	const count = $derived(notice.list.length);
@@ -36,7 +50,18 @@
 	let box = $state<HTMLDivElement | null>(null);
 	let canvas = $state<HTMLCanvasElement | null>(null);
 	let renderer: TileRenderer<unknown> | null = null;
-	let pixelsPerTile = START_PIXELS_PER_TILE;
+	let pixelsPerTile = DEFAULT_PIXELS_PER_TILE;
+	/** The whole city in the view: an earthquake's notice. */
+	let wholeCity = $state(false);
+
+	// Each notice starts at its own zoom.
+	$effect(() => {
+		const z = current ? (ZOOM_BY_MESSAGE[current.index] ?? DEFAULT_PIXELS_PER_TILE) : DEFAULT_PIXELS_PER_TILE;
+		wholeCity = z === WHOLE_CITY;
+		if (!wholeCity) pixelsPerTile = z;
+		size();
+		draw();
+	});
 	/** Where the view looks, in tiles, and whether a followed sprite is in sight. */
 	let centre = { x: 0, y: 0 };
 	let followed = $state(false);
@@ -64,6 +89,12 @@
 		const r = canvas.getBoundingClientRect();
 		if (r.width <= 0 || r.height <= 0) return;
 		const dpr = window.devicePixelRatio || 1;
+		if (wholeCity) {
+			const eng = micropolisReactive.simulator?.micropolisengine;
+			const cols = eng?.WORLD_W ?? 120;
+			const rows = eng?.WORLD_H ?? 100;
+			pixelsPerTile = Math.min(r.width / cols, r.height / rows);
+		}
 		const w = Math.round(r.width * dpr);
 		const h = Math.round(r.height * dpr);
 		if (canvas.width !== w || canvas.height !== h) {
@@ -83,7 +114,12 @@
 		renderer.mopData = sim.mopData!;
 		const at = followedAt();
 		followed = at !== null;
-		centre = at ? { x: at[0], y: at[1] } : { x: current.x + 0.5, y: current.y + 0.5 };
+		const eng = sim.micropolisengine;
+		centre = at
+			? { x: at[0], y: at[1] }
+			: wholeCity && eng
+				? { x: eng.WORLD_W / 2, y: eng.WORLD_H / 2 }
+				: { x: current.x + 0.5, y: current.y + 0.5 };
 		renderer.panTo(centre.x, centre.y);
 		renderer.render();
 		// A new object each frame, so the sprites lay themselves out again over the moved view.
@@ -163,7 +199,8 @@
 	}
 	function zoom(e: WheelEvent): void {
 		e.preventDefault();
-		pixelsPerTile = Math.max(6, Math.min(64, pixelsPerTile * (e.deltaY > 0 ? 0.9 : 1.1)));
+		wholeCity = false;
+		pixelsPerTile = Math.max(2, Math.min(64, pixelsPerTile * (e.deltaY > 0 ? 0.9 : 1.1)));
 		size();
 		draw();
 	}

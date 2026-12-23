@@ -158,12 +158,42 @@
 		target.addEventListener('pointerup', onUp);
 		target.addEventListener('pointercancel', onUp);
 	}
+
+	/**
+	 * Pull the closed column out from the screen's edge. It comes out at its own width, saying
+	 * "Release to Close" until pulled as far as crushing it would arm a close; let go before that
+	 * and it goes back, after it and it stays.
+	 */
+	function startOpen(event: PointerEvent) {
+		if (stack.shown) return;
+		const target = event.currentTarget as HTMLElement;
+		target.setPointerCapture(event.pointerId);
+		const startX = event.clientX;
+		setShown(true);
+		closing = true;
+		const onMove = (e: PointerEvent) => {
+			closing = startX - e.clientX < MIN_WIDTH - CLOSE_PAST;
+		};
+		const onUp = () => {
+			target.removeEventListener('pointermove', onMove);
+			target.removeEventListener('pointerup', onUp);
+			target.removeEventListener('pointercancel', onUp);
+			if (closing) setShown(false);
+			closing = false;
+		};
+		target.addEventListener('pointermove', onMove);
+		target.addEventListener('pointerup', onUp);
+		target.addEventListener('pointercancel', onUp);
+	}
 </script>
+
+<!-- Closed, the column leaves a thin edge along the screen's side to pull it out by. -->
+<div class="grip" class:open={stack.shown} role="separator" aria-orientation="vertical" aria-label="Pull out the panels" title="Pull out the panels" onpointerdown={startOpen}></div>
 
 {#if stack.shown}
 	<aside class="stack" class:closing style:width="{stack.width}px" aria-label="{stack.name} panels" bind:this={column}>
 		{#if closing}
-			<div class="release" role="status">Release to close</div>
+			<div class="release" role="status">Release<br />to<br />Close</div>
 		{/if}
 		<div
 			class="resize"
@@ -265,9 +295,30 @@
 		justify-content: center;
 		font-weight: 600;
 		letter-spacing: 0.03em;
+		line-height: 1.3;
+		text-align: center;
 		color: var(--mp-accent-border, #e0a030);
 		background: rgba(8, 12, 20, 0.35);
 		pointer-events: none;
+	}
+	.grip {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		width: 6px;
+		z-index: 24;
+		cursor: ew-resize;
+		touch-action: none;
+		background: linear-gradient(to left, rgba(138, 184, 255, 0.35), transparent);
+	}
+	.grip:hover {
+		background: linear-gradient(to left, rgba(138, 184, 255, 0.7), transparent);
+	}
+	/* Open, the column covers it; it stays, so a pull that opened the column keeps its pointer. */
+	.grip.open {
+		background: none;
+		z-index: 0;
 	}
 	.resize {
 		position: absolute;

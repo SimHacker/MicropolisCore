@@ -31,7 +31,15 @@
 	/** Where the city's picture sits in the box (object-fit: contain), in CSS pixels. */
 	let picture = $state({ left: 0, top: 0, width: 0, height: 0 });
 
-	let overlayId = $state<string>('');
+	/** The chosen overlay, as last chosen: read before anything can save over it. */
+	function savedOverlay(): string {
+		try {
+			return overlayById(localStorage.getItem(OVERLAY_KEY))?.id ?? '';
+		} catch {
+			return '';
+		}
+	}
+	let overlayId = $state<string>(savedOverlay());
 	const overlay = $derived(overlayById(overlayId));
 
 	/** Each small tile's 9 pixels, as packed RGBA words: tile i's pixels at 9i..9i+8. */
@@ -213,11 +221,6 @@
 	});
 
 	onMount(() => {
-		try {
-			overlayId = overlayById(localStorage.getItem(OVERLAY_KEY))?.id ?? '';
-		} catch {
-			/* private mode */
-		}
 		const sizer = new ResizeObserver(place);
 		if (box) sizer.observe(box);
 		let cityTimer = 0;
