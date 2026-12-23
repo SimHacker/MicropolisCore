@@ -190,6 +190,20 @@ map, the minimap, every panel and bar, each its own way. The pies stay still.
   - Items you cannot choose are spoken quietly, at a volume you set.
 - **Voice:** the voice for the synthesizer, with its volume, speed and pitch.
 
+### Eggs
+
+Hidden things. Most of them change the city for good, so save it first.
+
+- **Zap:** SimCity's hidden cellular automata. **Melt** runs the city together like wax; **Eco**
+  makes patterns that crawl. While one runs, its controls show: the flow added at every tile
+  (−128 to +128), the tile map offset, the steps each tick, and what happens at the edges, with a
+  🎲 for a random flow or offset. **Stop** goes back to the city simulation, on whatever is left.
+- **Money:** **FUND**, SimCity's own cheat, gives $10,000, and one time in four an earthquake.
+  The other buttons just add money.
+- **Mayhem:** **All Disasters** at once, and the **Mega Earthquake**, which rises, pounds and
+  falls, scattering fires as it shakes. Its energy says how hard and how much falls (at 10,
+  nothing solid is left), its duration how long. No key starts any of these.
+
 ### About
 
 Who made Micropolis, the credits, and links to read more, grouped by who might be reading:

@@ -15,7 +15,7 @@ describe('keys', () => {
 
 	it('count the map-rewriting and city-replacing commands as destructive', () => {
 		for (const c of commands)
-			if (c.id === 'sim.toggle-heat' || c.id === 'city.generate-random' || c.id.startsWith('disaster.'))
+			if (c.id === 'egg.zap' || c.id === 'egg.fund' || c.id === 'egg.all-disasters' || c.id === 'egg.mega-quake' || c.id === 'city.generate-random' || c.id.startsWith('disaster.'))
 				expect(c.policy?.risk, c.id).toBe('destructive');
 	});
 });

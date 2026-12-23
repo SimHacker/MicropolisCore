@@ -51,7 +51,7 @@
 
   // Tile Sets
   import tileLayer_all10 from '$lib/images/tilesets/all.png';
-  import { SHAKE_SECONDS, shakePixels, shakeStrength } from '$lib/shake';
+  import { shakePixels, shakeSeconds, shakeStrength } from '$lib/shake';
 
   interface Props {
     /** A right press on the map: open the tool pie here (page coordinates), tracking the press. */
@@ -140,9 +140,6 @@
   let keyPanRafId: number | null = null;
   let keyPanLastTime = 0;
   const keyPanHoldStart: Partial<Record<KeyPanDirection, number>> = {};
-
-  let heatFlowRangeLow = 4;
-  let heatFlowRangeHigh = 100;
 
   let micropolisSimulator: MicropolisSimulator | null = null;
 
@@ -243,8 +240,6 @@
       simulator: micropolisSimulator,
       tileRenderer,
       tileLayersLength: tileLayers.length,
-      heatFlowRangeLow,
-      heatFlowRangeHigh,
       args: {},
     };
   }
@@ -560,19 +555,21 @@
   // look like a single wobble.
   let shakeStart = 0;
   let shakeAmount = 0;
+  let shakeLength = 0;
   let shakeFrame = 0;
 
   /** Start shaking. `strength` is the engine's (earthquakes are 300 to 1000). */
   export function shake(strength = 600): void {
     shakeStart = performance.now();
     shakeAmount = shakeStrength(strength);
+    shakeLength = shakeSeconds(strength);
     if (!shakeFrame) shakeFrame = requestAnimationFrame(shakeStep);
   }
 
   function shakeStep(): void {
     shakeFrame = 0;
     render();
-    if (performance.now() - shakeStart < SHAKE_SECONDS * 1000) shakeFrame = requestAnimationFrame(shakeStep);
+    if (performance.now() - shakeStart < shakeLength * 1000) shakeFrame = requestAnimationFrame(shakeStep);
   }
 
   // Auto-goto and "go there" slide the map rather than jump, easing in and out, longer for
@@ -606,12 +603,12 @@
   function shakeOffset(): [number, number] | null {
     if (!shakeStart || !tileRenderer) return null;
     const t = (performance.now() - shakeStart) / 1000;
-    if (t >= SHAKE_SECONDS) {
+    if (t >= shakeLength) {
       shakeStart = 0;
       return null;
     }
     const ppt = cssPixelsPerTile(tileRenderer);
-    const at = shakePixels(t, shakeAmount);
+    const at = shakePixels(t, shakeAmount, 0, shakeLength);
     if (ppt <= 0 || !at) return null;
     return [at[0] / ppt, at[1] / ppt];
   }
@@ -986,8 +983,6 @@
       simulator: micropolisSimulator,
       tileRenderer,
       tileLayersLength: tileLayers.length,
-      heatFlowRangeLow,
-      heatFlowRangeHigh,
       args,
     };
   }

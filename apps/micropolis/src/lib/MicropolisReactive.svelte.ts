@@ -645,6 +645,12 @@ export const micropolisReactive = {
 	registerEarthquake(handler: ((strength: number) => void) | null): void {
 		earthquakeHandler = handler;
 	},
+	/** Shake every view as an earthquake of this strength does, without the engine's damage. */
+	shakeFor(strength: number): void {
+		mapRevision++;
+		quake = { strength, at: performance.now() };
+		earthquakeHandler?.(strength);
+	},
 	/** Called when the engine asks for the year's budget (showBudgetAndWait). */
 	registerBudgetWait(handler: (() => void) | null): void {
 		budgetWaitHandler = handler;

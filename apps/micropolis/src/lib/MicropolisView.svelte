@@ -12,6 +12,7 @@
   import { POINTER_ARROW } from '@micropolis/tile-renderer';
   import { makeToolPies } from '$lib/toolPies';
   import { shakeAll } from '$lib/shake';
+  import { onMegaQuake } from '$lib/egg';
   import InstantTip from '$lib/InstantTip.svelte';
   import { registerToolPie } from '$lib/toolPalette.svelte';
   import { pieLock, pieOpen, piePointer } from '$lib/piePointer.svelte';
@@ -104,6 +105,9 @@
     if ((event.target as HTMLElement | null)?.tagName === 'CANVAS') return;
     tileView?.onkeyup(event);
   }
+
+  // The Eggs' mega earthquake shakes every view as an engine quake does, only far harder and longer.
+  $effect(() => onMegaQuake((strength) => micropolisReactive.shakeFor(strength)));
 
   // An earthquake shakes the whole interface, each panel, bar and overlay its own way: everything
   // marked data-shake. Not the pies, which fly over the city rather than sit on it.

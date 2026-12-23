@@ -53,6 +53,7 @@ export function defaultStack(): Stack {
 			{ panel: 'options', open: false },
 			{ panel: 'disasters', open: false },
 			{ panel: 'sound', open: false },
+			{ panel: 'egg', open: false },
 			{ panel: 'about', open: false },
 		],
 	};
@@ -72,8 +73,15 @@ export function parseStack(json: unknown): Stack {
 		const height = typeof e.height === 'number' ? clampHeight(e.height) : undefined;
 		entries.push(height === undefined ? { panel: e.panel, open: Boolean(e.open) } : { panel: e.panel, open: Boolean(e.open), height });
 	}
-	// Panels added since the stack was saved go at the end, closed.
-	for (const id of PANEL_IDS) if (!seen.has(id)) entries.push({ panel: id, open: false });
+	// Panels added since the stack was saved go in, closed, after the panel before them in
+	// PANEL_IDS (so Eggs comes after Sound, before About), or at the end.
+	PANEL_IDS.forEach((id, i) => {
+		if (seen.has(id)) return;
+		const before = PANEL_IDS.slice(0, i).reverse().find((earlier) => seen.has(earlier));
+		const at = before ? entries.findIndex((e) => e.panel === before) + 1 : entries.length;
+		entries.splice(at, 0, { panel: id, open: false });
+		seen.add(id);
+	});
 	return {
 		...base,
 		name: typeof j.name === 'string' ? j.name : base.name,

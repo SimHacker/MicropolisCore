@@ -177,6 +177,18 @@ tiles, sounds), styles scoped to the box, window key listeners that yield to the
 settings kept under a prefix of their own. WWSFF packages/cabinet/CARTRIDGES.md §7b compares
 the two.
 
+## Disasters from Snap! [commands built, tiles next]
+
+Every disaster and every egg is a command on the bus, and the Machine Room's Micropolis serves
+them at `titan://micropolis/command/ID` (WWSFF VIRTUAL-NETWORK.md, "One namespace"), so a Snap!
+script can already run and configure the made ones: `disaster.monster`, `egg.all-disasters`,
+`egg.quake-energy` and `egg.quake-duration` then `egg.mega-quake`, `egg.zap` with its flow,
+offset and edges. To write new disasters it needs the map: `GET /tile?x=&y=` and
+`POST /tile` (a tile number and its bits), `GET /map` for the whole map at once, and the
+engine's own pieces as commands (start a fire at a tile, rubble a tile, a quake's shake of a
+given energy and length). Then a disaster is a Snap! script: a fire that spreads along roads, a
+flood that follows the land's height, a monster that walks a path the student draws.
+
 ## The cabinet in the room [next]
 
 Two steps, the first like Sketchpad's:

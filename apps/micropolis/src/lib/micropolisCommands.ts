@@ -7,13 +7,12 @@ import { GAME_TOOLS, overlapsSameKind, resolveEditingTool, toolResultMessage, ty
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import type { TileRenderer } from '@micropolis/tile-renderer';
 import { cssPixelsPerTile, syncViewportScreenScale } from './input/viewportSync';
+import { EDGES, RULES, addFunds, fund, megaQuake, melt, setQuakeEnergy, setQuakeSeconds, setEdges, setFlow, setOffset, setSteps, stopMelt, type MeltEdges, type MeltRule } from './egg';
 
 export interface MicropolisCommandContext extends CommandContext {
   simulator?: MicropolisSimulator | null;
   tileRenderer?: TileRenderer<unknown> | null;
   tileLayersLength?: number;
-  heatFlowRangeLow?: number;
-  heatFlowRangeHigh?: number;
 }
 
 
@@ -240,40 +239,143 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       },
     },
     {
-      id: 'sim.toggle-heat',
-      label: 'Toggle Cellular Automata',
-      icon: 'heat',
-      context: ['view', 'keyboard', 'pie-menu', 'llm'],
+      id: 'egg.zap',
+      label: 'Zap',
+      description: 'Run one of the hidden cellular automata on the city: melt runs it together, eco makes patterns that crawl',
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      args: [{ name: 'rule', about: 'melt or eco', oneOf: RULES.map((r) => r.id) }],
       policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
-      enabled: hasView,
-      preview: ({ simulator }) => ({
-        label: simulator?.micropolis?.heatSteps ? 'Stop cellular automata' : 'Start cellular automata',
-      }),
-      run: ({ simulator, tileRenderer, heatFlowRangeLow = 4, heatFlowRangeHigh = 100 }) => {
-        const micropolis = simulator?.micropolis;
-        if (!simulator || !micropolis || !tileRenderer) return;
-
-        if (micropolis.heatSteps) {
-          simulator.rotateMapTiles(tileRenderer.tileRotate);
-          tileRenderer.tileRotate = 0;
-          micropolis.heatSteps = 0;
-        } else {
-          tileRenderer.tileRotate = Math.floor(Math.random() * 960);
-          simulator.rotateMapTiles(-tileRenderer.tileRotate);
-          micropolis.heatSteps = 1;
-          if (Math.random() < 0.75) {
-            micropolis.heatRule = 0;
-            micropolis.heatFlow = Math.round(
-              ((Math.random() * 2.0) - 1.0) *
-              (Math.random() < 0.75 ? heatFlowRangeLow : heatFlowRangeHigh),
-            );
-          } else {
-            micropolis.heatRule = 1;
-          }
-        }
-
-        simulator.render();
+      enabled: hasMicropolis,
+      run: (context) => melt(context.simulator!, (context.args as { rule: MeltRule }).rule, context.tileRenderer),
+    },
+    {
+      id: 'egg.stop',
+      label: 'Stop Zap',
+      description: 'Stop the zap and go back to simulating the city',
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      policy: { risk: 'safe', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => stopMelt(context.simulator!, context.tileRenderer),
+    },
+    {
+      id: 'egg.offset',
+      label: 'Set Tile Map Offset',
+      description: 'Shift every tile number the zap works on, from 0 to 959; drawn back, so it shows only as the zap runs',
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      args: [{ name: 'offset', about: 'From 0 to 959', type: 'integer' }],
+      policy: { risk: 'reversible', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => setOffset(context.simulator!, context.tileRenderer, (context.args as { offset: number }).offset),
+    },
+    {
+      id: 'egg.money',
+      label: 'Add Money',
+      description: "A money cheat: add to the city's funds, or take away with a negative amount",
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      args: [{ name: 'amount', about: 'Dollars to add', type: 'integer' }],
+      policy: { risk: 'reversible', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => ({ handled: true, message: `Funds: $${addFunds(context.simulator!, (context.args as { amount: number }).amount).toLocaleString()}` }),
+    },
+    {
+      id: 'egg.fund',
+      label: 'FUND',
+      description: "SimCity's own cheat: $10,000, and one time in four an earthquake",
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
+      enabled: hasMicropolis,
+      run: (context) => {
+        const r = fund(context.simulator!);
+        return { handled: true, message: `Funds: $${r.funds.toLocaleString()}${r.quake ? '. The ground shakes.' : ''}` };
       },
+    },
+    {
+      id: 'egg.all-disasters',
+      label: 'All Disasters',
+      description: 'Every disaster at once; any that cannot happen now says why',
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
+      enabled: hasMicropolis,
+      run: ({ simulator }) => {
+        const m = simulator!.micropolis!;
+        const height = simulator!.micropolisengine?.WORLD_H ?? 100;
+        const refused = DISASTERS.map((d) => [d.label, d.make(m, simulator!.mapData, height)] as const)
+          .filter(([, out]) => !out.ok)
+          .map(([label, out]) => `${label}: ${(out as { why?: string }).why || 'not now'}`);
+        simulator!.render();
+        return { handled: true, message: refused.length ? `All but: ${refused.join('; ')}` : 'All of them' };
+      },
+    },
+    {
+      id: 'egg.mega-quake',
+      label: 'Mega Earthquake',
+      description: 'Rises, pounds and falls for eight seconds, scattering fires as it shakes, and leaves nothing solid: rubble and embers',
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
+      enabled: hasMicropolis,
+      run: (context) => ({ handled: true, message: `${megaQuake(context.simulator!).toLocaleString()} tiles going` }),
+    },
+    {
+      id: 'egg.quake-energy',
+      label: 'Set Mega Earthquake Energy',
+      description: 'How hard the mega earthquake shakes and how much of the city falls, from 1 to 10; at 10 nothing solid is left',
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      args: [{ name: 'energy', about: 'From 1 to 10', type: 'integer' }],
+      policy: { risk: 'safe', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => setQuakeEnergy((context.args as { energy: number }).energy),
+    },
+    {
+      id: 'egg.quake-duration',
+      label: 'Set Mega Earthquake Duration',
+      description: 'How many seconds the mega earthquake lasts, from 3 to 30',
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      args: [{ name: 'seconds', about: 'From 3 to 30', type: 'integer' }],
+      policy: { risk: 'safe', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => setQuakeSeconds((context.args as { seconds: number }).seconds),
+    },
+    {
+      id: 'egg.flow',
+      label: 'Set Melt Flow',
+      description: 'What the melt adds at every tile, every step, from -128 to 128',
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      args: [{ name: 'flow', about: 'From -128 to 128', type: 'integer' }],
+      policy: { risk: 'reversible', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => setFlow(context.simulator!, (context.args as { flow: number }).flow),
+    },
+    {
+      id: 'egg.edges',
+      label: 'Set Melt Edges',
+      description: "What is beyond the map's edges, and whether each step reads the last",
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      args: [{ name: 'edges', about: 'How the edges behave', oneOf: EDGES.map((e) => e.id) }],
+      policy: { risk: 'reversible', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => setEdges(context.simulator!, (context.args as { edges: MeltEdges }).edges),
+    },
+    {
+      id: 'egg.steps',
+      label: 'Set Melt Speed',
+      description: 'How many melt steps each tick, from 1 to 10',
+      group: 'Egg',
+      context: ['panel', 'llm'],
+      args: [{ name: 'steps', about: 'From 1 to 10', type: 'integer' }],
+      policy: { risk: 'reversible', allowLLM: true },
+      enabled: hasMicropolis,
+      run: (context) => setSteps(context.simulator!, (context.args as { steps: number }).steps),
     },
     {
       id: 'view.pan-left',
