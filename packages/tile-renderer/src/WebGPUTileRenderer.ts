@@ -1,7 +1,7 @@
 /// <reference types="@webgpu/types" />
 
 import { TileRenderer, type ResolvedTileLayerSpec, type TileLayerSource } from './TileRenderer';
-import { OverlayGpu, type SpriteDraw } from './overlay/overlayGpu';
+import { OverlayGpu, type Quad, type QuadLayer } from './overlay/overlayGpu';
 import {
 	CURSOR_PALETTES,
 	DEFAULT_CURSOR_SCALE_STEPS,
@@ -17,13 +17,15 @@ import {
 } from './overlay/cursorGeometry';
 
 /**
- * What the overlay layers draw, bottom first: sprites, procedural rectangles under the cursors
- * (smoke and the like), tile cursors, pointers. Set any part and render again.
+ * What the layers over the tiles draw, bottom first: sprites, any extra layers (chalk, ghosts of
+ * plans), tool cursors, pointers. Every layer is the same kind of quad (overlayGpu.ts). Set any
+ * part and render again.
  */
 export interface MapOverlays {
-	sprites: SpriteDraw[];
-	/** Free rectangles in device pixels, drawn with the sprites. */
-	spriteRects: OverlayRect[];
+	/** SimCity's sprites, and solid quads such as smoke. */
+	sprites: Quad[];
+	/** More layers of quads, between the sprites and the tool cursors. */
+	extra: QuadLayer[];
 	tileCursors: TileCursor[];
 	pointers: Pointer[];
 	/** Device pixels per cursor line: `'auto'` follows the tile size by `cursorSteps`. */
@@ -41,7 +43,7 @@ export interface MapOverlays {
 export function defaultMapOverlays(): MapOverlays {
 	return {
 		sprites: [],
-		spriteRects: [],
+		extra: [],
 		tileCursors: [],
 		pointers: [],
 		cursorScale: 'auto',
@@ -181,10 +183,12 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		pass.setPipeline(this.pipeline);
 		pass.setBindGroup(0, bindGroup);
 		pass.draw(6);
-		this.overlayGpu?.encode(pass, this.canvas.width, this.canvas.height, this.overlays.show.sprites ? this.overlays.sprites : [], [
-			this.overlays.show.sprites ? this.overlays.spriteRects : [],
-			this.overlays.show.tileCursors ? this.tileCursorLayer() : [],
-			this.overlays.show.pointers ? this.pointerLayer() : [],
+		const o = this.overlays;
+		this.overlayGpu?.encode(pass, this.canvas.width, this.canvas.height, [
+			{ name: 'sprites', quads: o.show.sprites ? o.sprites : [] },
+			...o.extra,
+			{ name: 'tile-cursors', quads: o.show.tileCursors ? this.tileCursorLayer() : [] },
+			{ name: 'pointers', quads: o.show.pointers ? this.pointerLayer() : [] },
 		]);
 		pass.end();
 		this.device.queue.submit([encoder.finish()]);

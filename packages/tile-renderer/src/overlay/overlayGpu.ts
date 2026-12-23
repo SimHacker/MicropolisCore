@@ -1,45 +1,110 @@
 /// <reference types="@webgpu/types" />
 
 /**
- * WebGPU layers drawn over the tiles, in the tile renderer's render pass: rectangles (tool
- * cursors, pointers, anything made of crisp boxes) and sprites (textured quads from sheets).
- * Everything is in device pixels, so lines land on whole pixels at any zoom.
+ * One kind of sprite for every layer over the map, drawn by WebGPU in the tile renderer's pass.
+ *
+ * A quad is a rectangle in device pixels that may be textured from a sheet (or solid), tinted,
+ * dashed between two colours, faded, flipped, and turned about a pivot. SimCity's sprites, the
+ * tool cursors, pointers, smoke and anything else are layers of quads, drawn in order; any
+ * number of quads per layer, any number of layers. A quad that does not turn costs the same as
+ * a plain rectangle.
  */
 
-import type { OverlayRect } from './cursorGeometry';
+import type { Rgba } from './cursorGeometry';
 
-const FLOATS_PER_RECT = 20;
+export interface Quad {
+	/** Destination in device pixels, before turning. */
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+	/** A sheet to sample, and the part of it (sheet pixels). Without one the quad is solid. */
+	sheetUrl?: string;
+	srcX?: number;
+	srcY?: number;
+	srcW?: number;
+	srcH?: number;
+	/** Solid colour, or the tint a sheet is multiplied by. Default white. */
+	color?: Rgba;
+	/** Second dash colour; with `dash` the quad alternates `color` and `color2`. */
+	color2?: Rgba;
+	/** Dash length in device pixels (0 or omitted: no dashes). */
+	dash?: number;
+	/** Dashes run along the quad's x (`'x'`) or y (`'y'`). */
+	axis?: 'x' | 'y';
+	/** Where dashes start, in device pixels along the axis, so a frame's dashes line up. */
+	origin?: number;
+	/** Added to the dash position, for marching dashes. */
+	offset?: number;
+	opacity?: number;
+	/** Turn, in radians, clockwise on the screen, about the pivot. */
+	rotation?: number;
+	/** The point to turn about, in device pixels. Default: the quad's centre. */
+	pivotX?: number;
+	pivotY?: number;
+	/** Mirror the sheet's frame. */
+	flipX?: boolean;
+	flipY?: boolean;
+}
 
-const RECT_SHADER = /* wgsl */ `
+/** A sprite from a sheet: a quad with a sheet. */
+export type SpriteDraw = Quad & { sheetUrl: string };
+
+/** A named layer of quads. Layers draw in the order given. */
+export interface QuadLayer {
+	name: string;
+	quads: Quad[];
+}
+
+const FLOATS_PER_QUAD = 24;
+const WHITE: Rgba = [1, 1, 1, 1];
+const SOLID = '';
+
+const SHADER = /* wgsl */ `
 struct Screen { size: vec4<f32> };
 @group(0) @binding(0) var<uniform> screen: Screen;
+@group(0) @binding(1) var sheet: texture_2d<f32>;
+@group(0) @binding(2) var sheetSampler: sampler;
 
-struct RectIn {
-	@location(0) box: vec4<f32>,      // x, y, w, h (device pixels)
-	@location(1) color: vec4<f32>,
-	@location(2) color2: vec4<f32>,
-	@location(3) dash: vec4<f32>,     // length, axis (0 x, 1 y), origin, offset
+struct QuadIn {
+	@location(0) dest: vec4<f32>,   // x, y, w, h (device pixels)
+	@location(1) src: vec4<f32>,    // x, y, w, h (sheet pixels; negative w or h flips)
+	@location(2) color: vec4<f32>,
+	@location(3) color2: vec4<f32>,
+	@location(4) dash: vec4<f32>,   // length, axis (0 x, 1 y), origin, offset
+	@location(5) xform: vec4<f32>,  // opacity, rotation, pivot x, pivot y
 };
 
 struct VOut {
 	@builtin(position) position: vec4<f32>,
-	@location(0) color: vec4<f32>,
-	@location(1) color2: vec4<f32>,
-	@location(2) dash: vec4<f32>,
+	@location(0) uv: vec2<f32>,
+	@location(1) local: vec2<f32>,
+	@location(2) color: vec4<f32>,
+	@location(3) color2: vec4<f32>,
+	@location(4) dash: vec4<f32>,
+	@location(5) opacity: f32,
 };
 
 @vertex
-fn vs(@builtin(vertex_index) v: u32, r: RectIn) -> VOut {
+fn vs(@builtin(vertex_index) v: u32, q: QuadIn) -> VOut {
 	var corners = array<vec2<f32>, 6>(
 		vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 0.0), vec2<f32>(0.0, 1.0),
 		vec2<f32>(1.0, 0.0), vec2<f32>(1.0, 1.0), vec2<f32>(0.0, 1.0)
 	);
-	let p = r.box.xy + corners[v] * r.box.zw;
+	let c = corners[v];
+	let local = q.dest.xy + c * q.dest.zw;
+	let d = local - q.xform.zw;
+	let cs = cos(q.xform.y);
+	let sn = sin(q.xform.y);
+	let p = q.xform.zw + vec2<f32>(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
 	var out: VOut;
 	out.position = vec4<f32>(p.x / screen.size.x * 2.0 - 1.0, 1.0 - p.y / screen.size.y * 2.0, 0.0, 1.0);
-	out.color = r.color;
-	out.color2 = r.color2;
-	out.dash = r.dash;
+	out.uv = (q.src.xy + c * q.src.zw) / vec2<f32>(textureDimensions(sheet));
+	out.local = local;
+	out.color = q.color;
+	out.color2 = q.color2;
+	out.dash = q.dash;
+	out.opacity = q.xform.x;
 	return out;
 }
 
@@ -47,87 +112,24 @@ fn vs(@builtin(vertex_index) v: u32, r: RectIn) -> VOut {
 fn fs(i: VOut) -> @location(0) vec4<f32> {
 	var c = i.color;
 	if (i.dash.x > 0.0) {
-		let along = select(i.position.x, i.position.y, i.dash.y > 0.5);
+		let along = select(i.local.x, i.local.y, i.dash.y > 0.5);
 		let k = floor((along - i.dash.z + i.dash.w) / i.dash.x);
 		if (k - 2.0 * floor(k / 2.0) > 0.5) { c = i.color2; }
 	}
-	return vec4<f32>(c.rgb * c.a, c.a);
-}`;
-
-const SPRITE_SHADER = /* wgsl */ `
-struct Screen { size: vec4<f32> };
-@group(0) @binding(0) var<uniform> screen: Screen;
-@group(0) @binding(1) var sheet: texture_2d<f32>;
-@group(0) @binding(2) var sheetSampler: sampler;
-
-struct SpriteIn {
-	@location(0) dest: vec4<f32>,   // x, y, w, h (device pixels)
-	@location(1) src: vec4<f32>,    // x, y, w, h (sheet pixels)
-	@location(2) params: vec4<f32>, // opacity
-};
-
-struct VOut {
-	@builtin(position) position: vec4<f32>,
-	@location(0) uv: vec2<f32>,
-	@location(1) opacity: f32,
-};
-
-@vertex
-fn vs(@builtin(vertex_index) v: u32, s: SpriteIn) -> VOut {
-	var corners = array<vec2<f32>, 6>(
-		vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 0.0), vec2<f32>(0.0, 1.0),
-		vec2<f32>(1.0, 0.0), vec2<f32>(1.0, 1.0), vec2<f32>(0.0, 1.0)
-	);
-	let c = corners[v];
-	let p = s.dest.xy + c * s.dest.zw;
-	let size = vec2<f32>(textureDimensions(sheet));
-	var out: VOut;
-	out.position = vec4<f32>(p.x / screen.size.x * 2.0 - 1.0, 1.0 - p.y / screen.size.y * 2.0, 0.0, 1.0);
-	out.uv = (s.src.xy + c * s.src.zw) / size;
-	out.opacity = s.params.x;
-	return out;
-}
-
-@fragment
-fn fs(i: VOut) -> @location(0) vec4<f32> {
-	let t = textureSample(sheet, sheetSampler, i.uv);
+	let t = textureSampleLevel(sheet, sheetSampler, i.uv, 0.0) * c;
 	let a = t.a * i.opacity;
 	return vec4<f32>(t.rgb * a, a);
 }`;
 
-const PREMULTIPLIED_BLEND: GPUBlendState = {
-	color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
-	alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
-};
-
-/** A sprite to draw: where on the screen, which part of which sheet. */
-export interface SpriteDraw {
-	sheetUrl: string;
-	/** Destination in device pixels. */
-	x: number;
-	y: number;
-	w: number;
-	h: number;
-	/** Source rectangle in the sheet's pixels. */
-	srcX: number;
-	srcY: number;
-	srcW: number;
-	srcH: number;
-	opacity?: number;
-}
-
-type Sheet = { texture: GPUTexture; bindGroup: GPUBindGroup } | 'loading' | 'failed';
+type Sheet = { bindGroup: GPUBindGroup; width: number; height: number } | 'loading' | 'failed';
 
 export class OverlayGpu {
 	private readonly screenBuffer: GPUBuffer;
-	private readonly rectPipeline: GPURenderPipeline;
-	private readonly spritePipeline: GPURenderPipeline;
-	private readonly rectBindGroup: GPUBindGroup;
+	private readonly pipeline: GPURenderPipeline;
 	private readonly sampler: GPUSampler;
 	private readonly sheets = new Map<string, Sheet>();
-	private rectBuffer: GPUBuffer | null = null;
-	private spriteBuffer: GPUBuffer | null = null;
-	/** Asked for when a sheet finishes loading, so the frame can be drawn again. */
+	private buffer: GPUBuffer | null = null;
+	/** Called when a sheet finishes loading, so the frame can be drawn again. */
 	onSheetLoaded: (() => void) | null = null;
 
 	constructor(
@@ -136,18 +138,17 @@ export class OverlayGpu {
 	) {
 		this.screenBuffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
 		this.sampler = device.createSampler({ magFilter: 'nearest', minFilter: 'nearest' });
-
-		const rectModule = device.createShaderModule({ code: RECT_SHADER });
-		this.rectPipeline = device.createRenderPipeline({
+		const module = device.createShaderModule({ code: SHADER });
+		this.pipeline = device.createRenderPipeline({
 			layout: 'auto',
 			vertex: {
-				module: rectModule,
+				module,
 				entryPoint: 'vs',
 				buffers: [
 					{
-						arrayStride: FLOATS_PER_RECT * 4,
+						arrayStride: FLOATS_PER_QUAD * 4,
 						stepMode: 'instance',
-						attributes: [0, 1, 2, 3].map((i) => ({
+						attributes: [0, 1, 2, 3, 4, 5].map((i) => ({
 							shaderLocation: i,
 							offset: i * 16,
 							format: 'float32x4' as GPUVertexFormat,
@@ -155,127 +156,102 @@ export class OverlayGpu {
 					},
 				],
 			},
-			fragment: { module: rectModule, entryPoint: 'fs', targets: [{ format, blend: PREMULTIPLIED_BLEND }] },
-			primitive: { topology: 'triangle-list' },
-		});
-		this.rectBindGroup = device.createBindGroup({
-			layout: this.rectPipeline.getBindGroupLayout(0),
-			entries: [{ binding: 0, resource: { buffer: this.screenBuffer } }],
-		});
-
-		const spriteModule = device.createShaderModule({ code: SPRITE_SHADER });
-		this.spritePipeline = device.createRenderPipeline({
-			layout: 'auto',
-			vertex: {
-				module: spriteModule,
-				entryPoint: 'vs',
-				buffers: [
+			fragment: {
+				module,
+				entryPoint: 'fs',
+				targets: [
 					{
-						arrayStride: 12 * 4,
-						stepMode: 'instance',
-						attributes: [0, 1, 2].map((i) => ({
-							shaderLocation: i,
-							offset: i * 16,
-							format: 'float32x4' as GPUVertexFormat,
-						})),
+						format,
+						blend: {
+							color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+							alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+						},
 					},
 				],
 			},
-			fragment: { module: spriteModule, entryPoint: 'fs', targets: [{ format, blend: PREMULTIPLIED_BLEND }] },
 			primitive: { topology: 'triangle-list' },
 		});
+		// Solid quads sample one white texel.
+		this.upload(SOLID, 1, 1, new Uint8Array([255, 255, 255, 255]));
 	}
 
-	/** Draw sprites, then each group of rectangles in order, into `pass`. */
-	encode(pass: GPURenderPassEncoder, width: number, height: number, sprites: SpriteDraw[], rectLayers: OverlayRect[][]): void {
+	/** Draw the layers, in order, into `pass`. */
+	encode(pass: GPURenderPassEncoder, width: number, height: number, layers: QuadLayer[]): void {
+		const quads = layers.flatMap((l) => l.quads);
+		if (!quads.length) return;
 		this.device.queue.writeBuffer(this.screenBuffer, 0, new Float32Array([width, height, 0, 0]));
-		this.encodeSprites(pass, sprites);
-		const rects = rectLayers.flat();
-		if (rects.length) this.encodeRects(pass, rects);
-	}
 
-	private ensureBuffer(current: GPUBuffer | null, bytes: number): GPUBuffer {
-		if (current && current.size >= bytes) return current;
-		current?.destroy();
-		return this.device.createBuffer({
-			size: Math.max(256, 2 ** Math.ceil(Math.log2(bytes))),
-			usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-		});
-	}
-
-	private encodeRects(pass: GPURenderPassEncoder, rects: OverlayRect[]): void {
-		const data = new Float32Array(rects.length * FLOATS_PER_RECT);
-		rects.forEach((r, i) => {
-			const o = i * FLOATS_PER_RECT;
-			data.set([r.x, r.y, r.w, r.h], o);
-			data.set(r.color, o + 4);
-			data.set(r.color2 ?? r.color, o + 8);
-			data.set([r.dash ?? 0, r.axis === 'y' ? 1 : 0, r.origin ?? 0, r.offset ?? 0], o + 12);
-		});
-		this.rectBuffer = this.ensureBuffer(this.rectBuffer, data.byteLength);
-		this.device.queue.writeBuffer(this.rectBuffer, 0, data);
-		pass.setPipeline(this.rectPipeline);
-		pass.setBindGroup(0, this.rectBindGroup);
-		pass.setVertexBuffer(0, this.rectBuffer);
-		pass.draw(6, rects.length);
-	}
-
-	private encodeSprites(pass: GPURenderPassEncoder, sprites: SpriteDraw[]): void {
-		if (!sprites.length) return;
-		// Group by sheet, keeping the order of first appearance.
-		const groups = new Map<string, SpriteDraw[]>();
-		for (const s of sprites) {
-			const sheet = this.sheet(s.sheetUrl);
+		// Runs of quads on one sheet draw together; order is kept.
+		const data = new Float32Array(quads.length * FLOATS_PER_QUAD);
+		const runs: Array<{ bindGroup: GPUBindGroup; first: number; count: number }> = [];
+		let n = 0;
+		for (const q of quads) {
+			const key = q.sheetUrl ?? SOLID;
+			const sheet = this.sheet(key);
 			if (typeof sheet === 'string') continue;
-			let g = groups.get(s.sheetUrl);
-			if (!g) groups.set(s.sheetUrl, (g = []));
-			g.push(s);
+			const textured = key !== SOLID;
+			let sx = textured ? (q.srcX ?? 0) : 0;
+			let sy = textured ? (q.srcY ?? 0) : 0;
+			let sw = textured ? (q.srcW ?? sheet.width) : 1;
+			let sh = textured ? (q.srcH ?? sheet.height) : 1;
+			// A flip is the source rectangle run backwards.
+			if (q.flipX) [sx, sw] = [sx + sw, -sw];
+			if (q.flipY) [sy, sh] = [sy + sh, -sh];
+			const color = q.color ?? WHITE;
+			const o = n * FLOATS_PER_QUAD;
+			data.set([q.x, q.y, q.w, q.h, sx, sy, sw, sh], o);
+			data.set(color, o + 8);
+			data.set(q.color2 ?? color, o + 12);
+			data.set([q.dash ?? 0, q.axis === 'y' ? 1 : 0, q.origin ?? 0, q.offset ?? 0], o + 16);
+			data.set([q.opacity ?? 1, q.rotation ?? 0, q.pivotX ?? q.x + q.w / 2, q.pivotY ?? q.y + q.h / 2], o + 20);
+			const last = runs[runs.length - 1];
+			if (last && last.bindGroup === sheet.bindGroup) last.count++;
+			else runs.push({ bindGroup: sheet.bindGroup, first: n, count: 1 });
+			n++;
 		}
-		const total = [...groups.values()].reduce((n, g) => n + g.length, 0);
-		if (!total) return;
-		const data = new Float32Array(total * 12);
-		let i = 0;
-		const ranges: Array<[string, number, number]> = [];
-		for (const [url, g] of groups) {
-			ranges.push([url, i, g.length]);
-			for (const s of g) {
-				data.set([s.x, s.y, s.w, s.h, s.srcX, s.srcY, s.srcW, s.srcH, s.opacity ?? 1, 0, 0, 0], i * 12);
-				i++;
-			}
+		if (!n) return;
+		const bytes = n * FLOATS_PER_QUAD * 4;
+		if (!this.buffer || this.buffer.size < bytes) {
+			this.buffer?.destroy();
+			this.buffer = this.device.createBuffer({
+				size: Math.max(1024, 2 ** Math.ceil(Math.log2(bytes))),
+				usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+			});
 		}
-		this.spriteBuffer = this.ensureBuffer(this.spriteBuffer, data.byteLength);
-		this.device.queue.writeBuffer(this.spriteBuffer, 0, data);
-		pass.setPipeline(this.spritePipeline);
-		pass.setVertexBuffer(0, this.spriteBuffer);
-		for (const [url, first, count] of ranges) {
-			const sheet = this.sheets.get(url);
-			if (!sheet || typeof sheet === 'string') continue;
-			pass.setBindGroup(0, sheet.bindGroup);
-			pass.draw(6, count, 0, first);
+		this.device.queue.writeBuffer(this.buffer, 0, data, 0, n * FLOATS_PER_QUAD);
+		pass.setPipeline(this.pipeline);
+		pass.setVertexBuffer(0, this.buffer);
+		for (const r of runs) {
+			pass.setBindGroup(0, r.bindGroup);
+			pass.draw(6, r.count, 0, r.first);
 		}
+	}
+
+	private upload(key: string, width: number, height: number, rgba: Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer>): void {
+		const texture = this.device.createTexture({
+			size: [width, height, 1],
+			format: 'rgba8unorm',
+			usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
+		});
+		this.device.queue.writeTexture({ texture }, rgba, { bytesPerRow: width * 4, rowsPerImage: height }, [width, height, 1]);
+		const bindGroup = this.device.createBindGroup({
+			layout: this.pipeline.getBindGroupLayout(0),
+			entries: [
+				{ binding: 0, resource: { buffer: this.screenBuffer } },
+				{ binding: 1, resource: texture.createView() },
+				{ binding: 2, resource: this.sampler },
+			],
+		});
+		this.sheets.set(key, { bindGroup, width, height });
 	}
 
 	private sheet(url: string): Sheet {
 		const known = this.sheets.get(url);
 		if (known) return known;
 		this.sheets.set(url, 'loading');
-		void loadBitmap(url)
-			.then((bitmap) => {
-				const texture = this.device.createTexture({
-					size: [bitmap.width, bitmap.height, 1],
-					format: 'rgba8unorm',
-					usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
-				});
-				this.device.queue.copyExternalImageToTexture({ source: bitmap }, { texture }, [bitmap.width, bitmap.height, 1]);
-				const bindGroup = this.device.createBindGroup({
-					layout: this.spritePipeline.getBindGroupLayout(0),
-					entries: [
-						{ binding: 0, resource: { buffer: this.screenBuffer } },
-						{ binding: 1, resource: texture.createView() },
-						{ binding: 2, resource: this.sampler },
-					],
-				});
-				this.sheets.set(url, { texture, bindGroup });
+		void loadSheetPixels(url)
+			.then(({ width, height, data }) => {
+				this.upload(url, width, height, data);
 				this.onSheetLoaded?.();
 			})
 			.catch(() => this.sheets.set(url, 'failed'));
@@ -283,8 +259,28 @@ export class OverlayGpu {
 	}
 }
 
-async function loadBitmap(url: string): Promise<ImageBitmap> {
+/**
+ * A sheet's pixels. SimCity's sheets have no alpha: their background is one colour (palette
+ * index 0, black or dark blue), the colour of the corner pixel. A sheet with no transparent
+ * pixel at all has that colour made transparent; a sheet with alpha is left as it is.
+ */
+export async function loadSheetPixels(url: string): Promise<{ width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> }> {
 	const response = await fetch(url);
 	if (!response.ok) throw new Error(`sprite sheet ${url}: ${response.status}`);
-	return createImageBitmap(await response.blob(), { premultiplyAlpha: 'none' });
+	const bitmap = await createImageBitmap(await response.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+	const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+	const ctx = canvas.getContext('2d')!;
+	ctx.drawImage(bitmap, 0, 0);
+	const image = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+	keyOutBackground(image.data);
+	return { width: image.width, height: image.height, data: image.data };
+}
+
+/** Make the corner pixel's colour transparent, if the image has no transparency of its own. */
+export function keyOutBackground(rgba: Uint8ClampedArray | Uint8Array): void {
+	for (let i = 3; i < rgba.length; i += 4) if (rgba[i] < 255) return;
+	const [r, g, b] = [rgba[0], rgba[1], rgba[2]];
+	for (let i = 0; i < rgba.length; i += 4) {
+		if (rgba[i] === r && rgba[i + 1] === g && rgba[i + 2] === b) rgba[i + 3] = 0;
+	}
 }

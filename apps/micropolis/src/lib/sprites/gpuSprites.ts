@@ -1,4 +1,4 @@
-import type { OverlayRect, SpriteDraw } from '@micropolis/tile-renderer';
+import type { Quad } from '@micropolis/tile-renderer';
 import { resolveManifest } from './spriteMeasure';
 import type { SpriteInstance } from './types';
 import { PROCEDURAL_SMOKE_PUFF } from './types';
@@ -20,10 +20,9 @@ function parseCssColor(css: string | undefined, alpha: number): [number, number,
  * The same placement as the DOM layer (spriteMeasure.layoutSpriteOnScreen), in device pixels:
  * the hotspot at the sprite's world position, the frame drawn at the map's scale.
  */
-export function spriteDraws(instances: SpriteInstance[], map: DeviceMapping): { sprites: SpriteDraw[]; rects: OverlayRect[] } {
+export function spriteDraws(instances: SpriteInstance[], map: DeviceMapping): Quad[] {
 	const perWorldPixel = map.devicePixelsPerTile() / map.tileWidth;
-	const sprites: SpriteDraw[] = [];
-	const rects: OverlayRect[] = [];
+	const sprites: Quad[] = [];
 	for (const inst of instances) {
 		const manifest = resolveManifest(inst.packId, inst.manifestId);
 		if (!manifest) continue;
@@ -38,7 +37,7 @@ export function spriteDraws(instances: SpriteInstance[], map: DeviceMapping): { 
 		const w = manifest.frameWidth * s;
 		const h = manifest.frameHeight * s;
 		if (inst.manifestId === PROCEDURAL_SMOKE_PUFF) {
-			rects.push({ x: Math.round(x + w / 4), y: Math.round(y + h / 4), w: Math.round(w / 2), h: Math.round(h / 2), color: parseCssColor(inst.tint, inst.opacity ?? 0.7) });
+			sprites.push({ x: Math.round(x + w / 4), y: Math.round(y + h / 4), w: Math.round(w / 2), h: Math.round(h / 2), color: parseCssColor(inst.tint, inst.opacity ?? 0.7) });
 			continue;
 		}
 		if (!manifest.sheetUrl || !frame) continue;
@@ -53,7 +52,9 @@ export function spriteDraws(instances: SpriteInstance[], map: DeviceMapping): { 
 			srcW: manifest.frameWidth,
 			srcH: manifest.frameHeight,
 			opacity: inst.opacity,
+			// The DOM layer turns plugin sprites (the skywriting plane) about their centre.
+			rotation: inst.heading,
 		});
 	}
-	return { sprites, rects };
+	return sprites;
 }

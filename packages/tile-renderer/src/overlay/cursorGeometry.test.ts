@@ -123,3 +123,18 @@ describe('pointers', () => {
 		expect(light.some((r) => r.y === 100 && r.x <= 100 && r.x + r.w > 100)).toBe(true);
 	});
 });
+
+import { keyOutBackground } from './overlayGpu';
+
+describe('sprite sheet background', () => {
+	it('makes the corner colour transparent in a sheet without alpha', () => {
+		const px = new Uint8Array([0, 0, 0, 255, 200, 10, 10, 255, 0, 0, 0, 255]);
+		keyOutBackground(px);
+		expect([px[3], px[7], px[11]]).toEqual([0, 255, 0]);
+	});
+	it('leaves a sheet with alpha alone', () => {
+		const px = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 255]);
+		keyOutBackground(px);
+		expect(px[7]).toBe(255);
+	});
+});

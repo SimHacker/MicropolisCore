@@ -333,6 +333,8 @@
     tileRenderer = renderer;
     if (renderer instanceof WebGPUTileRenderer) {
       renderer.onNeedsRender = () => render();
+      // Dev builds: the renderer on window, to look at its layers from the console or a test.
+      if (import.meta.env.DEV) (window as unknown as { micropolisGpu?: WebGPUTileRenderer }).micropolisGpu = renderer;
       // `?ghost`: a pretend second player beside the map's centre, to see several cursors at once.
       if (ghost) {
         const cx = Math.floor(eng.WORLD_W / 2), cy = Math.floor(eng.WORLD_H / 2);
@@ -433,13 +435,11 @@
   /** Feed the WebGPU layers: sprites, the tool cursor around the tiles the tool will act on, the pointer. */
   function updateGpuOverlays(gpu: WebGPUTileRenderer): void {
     const o = gpu.overlays;
-    const { sprites, rects } = spriteDraws(allSpriteInstances(), {
+    o.sprites = spriteDraws(allSpriteInstances(), {
       worldPixelToDevice: (x, y) => gpu.worldPixelToDevice(x, y),
       devicePixelsPerTile: () => gpu.devicePixelsPerTile(),
       tileWidth,
     });
-    o.sprites = sprites;
-    o.spriteRects = rects;
     const tile = toolState.hoverTile;
     const toolId = toolState.activeToolId;
     if (tile && !panning) {
