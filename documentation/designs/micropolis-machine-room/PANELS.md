@@ -125,6 +125,18 @@ The engine binds:
 - **An illustrated manual for this interface.** Every panel, pie, key and gesture, with screen
   shots of each, in the same look as the guide and the manual (`tools/make-info-pages.mjs`), and
   printable whole. The pages already link to each other, with Play on every one.
+- **Rearranging the panels from the menu of panels.** The pie on the column's background lists
+  every panel in the column's order. Inside the labels' ring, an inner ring of grab handles, one
+  per item, each a target of its own:
+  - Pressing a handle (rather than a label) puts the pie in rearrange mode: it stays up, the
+    grabbed item lifts and follows the pointer round the ring, and the others slide aside to make
+    a gap where it would land.
+  - Letting go drops it there: the column's order changes to match, so the menu and the column
+    always agree. Escape, or letting go on the centre, puts it back.
+  - Plain labels still toggle their panels, so the menu works as it does now for anyone who never
+    finds the handles.
+  - The same handles could reorder any pie whose items are a list the person owns: tools on a
+    custom pie, a playlist in the Jukebox.
 - **The zone query as a panel.**
 - **Overlays on the big map.** The minimap's dithered overlays (`overlays.ts`) drawn in the
   WebGPU pass as well: each screen pixel is the overlay's colour or the city, never a blend, at
