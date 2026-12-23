@@ -41,8 +41,8 @@
 
 	/**
 	 * The strip of panel buttons can be dragged shorter by the edge under it, down to hidden: the
-	 * buttons scroll in what room is left, and the » stays in its corner. Double-click the edge
-	 * for the strip's own height. Kept across visits.
+	 * buttons scroll in what room is left, and the » stays in its corner. A click on the edge
+	 * hides it or brings it back at its own height. Kept across visits.
 	 */
 	const STRIP_KEY = 'micropolis-strip-height';
 	function savedStrip(): number | null {
@@ -65,6 +65,12 @@
 			/* private mode */
 		}
 	}
+	/**
+	 * A press on the strip's edge without a drag toggles it: "Release to Close" while it shows,
+	 * "Release to Open" while it is hidden, and letting go closes it all the way or opens it to its
+	 * own height. A drag resizes it instead, and the message goes.
+	 */
+	let stripRelease = $state<'open' | 'close' | null>(null);
 	function startStrip(e: PointerEvent) {
 		if (e.button !== 0 || !strip) return;
 		e.preventDefault();
@@ -75,11 +81,19 @@
 		const from = strip.getBoundingClientRect().height;
 		// Its own height: as tall as its buttons need, and no taller.
 		const own = strip.scrollHeight;
+		stripRelease = stripHeight === 0 ? 'open' : 'close';
+		let moved = false;
 		const move = (m: PointerEvent) => {
+			if (!moved && Math.abs(m.clientY - startY) < 4) return;
+			moved = true;
+			stripRelease = null;
 			const h = from + (m.clientY - startY);
 			setStrip(h >= own ? null : h);
 		};
 		const up = () => {
+			if (stripRelease === 'close') setStrip(0);
+			else if (stripRelease === 'open') setStrip(null);
+			stripRelease = null;
 			stripHeld = false;
 			edge.removeEventListener('pointermove', move);
 			edge.removeEventListener('pointerup', up);
@@ -296,20 +310,22 @@
 			aria-label="Resize panels"
 			onpointerdown={startResize}
 		></div>
-		<nav class="strip" class:hidden={stripHeight === 0} aria-label="Panels" data-shake bind:this={strip} style:height={stripHeight !== null ? `${stripHeight}px` : null}>
+		<nav class="strip" class:hidden={stripHeight === 0} class:releasing={stripRelease === 'close'} aria-label="Panels" data-shake bind:this={strip} style:height={stripHeight !== null ? `${stripHeight}px` : null}>
 			{#each stack.entries as e (e.panel)}
 				<button type="button" class="chip" aria-pressed={e.open} onclick={() => toggleOpen(e.panel)}>{PANELS[e.panel].title}</button>
 			{/each}
 		</nav>
+		{#if stripRelease}
+			<div class="strip-release" class:opening={stripRelease === 'open'} role="status">Release to {stripRelease === 'open' ? 'Open' : 'Close'}</div>
+		{/if}
 		<div
 			class="strip-edge"
 			class:active={stripHeld}
 			role="separator"
 			aria-orientation="horizontal"
 			aria-label="Make the panel buttons shorter or taller"
-			title="Drag up to make the panel buttons shorter, all the way to hidden; double-click for their own height"
+			title="Click to hide the panel buttons or bring them back; drag to make them shorter or taller"
 			onpointerdown={startStrip}
-			ondblclick={() => setStrip(null)}
 		></div>
 		<div class="panels" class:strip-low={stripLow} bind:this={panelsBox} onwheel={forgetPeek}>
 			{#each stack.entries as e, i (e.panel)}
@@ -455,6 +471,11 @@
 		overflow-y: auto;
 		border-bottom: 1px solid var(--mp-panel-border, #3a3a52);
 	}
+	/* About to close: dimmed, as a column about to close is. */
+	.strip.releasing > * {
+		opacity: 0.35;
+		filter: grayscale(0.6);
+	}
 	.strip.hidden {
 		padding: 0;
 		border-bottom: 0;
@@ -473,6 +494,26 @@
 	.strip-edge.active {
 		background: linear-gradient(to bottom, transparent, rgba(138, 184, 255, 0.95) 40%, rgba(138, 184, 255, 0.95) 60%, transparent);
 		box-shadow: 0 0 10px 2px rgba(91, 146, 255, 0.5);
+	}
+	/* What letting go of the strip's edge will do, over the top of the column. */
+	.strip-release {
+		position: absolute;
+		top: 0.4rem;
+		left: 0.4rem;
+		right: 2.6rem;
+		z-index: 4;
+		padding: 0.25rem 0.5rem;
+		border-radius: 5px;
+		border: 2px dashed var(--mp-accent-border, #e0a030);
+		background: rgba(8, 12, 20, 0.92);
+		color: var(--mp-accent-border, #e0a030);
+		font-weight: 600;
+		text-align: center;
+		pointer-events: none;
+	}
+	.strip-release.opening {
+		border-color: var(--mp-accent, #5b92ff);
+		color: var(--mp-accent, #8ab8ff);
 	}
 	/* With the strip pulled low, the first panel's title bar leaves the » its corner. */
 	.panels.strip-low > :global(.panel:first-child header) {
