@@ -34,6 +34,6 @@
 		color: #f4f4f0;
 		font: 0.75rem/1.4 system-ui, sans-serif;
 		pointer-events: none;
-		white-space: normal;
+		white-space: pre-line;
 	}
 </style>

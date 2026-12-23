@@ -85,6 +85,14 @@
 {/if}
 
 <style>
+	/* The keys scroll; the links stay below them, past a clear edge, so it is plain there is more. */
+	.help-more {
+		flex: none;
+		margin: 0 !important;
+		padding: 0.6rem 1rem 0.5rem;
+		border-top: 2px solid rgba(138, 184, 255, 0.45);
+		box-shadow: 0 -8px 12px -8px rgba(0, 0, 0, 0.6);
+	}
 	.help-more ul {
 		margin: 0.2rem 0 0;
 		padding-left: 1.1rem;

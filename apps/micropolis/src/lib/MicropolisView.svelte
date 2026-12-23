@@ -259,6 +259,33 @@
   cursor: none !important;
 }
 
+/* Scrollbars that show wherever there is more to scroll: the panels, the messages, the help,
+   the palette. Not the overlay bars some systems hide until you scroll; you should see there is
+   more. */
+/* Firefox has only the standard properties; Chrome and Safari would let them switch off the
+   styled bars below, so they get those alone. */
+@supports not selector(::-webkit-scrollbar) {
+  .view-container :global(*) {
+    scrollbar-width: auto;
+    scrollbar-color: #6b7aa8 rgba(255, 255, 255, 0.06);
+  }
+}
+.view-container :global(*::-webkit-scrollbar) {
+  width: 11px;
+  height: 11px;
+}
+.view-container :global(*::-webkit-scrollbar-track) {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+}
+.view-container :global(*::-webkit-scrollbar-thumb) {
+  background: #6b7aa8;
+  border-radius: 6px;
+  border: 2px solid rgba(8, 12, 20, 0.85);
+}
+.view-container :global(*::-webkit-scrollbar-thumb:hover) {
+  background: #8ab8ff;
+}
 .view-container {
   position: relative;
   /* An application, not a page: nothing selects or drags as text and images would. */
