@@ -12,7 +12,7 @@
 	import type { PanelId } from './panelIds';
 	import { budgetWaiting } from './budget.svelte';
 	import { PANELS } from './registry';
-	import { attention, move, moveTo, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
+	import { MIN_WIDTH, attention, move, moveTo, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
 
 	let column = $state<HTMLElement | null>(null);
 
@@ -118,23 +118,47 @@
 		handle.addEventListener('pointerup', onUp);
 	}
 
+	/** How far past its narrowest the column is crushed before letting go closes it. */
+	const CLOSE_PAST = 60;
+	/** Crushed past its narrowest: letting go now closes the column. */
+	let closing = $state(false);
+
+	/**
+	 * Drag the column's left edge to set its width. Crushing it well past its narrowest arms a
+	 * close, shown on the column; letting go then closes it, and it opens again at the width it
+	 * had before the drag. Dragging back out disarms it.
+	 */
 	function startResize(event: PointerEvent) {
 		const target = event.currentTarget as HTMLElement;
 		target.setPointerCapture(event.pointerId);
 		const startX = event.clientX;
 		const startWidth = stack.width;
-		const onMove = (e: PointerEvent) => setWidth(startWidth + (startX - e.clientX));
+		const onMove = (e: PointerEvent) => {
+			const wanted = startWidth + (startX - e.clientX);
+			closing = wanted < MIN_WIDTH - CLOSE_PAST;
+			setWidth(wanted);
+		};
 		const onUp = () => {
 			target.removeEventListener('pointermove', onMove);
 			target.removeEventListener('pointerup', onUp);
+			target.removeEventListener('pointercancel', onUp);
+			if (closing) {
+				closing = false;
+				setWidth(startWidth);
+				setShown(false);
+			}
 		};
 		target.addEventListener('pointermove', onMove);
 		target.addEventListener('pointerup', onUp);
+		target.addEventListener('pointercancel', onUp);
 	}
 </script>
 
 {#if stack.shown}
-	<aside class="stack" style:width="{stack.width}px" aria-label="{stack.name} panels" bind:this={column}>
+	<aside class="stack" class:closing style:width="{stack.width}px" aria-label="{stack.name} panels" bind:this={column}>
+		{#if closing}
+			<div class="release" role="status">Release to close</div>
+		{/if}
 		<div
 			class="resize"
 			role="separator"
@@ -220,6 +244,26 @@
 		color: var(--mp-panel-text, #e8eeff);
 		border-left: 1px solid var(--mp-panel-border, #3a3a52);
 		box-shadow: -4px 0 12px rgba(0, 0, 0, 0.35);
+	}
+	.stack.closing {
+		border-left: 2px dashed var(--mp-accent-border, #e0a030);
+	}
+	.stack.closing > :not(.release):not(.resize) {
+		opacity: 0.35;
+		filter: grayscale(0.6);
+	}
+	.release {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: 600;
+		letter-spacing: 0.03em;
+		color: var(--mp-accent-border, #e0a030);
+		background: rgba(8, 12, 20, 0.35);
+		pointer-events: none;
 	}
 	.resize {
 		position: absolute;

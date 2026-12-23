@@ -82,10 +82,13 @@
   let toolDragging = false;
   /** The tool's button is down: the GPU tool cursor sinks. */
   let toolPressed = false;
-  /** Draw the GPU virtual pointer at the mouse (for pointer lock and pointing at more than tiles). */
-  let showGpuPointer = false;
-  /** `?ants`: the local tool cursor's dashes crawl. */
-  let crawlingAnts = false;
+  /**
+   * The GPU draws the pointer at the mouse (for pointer lock and pointing at more than tiles), when
+   * there is a WebGPU renderer to draw it; on by default, `?pointer=0` for the system's.
+   */
+  let showGpuPointer = $state(false);
+  /** The local tool cursor's dashes crawl; on by default, `?ants=0` to hold them still. */
+  let crawlingAnts = true;
   let animationFrame = 0;
   // Future drawing autoscroll should be time-driven/world-tile based; pan autoscroll runs the opposite direction.
   let lastAppliedToolTile: [number, number] | null = null;
@@ -366,9 +369,17 @@
     // no WebGPU. `?renderer=canvas` (or webgl) forces one.
     const forced = new URLSearchParams(location.search).get('renderer') as MapTileRendererBackend | null;
     const prefer: MapTileRendererBackend[] = forced ? [forced, 'canvas'] : ['webgpu', 'canvas'];
-    showGpuPointer = new URLSearchParams(location.search).has('pointer');
-    const ghost = new URLSearchParams(location.search).has('ghost');
-    crawlingAnts = new URLSearchParams(location.search).has('ants');
+    const params = new URLSearchParams(location.search);
+    /** A switch from the URL: `?name` or `?name=1` on, `?name=0` or `?name=off` off, absent its default. */
+    const urlSwitch = (name: string, otherwise: boolean) => {
+      if (!params.has(name)) return otherwise;
+      const v = params.get(name);
+      return v !== '0' && v !== 'off' && v !== 'false';
+    };
+    const wantGpuPointer = urlSwitch('pointer', true);
+    // `?ghost`: a second, pretend player's cursor, for testing what others' cursors look like.
+    const ghost = urlSwitch('ghost', false);
+    crawlingAnts = urlSwitch('ants', true);
     const created = createMapTileRenderer(canvasGL, { prefer });
     if (created == null) {
       console.log('TileView.svelte: initialize: no supported renderer backend!');
@@ -395,6 +406,7 @@
       tileLayers);
 
     tileRenderer = renderer;
+    showGpuPointer = wantGpuPointer && renderer instanceof WebGPUTileRenderer;
     // Commands from outside (MCP, the framing page, a replay) find the simulator and view as a click does.
     commandBus.setDefaultContext({ simulator: micropolisSimulator, tileRenderer: renderer });
     if (renderer instanceof WebGPUTileRenderer) {
@@ -505,9 +517,9 @@
   }
 
   /** True when the GPU draws sprites and cursors, so the DOM layers stand aside. */
-  /** The pointer is drawn by the GPU (`?pointer`) rather than the system's. */
+  /** The pointer is drawn by the GPU rather than the system's. */
   export function drawsPointer(): boolean {
-    return showGpuPointer && tileRenderer instanceof WebGPUTileRenderer;
+    return showGpuPointer;
   }
 
   /**
