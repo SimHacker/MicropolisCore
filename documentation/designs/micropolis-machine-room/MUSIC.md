@@ -146,6 +146,41 @@ Everyone hears everyone's building.
 5. Style and tension from the evaluation, and kicks from events.
 6. The Music node and panel.
 
+## Recorded music: the Jukebox
+
+Beside the music the city makes, recorded music: pieces by composers who agree to share them
+(Jerry Martin and Juho Hietala have been asked), and any page a player wants to play from.
+
+- **One piece per city.** A city's sidecar (`city.yml`, snapshot.ts) names its music:
+  `music: { track: <id> }` for a piece we have, or `music: { url: <page> }` for anything else.
+  The bundled cities have no sidecar of their own, so `content/micropolis/cities/music.yml`
+  names theirs: welcome music for the Welcome city, and each scenario its own (dull Dullsville,
+  the bombing of Hamburg, monster music for Tokyo). A city with none plays the Jukebox's choice.
+- **The Jukebox panel** (not "Music"):
+  - Every piece we have, with its composer and a link to them, each with a checkbox, all on to
+    start. The Jukebox plays the checked ones in turn or at random.
+  - The city's own piece plays first when a city loads.
+  - **Play from a page:** a field for any URL (Bandcamp, YouTube, SoundCloud, a radio station).
+    It opens that page in a browser panel and lets it play. Players can keep a list of their
+    own, which join the Jukebox with checkboxes like the rest.
+  - Many sites refuse to be shown inside another page. Those open in a tab of their own instead;
+    YouTube and Bandcamp offer embeddable players, and those are used where the URL allows.
+- **No playlists yet**: one piece per city, and the Jukebox's list.
+- **Where the files live** follows each composer's terms: in the repo if their license allows it,
+  otherwise only on the game's own server, fetched by the game and not linked for download.
+
+## The Welcome city
+
+New players start in the world, not on a form: the game opens on a Welcome city, the word
+"Welcome" (or "Micropolis") drawn in roads and buildings, centred and playing welcome music.
+
+- `about.cty` is a placeholder for it; a better one is to be built.
+- The panels at the start are a start stack: new random city (with a preview), the scenarios with
+  their pictures, the player's saved cities, open a file, the level. A big **Play** closes the
+  start stack and opens the play stack (the panels open now: speed, demand, graphs, notice,
+  messages, the map). Stacks are already named JSON (`stack.svelte.ts`), so this is two stacks.
+- It replaces the start screen listed under PANELS.md's Next.
+
 ## Left open
 
 - Whether hits come from the engine as events (a callback per changed zone) or from diffing the
