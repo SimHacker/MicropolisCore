@@ -1,0 +1,26 @@
+{
+  "name": "@micropolis/stream",
+  "license": "MIT",
+  "version": "0.1.0",
+  "description": "Event streams: what happened, stamped with a machine's or a simulation's own count of time, recorded and replayed exactly; each device's vocabulary as a dialect; a tape for a running machine. Shared by the Machine Room's emulators and Micropolis.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "clean": "rm -rf dist",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7",
+    "vitest": "^2.1.9"
+  }
+}
