@@ -625,8 +625,13 @@ parts:
     status: new
 
   chalk:
-    kind: tool and overlay
-    what: Draw and erase on the map; shared; kept with the city; exported as vectors.
+    kind: tool and overlay (a quad layer between the sprites and the tool cursors)
+    what: >
+      Draw and erase on the map with chalk, as the Tk version's chalk and eraser tools did; shared
+      in multiplayer as a whiteboard; exported as vectors. Kept with the city in a YAML sidecar next
+      to the save file (city.cty and city.yml): chalk strokes, signs and notes on the map, named
+      places, the journal, the city's rules if changed, the players and roles, the skin. The .cty
+      stays byte for byte what every SimCity reads; everything new goes in the sidecar.
     was: {tk: chalk and eraser tools}
     stage: 2
     status: new

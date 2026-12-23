@@ -64,9 +64,12 @@ storyboard decides which buttons exist, their names and places; `commands.js` de
 does (`run(pile)`) and when it applies (`applies(pile)`, shown disabled rather than hidden so the
 panel keeps its shape). Two axes: pages within the article, and the path of visits.
 
-They are already commands in all but name. Joining: each becomes a command (`ties.page.first`,
-`ties.page.back`, `ties.path.return`, ...), `applies` becomes `enabled`, the pile is the context,
-and the storyboard's `!Option` names stay as aliases, so every panel article works unchanged. Then
+They are already commands in all but name. Joining: where a verb is generic it becomes the
+generic navigation command (`page.next`, `history.return`, `history.back`...), acting on the
+focused pile; where it is HyperTIES's own it becomes `hyperties.*` (`hyperties.article.topics`,
+`hyperties.article.index`). `applies` becomes `enabled`, and the storyboards' `!Option` names stay
+as aliases, so every control panel article works unchanged. The full table and the whole standard
+set of navigation, view, tree-editing and pie commands are in `NAVIGATION.md`. Then
 a HyperTIES page turn records, replays, and can be done from a pie, `mx`, MCP or an agent.
 
 ## Picking is per layer, by choice

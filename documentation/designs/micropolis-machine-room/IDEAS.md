@@ -114,6 +114,14 @@ What carried over from The Sims:
   the same API.
 - **PDP-10, Sketchpad**: anything that can send a line of text can play.
 
+## Flying
+
+The skywriting plane (in the app since June 2026: it writes the population milestones in smoke,
+and in pilot mode you fly it with the arrows, make smoke with space and paint letters by typing)
+is a first taste of moving through a city for its own sake. **[later]** Cities indexed on the
+server in a grid, so flying off the edge of one carries you onto the next: a world of cities to
+fly over.
+
 ## Accessibility
 
 Everything chosen by pointing can be chosen by keyboard and read aloud: the pie library already
