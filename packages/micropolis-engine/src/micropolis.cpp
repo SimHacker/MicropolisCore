@@ -103,6 +103,9 @@ Micropolis::Micropolis() :
         policeStationEffectMap(0),
         comRateMap(0)
 {
+    // No callback yet: setCallback deletes the one it replaces, so this must start empty, not
+    // hold whatever the memory held before (a second city in the same module crashed).
+    callback = NULL;
     initMapArrays();
 }
 
