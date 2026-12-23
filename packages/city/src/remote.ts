@@ -78,29 +78,36 @@ export function fromBase64(s: string): Uint8Array {
 	return out.subarray(0, o);
 }
 
+/** A city op's handler: the reply's fields, or undefined when it answers later as a stream. */
+export type CityOp = (q: Message) => Promise<Record<string, unknown> | undefined>;
+
 /**
- * The other end: answers the shared API's ops for one SimCity, for one connection, as its owner.
- * Returns the function to call with each request, and the one that ends the connection's streams.
- * WWSFF's link answers the same ops with roles and several machines.
+ * The shared API's city ops for one SimCity: one implementation, used by `serveCity` here and by
+ * WWSFF's machine link (which adds roles and machine names). `reply` sends a stream's parts;
+ * `hold` keeps a stream open under the request's id until it is closed.
  */
-export function serveCity(city: SimCity, write: (m: Message) => void): { handle(q: Message): Promise<void>; end(): void } {
-	const streams = new Map<unknown, () => void>();
+export function cityOps(city: SimCity, reply: (m: Message) => void, hold: (id: unknown, stop: () => void) => void): Record<string, CityOp> {
 	const num = (v: unknown, what: string) => {
 		if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`${what} is not a number`);
 		return v;
 	};
-	const ops: Record<string, (q: Message) => Promise<Record<string, unknown> | undefined>> = {
-		hello: async () => ({ role: "owner", machines: [city.implementation] }),
+	const opt = (v: unknown, what: string, d: number) => (v == null ? d : num(v, what));
+	return {
 		city: async () => ({ city: await city.state() }),
 		"city.tiles": async (q) => {
-			const t = await city.tiles(q.x as number | undefined, q.y as number | undefined, q.w as number | undefined, q.h as number | undefined);
+			const t = await city.tiles(opt(q.x, "x", 0), opt(q.y, "y", 0), opt(q.w, "w", 120), opt(q.h, "h", 100));
 			const rows: string[] = [];
 			for (let j = 0; j < t.h; j++) rows.push([...t.tiles.subarray(j * t.w, (j + 1) * t.w)].map((v) => v.toString(16).padStart(4, "0")).join(""));
 			return { x: t.x, y: t.y, w: t.w, h: t.h, rows };
 		},
 		"city.tile": async (q) => ({ tile: await city.tile(num(q.x, "x"), num(q.y, "y")) }),
 		"city.tile.set": async (q) => ({ tile: await city.tile(num(q.x, "x"), num(q.y, "y"), num(q.value, "value")) }),
-		"city.set": async (q) => ({ now: await city.set(q.what as Setting, q.value as SettingValue) }),
+		"city.set": async (q) => {
+			const v = q.value;
+			if (typeof v !== "string" && typeof v !== "number" && typeof v !== "boolean") throw new Error("value is missing");
+			if (typeof q.what !== "string" || !q.what) throw new Error("what is missing");
+			return { now: await city.set(q.what as Setting, v as SettingValue) };
+		},
 		"city.save": async () => {
 			const b = await city.save();
 			return { size: b.length, base64: toBase64(b) };
@@ -108,14 +115,27 @@ export function serveCity(city: SimCity, write: (m: Message) => void): { handle(
 		"city.load": async (q) => ({ name: await city.load(fromBase64(String(q.base64 ?? "")), typeof q.name === "string" ? q.name : undefined) }),
 		"city.say": async (q) => {
 			if (!city.say) throw new Error(`this SimCity (${city.implementation}) cannot say`);
-			await city.say(String(q.text ?? ""), typeof q.from === "string" ? q.from : undefined);
+			if (typeof q.text !== "string") throw new Error("text is missing");
+			await city.say(q.text, typeof q.from === "string" ? q.from : undefined);
 			return {};
 		},
 		"city.events": async (q) => {
 			if (!city.events) throw new Error(`this SimCity (${city.implementation}) tells no events`);
-			streams.set(q.id, city.events((kind, text) => write({ id: q.id, more: { kind, text } })));
+			hold(q.id, city.events((kind, text) => reply({ id: q.id as number | string, more: { kind, text } })));
 			return undefined;
 		},
+	};
+}
+
+/**
+ * The other end: answers the shared API's ops for one SimCity, for one connection, as its owner.
+ * Returns the function to call with each request, and the one that ends the connection's streams.
+ */
+export function serveCity(city: SimCity, write: (m: Message) => void): { handle(q: Message): Promise<void>; end(): void } {
+	const streams = new Map<unknown, () => void>();
+	const ops: Record<string, CityOp> = {
+		hello: async () => ({ role: "owner", machines: [city.implementation] }),
+		...cityOps(city, write, (id, stop) => streams.set(id, stop)),
 		close: async (q) => {
 			const stop = streams.get(q.of);
 			if (!stop) throw new Error(`nothing open as ${q.of}`);
