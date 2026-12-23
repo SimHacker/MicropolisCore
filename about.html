@@ -49,6 +49,37 @@
 		overflow: auto;
 	}
 	ul.contents { padding-left: 1.2rem; }
+	ul { padding-left: 1.3rem; margin: 0 0 1rem; }
+	li { margin: 0.25rem 0; }
+	li > p { margin: 0.4rem 0; }
+	table { border-collapse: collapse; margin: 0 0 1.25rem; width: 100%; }
+	th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #2c3048; vertical-align: top; }
+	th { color: #fff; }
+	hr { border: 0; border-top: 1px solid #2c3048; margin: 2rem 0; }
+	dt { font-weight: 700; color: #fff; margin-top: 0.75rem; }
+	dd { margin: 0 0 0.5rem 1.25rem; }
+	.bar {
+		display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+		padding: 0.6rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #2c3048;
+	}
+	.bar .spacer { flex: 1; }
+	.bar button {
+		font: inherit; font-size: 0.85rem; color: #dfe4f2; cursor: pointer;
+		background: #1c2030; border: 1px solid #3a3f5c; border-radius: 5px; padding: 0.25rem 0.7rem;
+	}
+	.bar button:hover { background: #262b40; color: #fff; }
+	.chapter + .chapter { break-before: page; }
+	@page { margin: 1.8cm 1.6cm; }
+	@media print {
+		:root { color-scheme: light; }
+		body { background: #fff; color: #000; font-size: 11pt; }
+		main { max-width: none; padding: 0; }
+		h1, h2, h3, th, dt, code { color: #000; }
+		a { color: #000; text-decoration: none; }
+		.bar, .support, .noprint { display: none !important; }
+		pre { max-height: none; background: none; border: 1px solid #999; color: #000; }
+		h2 { border-color: #999; }
+	}
 	code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; color: #e8eeff; }
 </style>
 </head>
@@ -60,7 +91,7 @@
 <p>This version runs the same simulation, in C++ compiled to WebAssembly, with a new interface: the map is drawn with WebGPU, every tool is in a pie menu, and the panels beside the map show the budget, the city's graphs, its news, and a live view of each disaster as it happens.</p>
 <nav class="links">
 	<a href="/">Play</a>
-	<a href="/pages/play-guide">How to play</a>
+	<a href="/guide.html">How to play</a>
 	<a href="/manual/index.html">The manual</a>
 	<a href="https://github.com/SimHacker/MicropolisCore">Source code</a>
 	<a href="/license.html">Licenses</a>
@@ -73,5 +104,6 @@
 <p class="fine">SimCity is a trademark of Electronic Arts. Micropolis is not affiliated with or endorsed by Electronic Arts.</p>
 
 </main>
+
 </body>
 </html>

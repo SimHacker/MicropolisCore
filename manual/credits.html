@@ -1,7 +1,91 @@
-<html>
-<head><title>Credits</title></head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Credits: Micropolis Manual</title>
+<link rel="icon" href="/favicon.png" />
+<style>
+	:root { color-scheme: dark; }
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: #12141f;
+		color: #dfe4f2;
+		font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+	}
+	main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+	h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.25rem; color: #fff; }
+	h2 { font-size: 1.3rem; margin: 2.5rem 0 0.75rem; color: #fff; border-bottom: 1px solid #2c3048; padding-bottom: 0.3rem; }
+	h3 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; color: #fff; }
+	p { margin: 0 0 1rem; }
+	a { color: #8ab8ff; }
+	a:hover { color: #b8d4ff; }
+	.lede { font-size: 1.1rem; color: #b8c4e0; margin-bottom: 1.5rem; }
+	nav.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 1.5rem 0; }
+	.support {
+		display: inline-block;
+		margin: 0.5rem 0 1rem;
+		padding: 0.55rem 1rem;
+		border-radius: 6px;
+		border: 1px solid rgba(255, 200, 64, 0.45);
+		background: rgba(255, 200, 64, 0.1);
+		color: #ffd166;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.support:hover { background: rgba(255, 200, 64, 0.2); color: #ffe9a8; }
+	.heart { color: #ff6b8a; }
+	.fine { font-size: 0.85rem; color: #98a2c0; }
+	pre {
+		white-space: pre-wrap;
+		font: 0.8rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+		color: #c8d0e6;
+		background: #0c0e17;
+		border: 1px solid #2c3048;
+		border-radius: 6px;
+		padding: 1rem;
+		max-height: 32rem;
+		overflow: auto;
+	}
+	ul.contents { padding-left: 1.2rem; }
+	ul { padding-left: 1.3rem; margin: 0 0 1rem; }
+	li { margin: 0.25rem 0; }
+	li > p { margin: 0.4rem 0; }
+	table { border-collapse: collapse; margin: 0 0 1.25rem; width: 100%; }
+	th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #2c3048; vertical-align: top; }
+	th { color: #fff; }
+	hr { border: 0; border-top: 1px solid #2c3048; margin: 2rem 0; }
+	dt { font-weight: 700; color: #fff; margin-top: 0.75rem; }
+	dd { margin: 0 0 0.5rem 1.25rem; }
+	.bar {
+		display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+		padding: 0.6rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #2c3048;
+	}
+	.bar .spacer { flex: 1; }
+	.bar button {
+		font: inherit; font-size: 0.85rem; color: #dfe4f2; cursor: pointer;
+		background: #1c2030; border: 1px solid #3a3f5c; border-radius: 5px; padding: 0.25rem 0.7rem;
+	}
+	.bar button:hover { background: #262b40; color: #fff; }
+	.chapter + .chapter { break-before: page; }
+	@page { margin: 1.8cm 1.6cm; }
+	@media print {
+		:root { color-scheme: light; }
+		body { background: #fff; color: #000; font-size: 11pt; }
+		main { max-width: none; padding: 0; }
+		h1, h2, h3, th, dt, code { color: #000; }
+		a { color: #000; text-decoration: none; }
+		.bar, .support, .noprint { display: none !important; }
+		pre { max-height: none; background: none; border: 1px solid #999; color: #000; }
+		h2 { border-color: #999; }
+	}
+	code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; color: #e8eeff; }
+</style>
+</head>
 <body>
-
+<main>
+<div class="bar"><a href="/manual/index.html">Contents</a><a href="/">Play</a><a href="/guide.html">How to play</a><span class="spacer"></span><button type="button" onclick="print()">Print page</button><button type="button" onclick="open('/manual/all.html?print', '_blank')">Print all</button></div>
 <h1>Credits</h1>
 
 <ul>
@@ -116,5 +200,8 @@ WARRANTIES OR THE LIMITATIONS ON THE APPLICABLE STATUTORY RIGHTS OF A
 CONSUMER, SO SOME OR ALL OF THE ABOVE EXCLUSIONS AND LIMITATIONS MAY
 NOT APPLY TO YOU.</b>
 </p>
+
+</main>
+
 </body>
 </html>
