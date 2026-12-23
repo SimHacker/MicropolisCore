@@ -83,7 +83,7 @@ This is where the interface is glued on, and it is the piece to keep and grow. O
 
 Its limits, which the cabinet has to fix:
 
-- It is **one module-level singleton**: one engine, one city per page. A cabinet wants several
+- It is **one module-level singleton**: one engine, one city per page. The engine itself holds one city per loaded module: a second `Micropolis` in the same module crashes when its callback is set (CABINET.md, known limits), so several cities need several copies of the module. A cabinet wants several
   machines on a page (two cities side by side, a city in a Snap! sprite, a viewer of a remote
   city). It has to become a class, `new CityModel(engine)`, with the singleton as one instance.
 - The callback handlers drop most arguments (`makeSound`, `didTool`, `startEarthquake`, `autoGoto`

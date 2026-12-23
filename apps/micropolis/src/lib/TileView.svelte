@@ -338,6 +338,8 @@
       tileLayers);
 
     tileRenderer = renderer;
+    // Commands from outside (MCP, the framing page, a replay) find the simulator and view as a click does.
+    commandBus.setDefaultContext({ simulator: micropolisSimulator, tileRenderer: renderer });
     if (renderer instanceof WebGPUTileRenderer) {
       renderer.onNeedsRender = () => render();
       // Dev builds: the renderer on window, to look at its layers from the console or a test.
@@ -486,6 +488,18 @@
       if (tileRenderer instanceof WebGPUTileRenderer) render();
     });
   });
+
+  /** Where the map view is looking: kept in a snapshot's sidecar. */
+  export function getView(): { panX: number; panY: number; zoom: number } | null {
+    return tileRenderer ? { panX: tileRenderer.panX, panY: tileRenderer.panY, zoom: tileRenderer.zoom } : null;
+  }
+
+  export function setView(v: { panX: number; panY: number; zoom: number }): void {
+    if (!tileRenderer) return;
+    tileRenderer.zoomTo(v.zoom);
+    tileRenderer.panTo(v.panX, v.panY);
+    render();
+  }
 
   export function getMapViewport() {
     if (tileRenderer) syncViewportScreenScale(tileRenderer, false);

@@ -15,6 +15,8 @@
   import CursorLayer from '$lib/input/CursorLayer.svelte';
   import { tileFootprintScreenRect } from '$lib/input/viewportTileFrame';
   import { toolState } from '$lib/ToolState.svelte';
+  import { commandBus, commandLog } from '$lib/commands';
+  import { installMicropolisPort } from '$lib/micropolisPort';
   import { toolFootprintAtCenter } from '$lib/gameTools';
   import type { CursorPresence } from '$lib/input/types';
   import type { ScreenRect } from '$lib/input/viewportTileFrame';
@@ -77,6 +79,13 @@
     micropolisSimulator.syncMapViews();
     await tileView!.initialize(micropolisSimulator);
     gpuOverlays = tileView?.drawsOverlays() ?? false;
+
+    // The way in for a page that frames this one (the Machine Room's cabinet): snapshots, commands.
+    installMicropolisPort(micropolisSimulator, commandBus, commandLog, {
+      get: () => tileView?.getView() ?? null,
+      set: (v) => tileView?.setView(v),
+      tool: () => toolState.activeToolId,
+    });
     micropolisSimulator.setPaused(false);
 
     console.log("MicropolisView: onMount:", "micropolisSimulator:", micropolisSimulator);

@@ -60,6 +60,18 @@ describe('the command bus', () => {
 	});
 });
 
+describe('default context', () => {
+	it('gives commands from outside the host objects a click has', async () => {
+		const bus = new CommandBus();
+		const seen: unknown[] = [];
+		bus.register({ id: 'sim.step', label: 'Step', enabled: (c) => Boolean(c.simulator), run: (c) => void seen.push(c.simulator) });
+		expect((await bus.dispatch('sim.step')).handled).toBe(false);
+		bus.setDefaultContext({ simulator: 'the sim' });
+		await bus.dispatch('sim.step', { source: 'script' });
+		expect(seen).toEqual(['the sim']);
+	});
+});
+
 describe('arguments', () => {
 	it('make an MCP schema, a usage line and a command line', () => {
 		expect(schemaOf(XY)).toMatchObject({ required: ['tool', 'x', 'y'], properties: { tool: { enum: ['road', 'rail'] }, x: { type: 'integer' } } });

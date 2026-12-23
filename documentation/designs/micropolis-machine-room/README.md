@@ -21,6 +21,7 @@ Micropolis are meant to be together; this project puts them together.
 | [NAVIGATION.md](NAVIGATION.md) | The standard set of focus, item, outline-editing, view, paging, scrolling, history, pie and map commands, bindable to any device; Frontier's outliner as the model; HyperTIES's verbs on it |
 | [EVENTS.md](EVENTS.md) | Commands and events: one command list (`@micropolis/commands`), one recorder (the Machine Room's stream, in simulator ticks), picking per layer by choice; the decisions and the order of work |
 | [HYPERLOOK.md](HYPERLOOK.md) | The HyperLook line: the modern engine behind HyperLook SimCity, its editor, HyperLook on Noticias, then JSON |
+| [CABINET.md](CABINET.md) | The cabinet: the snapshot layout (city.mop, the YAML sidecar, ticks), the cartridge format, the port a framing page uses, the next steps |
 | [MACHINE-ROOM.md](MACHINE-ROOM.md) | What the cabinet plugs into in WWSFF and what it gets for free; Sketchpad as the template |
 | [PLAN.md](PLAN.md) | The order of work, in stages, each one usable |
 | [IDEAS.md](IDEAS.md) | Opening up the rules: Kay, Gingold, Victor, Snap!, The Sims, and what each means for a window or a pie here |

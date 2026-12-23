@@ -128,6 +128,15 @@ export class CommandBus {
   private undoStack: CommandUndo[] = [];
   private proposals = new Map<string, CommandProposal>();
   private aliases = new Map<string, string>();
+  private defaults: CommandContext = {};
+
+  /**
+   * Context every dispatch gets underneath its own: the host's objects (a simulator, a renderer),
+   * so commands from outside (MCP, a framing page, a replay) find them as a click does.
+   */
+  setDefaultContext(context: CommandContext): void {
+    this.defaults = context;
+  }
 
   register<Context extends CommandContext>(command: Command<Context>): () => void {
     if (this.commands.has(command.id)) {
@@ -185,6 +194,7 @@ export class CommandBus {
 
   isEnabled(id: string, context: CommandContext = {}): boolean {
     id = this.resolve(id);
+    context = { ...this.defaults, ...context };
     const command = this.commands.get(id);
     if (!command) return false;
 
@@ -195,6 +205,7 @@ export class CommandBus {
 
   async preview(id: string, context: CommandContext = {}): Promise<CommandPreview | undefined> {
     id = this.resolve(id);
+    context = { ...this.defaults, ...context };
     const command = this.commands.get(id);
     if (!command?.preview || !this.isEnabled(id, context)) return undefined;
     return command.preview({ ...context, commandId: id });
@@ -202,6 +213,7 @@ export class CommandBus {
 
   async dispatch(id: string, context: CommandContext = {}): Promise<CommandResult> {
     id = this.resolve(id);
+    context = { ...this.defaults, ...context };
     const command = this.commands.get(id);
     if (!command) {
       return { handled: false, message: `Unknown command: ${id}` };
@@ -269,6 +281,7 @@ export class CommandBus {
 
   async propose(id: string, context: CommandContext = {}): Promise<CommandProposal> {
     id = this.resolve(id);
+    context = { ...this.defaults, ...context };
     const command = this.commands.get(id);
     if (!command) {
       throw new Error(`Unknown command: ${id}`);
