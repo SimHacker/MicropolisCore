@@ -281,6 +281,11 @@ export function pieHighlight(item: Item | null | undefined): void {
 	say(pieItemToken(item), item.submenu && label ? `${label}?` : label, item.disabled ? soundPrefs.disabledVolume : 1);
 }
 
+/** The Support Free Software button: "Thank you!", in the synthesizer's voice. */
+export function sayThanks(): void {
+	say(null, 'Thank you!');
+}
+
 /** Asked for what is already going (a second monster or tornado): a low boop, not a Sorry. */
 export function stillGoing(): void {
 	player.play('bop', { volume: 0.8, speed: 0.7 });

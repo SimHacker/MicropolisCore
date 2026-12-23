@@ -2,6 +2,7 @@
 	import { GAME_TOOL_GROUPS, toolMenuLabel, toolPrice, type ToolId } from '$lib/gameTools';
 	import { toolState } from '$lib/ToolState.svelte';
 	import { toggleToolPalette, toolPalette } from '$lib/toolPalette.svelte';
+	import { sayThanks } from '$lib/micropolisSound.svelte';
 
 	function selectTool(id: ToolId) {
 		toolState.setActiveTool(id);
@@ -43,7 +44,7 @@
 			</button>
 		{/each}
 	{/each}
-	<a class="support" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Don Hopkins on Patreon: Micropolis is free software">Please Support Free Software</a>
+	<a class="support" onclick={sayThanks} href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Don Hopkins on Patreon: Micropolis is free software">Please Support Free Software</a>
 </nav>
 {/if}
 
@@ -184,21 +185,27 @@
 		box-shadow: inset 2px 0 0 #8ab8ff;
 	}
 
-	/* At the foot of the palette, below every tool. */
+	/* At the foot of the palette, below every tool: a quiet button the palette's width. */
 	.support {
-		margin-top: auto;
-		padding: 0.45rem 0.45rem 0.35rem;
-		border-top: 1px solid rgba(255, 255, 255, 0.08);
-		font-size: 0.54rem;
+		display: block;
+		margin: auto 0.35rem 0.3rem;
+		padding: 0.3rem 0.4rem;
+		border-radius: 5px;
+		border: 1px solid rgba(255, 200, 64, 0.45);
+		background: rgba(255, 200, 64, 0.1);
+		font-family: system-ui, sans-serif;
+		font-size: 0.62rem;
 		font-weight: 700;
-		color: #ffc840;
+		line-height: 1.2;
+		text-align: center;
+		color: #ffd166;
 		text-decoration: none;
-		white-space: nowrap;
 	}
 
 	.support:hover {
-		background: rgba(46, 46, 80, 0.85);
-		color: #ffe566;
+		background: rgba(255, 200, 64, 0.2);
+		border-color: rgba(255, 200, 64, 0.75);
+		color: #ffe9a8;
 	}
 
 	.tool-item.active .tool-key {
