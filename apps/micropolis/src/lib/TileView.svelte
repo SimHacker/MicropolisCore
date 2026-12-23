@@ -208,7 +208,7 @@
         panGrabWorld = tileRenderer.viewport.screenToWorldTile(screenPos);
       } else {
         // More map comes in under the tool, which keeps drawing where the pointer is.
-        tilePos = tileRenderer.viewport.screenToWorldTile(screenPos);
+        tilePos = pointerTile();
         toolState.setHoverTile(tilePos);
         applyToolAt(tilePos[0], tilePos[1]);
       }
@@ -573,6 +573,13 @@
 
   function shakeStep(): void {
     shakeFrame = 0;
+    // The map moves under a still pointer: what is under it changes every frame, so the cursor
+    // follows, and a tool held down works wherever the shaking city puts it.
+    if (tileRenderer && toolState.hoverTile !== null && !panning) {
+      tilePos = pointerTile();
+      toolState.setHoverTile(tilePos);
+      if (toolDragging) applyToolAt(tilePos[0], tilePos[1]);
+    }
     render();
     if (performance.now() - shakeStart < shakeLength * 1000) shakeFrame = requestAnimationFrame(shakeStep);
   }
@@ -602,6 +609,13 @@
       slideFrame = t < 1 ? requestAnimationFrame(step) : 0;
     };
     slideFrame = requestAnimationFrame(step);
+  }
+
+  /** The tile under the pointer as drawn now: through this frame's shake, if the map is shaking. */
+  function pointerTile(): [number, number] {
+    const at = tileRenderer!.viewport.screenToWorldTile(screenPos) as [number, number];
+    const shake = shakeOffset();
+    return shake ? [at[0] + shake[0], at[1] + shake[1]] : at;
   }
 
   /** This frame's shake, in tiles, or null when still. */
@@ -773,7 +787,7 @@
 
     if (tileRenderer != null) {
       syncViewportScreenScale(tileRenderer, false);
-      tilePos = tileRenderer.viewport.screenToWorldTile(screenPos);
+      tilePos = pointerTile();
       toolState.setHoverTile(tilePos);
     }
   }
