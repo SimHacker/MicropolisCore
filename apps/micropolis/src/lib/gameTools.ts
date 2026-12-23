@@ -220,7 +220,8 @@ export function toolCursor(id: ToolId, panning: boolean, shiftPanHeld = false): 
  * What a tool's result means to a person, or null when there is nothing to say. The engine answers
  * "failed" for every refusal, so what to say depends on the tool and on what was under it
  * (`tileBefore`, the tile number before the tool acted): the bulldozer on bare dirt has nothing to
- * clear, which is not an error; on water it cannot bulldoze; the query tool never complains.
+ * clear, and on a building's tile other than its centre it does nothing, neither one an error; on
+ * water it cannot bulldoze; the query tool never complains.
  */
 export function toolResultMessage(module: MainModule, result: { value: number } | number, tool?: ToolId, tileBefore?: number): string | null {
 	const v = typeof result === 'number' ? result : result.value;
@@ -233,7 +234,8 @@ export function toolResultMessage(module: MainModule, result: { value: number } 
 		const t = module.Tiles;
 		if (tileBefore === undefined || tileBefore === t.DIRT.value) return null;
 		if (tileBefore >= t.WATER_LOW.value && tileBefore <= t.WATER_HIGH.value) return "Can't bulldoze water";
-		return "Can't bulldoze that";
+		// A building is bulldozed from its centre; any other tile of it, quietly, does nothing.
+		return null;
 	}
 	return "Can't build here";
 }
