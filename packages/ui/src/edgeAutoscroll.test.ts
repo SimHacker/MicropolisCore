@@ -18,7 +18,7 @@ describe('edge autoscroll', () => {
 		expect(v.vy).toBeGreaterThan(0);
 	});
 	it('eases in at the inside of the band', () => {
-		const inner = edgeAutoscrollVelocity(800 - 47, 300, 800, 600).vx;
+		const inner = edgeAutoscrollVelocity(800 - (DEFAULT_EDGE_AUTOSCROLL.edgePx - 1), 300, 800, 600).vx;
 		expect(inner).toBeGreaterThan(0);
 		expect(inner).toBeLessThan(DEFAULT_EDGE_AUTOSCROLL.maxVelocityPxPerSec / 100);
 	});

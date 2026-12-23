@@ -3,6 +3,7 @@
 	import { toolState } from '$lib/ToolState.svelte';
 	import DateAfterimage from '@hyperties/ui/DateAfterimage.svelte';
 	import Afterimage from '@hyperties/ui/Afterimage.svelte';
+	import DemandBody from '$lib/panels/DemandBody.svelte';
 
 	const funds = $derived(micropolisReactive.totalFunds);
 	const dateLabel = $derived(
@@ -16,9 +17,22 @@
 				: 'Stopped'
 	);
 	const taxLabel = $derived(`Tax ${micropolisReactive.cityTax}%`);
+
+	// Clicks fall through the HUD to the map, so pointing at it shows the map underneath: the
+	// background goes nearly clear, the text stays.
+	let hud = $state<HTMLElement | null>(null);
+	let seeThrough = $state(false);
+	$effect(() => {
+		const onMove = (e: PointerEvent) => {
+			const r = hud?.getBoundingClientRect();
+			seeThrough = !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+		};
+		addEventListener('pointermove', onMove, { passive: true });
+		return () => removeEventListener('pointermove', onMove);
+	});
 </script>
 
-<div class="game-hud" aria-live="polite">
+<div class="game-hud" class:see-through={seeThrough} aria-live="polite" bind:this={hud}>
 	<div class="hud-row hud-row-primary">
 		<span class="hud-funds"><Afterimage value={`$${funds.toLocaleString()}`} /></span>
 		<span class="hud-date" title={dateLabel}>
@@ -27,11 +41,7 @@
 		</span>
 	</div>
 	<div class="hud-row hud-meta">
-		<span class="hud-rci">
-			<span class="rci-item"><span class="rci-letter">R</span> <Afterimage value={String(micropolisReactive.demandR)} /></span>
-			<span class="rci-item"><span class="rci-letter">C</span> <Afterimage value={String(micropolisReactive.demandC)} /></span>
-			<span class="rci-item"><span class="rci-letter">I</span> <Afterimage value={String(micropolisReactive.demandI)} /></span>
-		</span>
+		<span class="hud-rci"><DemandBody compact /></span>
 		<span class="hud-tax">{taxLabel}</span>
 		<span class="hud-speed" class:paused={micropolisReactive.simPaused}>{simLabel}</span>
 	</div>
@@ -58,6 +68,17 @@
 		width: 20.5rem;
 		box-sizing: border-box;
 		backdrop-filter: blur(4px);
+		transition: background-color 0.15s, border-color 0.15s, backdrop-filter 0.15s;
+	}
+
+	.game-hud.see-through {
+		background: rgba(8, 12, 20, 0.12);
+		border-color: rgba(255, 255, 255, 0.08);
+		backdrop-filter: none;
+		text-shadow:
+			0 0 2px #000,
+			0 0 3px #000,
+			1px 1px 0 #000;
 	}
 
 	.hud-row {
@@ -80,20 +101,7 @@
 
 	.hud-rci {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.65rem;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.rci-item {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 0.35rem;
-	}
-
-	.rci-letter {
-		font-weight: 700;
-		min-width: 0.65rem;
+		align-items: center;
 	}
 
 	.hud-funds,

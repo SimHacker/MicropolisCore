@@ -23,6 +23,7 @@
   } from '@micropolis/tile-renderer';
   import { allSpriteInstances } from '$lib/sprites/spriteRegistry.svelte';
   import { toolRefused, toolUsed } from '$lib/micropolisSound.svelte';
+  import { strokeTiles } from '$lib/toolStroke';
   import { spriteDraws } from '$lib/sprites/gpuSprites';
   import { MicropolisSimulator } from '$lib/MicropolisSimulator';
   import { shortcutFromKeyboardEvent } from '@hyperties/commands';
@@ -30,7 +31,7 @@
   import { registerMicropolisCommands, type MicropolisCommandContext } from '$lib/micropolisCommands';
   import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
   import { toolState } from '$lib/ToolState.svelte';
-  import { toolCursor, toolFootprintAtCenter, TOOL_BY_SHORTCUT, TOOL_BY_ID } from '$lib/gameTools';
+  import { toolCursor, toolFootprintAtCenter, toolSize, TOOL_BY_SHORTCUT, TOOL_BY_ID } from '$lib/gameTools';
   import {
     syncViewportScreenScale,
     panToKeepWorldAtScreen,
@@ -658,21 +659,34 @@
     const tileX = Math.floor(tx);
     const tileY = Math.floor(ty);
     if (lastAppliedToolTile?.[0] === tileX && lastAppliedToolTile[1] === tileY) return;
+    // A drag that moved more than a tile since the last (fast, or autoscrolling zoomed out)
+    // fills the stroke between, so roads join and zones sit side by side.
+    const tool = toolState.activeToolId;
+    const tiles: [number, number][] = lastAppliedToolTile
+      ? strokeTiles(lastAppliedToolTile, [tileX, tileY], toolSize(tool))
+      : [[tileX, tileY]];
     lastAppliedToolTile = [tileX, tileY];
+    if (!tiles.length) return;
 
-    void commandBus
-      .dispatch('tool.apply', {
-        source: 'pointer',
-        simulator: micropolisSimulator,
-        tileRenderer,
-        args: { tool: toolState.activeToolId, x: tileX, y: tileY },
-      })
-      .then((result) => {
-        toolState.setLastToolFeedback(result.message ?? null);
-        if (result.message) toolRefused();
-        else if (result.handled !== false) toolUsed(toolState.activeToolId);
-        micropolisReactive.poke.bumpMap();
-      });
+    const simulator = micropolisSimulator;
+    void (async () => {
+      let used = false;
+      let message: string | null = null;
+      for (const [x, y] of tiles) {
+        const result = await commandBus.dispatch('tool.apply', {
+          source: 'pointer',
+          simulator,
+          tileRenderer,
+          args: { tool, x, y },
+        });
+        if (result.message) message = result.message;
+        else if (result.handled !== false) used = true;
+      }
+      toolState.setLastToolFeedback(used ? null : message);
+      if (used) toolUsed(tool);
+      else if (message) toolRefused();
+      micropolisReactive.poke.bumpMap();
+    })();
   }
 
   /** The middle button pans; the right button is the tool pie's (or pans, with no pie). */

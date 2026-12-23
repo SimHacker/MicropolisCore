@@ -553,6 +553,19 @@ export interface Micropolis extends ClassHandle {
   set cityFileName(value: EmbindString);
   get cityName(): string;
   set cityName(value: EmbindString);
+  roadPercent: number;
+  policePercent: number;
+  firePercent: number;
+  roadFund: number;
+  policeFund: number;
+  fireFund: number;
+  roadValue: number;
+  policeValue: number;
+  fireValue: number;
+  taxFund: number;
+  roadSpend: number;
+  policeSpend: number;
+  fireSpend: number;
   setCallback(_0: Callback | null, _1: any): void;
   init(): void;
   loadCity(_0: EmbindString): boolean;
@@ -609,6 +622,14 @@ export interface Micropolis extends ClassHandle {
   makeFlood(): void;
   setFire(): void;
   fireBomb(): void;
+  setFundingPercent(_0: number, _1: number): void;
+  getHistory(_0: number, _1: number, _2: number): number;
+  getHistorySeries(_0: number, _1: number): any;
+  getHistoryRange(_0: number, _1: number): any;
+  countProblems(): number;
+  getProblemNumber(_0: number): number;
+  getProblemVotes(_0: number): number;
+  getDemands(): any;
   sendMessage(_0: number, _1: number, _2: number, _3: boolean, _4: boolean): void;
   makeSound(_0: EmbindString, _1: EmbindString, _2: number, _3: number): void;
 }

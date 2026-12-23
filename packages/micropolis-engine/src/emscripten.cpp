@@ -1238,7 +1238,6 @@ function createTypedArrayFromMap(mapInstance) {
     })
     .function("generateMap", &Micropolis::generateMap)
     .function("clearMap", &Micropolis::clearMap)
-    //.function("getDemands", &Micropolis::getDemands, allow_raw_pointers()) // TODO: wrap
 
     // Random Number Generation
     .function("simRandom", &Micropolis::simRandom)
@@ -1267,10 +1266,68 @@ function createTypedArrayFromMap(mapInstance) {
     .function("setFire", &Micropolis::setFire)
     .function("fireBomb", &Micropolis::fireBomb)
 
-    // City History Arrays
-    //.function("getResidentialHistory", &Micropolis::getResidentialHistory, allow_raw_pointers()) // TODO: wrap
-    //.function("getCommercialHistory", &Micropolis::getCommercialHistory, allow_raw_pointers()) // TODO: wrap
-    //.function("getIndustrialHistory", &Micropolis::getIndustrialHistory, allow_raw_pointers()) // TODO: wrap
+    // Budget: the share of each request funded (0 to 1, settable), what was asked and granted.
+    .property("roadPercent", &Micropolis::roadPercent)
+    .property("policePercent", &Micropolis::policePercent)
+    .property("firePercent", &Micropolis::firePercent)
+    .property("roadFund", &Micropolis::roadFund)
+    .property("policeFund", &Micropolis::policeFund)
+    .property("fireFund", &Micropolis::fireFund)
+    .property("roadValue", &Micropolis::roadValue)
+    .property("policeValue", &Micropolis::policeValue)
+    .property("fireValue", &Micropolis::fireValue)
+    .property("taxFund", &Micropolis::taxFund)
+    .property("roadSpend", &Micropolis::roadSpend)
+    .property("policeSpend", &Micropolis::policeSpend)
+    .property("fireSpend", &Micropolis::fireSpend)
+    // A budget slider, as the Tcl/Tk version's `sim RoadFund percent` did it: the share funded
+    // from now on, this year's spending at that share, and the service's effect recomputed.
+    // service: 0 road, 1 police, 2 fire; percent from 0 to 1.
+    .function("setFundingPercent", +[](Micropolis &self, int service, float percent) {
+        if (percent < 0) percent = 0;
+        if (percent > 1) percent = 1;
+        switch (service) {
+            case 0: self.roadPercent = percent; self.roadSpend = (Quad)(self.roadFund * percent); break;
+            case 1: self.policePercent = percent; self.policeSpend = (Quad)(self.policeFund * percent); break;
+            case 2: self.firePercent = percent; self.fireSpend = (Quad)(self.fireFund * percent); break;
+            default: return;
+        }
+        self.updateFundEffects();
+    })
+
+    // City histories: one value, and a whole series (index 0 newest) as an array.
+    .function("getHistory", &Micropolis::getHistory)
+    .function("getHistorySeries", +[](Micropolis &self, int historyType, int historyScale) {
+        emscripten::val arr = emscripten::val::array();
+        for (int i = 0; i < HISTORY_COUNT; i++) {
+            arr.set(i, self.getHistory(historyType, historyScale, i));
+        }
+        return arr;
+    })
+    .function("getHistoryRange", +[](Micropolis &self, int historyType, int historyScale) {
+        short minVal = 0, maxVal = 0;
+        self.getHistoryRange(historyType, historyScale, &minVal, &maxVal);
+        emscripten::val o = emscripten::val::object();
+        o.set("min", minVal);
+        o.set("max", maxVal);
+        return o;
+    })
+
+    // Evaluation: the problems people complain about, worst first, with their votes.
+    .function("countProblems", &Micropolis::countProblems)
+    .function("getProblemNumber", &Micropolis::getProblemNumber)
+    .function("getProblemVotes", &Micropolis::getProblemVotes)
+
+    // Demand, -1 to 1 for residential, commercial, industrial.
+    .function("getDemands", +[](Micropolis &self) {
+        float r = 0, c = 0, i = 0;
+        self.getDemands(&r, &c, &i);
+        emscripten::val o = emscripten::val::object();
+        o.set("res", r);
+        o.set("com", c);
+        o.set("ind", i);
+        return o;
+    })
 
     // Events and Callbacks
     .function("sendMessage", &Micropolis::sendMessage)

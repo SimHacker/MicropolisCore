@@ -11,13 +11,13 @@
   import SvgPointer from '@hyperties/ui/SvgPointer.svelte';
   import { POINTER_ARROW } from '@micropolis/tile-renderer';
   import { makeToolPies } from '$lib/toolPies';
-  import { pieHighlight, startSound } from '$lib/micropolisSound.svelte';
-  import SoundSettings from '$lib/SoundSettings.svelte';
+  import { pieCancelled, pieChosen, pieHighlight, startSound } from '$lib/micropolisSound.svelte';
+  import TiledStack from '$lib/panels/TiledStack.svelte';
+  import { startBudget } from '$lib/panels/budget.svelte';
   import type { ToolId } from '$lib/gameTools';
   import Toolbar from '$lib/Toolbar.svelte';
   import MessageOverlay from '$lib/MessageOverlay.svelte';
   import ZoneStatusPanel from '$lib/ZoneStatusPanel.svelte';
-  import BudgetModal from '$lib/BudgetModal.svelte';
   import SoftwareSpriteLayer from '$lib/sprites/SoftwareSpriteLayer.svelte';
   import { triggerSkywriting, toggleSkywritingPilot } from '$lib/sprites/plugins/skywriting/SkywritingPlugin.svelte';
   import CursorLayer from '@hyperties/ui/CursorLayer.svelte';
@@ -52,7 +52,13 @@
   }
 
   function choseTool(_id: string, item: Item | undefined): void {
+    pieChosen();
     if (typeof item?.action === 'string') toolState.setActiveTool(item.action as ToolId);
+    toolPieAt = null;
+  }
+
+  function cancelledPie(): void {
+    pieCancelled();
     toolPieAt = null;
   }
 
@@ -96,12 +102,13 @@
   });
 
   let stopSound: (() => void) | null = null;
-  let soundOpen = $state(false);
+  let stopBudget: (() => void) | null = null;
 
   onMount(async () => {
 
     console.log("MicropolisView: onMount: initializing micropolisengine...");
     stopSound = startSound();
+    stopBudget = startBudget();
 
     viewRenderRef = () => { tileView?.render?.(); };
     micropolisSimulator = await getSharedSimulator(micropolisReactive.engineCallback, viewRenderRef);
@@ -136,6 +143,7 @@
   onDestroy(() => {
     console.log('MicropolisView: onDestroy');
     stopSound?.();
+    stopBudget?.();
     micropolisReactive.registerMapPan(null);
     micropolisReactive.detach();
     releaseSharedSimulator(viewRenderRef || undefined);
@@ -143,7 +151,7 @@
 
 </script>
 
-<div class="view-container">
+<div class="view-container" role="application" aria-label="Micropolis" ondragstart={(e) => e.preventDefault()}>
   <Toolbar />
   <div class="play-main">
     <div class="map-stack">
@@ -158,16 +166,9 @@
       {/if}
       <GameHud />
       <ZoneStatusPanel />
-      <BudgetModal />
       <HelpModal />
-      <div class="sound-corner">
-        <button type="button" class="sound-toggle" aria-expanded={soundOpen} aria-label="Sound and speech" title="Sound and speech" onclick={() => (soundOpen = !soundOpen)}>♪</button>
-        {#if soundOpen}
-          <SoundSettings />
-        {/if}
-      </div>
       {#if toolPieAt}
-        <PieMenu pie={toolPie} at={toolPieAt} pressed onchoose={choseTool} oncancel={() => (toolPieAt = null)} onhighlight={(_id, item) => pieHighlight(item)} />
+        <PieMenu pie={toolPie} at={toolPieAt} pressed onchoose={choseTool} oncancel={cancelledPie} onhighlight={(_id, item) => pieHighlight(item)} />
         {#if liftedPointer}
           <SvgPointer rows={POINTER_ARROW.rows} hotX={POINTER_ARROW.hotX} hotY={POINTER_ARROW.hotY} at={toolPieAt} />
         {/if}
@@ -176,6 +177,7 @@
 
     <MessageOverlay />
   </div>
+  <TiledStack />
 </div>
 
 <style>
@@ -189,12 +191,20 @@
 
 .view-container {
   position: relative;
+  /* An application, not a page: nothing selects or drags as text and images would. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: row;
   overflow: hidden;
   --message-bar-height: 2.5rem;
+}
+
+.view-container :global(*) {
+  -webkit-user-drag: none;
 }
 
 .play-main {
@@ -215,27 +225,6 @@
   overflow: hidden;
 }
 
-.sound-corner {
-  position: absolute;
-  right: 0.5rem;
-  bottom: calc(var(--message-bar-height) + 0.5rem);
-  z-index: 20;
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-end;
-  gap: 0.35rem;
-  max-width: 18rem;
-}
 
-.sound-toggle {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  border: 1px solid var(--mp-panel-border, #5a5a78);
-  background: var(--mp-panel-bg, rgba(26, 26, 46, 0.9));
-  color: var(--mp-panel-text, #e8eeff);
-  font-size: 1rem;
-  cursor: pointer;
-}
 
 </style>

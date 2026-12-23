@@ -174,6 +174,9 @@ export class MicropolisSimulator {
         }
     }
 
+    /** Told whenever the simulation pauses or resumes, so views can show it. */
+    onPausedChange: ((paused: boolean) => void) | null = null;
+
     tick() {
         //console.log("MicropolisSimulator: tick");
         if (this.disposed) return;
@@ -226,6 +229,7 @@ export class MicropolisSimulator {
         const wasPaused = this.paused;
         this.paused = nowPaused;
         this.micropolis!.simPaused = nowPaused;
+        this.onPausedChange?.(nowPaused);
     
         if (!wasPaused && nowPaused) {
           if (this.framesPerSecond !== 0) {

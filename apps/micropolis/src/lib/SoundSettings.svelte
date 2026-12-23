@@ -6,87 +6,98 @@
 <script lang="ts">
 	import VoicePicker from '@hyperties/ui/VoicePicker.svelte';
 	import VoiceTone from '@hyperties/ui/VoiceTone.svelte';
+	import './panels/panel.css';
 	import { setSoundPrefs, soundPrefs } from '$lib/micropolisSound.svelte';
 </script>
 
-<section class="sound-settings" data-part="sound-settings" aria-label="Sound and speech">
-	<label>
-		<input type="checkbox" checked={soundPrefs.effects} onchange={(e) => setSoundPrefs({ effects: e.currentTarget.checked })} />
-		Sound effects
-	</label>
-	<label class="volume">
-		Effects volume
-		<input
-			type="range"
-			min="0"
-			max="1"
-			step="0.05"
-			value={soundPrefs.volume}
-			disabled={!soundPrefs.effects}
-			oninput={(e) => setSoundPrefs({ volume: Number(e.currentTarget.value) })}
-		/>
-	</label>
-	<label>
-		<input type="checkbox" checked={soundPrefs.speech} onchange={(e) => setSoundPrefs({ speech: e.currentTarget.checked })} />
-		Speak names
-	</label>
-	<fieldset class="source" disabled={!soundPrefs.speech}>
-		<legend class="heading">Spoken with</legend>
-		<label>
-			<input type="radio" name="speech-source" value="custom" checked={soundPrefs.speechSource === 'custom'} onchange={() => setSoundPrefs({ speechSource: 'custom' })} />
-			Custom recordings, else the synthesizer
-		</label>
-		<label>
-			<input type="radio" name="speech-source" value="synth" checked={soundPrefs.speechSource === 'synth'} onchange={() => setSoundPrefs({ speechSource: 'synth' })} />
-			Speech synthesizer only
-		</label>
-	</fieldset>
-	<div class="voice" role="group" aria-label="Speaking voice">
-		<span class="heading">Speaking voice</span>
-		<VoicePicker sample="Residential" />
-		<VoiceTone />
-	</div>
-</section>
+<div class="sound-settings" data-part="sound-settings" data-panel-body="sound" role="group" aria-label="Sound and speech">
+	<section class="group">
+		<h3 class="group-title">Effects</h3>
+		<div class="indent stack">
+			<label class="check">
+				<input type="checkbox" checked={soundPrefs.effects} onchange={(e) => setSoundPrefs({ effects: e.currentTarget.checked })} />
+				Play sound effects
+			</label>
+			<label class="slider" class:off={!soundPrefs.effects}>
+				<span>Volume:</span>
+				<input
+					type="range"
+					min="0"
+					max="1"
+					step="0.05"
+					value={soundPrefs.volume}
+					disabled={!soundPrefs.effects}
+					oninput={(e) => setSoundPrefs({ volume: Number(e.currentTarget.value) })}
+				/>
+			</label>
+		</div>
+	</section>
+
+	<section class="group">
+		<h3 class="group-title">Speech</h3>
+		<div class="indent stack">
+			<label class="check">
+				<input type="checkbox" checked={soundPrefs.speech} onchange={(e) => setSoundPrefs({ speech: e.currentTarget.checked })} />
+				Speak names of tools and pie items
+			</label>
+			<fieldset class="source" disabled={!soundPrefs.speech}>
+				<legend>Spoken with:</legend>
+				<label class="check indent">
+					<input type="radio" name="speech-source" value="custom" checked={soundPrefs.speechSource === 'custom'} onchange={() => setSoundPrefs({ speechSource: 'custom' })} />
+					Recordings, else the synthesizer
+				</label>
+				<label class="check indent">
+					<input type="radio" name="speech-source" value="synth" checked={soundPrefs.speechSource === 'synth'} onchange={() => setSoundPrefs({ speechSource: 'synth' })} />
+					The synthesizer only
+				</label>
+			</fieldset>
+		</div>
+	</section>
+
+	<section class="group">
+		<h3 class="group-title">Voice</h3>
+		<div class="indent stack voice">
+			<VoicePicker sample="Residential" />
+			<VoiceTone />
+		</div>
+	</section>
+</div>
 
 <style>
-	.sound-settings {
+	.stack {
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
-		padding: 0.5rem 0.6rem;
-		font-size: 0.75rem;
-		color: var(--mp-panel-text, #e8eeff);
-		background: var(--mp-panel-bg, rgba(26, 26, 46, 0.97));
-		border: 1px solid var(--mp-panel-border, #5a5a78);
-		border-radius: 6px;
+		gap: 0.3rem;
 	}
-	label {
+	.check {
 		display: flex;
 		align-items: center;
 		gap: 0.4rem;
 	}
-	.volume input {
-		flex: 1;
+	.slider {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.slider input {
+		width: 100%;
+	}
+	.off,
+	.source:disabled {
+		opacity: 0.5;
 	}
 	.source {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: 0.2rem;
 		margin: 0;
 		padding: 0;
 		border: 0;
 	}
-	.source:disabled {
-		opacity: 0.5;
-	}
-	.heading {
+	.source legend {
 		padding: 0;
-		margin-top: 0.2rem;
-		opacity: 0.75;
-	}
-	.voice {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
+		margin-bottom: 0.15rem;
+		opacity: 0.85;
 	}
 </style>

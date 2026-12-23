@@ -6,6 +6,7 @@
  * - using a tool plays a vowel at a pitch (UIDidTool*: Residential "O" at 140, Road "E" at 100,
  *   Airport "A" at 50...), the bulldozer a rumble;
  * - moving between pie slices whooshes, quietly (the toolpie's -preview), unless names are spoken;
+ * - choosing a pie item clicks (Bop); cancelling a pie says "Oop", as the Tk CancelPie did;
  * - a refusal says "Sorry", at a random pitch;
  * - the engine's own sounds (explosions, sirens, horns, the monster) play when it asks.
  *
@@ -84,6 +85,7 @@ const LOCALE = 'en-US';
  */
 const EN_RECORDINGS: Record<string, string> = {
 	'tools.res.label': 'res',
+	'tools.com.label': 'com',
 	'tools.ind.label': 'ind',
 	'tools.fire.label': 'fire',
 	'tools.query.label': 'query',
@@ -98,6 +100,7 @@ const EN_RECORDINGS: Record<string, string> = {
 	'tools.park.label': 'park',
 	'tools.seaport.label': 'seaport',
 	'tools.coal.label': 'coal',
+	'tools.nuclear.label': 'nuclear',
 	'tools.airport.label': 'airport',
 	'pies.zone.label': 'zone',
 	'pies.build.label': 'build',
@@ -216,4 +219,14 @@ export function pieHighlight(item: Item | null | undefined): void {
 	// chosen in it answers.
 	const label = item.label ?? '';
 	say(pieItemToken(item), item.submenu && label ? `${label}?` : label);
+}
+
+/** A pie item was chosen: a short click, before the tool's name (if spoken). */
+export function pieChosen(): void {
+	player.play('bop', { volume: 0.6 });
+}
+
+/** A pie was cancelled: "Oop", as the Tk version's CancelPie played. */
+export function pieCancelled(): void {
+	player.play('oop', { volume: 0.8 });
 }

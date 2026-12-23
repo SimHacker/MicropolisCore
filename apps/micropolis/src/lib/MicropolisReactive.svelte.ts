@@ -100,6 +100,20 @@ let mapPanHandler = $state<((x: number, y: number) => void) | null>(null);
 
 /** Who plays the engine's sounds (micropolisSound.svelte.ts), if anyone. */
 let soundHandler: ((channel: string, sound: string, x: number, y: number) => void) | null = null;
+let budgetWaitHandler: (() => void) | null = null;
+
+/** A message the engine sent, kept for the messages panel: newest last. */
+export interface LoggedMessage {
+	index: number;
+	x: number;
+	y: number;
+	picture: boolean;
+	important: boolean;
+	year: number;
+	month: number;
+}
+const MESSAGE_LOG_LENGTH = 200;
+let messageLog = $state<LoggedMessage[]>([]);
 
 class MicropolisReactiveCallback {
 	autoGoto(_micropolis: Micropolis | null, _callbackVal: unknown, x: number, y: number, _message: string): void {
@@ -178,11 +192,17 @@ class MicropolisReactiveCallback {
 		messageY = y;
 		messagePicture = picture;
 		messageImportant = important;
+		const last = messageLog[messageLog.length - 1];
+		if (index > 0 && !(last && last.index === index && last.year === cityYear && last.month === cityMonth)) {
+			messageLog.push({ index, x, y, picture, important, year: cityYear, month: cityMonth });
+			if (messageLog.length > MESSAGE_LOG_LENGTH) messageLog.splice(0, messageLog.length - MESSAGE_LOG_LENGTH);
+		}
 	}
 
 	showBudgetAndWait(_micropolis: Micropolis | null, _callbackVal: unknown): void {
 		budgetModalRequested = true;
 		budgetRevision++;
+		budgetWaitHandler?.();
 	}
 
 	showZoneStatus(
@@ -409,10 +429,14 @@ export const micropolisReactive = {
 
 	attach(sim: MicropolisSimulator): void {
 		attachedSimulator = sim;
+		sim.onPausedChange = (paused) => {
+			simPaused = paused;
+		};
 		syncFromEngine();
 	},
 
 	detach(): void {
+		if (attachedSimulator) attachedSimulator.onPausedChange = null;
 		attachedSimulator = null;
 	},
 
@@ -564,6 +588,18 @@ export const micropolisReactive = {
 	},
 
 	/** The engine's sounds (explosions, sirens, horns, the monster) go to this handler. */
+	/** Called when the engine asks for the year's budget (showBudgetAndWait). */
+	registerBudgetWait(handler: (() => void) | null): void {
+		budgetWaitHandler = handler;
+	},
+	/** The messages the engine has sent, newest last. */
+	get messageLog(): readonly LoggedMessage[] {
+		return messageLog;
+	},
+	/** Pan the map views to a tile, as autoGoto does. */
+	panMapTo(x: number, y: number): void {
+		mapPanHandler?.(x, y);
+	},
 	registerSound(handler: ((channel: string, sound: string, x: number, y: number) => void) | null): void {
 		soundHandler = handler;
 	},

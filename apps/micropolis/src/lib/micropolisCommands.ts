@@ -1,6 +1,6 @@
 import type { Command, CommandContext } from '@hyperties/commands';
 import { commandBus } from './commands';
-import { GAME_TOOLS, resolveEditingTool, toolResultMessage, type ToolId } from './gameTools';
+import { GAME_TOOLS, overlapsSameKind, resolveEditingTool, toolResultMessage, type ToolId } from './gameTools';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import type { TileRenderer } from '@micropolis/tile-renderer';
 import { cssPixelsPerTile, syncViewportScreenScale } from './input/viewportSync';
@@ -49,9 +49,12 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
         const a = context.args as { tool: ToolId; x: number; y: number };
         // What was there before the tool acted, so the message can say why it was refused.
         const tileBefore = micropolis.getTile(a.x, a.y) & 0x3ff;
+        const w = engine.WORLD_W, h = engine.WORLD_H;
+        const sameKindUnder = overlapsSameKind(a.tool, a.x, a.y, (x, y) =>
+          x < 0 || y < 0 || x >= w || y >= h ? null : micropolis.getTile(x, y) & 0x3ff);
         const result = micropolis.doTool(resolveEditingTool(engine, a.tool), a.x, a.y) as unknown as { value: number };
         context.simulator!.render();
-        const message = toolResultMessage(engine, result, a.tool, tileBefore);
+        const message = toolResultMessage(engine, result, a.tool, tileBefore, sameKindUnder);
         return { handled: true, ...(message ? { message } : {}), data: { result: result.value } };
       },
     },

@@ -14,8 +14,11 @@ import type { EdgeAutoscrollPolicy } from './input/types';
 
 export type { EdgeAutoscrollPolicy };
 
-/** A 48 pixel band, 1200 pixels a second at the edge, easing in with the square. */
-export const DEFAULT_EDGE_AUTOSCROLL: EdgeAutoscrollPolicy = { edgePx: 48, maxVelocityPxPerSec: 1200, ramp: (t) => t * t };
+/**
+ * A 64 pixel band, 1200 pixels a second at the edge, easing in with the square. Speed is in
+ * screen pixels, so zoomed out it crosses more map a second.
+ */
+export const DEFAULT_EDGE_AUTOSCROLL: EdgeAutoscrollPolicy = { edgePx: 64, maxVelocityPxPerSec: 1200, ramp: (t) => t * t };
 
 /** The speed multiplier for a pointer this far from an edge: 0 outside the band, ramp(1) at it. */
 function depth(distanceFromEdge: number, policy: EdgeAutoscrollPolicy): number {

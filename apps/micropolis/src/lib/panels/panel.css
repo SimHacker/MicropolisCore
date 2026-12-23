@@ -1,0 +1,74 @@
+/*
+ * The look every panel body shares: labelled groups on a slightly lighter ground, their rows
+ * indented under the group's title, labels with colons on the left and values right-aligned.
+ * Scoped to panel bodies, so a host's own frame is untouched.
+ */
+
+[data-panel-body] {
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	font-size: 0.78rem;
+	line-height: 1.35;
+}
+
+[data-panel-body] .group {
+	padding: 0.35rem 0.5rem 0.45rem;
+	border-radius: 5px;
+	background: var(--mp-group-bg, rgba(255, 255, 255, 0.045));
+	border: 1px solid var(--mp-group-border, rgba(255, 255, 255, 0.06));
+}
+
+[data-panel-body] .group-title {
+	margin: 0 0 0.25rem;
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--mp-group-title, #a9b4d8);
+}
+
+[data-panel-body] .question {
+	margin: 0 0 0.2rem;
+	opacity: 0.85;
+}
+
+/* Label: value rows, indented under the group's title. */
+[data-panel-body] .rows {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 0.08rem 0.6rem;
+	margin: 0 0 0 0.6rem;
+}
+
+[data-panel-body] .rows dt {
+	opacity: 0.8;
+}
+
+[data-panel-body] .rows dt::after {
+	content: ':';
+}
+
+[data-panel-body] .rows dd {
+	margin: 0;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+[data-panel-body] .indent {
+	margin-left: 0.6rem;
+}
+
+[data-panel-body] .negative {
+	color: var(--mp-negative, #ff8a8a);
+}
+
+[data-panel-body] .positive {
+	color: var(--mp-positive, #8ee08e);
+}
+
+[data-panel-body] .none {
+	margin: 0 0 0 0.6rem;
+	opacity: 0.65;
+	font-style: italic;
+}

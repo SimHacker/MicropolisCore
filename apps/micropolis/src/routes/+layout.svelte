@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Header from './Header.svelte';
 	import Footer from './Footer.svelte';
-	import PlayBackButton from '$lib/PlayBackButton.svelte';
 	import './styles.css';
 	import { page } from '$app/state';
 	let { children } = $props();
@@ -36,9 +35,7 @@
 </svelte:head>
 
 <div class="app-container" class:play-mode={isPlayRoute}>
-	{#if isPlayRoute}
-		<PlayBackButton />
-	{:else}
+	{#if !isPlayRoute}
 		<div class="navigation-area">
 			<Header />
 

@@ -74,8 +74,8 @@ export const GAME_TOOL_GROUPS: ToolGroup[] = [
 		label: 'Civic',
 		tools: [
 			{ id: 'park', label: 'Park', shortcut: 'P', cost: 10 },
-			{ id: 'police', label: 'Police', shortcut: 'K', cost: 500 },
-			{ id: 'fire', label: 'Fire', shortcut: 'F', cost: 500 },
+			{ id: 'police', label: 'Police Station', shortcut: 'K', cost: 500 },
+			{ id: 'fire', label: 'Fire Station', shortcut: 'F', cost: 500 },
 		],
 	},
 	{
@@ -83,8 +83,8 @@ export const GAME_TOOL_GROUPS: ToolGroup[] = [
 		label: 'Major',
 		tools: [
 			{ id: 'stadium', label: 'Stadium', shortcut: 'S', cost: 5000 },
-			{ id: 'coal', label: 'Coal', shortcut: 'Y', cost: 3000 },
-			{ id: 'nuclear', label: 'Nuclear', shortcut: 'N', cost: 5000 },
+			{ id: 'coal', label: 'Coal Power', shortcut: 'Y', cost: 3000 },
+			{ id: 'nuclear', label: 'Nuclear Power', shortcut: 'N', cost: 5000 },
 			{ id: 'seaport', label: 'Seaport', shortcut: 'H', cost: 3000 },
 			{ id: 'airport', label: 'Airport', shortcut: 'A', cost: 10000 },
 		],
@@ -179,6 +179,46 @@ const TOOL_FOOTPRINT_SIZE: Record<ToolId, number> = {
 	eraser: 1,
 };
 
+/**
+ * The tiles each building tool's buildings are made of, first and last inclusive (the engine's
+ * Tiles: RESBASE 240 to the church's 422, COMBASE 423, INDBASE 612, PORTBASE 693, AIRPORTBASE
+ * 709, COALBASE 745, FIRESTBASE 761, POLICESTBASE 770, STADIUMBASE 779 with the full stadium,
+ * NUCLEARBASE 811 to LASTZONE 826).
+ */
+const BUILDING_TILES: Partial<Record<ToolId, readonly [number, number]>> = {
+	res: [240, 422],
+	com: [423, 611],
+	ind: [612, 692],
+	seaport: [693, 708],
+	airport: [709, 744],
+	coal: [745, 760],
+	fire: [761, 769],
+	police: [770, 778],
+	stadium: [779, 810],
+	nuclear: [811, 826],
+};
+
+/**
+ * Whether a building tool at a tile would overlap a building of its own kind: dragging out
+ * residential zones lands each new one partly on the last, which is not worth a complaint.
+ * `tileAt` gives the tile number (low ten bits) at a map position, or null off the map.
+ */
+export function overlapsSameKind(tool: ToolId, x: number, y: number, tileAt: (x: number, y: number) => number | null): boolean {
+	const range = BUILDING_TILES[tool];
+	if (!range) return false;
+	const f = toolFootprintAtCenter(x, y, tool);
+	for (let ty = f.y; ty < f.y + f.h; ty++) {
+		for (let tx = f.x; tx < f.x + f.w; tx++) {
+			const t = tileAt(tx, ty);
+			if (t !== null && t >= range[0] && t <= range[1]) return true;
+		}
+	}
+	return false;
+}
+
+/** How many tiles across a tool's footprint is. */
+export const toolSize = (id: ToolId): number => TOOL_FOOTPRINT_SIZE[id] ?? 1;
+
 export interface ToolFootprint {
 	x: number;
 	y: number;
@@ -221,11 +261,19 @@ export function toolCursor(id: ToolId, panning: boolean, shiftPanHeld = false): 
  * "failed" for every refusal, so what to say depends on the tool and on what was under it
  * (`tileBefore`, the tile number before the tool acted): the bulldozer on bare dirt has nothing to
  * clear, and on a building's tile other than its centre it does nothing, neither one an error; on
- * water it cannot bulldoze; the query tool never complains.
+ * water it cannot bulldoze; the query tool never complains; and a building tool says nothing when
+ * its footprint overlaps a building of its own kind (`sameKindUnder`, from `overlapsSameKind`).
  */
-export function toolResultMessage(module: MainModule, result: { value: number } | number, tool?: ToolId, tileBefore?: number): string | null {
+export function toolResultMessage(
+	module: MainModule,
+	result: { value: number } | number,
+	tool?: ToolId,
+	tileBefore?: number,
+	sameKindUnder = false,
+): string | null {
 	const v = typeof result === 'number' ? result : result.value;
 	const tr = module.ToolResult;
+	if (sameKindUnder && v !== tr.TOOLRESULT_NO_MONEY.value) return null;
 	if (v === tr.TOOLRESULT_NO_MONEY.value) return 'Not enough money';
 	if (v === tr.TOOLRESULT_NEED_BULLDOZE.value) return 'Bulldoze first';
 	if (v !== tr.TOOLRESULT_FAILED.value) return null;
