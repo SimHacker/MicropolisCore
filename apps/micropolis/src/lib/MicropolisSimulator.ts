@@ -186,7 +186,8 @@ export class MicropolisSimulator {
     tick() {
         //console.log("MicropolisSimulator: tick");
         if (this.disposed) return;
-        this.micropolis?.simTick();
+        // The slowest speeds tick the engine on one page tick in `every`; tiles animate on all.
+        if (this.ticks % (this.speed?.every ?? 1) === 0) this.micropolis?.simTick();
         this.ticks += 1;
         this.micropolis?.animateTiles();
 

@@ -148,7 +148,6 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       label: 'Generate Random City',
       icon: 'random',
       context: ['simulator', 'keyboard', 'pie-menu', 'chat', 'llm'],
-      shortcut: 'control+\\',
       policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
       enabled: hasMicropolis,
       preview: () => ({
@@ -239,8 +238,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       label: 'Toggle Cellular Automata',
       icon: 'heat',
       context: ['view', 'keyboard', 'pie-menu', 'llm'],
-      shortcut: 'control+space',
-      policy: { risk: 'reversible', allowLLM: true, requiresApproval: true },
+      policy: { risk: 'destructive', allowLLM: true, requiresApproval: true },
       enabled: hasView,
       preview: ({ simulator }) => ({
         label: simulator?.micropolis?.heatSteps ? 'Stop cellular automata' : 'Start cellular automata',

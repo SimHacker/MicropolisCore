@@ -58,7 +58,8 @@ tool is.
 ## Time
 
 The **Speed** panel's slider and the keys **1** to **9** choose a speed, from Super Slow on 1,
-through Normal on 3, to Flat Out on 9; each notch is about twice as fast as the one before.
+through Normal on 3, to Flat Out on 9; each notch is two or three times as fast as the one
+before. The slowest speeds still animate smoothly.
 **Space** or **0** pauses and resumes; the city resumes at the speed you
 chose.
 
@@ -162,8 +163,6 @@ disasters also happen on their own.
 | `[` `]` | Lower and raise taxes |
 | `-` `=` | Previous and next tile set |
 | `?` | Keys and help |
-| Ctrl+`\` | New random city, replacing this one |
-| Ctrl+Space | Cellular automata toy, which rewrites the map |
 
 ## More
 

@@ -44,8 +44,6 @@ export const HELP_SECTIONS: HelpSection[] = [
 	{
 		title: 'Other',
 		rows: [
-			{ keys: 'Ctrl+\\', action: 'New random city (replaces this one)' },
-			{ keys: 'Ctrl+Space', action: 'Cellular automata toy (rewrites the map)' },
 			{ keys: '?', action: 'Show / hide this help' },
 			{ keys: 'Esc', action: 'Close this help' },
 		],
