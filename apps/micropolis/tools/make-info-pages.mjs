@@ -258,6 +258,7 @@ const about = page(
 	<a href="/">Play</a>
 	<a href="/guide.html">How to play</a>
 	<a href="/manual/index.html">The manual</a>
+	<a href="/manual/credits.html">Credits</a>
 	<a href="${SOURCE}">Source code</a>
 	<a href="/license.html">Licenses</a>
 </nav>
