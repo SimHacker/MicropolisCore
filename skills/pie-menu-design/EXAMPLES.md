@@ -80,7 +80,8 @@ drop-down is still there to fall back on.
 ## Pie buttons: one icon, many ways in
 
 **What.** A fat, readable 🥧 marks every button that opens a pie: before "Tools" on the palette
-title, before the overlay list. Any mouse button on it opens the pie. Its tooltip names the
+title, before the panel buttons on the other side of the screen, before the overlay list. The two
+sides mirror each other: each starts with a 🥧 whose tip explains that side, then its buttons. Any mouse button on it opens the pie. Its tooltip names the
 faster ways (shift-click on the map, the keys), and the palette can be closed once the pie is
 known.
 

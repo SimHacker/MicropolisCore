@@ -13,6 +13,7 @@
 	import type { PanelId } from './panelIds';
 	import { budgetWaiting } from './budget.svelte';
 	import { PANELS } from './registry';
+	import { instantTip } from '$lib/quickTips.svelte';
 	import { forgetPeek, registerScroller } from './stack.svelte';
 	import { MAX_HEIGHT, MIN_HEIGHT, MIN_WIDTH, attention, move, moveTo, openNeighbour, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
 
@@ -407,6 +408,25 @@
 		></div>
 		<nav class="strip" class:hidden={stripHeight === 0} class:releasing={stripRelease === 'close'} aria-label="Panels" data-shake bind:this={strip} style:height={stripHeight !== null ? `${stripHeight}px` : null}>
 			<span class="corner" aria-hidden="true"></span>
+			<button
+				type="button"
+				class="pie-button"
+				use:instantTip={"The panel pie: every panel around the pointer, checked when open. Flick toward one to open or close it.\n• Click a panel's name here to open or close it.\n• Press a panel's title bar for its own pie: move it, size it, close it.\n• Drag this column's edge or empty background to make it wider; drag or click it closed for more map.\n• Click the city's name, money, date or bars at the top to peek at a panel; click again to put it away.\n• Right-click empty space here for this pie anywhere."}
+				aria-label="Open the panel pie"
+				onpointerdown={(e) => {
+					e.preventDefault();
+					// Every move and the release come here, wherever the pointer goes, for the pie.
+					e.currentTarget.setPointerCapture(e.pointerId);
+					panelsPie = { at: { x: e.clientX, y: e.clientY }, pressed: true };
+				}}
+				oncontextmenu={(e) => e.preventDefault()}
+				onkeydown={(e) => {
+					if (e.key !== 'Enter' && e.key !== ' ') return;
+					e.preventDefault();
+					const r = e.currentTarget.getBoundingClientRect();
+					panelsPie = { at: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, pressed: false };
+				}}>🥧</button
+			>
 			{#each stack.entries as e (e.panel)}
 				<button type="button" class="chip" aria-pressed={e.open} onclick={() => toggleOpen(e.panel)}>{PANELS[e.panel].title}</button>
 			{/each}
@@ -647,8 +667,25 @@
 		width: 2.2rem;
 		height: 1.8rem;
 	}
+	/* The pie button, as on the tool palette's title: big and bold enough to read at a glance. */
+	.strip .pie-button {
+		display: inline-block;
+		vertical-align: middle;
+		margin: 0 0.25rem 0.25rem 0;
+		padding: 0 0.1rem;
+		font-size: 1.3rem;
+		line-height: 1;
+		background: none;
+		border: 0;
+		cursor: pointer;
+		filter: saturate(1.4) drop-shadow(0 0 2px rgba(255, 200, 64, 0.45));
+	}
+	.strip .pie-button:hover {
+		filter: saturate(1.6) drop-shadow(0 0 4px rgba(255, 200, 64, 0.8));
+	}
 	.chip {
 		display: inline-block;
+		vertical-align: middle;
 		margin: 0 0.25rem 0.25rem 0;
 		padding: 0.15rem 0.45rem;
 		font-size: 0.72rem;

@@ -79,7 +79,7 @@ chose.
 ## Panels
 
 Each panel can be opened and closed from the row of buttons at the top of the column, or from the
-**menu of panels**: click the column's empty background (there is always room at the bottom of the
+**menu of panels**: press the 🥧 at the start of the row (its tip explains this side of the screen), click the column's empty background (there is always room at the bottom of the
 column to click on), or press the right button there, for a pie of every panel, checked when it
 is open. The row of buttons has an edge under it: click it to hide the buttons or bring them back,
 or drag it to make the row shorter.
