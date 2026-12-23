@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Micropolis Manual</title>
+<link rel="icon" href="/favicon.png" />
+<style>
+	:root { color-scheme: dark; }
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: #12141f;
+		color: #dfe4f2;
+		font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+	}
+	main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+	h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.25rem; color: #fff; }
+	h2 { font-size: 1.3rem; margin: 2.5rem 0 0.75rem; color: #fff; border-bottom: 1px solid #2c3048; padding-bottom: 0.3rem; }
+	h3 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; color: #fff; }
+	p { margin: 0 0 1rem; }
+	a { color: #8ab8ff; }
+	a:hover { color: #b8d4ff; }
+	.lede { font-size: 1.1rem; color: #b8c4e0; margin-bottom: 1.5rem; }
+	nav.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 1.5rem 0; }
+	.support {
+		display: inline-block;
+		margin: 0.5rem 0 1rem;
+		padding: 0.55rem 1rem;
+		border-radius: 6px;
+		border: 1px solid rgba(255, 200, 64, 0.45);
+		background: rgba(255, 200, 64, 0.1);
+		color: #ffd166;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.support:hover { background: rgba(255, 200, 64, 0.2); color: #ffe9a8; }
+	.heart { color: #ff6b8a; }
+	.fine { font-size: 0.85rem; color: #98a2c0; }
+	pre {
+		white-space: pre-wrap;
+		font: 0.8rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+		color: #c8d0e6;
+		background: #0c0e17;
+		border: 1px solid #2c3048;
+		border-radius: 6px;
+		padding: 1rem;
+		max-height: 32rem;
+		overflow: auto;
+	}
+	ul.contents { padding-left: 1.2rem; }
+	ul { padding-left: 1.3rem; margin: 0 0 1rem; }
+	li { margin: 0.25rem 0; }
+	li > p { margin: 0.4rem 0; }
+	table { border-collapse: collapse; margin: 0 0 1.25rem; width: 100%; }
+	th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #2c3048; vertical-align: top; }
+	th { color: #fff; }
+	hr { border: 0; border-top: 1px solid #2c3048; margin: 2rem 0; }
+	dt { font-weight: 700; color: #fff; margin-top: 0.75rem; }
+	dd { margin: 0 0 0.5rem 1.25rem; }
+	.bar {
+		display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+		padding: 0.6rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #2c3048;
+	}
+	.bar .spacer { flex: 1; }
+	.bar button {
+		font: inherit; font-size: 0.85rem; color: #dfe4f2; cursor: pointer;
+		background: #1c2030; border: 1px solid #3a3f5c; border-radius: 5px; padding: 0.25rem 0.7rem;
+	}
+	.bar button:hover { background: #262b40; color: #fff; }
+	.chapter + .chapter { break-before: page; }
+	@page { margin: 1.8cm 1.6cm; }
+	@media print {
+		:root { color-scheme: light; }
+		body { background: #fff; color: #000; font-size: 11pt; }
+		main { max-width: none; padding: 0; }
+		h1, h2, h3, th, dt, code { color: #000; }
+		a { color: #000; text-decoration: none; }
+		.bar, .support, .noprint { display: none !important; }
+		pre { max-height: none; background: none; border: 1px solid #999; color: #000; }
+		h2 { border-color: #999; }
+	}
+	code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; color: #e8eeff; }
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><a href="/manual/index.html">Contents</a><span class="spacer"></span><button type="button" onclick="print()">Print all</button></div>
+<h1>The Micropolis Manual</h1>
+<section class="chapter" id="intro">
+<h1>Introduction</h1>
+
+<h2>Foreword</h2>
+
+Enter Micropolis and take control. Be the undisputed ruler of a
+sophisticated real-time City Simulation. Become the master of existing
+cities such as San Francisco, Tokyo, and Rio de Janeiro, or create
+your own dream city (or nightmare slum) from the ground up.  <p>
+
+Whether you take over an existing city or build your own, you are the
+Mayor and City Planner with complete authority.  <p>
+
+Your city is populated by Sims -- Simulated Citizens. Like their human
+counterparts, they build houses, condos, churches, stores and
+factories. And, also like humans, they complain about things like
+taxes, mayors, taxes, city planners, and taxes. If they get unhappy,
+they move out; you collect fewer taxes, the city deteriorates.  <p>
+
+The next few sections will explain the overall concept of Micropolis and
+give information that will help you win Scenarios and design and build
+better cities.  <p>
+
+<h2>About System Simulations</h2>
+
+Micropolis is the first of a new type of entertainment/educational
+software, called System Simulations. We provide you with a set of
+Rules and Tools that describe, create and control a system. In the
+case of Micropolis the system is a city.  <p>
+
+The challenge of playing a System Simulation game is to figure out how
+the system works and take control of it. As master of the system, you
+are free to use the Tools to create and control an unlimited number of
+systems (in this case, cities) within the framework and limits
+provided by the Rules.  <p>
+
+<h3>Rules</h3>
+
+In Micropolis, the Rules to learn are based on city planning and
+management, including: <p>
+
+<ul>
+
+<li>Human Factors: Residential space and amenities, availability of
+jobs, and quality of life.
+
+<li>Economic Factors: Land value, industrial and commercial space,
+unemployment, internal and external markets, electric power, taxation,
+and funding for city services.
+
+<li>Survival Factors: Strategies for dealing with disasters, crime,
+and pollution.
+
+<li>Political Factors: Public opinion, zoning, and keeping residents
+and businesses satisfied with your city and your performance. 
+
+</ul>
+<p>
+
+<h3>Tools</h3>
+
+The Tools provide you with the ability to plan, lay out, zone, build,
+bulldoze, re-zone, and manage a city. <p>
+
+<ul>
+
+<li>Plan: Mapping systems give physical and demographic overviews of
+the entire city.
+
+<li>Layout: Design living and working areas, road and transit systems,
+and recreational areas.
+
+<li>Zone: Set zoning boundaries for parks, residential, commercial and
+industrial areas.
+
+<li>Build: Place roads, rails, airports, seaports, fire and police
+stations, sports stadiums, and power plants.
+
+<li>Bulldoze: Clear forests for city growth, build landfill along
+waterways, clear and re-zone developed areas.
+
+<li>Manage: Using the mapping and graphing systems, gather up-to-date
+information on traffic density, population trends, power grid status,
+pollution, crime, land value, police and fire department efficiency,
+and cash flow. Set the tax rate and funding levels for city services.
+
+</ul>
+<p>
+
+But the most important Tool of all is the Simulator itself. Test your
+plans and ideas as you watch the city grow or shrink through the
+immigration and emigration of industrious Simulated Citizens. Sims
+will move in and build homes, hospitals, churches, stores and
+factories in the zones you provide, or move out in search of jobs or a
+better life elsewhere. The success of the city is based on the quality
+of the city you design and manage.  <p>
+
+<h3>Simulator Reaction Time</h3>
+
+The simulator is a very complex multi-tasking piece of software. It is
+constantly performing many checks, calculations, and updates, as well
+as keeping watch on the mouse and keyboard to respond to your demands.
+When you load in a city, give the simulator some time to compile its
+data and update the maps, graphs, population levels, etc. Some of the
+other times when the simulator lags behind you are when powering zones
+and updating the city services map after installing police and fire
+stations.  <p>
+
+<h2>The Goals of Micropolis</h2>
+
+There are many goals to be pursued and reached in Micropolis.  <p>
+
+<h3>Scenarios</h3>
+
+Each of the eight included scenarios is actually a game in itself,
+with an unlimited number of ways to win -- or lose. <p>
+
+Each Scenario is a city which is either the victim of horrible
+planning or about to be the victim of a natural disaster. After you
+load in a Scenario, you will have a limited amount of time to correct
+or repair the problems. If you are successful, you will be given the
+key to the city. If not, you may be ridden out of town on a rail.  <p>
+
+If one strategy doesn't work, try another. There are a million stories
+in each city, and you write them.  <p>
+
+<h3>Your Dream City</h3>
+
+Perhaps the main goal of Micropolis is for you to design, manage and
+maintain the city of your dreams.  <p>
+
+Your ideal place to live may be a bustling megalopolis, lots of
+people, lots of cars, tall buildings: high-energy, high density
+living. Or it may be a small rural community, or a linked group of
+small communities providing slow-paced country living.  <p>
+
+As long as your city can provide places for people to live, work, shop
+and play, it will attract residents. And as long as traffic,
+pollution, overcrowding, crime or taxes don't drive them away, your
+city will live.  <p>
+
+<h1>Getting Started</h1>
+
+<h2>Micropolis Requirements</h2>
+
+Micropolis requires an Intel processor running the Linux operating
+system, with the X11 window system installed, a 16 bit deep color graphics display, 
+a kernel with the shared memory option enabled, 
+and at least 32 megabytes of memory. <p>
+
+<h2>Micropolis Features</h2>
+
+<h3>On-Line Help</h3>
+
+You can get help on the Micropolis user interface, by pointing the mouse
+at anything mysterious, holding down shift, and clicking the left button. 
+The Help window will pop up, giving instructions and useful hints on how 
+to use the controls.  <p>
+
+<h3>Multiple Views</h3>
+
+You can open up any number of animated city maps and editors at once. <p>
+
+<h3>Pie Menus</h3>
+
+Micropolis features pop up "pie menus" for quickly selecting city editing tools. 
+Pie menus are radial menus with their choices in different directions, 
+and they're very fast and efficient to use. 
+Since you change editing tools quite often while building a city, 
+you can save much time and effort by using the pie menu shortcuts 
+instead of the moving back and forth to the tool pallet.
+<p>
+
+<p>
+</section>
+<section class="chapter" id="tutorial">
+<h1>Tutorial -- A Walk Through Your City</h1>
+
+<h2>Starting Up</h2>
+
+To start up Micropolis, go to the Micropolis directory and run the shell
+script named "Micropolis". The computer will chug for a while as
+HyperLook and Micropolis are loaded. You'll know things are going well
+when you see the Introduction Screen.  <p>
+
+<i>The Introduction Screen</i><p>
+
+Once Micropolis is loaded, the Introduction Screen will go away and be
+replaced by a Welcome Notice, and a Startup Window with a bunch of
+buttons for cities and scenarios.  <p>
+
+<i>The Welcome Notice</i><p>
+
+<i>The Startup Window</i><p>
+
+In case you wonder about any of the buttons or graphics, you can get
+help on anything by pointing at it and pressing the "Help" key. So try
+pressing "Help" over the weird little grill in the upper right corner
+of the Startup Window. This brings up the HyperLook Help stack. Click
+on "Done" to dismiss it.  <p>
+
+<i>The Help Stack</i><p>
+
+<h2>Generating a New City</h2>
+
+Now click the left mouse button on the "New City" button. The Welcome
+Notice will turn into a control panel for setting up a New City, and
+the Startup Screen will turn into a Terrain Generator with a map and
+some buttons.  <p>
+
+<i>The New City Panel</i><p>
+
+<i>The Terrain Generator</i><p>
+
+<h2>City Name</h2>
+
+You can set the name of your city by clicking the left button on the
+"City Name" text field, and typing the name. The delete key erases the
+last character, and Control-U erases to the beginning of the line. You
+can double or triple click on the name to select it, and it will be
+deleted when you type a new name.  <p>
+
+<h2>Game Level</h2>
+
+The three exclusive settings let you select the Game Level. Choose
+"Easy" for now, by clicking the left mouse button. If you're just
+starting out, you can certainly use the extra money!  <p>
+
+<h2>Generate New Terrain</h2>
+
+If you're not satisfied with the terrain map you see, just press
+"Generate New Terrain", and you will get a new map. You can do this as
+many times as you like, until you get a nice map.  <p>
+
+<i>Randomly Generated Terrain Maps</i><p>
+
+<h2>Use This Map</h2>
+
+When you are happy with the terrain map, press the "Use This Map"
+button, and the game will begin!  <p>
+
+<h2>The Edit Window</h2>
+
+You're now playing Micropolis! The Edit Window, which is the main window
+used for controlling Micropolis, will be displayed: <p>
+
+<i>The Edit Window</i><p>
+
+The Edit Window is where you will do the actual building and zoning.
+In the middle of the Edit Window is a detailed map showing part of the
+terrain. Around the edges are controls and fields displaying
+information about the city.  <p>
+
+Along the top edge of the window is the City Name, where the name of
+your city or the scenario you selected is displayed. Clicking on it
+brings the window to the front.  <p>
+
+In the upper left corner is a picture of the City Simulator.
+If you click on that, the Introduction Screen will be displayed
+to show the credits, version, and copyrights. Click on the
+Introduction Screen to dismiss it.  <p>
+
+On the left edge, below the City Simulator, is a Close Box. Clicking
+the left button on the Close Box closes the Edit Window into a small
+icon, a miniature version of the window. Thanks to the way HyperLook
+is designed, when a window is iconified, it continues to animate. You
+can double click on an icon to open it back up to a full sized window.
+<p>
+
+There is a row of Menu Buttons below the title, to the right of the
+Close Box. Pressing the right mouse button down over any of these
+buttons pops up a menu, from which you can select using the right
+mouse button. Clicking the left mouse button over a Menu Button
+selects the menu's default item, without displaying the menu. The
+default menu item has a black ring or rectangle around it. You can set
+the default by pressing the Control key when the menu is up.  <p>
+
+There are three fields below the Menu Buttons, that display your
+Current Funds (in dollars), the Current Date (the year and month), and
+important Messages (one at a time). Clicking on them just brings the
+window to the front.  <p>
+
+Along the left edge of the window are two columns of colorful Tool
+Icons, used for choosing the city editing mode. Click the mouse over
+an icon to select an editing tool. The currently selected tool is
+highlighted in yellow. The Tool Cost field along the bottom edge of
+the window tells you the name of the selected tool, and how many
+dollars it costs to use.  <p>
+
+You can use the selected tool by pressing the left mouse button over
+the map in the middle of the Edit Window. Also, you can pop up a Pie
+Menu to quickly switch between editing tools, by clicking the right
+mouse button over the map. You can easily scroll the map by pressing
+the middle mouse button down over the map and dragging the view
+around.  <p>
+
+The Demand Indicator shows the demand levels for Residential (green),
+Commercial (blue), and Industrial zones (yellow), and can be helpful
+in planning your city.  <p>
+
+The Zoom Control changes the magnification of the map. You can zoom in
+or out to make the graphics larger or smaller, or press the Zoom Reset
+button to zoom back to normal. The animation is fastest at the normal
+size.  <p>
+
+All of the Micropolis windows have Drag Edges with which you can move the
+window around, and Resize Corners to change the size of the window.
+Some windows cannot be resized, so the resize corners just move them
+around. To use them, press the left mouse button down over the corner
+or edge, and move the outline to where you want it. The window will
+move or resize to that location, when you release the button.  <p>
+
+The main portion of the map is land. Your available land is made up of
+three types of terrain. The brown areas are Clear Land, the green
+areas are forests and Trees, and the blue areas are Water. You can
+build only on Clear Land. You can clear forest and extend coastlines
+with your bulldozer. You can run roads, rails, and power lines
+straight across the Water.  <p>
+
+<h2>The Map Window</h2>
+
+The other window that's shown when you start the game is the Map
+Window, which displays an overview of your entire city map: <p>
+
+<i>The Map Window</i><p>
+
+You can see different demographic views of the city, chosen by the
+icons on the left. The type of map is shown along the top edge of the
+window, to the right of the Close Box.  <p>
+
+There is a yellow rectangle in the Map Window that shows the location
+of the detailed city view. (There may be more than one yellow
+rectangles, if multiple views are visible.) Press the mouse button
+down over the yellow rectangle, and drag it around the map, to scroll
+the view.  <p>
+
+<h2>Building a City</h2>
+
+To begin a city, we need: places for Sims to live, places for Sims to
+work, and power.  <p>
+
+You can only build on Clear Land, so use the Bulldozer to clear away
+some trees. Click the left mouse button on the Bulldozer Icon. Move
+the cursor over to land. It now points to a small square, outlining
+the area that will be bulldozed when you click the left button. The
+Trees under your pointer are now Clear Land. Now, hold the left button
+down and drag the pointer across the Trees. Mass destruction. Clear a
+large area of land to prepare for building.  <p>
+
+Click the Residential Icon, then move back to your terrain. Your
+cursor will now point to a large square outline. This outline
+indicates how much clear space you will need to create a Residential
+Zone -- a place for Sims to live. Clicking the left mouse button in
+Clear Land will "zone" that area. The "R" in the zone center indicates
+that it is a Residential Zone. The flashing lightning symbol means
+that the zone has no power. Place a few more Residential Zones next to
+the first one.  <p>
+
+<i>Several New Residential Zones</i><p>
+
+Now decide where to position a Power Plant in your city. Point to the
+Power Plant Icon, and press and hold the left mouse button. A menu
+will appear, giving you the option of choosing a Coal or Nuclear
+plant. For now, release the button over "Coal". The outline for a
+Power Plant is even larger than for a Residential Zone. Place the
+Power Plant in some open space near your Residential Zones. If your
+Power Plant is not directly adjacent to a Residential Zone, you'll
+need to run a Power Line from your Power Plant to the Residential
+Zones.  <p>
+
+To do this, click the left mouse button over the Power Line Icon. By
+pointing your cursor and pressing the button, lay Power Lines from
+your Power Plant to your Residential Zones. Adjacent Power Line
+sections will automatically connect to each other. Road and Rail lines
+connect in the same manner.  <p>
+
+In a moment, the flashing symbols in the Residential Zones will
+disappear, indicating that your zones have been powered. Any zones
+that are adjacent to a powered zone do not need separate Power Lines
+run to them. Soon you will see small houses start to appear. The Sims
+have started to move in!  <p>
+
+<i>Here Comes the Neighborhood!</i><p>
+
+Once there are a few Residential Zones, where Sims can live, you need
+to make it possible for your new residents to find jobs. They can't
+all work at the power plant!  <p>
+
+<i>Residential, Commercial, and Industrial Zones</i><p>
+
+Now you're ready for Commercial and Industrial areas; places for Sims
+to work, shop, and transact business. Select the Commercial Icon and
+place a few Commercial Zones near your Residential ones. Then select
+the Industrial Icon and place some Industrial Zones. Connect all
+necessary Power Lines.  <p>
+
+Notice that as you select different Tool Icons, the icon's description
+and its associated cost will be displayed in the Tool Cost field near
+the lower left corner of the Edit Window. The Current Funds field near
+the top of the window displays your total funds available.  <p>
+
+Now click the left button on the Road Icon and add Roads from your
+Residential housing to the Commercial and Industrial areas to allow
+the Sims to commute to work. Road sections connect themselves like
+Power Line sections. Once you have Roads, traffic will be generated.
+<p>
+
+<i>Roads with Traffic</i><p>
+
+Now move the cursor to the Menu Button labelled "Windows", and press
+the right mouse button down. The Windows Menu will pop up below the
+cursor. Drag the cursor to the menu item labelled "Budget", and
+release the right button. This brings up the Budget Window, which lets
+you set the level of funding for your fire, police, and transportation
+departments.  <p>
+
+<i>The Budget Window</i> <p>
+
+Click the left mouse button on the up and down arrows, or drag the
+sliders to change the funding levels. You can also adjust the current
+tax rate. If you have no police or fire departments, you can't fund
+them. You cannot fund more than 100%. Since your city is so new, you
+can't do much here now, but come back later. Click the left mouse
+button on the "Go With These Figures" button to make the window go
+away when you're done. If the hour glass runs out, the window will go
+away automatically. You can click on the hourglass to keep that from
+happening.  <p>
+
+Now look at the Map Window. You can get an idea of the size of your
+city, and how much room you have left. Try the different map views by
+clicking the left mouse button on the icons along the left edge of the
+Map Window. You will need this information to build and adjust
+conditions in your city. For example, you can pinpoint the areas with
+the highest crime to determine locations for new police stations.  <p>
+
+<i>The Map Window</i><p>
+
+Additional information can be gained through the available Graphs.
+Unlike the Maps, which only show the current state of your city, the
+Graphs give you a record of the past so you can gauge trends and
+cycles. You can display the Graph Window by selecting the item
+labelled "Graph" from the Window Menu.  <p>
+
+<i>The Graph Window</i><p>
+
+You can toggle the various graph displays on and off, and switch
+between 10 year and 120 year graphs, by clicking on the icons at the
+left of the Graph Window.  <p>
+
+Another way to gather information about your city is by using the
+Query Tool. To use this, select the Tool Icon with the magnifying
+glass and question mark, or hold down the "Q" key, then press the left
+mouse button over the map in the Edit Window. You will be shown a
+window filled with information about the zone under the cursor.  <p>
+
+<i>The Zone Status Window</i> <p>
+
+Now, let's Save the city to disk. Use the File Menu to select "Save
+City as...". You'll see the Save File dialog. Near the top of the
+window is a text field labelled "File:". You can select a directory by
+typing its name into the text field, or by double clicking in the
+scrolling list. Then you can type in a name for your city, ending with
+the ".city" extension, and press return. Your city will be saved to
+disk, so you can load it later to get back to where you are now.  <p>
+
+<i>Save File Dialog</i> <p>
+
+To load a city, use the File Menu and select the item labelled "Load
+City...". The Open File dialog looks and works almost like the Save
+File dialog. It will start out in a directory named "Cities", which
+contains some interesting cities included with Micropolis. You can load
+and play any of them, or navigate to the directory where you saved
+your city, and load that again.  <p>
+
+<i>Open File Dialog</i> <p>
+
+This is all the basic information you need to run Micropolis, but we
+suggest reading on. The User Reference section explains in detail how
+to use each program function. Inside Micropolis explains the inner
+workings of the simulator, and gives some brief hints and tips for
+using it. There is also an essay on The History of Cities and City
+Planning, and a Bibliography for serious City Planners.  <p>
+
+Have Fun Playing Micropolis!  <p>
+
+<p>
+</section>
+<section class="chapter" id="reference">
+<h1>User Reference Guide: Controlling Micropolis</h1>
+
+<h2>Getting Help</h2>
+
+If you wonder about a control or graphic in Micropolis, you can point at
+it with the cursor, hold down shift and click the left button, 
+to bring up a helpwindow describing it.  <p>
+
+<h2>Using the Mouse</h2>
+
+In Micropolis, you will primarily use the left mouse button to edit the city. 
+The main function of the right mouse button is to select from pie menus. 
+The middle button is used to scroll the view in the Edit Window. <p>
+
+Clicking a mouse button means to press and release it without moving.
+Dragging means to press and hold the button, move the mouse, then
+release the button.  <p>
+
+<h2>Pie Menus</h2>
+
+Pie menus are designed to be very fast and efficient to use. 
+You can pop up a pie menu by pressing and holding the right button, 
+then select from it by moving in the direction of the item you want, 
+then releasing the button.  <p>
+
+Once you are familiar with the directions, you can use pie menus very
+quickly by smoothly pressing the right button down, 
+moving in the direction you want, and releasing. 
+If you do this without stopping, 
+the pie menu will not even display on the screen -- 
+you will just hear the name of the item spoken,
+to remind you of the selection. 
+The more you use pie menus, the easier they are to use. 
+See how fast you can get!
+<p>
+
+<h2>Micropolis Chooser Window</h2>
+
+This window lets you select which city to simulate.
+You can see what the selected city looks like in the map window.
+Give your city a name by typing it into the Name text field. <p>
+
+Click on "New City" to generate a random map to start a city from scratch.
+Click on "Load City" to load a saved city from disk. <p>
+
+You can go back and forth between your previously selected cities
+with the "Previous Map" and "Next Map" buttons. <p>
+
+Click on any of the Scenario buttons to play any of the eight scenarios. 
+When you click on any of those buttons, the city is displayed in the Micropolis Map Window.
+
+The Scenarios provide both real and hypothetical problems for you to
+deal with in seven famous (and one not-so-famous) cities. They present
+various levels of difficulty. Some problems are in the form of
+disasters which will occur some time after you start. Other problems
+are more long-term, such as crime.  <p>
+
+Your task is to deal with the problem at hand as well as possible
+under the circumstances. After a certain amount of time the city
+residents will rate your performance in a special election. If you do
+very well you may be given the key to the city. However, if you do
+poorly, they just might run you out of town.  <p>
+
+<ul>
+
+<li>Dullsville, USA 1900 -- Boredom
+<p>
+
+Things haven't changed much around here in the last hundred years and
+the residents are beginning to get bored. They think Dullsville could
+be the next great city with the right leader. It is your job to
+attract new growth and development, turning Dullsville into a
+Metropolis by the 21st century. <p>
+
+<ul>
+<li>Difficulty: Easy
+<li>Time Limit: 30 years
+<li>Win Condition: Metropolis
+</ul>
+
+<li>San Francisco, CA 1906 -- 8.0 Earthquake
+<p>
+
+Damage from the earthquake was minor compared to that of the ensuing
+fires, which took days to control. 1500 people died. Controlling the
+fires should be your initial concern here. Afterwards, clearing the
+remaining rubble will allow the city to start rebuilding.  <p>
+
+<ul>
+<li>Difficulty: Very difficult
+<li>Time Limit: 5 years
+<li>Win Condition: Metropolis
+</ul>
+
+<li>Hamburg, Germany 1944 -- Fire
+<p>
+
+Allied fire-bombing of German cities in WWII caused tremendous damage
+and loss of life. People living in the inner cities were at greatest
+risk. You must control the firestorms during the bombing and then
+rebuild the city after the war.  <p>
+
+<ul>
+<li>Difficulty: Very difficult
+<li>Time Limit: 5 years
+<li>Win Condition: Metropolis
+</ul>
+
+Bern, Switzerland 1965 -- Traffic
+<p>
+
+The roads here are becoming more congested every day, and the
+residents are upset. They demand that you do something about it. Some
+have suggested a mass transit system as the answer, but this would
+require major rezoning in the downtown area.  <p>
+
+<ul>
+<li>Difficulty: Easy
+<li>Time Limit: 10 years
+<li>Win Condition: Low Average Traffic Density
+</ul>
+
+Tokyo, Japan 1957 -- Monster Attack
+<p>
+
+A large reptilian creature has been spotted heading for Tokyo bay. It
+seems to be attracted to the heavy levels of industrial pollution
+there. Try to control the fires, then rebuild the industrial center.
+<p>
+
+<ul>
+<li>Difficulty: Moderately difficult
+<li>Time Limit: 5 years
+<li>Win Condition: City Score above 500
+</ul>
+
+Rio de Janeiro, Brazil 2047 -- Flood
+<p>
+
+In the mid-21st century, the greenhouse effect raised global
+temperatures 6 degrees F. Polar ice caps melted and raised sea levels
+worldwide. Coastal areas were devastated by flood and erosion.
+Unfortunately, some of the largest cities in the world are located on
+the coast.  <p>
+
+<ul>
+<li>Difficulty: Moderately difficult
+<li>Time Limit: 10 years
+<li>Win Condition: City Score above 500
+</ul>
+
+Boston, MA 2010 -- Nuclear Meltdown
+<p>
+
+A major meltdown is about to occur at one of the new downtown nuclear
+reactors. The area in the vicinity of the reactor will be severely
+contaminated by radiation, forcing you to restructure the city around
+it.  <p>
+
+<ul>
+<li>Difficulty: Very difficult
+<li>Time Limit: 5 years
+<li>Win Condition: City Score above 500
+</ul>
+
+Detroit, MI 1927 -- Crime
+<p>
+
+By 1970, competition from overseas and other economic factors pushed
+the once "automobile capital of the world" into recession. Plummeting
+land values and unemployment then increased crime in the inner-city to
+chronic levels. You have just been elected after promising to reduce
+crime and rebuild the industrial base of the city.  <p>
+
+<ul>
+<li>Difficulty: Moderately difficult
+<li>Time Limit: 10 years
+<li>Win Condition: Low Average Crime Density
+</ul>
+
+You can select the Game Level from the radio buttons (Easy / Medium / Hard).
+Once a city is started, you cannot change the Game Level; 
+it remains at your initial setting for the life of the city. 
+The current Game Level is displayed in the evaluation window. <p>
+
+This level -- Easy, Medium, or Hard -- adjusts the simulation to your
+current abilities by altering several factors. A harder setting will
+increase the chance of disasters, make residents more intolerant of
+taxation, cause maintenance costs to grow, etc.  <p>
+
+Once you have decided which city you want to play, press "Use This Map" and Micropolis will come to life!
+<p>
+
+<h2>Micropolis Controls Window</h2>
+
+This window contains the main controls to Micropolis, status displays, and a scrolling text message log. 
+At the top is a row of menus that are enabled when the game is playing. 
+Beneath that is a status display panel showing the date and the current funds on the left.
+In the middle is a graph and bar display of the Residential, Commercial and Industrial rates and demands.
+On the right is an icon of the Micropolis simulation machine, 
+with a red screen when paused and green screen when running.
+The bottom half of the window is occupied by a scrolling text window, 
+that Micropolis uses to display important messages.
+<ul>
+
+	<li>Menu Bar
+
+		<ul>
+
+			<li>Micropolis Menu
+
+				<ul>
+
+					<li>About...<br>
+Display fascinating and vital information about Micropolis.
+
+					<li>Save City<br>
+Write the city to a file.
+
+					<li>Save City As...<br>
+Save the city with a new file name.
+
+					<li>Choose City!<br>
+Generate a new city, select a scenario or load a pre-existing city.
+
+					<li>Quit Playing!<br>
+Exit Micropolis and go back to the real world.
+
+				</ul>
+
+			<li>Options Menu
+
+				<ul>
+					<li>Auto Budget<br>
+Keeps your budget at the same level (or fully funded) 
+without asking for approval every year. 
+If there isn't enough money to meet the budget, 
+then funds will be allocated first to the Transit system, 
+then to the Fire Department, then to the Police. 
+If your city runs out of money, 
+the budget window comes up at the end of
+the year anyway, and Auto Budget is turned off. 
+					<li>Auto Bulldozer<br>
+Allows you to place zones, roadways, etc.,
+directly on top of trees, shoreline, power lines, and rubble, 
+without manually bulldozing first. 
+You will be charged the same amount as for manual bulldozing.  
+					<li>Disasters<br>
+Enables or disables random disasters. 
+If disasters are disabled, you can still select them manually 
+from the Disasters Menu. 
+					<li>Sound<br>
+Toggles the city sounds on and off. 
+Preserves the sanity and good will of those who have to work in the same room.
+					<li>Animation<br>
+Toggles tile animations on and off.
+
+				</ul>
+
+			<li>Disasters Menu<br>
+The Disasters Menu allows you to set natural (and unnatural) disasters
+loose on your city. Use these disasters to test your ability to deal
+with emergencies in your city or just to release some aggression. More
+information on disasters, their causes, and dealing with them is
+presented later.  <p>
+
+Disasters will randomly occur as you play Micropolis. At higher game
+levels the disasters will happen more often. Most disasters can be
+activated from the Disasters Menu. Random disasters can be eliminated
+by turing off the Disasters setting of the Options Menu.  <p>
+
+<li>Shipwreck: Shipwrecks can occur once you have an operating
+seaport. They can cause fires where the ship crashes into a shore or
+bridge. Shipwrecks are not available on the Disasters Menu. <p>
+
+				<ul>
+					<li>Monster<br>
+Sets a monster loose on your city. <p>
+
+Monster Attacks are provoked by high levels of
+pollution. A monster destroys everything in its path, starts fires,
+and causes planes, helicopters, trains, and ships to crash. <p>
+
+					<li>Fire<br>
+Starts a fire somewhere on the map. <p>
+
+<li>Fires can start anywhere in the city. Fires spread fairly
+rapidly through forests and buildings, somewhat slower over roadways.
+Fire will not cross water or clear land.  <p>
+
+The effectiveness of the fire department (which can be viewed in the
+Map Window) is based on how close it is to the fire, its funding
+level, and its transit access. Fires inside this effective radius will
+be extinguished automatically. If you have no operational fire
+departments in the area you can try to control the fire yourself.
+Since fire will not spread across clear terrain, you can build fire
+breaks with the bulldozer. Just surround the fire with clear areas and
+it will stop spreading and eventually burn itself out. You cannot
+directly bulldoze a fire.  <p>
+
+					<li>Flood<br>
+Causes a flood to occur near the water. <p>
+
+Floods gradually spread and
+destroy buildings and utilities. After a while the flood waters
+recede, leaving behind cleared terrain. <p>
+
+					<li>Meltdown<br>
+If there's a nuclear power plant, this spills Irn-Bru
+in the control room, causing a meltdown. <p>
+
+Meltdowns are only possible if you are using a nuclear
+power plant. If a meltdown occurs, your nuclear plant will explode
+into flames. The surrounding area will be unusable for the remainder
+of the simulation due to radioactive contamination.  <p>
+
+					<li>Tornado<br>
+Causes a tornado to appear somewhere on the map. <p>
+
+Tornados can occur anywhere on the map at any time. Very
+fast and unpredictable, they can appear and disappear at a moment's
+notice. Tornados destroy everything in their path, and can cause
+planes, helicopters, trains, and ships to crash.
+<p>
+
+					<li>Earthquake<br>
+Causes a MAJOR earthquake. <p>
+
+Earthquakes are the most devastating disaster. This is
+a Major earthquake -- between 8.0 and 9.0 on the Richter Scale. It
+will destroy buildings and start fires. The initial damage will vary
+with the severity of the earthquake, and the eventual fire damage
+depends on your fire-control efforts.  <p>
+
+
+When an Earthquake occurs, the Edit Window will shake for a while.
+When it stops you will have to take charge and control the scattered
+fires. Use the bulldozer to contain the largest fires first and work
+your way down to the smaller ones. <p>
+
+					<li>Clipper<br>
+The Clipper disaster violates the privacy of your simulated citizens, 
+and encrypts the city so only the NSA can decode it. <p>
+
+Do not use this unless you work for the National Security Agency, 
+and routinely subvert the Constitution of the United States 
+by spying on American citizens with the Echelon Surveillance System. <p>
+
+				</ul>
+			<li>Time Menu
+				<ul>
+					<li>Pause<br>
+Stops the passage of time entirely.
+					<li>Slow<br>
+Months pass by slowly.
+					<li>Medium<br>
+Months pass by normally.
+					<li>Fast<br>
+Months pass by fast.
+
+				</ul>
+			<li>Priority Menu
+				<ul>
+					<li>Flat Out!<br>
+Micropolis runs really fast, hogging the CPU.
+					<li>Zoom Zoom<br>
+Micropolis runs pretty fast, but leaves some time for other programs.
+					<li>Buzz Buzz<br>
+Micropolis runs fairly quickly.
+					<li>Putter Putter<br>
+Micropolis runs slower.
+					<li>Snore Snore<br>
+Micropolis runs very slowly.
+
+				</ul>
+			<li>Windows Menu
+				<ul>
+					<li>Budget<br>
+Open the Budget Window. 
+The simulation is paused as long as the budget window is open.
+					<li>Evaluation<br>
+Open the Evaluation Window.
+					<li>Graph<br>
+Open the Graph Window.
+					<li>Map<br>
+Open the Map Window.
+					<li>Editor<br>
+Open the Editor Window.
+					<li>Frob<br>
+Open the Frob-O-Matic Window.
+					<li>Map Copy<br>
+Open another copy of the Map Window.
+					<li>Editor Copy<br>
+Open another copy of the Editor Window.
+
+				</ul>
+		</ul>
+
+	<li>Status Panel
+		<ul>
+			<li>License Owner Name<br>
+			<li>Date<br>
+			<li>Funds<br>
+			<li>Residential, Commercial, Industrial History Graph<br>
+			<li>Residential, Commercial, Industrial Demand Chart<br>
+The Demand Indicator shows the demand levels for Residential (green),
+Commercial (blue), and Industrial zones (yellow), and can be helpful
+in planning your city.
+			<li>Micropolis Simulator Icon<br>
+			<li>Scrolling Text Message Window<br>
+			<li>Text Input Field<br>
+		</ul>
+</ul>
+
+
+
+<h2>Micropolis Edit Window Window</h2>
+
+This is where all actual zoning and building takes place. 
+<p>
+
+<h3>Terrain</h3>
+
+There are three types of terrain in the Edit Window: Open Land, Trees,
+and Water.  <p>
+
+Open Land is where you can zone and build. It is shown as brown with
+dark brown speckles.  <p>
+
+Trees and Forests are shown as green, with dark green speckles. You
+cannot zone or build on trees. You may bulldoze trees and forests to
+turn them into clear land. While some bulldozing is necessary,
+clearing away too much green area will result in lower property
+values.  <p>
+
+Water is shown as blue, with dark blue speckles. You cannot zone or
+build on water. You must bulldoze coastlines to create landfills
+before you can build or zone there.  <p>
+
+<h3>Edit Window Gadgets</h3>
+
+The Edit Window is where you will do the actual building and zoning.
+In the middle of the Edit Window is a detailed map showing part of the
+terrain. Around the edges are controls and fields displaying
+information about the city.  <p>
+
+There is a row of Menu Buttons on the left below the title. 
+The Display menu lets you select how often the display is drawn.
+The Options menu lets you turn on and off certain view specific features. <p>
+
+To the right of the menu buttons, important messages are displayed.
+Below the menu bar is a tool pallet.
+The palette displays the name and cost of the currently selected tool,
+above an menu of colorful icons,
+used for choosing the city editing mode. 
+Click the mouse over an icon to select an editing tool. 
+The currently selected tool is highlighted, 
+and its name and cost is displayed at the top of the panel, 
+and spoken. <p>
+
+You can use the selected tool by pressing the left mouse button over
+the map in the middle of the Edit Window. Also, you can pop up a Pie
+Menu to quickly switch between editing tools, by clicking the right
+mouse button over the map. <p>
+
+You can easily scroll the map by pressing the middle mouse button down
+over the map and dragging the view around.  <p>
+
+<h3>Edit Window Icons</h3>
+
+You can select an icon from the Tool Icon pallet to use a city editing tool. 
+When an icon is selected, a rectangle will accompany the cursor
+when it's over the map, to indicate the area the tool will effect.
+<p>
+
+<ul>
+
+<li>Query Tool (question mark)<br>
+Shows the Zone Status Window, 
+describing the population density, value, crime rate, pollution, 
+and growth rate of the zone under the cursor. 
+It doesn't cost anything to use.  <p>
+
+<li>Bulldozer<br>
+Clears trees and forests, creates landfill along the water,
+and levels developed, existing zones and clears rubble caused by disasters. 
+The Auto Bulldoze option works on natural terrain, power
+lines and rubble, but not on zones, roads and rails. <p>
+
+It costs $1 for each square tile bulldozed. Knocking down a 3x3 zone
+costs $9 since it's made up of nine tiles. You're automatically
+charged $1 for each non-empty tile that you Auto Bulldoze.  <p>
+
+<li>Road<br>
+Connect developed areas. 
+Intersections and turns are automatically created. 
+Lay continuous roads by pressing the left mouse button and dragging your cursor. 
+Be careful -- if you accidentally lay a road in the wrong place,
+you will have to pay for bulldozing and rebuilding. <p>
+
+Roads may not be placed over zoned areas. They may be placed over
+trees, shrubbery, and shoreline only after bulldozing or activating
+the Auto Bulldoze function from the Options Menu. Roads can cross over
+power lines and rails only at right angles.  <p>
+
+Holding down the Control key while laying roads will constrain them to
+a straight line.  <p>
+
+Laying roads across water creates a bridge. Bridges can only be built
+in a straight line -- no curves, turns or intersections. Shorelines
+must be bulldozed prior to building a bridge, unless the Auto Bulldoze
+function from the Options Menu is active.  <p>
+
+Roadways are maintained by the transit budget, and wear out if there
+is a lack of funding. The amount of yearly funding requested by the
+transportation department is $1 for each section of road, $4 for each
+section of bridge.  <p>
+
+It costs $10 to lay one section of road and $50 to lay one section of
+bridge.  <p>
+
+<li>Power Lines<br>
+Carry power from power plants to zoned land and between
+zones. All developed land needs power to function. Power is conducted
+through adjacent zones. Unpowered zones display the flashing lightning
+bolt symbol. There is a delay between the time you connect power to a
+zone and when the flashing symbol disappears. The delay grows longer
+as the city grows larger.  <p>
+
+Power lines cannot cross zoned land. They can be built over trees,
+shrubbery, and shoreline only after bulldozing, or activating the Auto
+Bulldoze function from the Options Menu.  <p>
+
+Junctions and corners are automatically created. Lay continuous power
+lines by pressing the left mouse button down and dragging your cursor.
+Power lines across water must be horizontal or vertical -- no turn,
+curves or intersections. Power lines consume some power due to
+transmission inefficiencies.  <p>
+
+Holding down the Control key while laying power lines will constrain
+them to a straight line.  <p>
+
+It costs $5 to lay one section of power line on land, $25 on water.
+<p>
+
+<li>Transit Lines<br>
+Create a railway system for intra-city mass transit.
+Place tracks in heavy traffic areas to help alleviate congestion.  <p>
+
+Intersections and turns are created automatically. Lay continuous
+transit lines by pressing the left mouse button down and dragging with
+your cursor. Tracks laid under rivers will appear as dashed lines.
+These are underwater tunnels, and must be vertical or horizontal -- no
+turns, curves or intersections.  <p>
+
+Holding down the Control key while laying tracks will constrain them
+to a straight line.  <p>
+
+Transit lines are maintained by the transit budget. The level of
+funding affects the efficiency of the system. The amount of yearly
+funding requested by the transportation department is $4 for each
+section of rail, and $10 for each section of tunnel.  <p>
+
+It costs $20 per section of track laid on land, 
+$100 per section under water.  <p>
+
+<li>Parks<br>
+Can be placed on clear land. Parks, like forests and water,
+raise the land value of surrounding zones. Parks can be bulldozed as
+fire breaks or reserve space for later mass transit expansion.  <p>
+
+Holding down the Control key while building parks will constrain them
+to a straight line.  <p>
+
+It costs $10 to zone one park.  <p>
+
+<li>Residential Zones<br>
+Where the Sims live, build houses, apartments
+and community facilitieslike hospitals and churches. <p>
+
+Most residential zones develop into one of four classes: lower,
+middle, upper, and high. They can range in population density from
+single-family homes to high-rise apartments and condominiums. Some
+residential zones will automatically develop into churches and
+hospitals.  <p>
+
+Factors influencing residential value and growth are pollution,
+traffic density, population density, surrounding terrain, roadway
+access, parks and utilities.  <p>
+
+It costs $100 to zone one plot of land as residential. <p>
+
+<li>Commercial Zones<br>
+Used for many things, including retail stores,
+office buildings, parking garages and gas stations.  <p>
+
+There are four values for commercial property, and five levels of
+growth, from the small general store to tall skyscrapers. Factors
+influencing the value and growth of commercial areas include internal
+markets, pollution, traffic density, residential access, labor supply,
+airports, crime rates, transit access and utilities.  <p>
+
+It costs $100 to zone one plot of land as commercial.  <p>
+
+<li>Industrial Zones<br>
+For heavy manufacturing and industrial services.
+There are four levels of industrial growth, from small pumping
+stations and warehouses to large factories.  <p>
+
+Factors influencing industrial growth are external markets, seaports,
+transit access, residential access, labor supply and utilities.  <p>
+
+It costs $100 to zone one plot of land as industrial.  <p>
+
+<li>Police Departments<br>
+Lower the crime rate in the surrounding area. 
+This in turn raises property values. Place these in high-density crime
+areas, as defined by your Crime Rate Map. The efficiency of a station
+depends on the level of police department funding and transit access.
+<p>
+
+It costs $500 to build a police station. Full yearly maintenance of
+each Police Station is $100.  <p>
+
+<li>Fire Departments<br>
+Make surrounding areas less susceptible to fires.
+When fires do occur, they are put out sooner and do less damage if a
+station is near. The effectiveness of fire containment depends on the
+level of fire department funding and transit access.  <p>
+
+It costs $500 to build a fire station. Full yearly maintenance of each
+fire station is $100.  <p>
+
+<li>Stadiums<br>
+Encourage residential growth, once a city has become fairly
+large. You may build a stadium in a smaller city without negative (or
+positive) effect. Stadiums indirectly generate a lot of revenue, but
+create a lot of traffic. Properly maintaining a stadium requires a
+good road and transit network.  <p>
+
+It costs $3000 to build a stadium.  <p>
+
+<li>Power Plants<br>
+Can be Coal or Nuclear. 
+The nuclear plant is more powerful but carries a slight risk of meltdown.
+The coal plant is less expensive, but less powerful and it pollutes.
+<p>
+
+All zoned land needs power to develop and grow. When developed land
+loses power, it will degenerate to an undeveloped zone unless power is
+restored. Connecting too many zones to a power plant causes brownouts.
+<p>
+
+Coal power plants cost $3000 to build, and supply enough energy for
+about 50 zones. Nuclear power plants cost $5000 and supply electricity
+for about 150 zones.  <p>
+
+<li>Seaports<br>
+Increase the potential for industrial growth. They have
+little effect in a small city, but contribute a lot to
+industrialization in a large city.  <p>
+
+Seaports should be placed on a shoreline. The shoreline must be
+bulldozed prior to zoning a Seaport, unless Auto Bulldoze is active.
+Once the port is operational you may see ships in the water.  <p>
+
+It costs $5000 to zone land for use as a seaport.  <p>
+
+<li>Airports<br>
+Increase the growth potential of your commercial markets.
+Once a city starts getting large, commercial growth will level off
+without an airport. Airports are large and expensive and should not be
+built unless your city can afford one. Position airports to keep
+flight paths over water whenever possible, lessening the impact of air
+disasters.  <p>
+
+Once you build an airport you will see planes flying above your city
+to and from the airport. There is also a traffic helicopter that
+alerts you to heavy traffic areas.  <p>
+
+It costs $10,000 to zone land for use as an airport.  <p>
+
+</ul>
+
+<h2>Micropolis Budget Window</h2>
+
+When your first taxes are collected in a new city, and each year
+after, the Budget Window will appear (unless you select the Auto
+Budget option). You will be asked to set the funding levels for the
+fire, police, and transportation departments, and to set the property
+tax rate.  <p>
+
+The Budget Window can be opened from the Windows Menu. When Auto
+Budget is active, all the funding levels will remain at full funding,
+or your last setting. If there is not enough money to completely fund
+the budget, money will go first to the Transit Department, then the
+Fire Department, then the Police Department.  <p>
+
+You can raise and lower the tax rate and budget levels by 
+dragging the sliders corresponding to each category. 
+Press the button labeled "Continue With These Figures" 
+to make the Budget Window disappear.  <p>
+
+When the Budget Window opens up, 
+a timer in the bottom button starts running. 
+When it runs out, the Budget Window automatically goes
+with the currently selected figures and disappears.
+You can click on the timer button to cancel it, 
+and the Budget Window will stay up for as long as you like.  <p>
+
+<h3>Tax Rate</h3>
+
+The maximum tax rate you can set is 20%.  <p>
+
+The minimum tax rate you can set is 0%.  <p>
+
+The optimum tax rate for fast growth is between 5% and 7%.  <p>
+
+To slow city growth without actually shrinking, set the tax rate to 8% or 9%.  <p>
+
+<h3>Funding Levels</h3>
+
+The amount of yearly funding requested for the fire and police
+departments is $100 per station that you have placed. Until you
+actually build fire or police stations, you cannot fund them. You
+cannot allocate more than 100% of the requested funding for fire and
+police departments -- Micropolis police officers and fire inspectors are
+honest and will not accept your bribes.  <p>
+
+Allocating less than the requested amount will decrease the effective
+coverage of the police or fire stations.  <p>
+
+The amount of yearly funding requested for the transportation
+department is $1 for each section of road, $4 for each section of
+bridge (roads over water), $4 for each section of rail, and $10 for
+each section of tunnel (underwater rails). You cannot allocate more
+than 100% of the requested funds.  <p>
+
+Transportation maintenance funding slightly below 100% will cause
+slow, minor deterioration of the transit system -- an occasional
+pothole or bad track section. Funding between 90% and 75% will cause
+noticeable damage -- many sections of road and rail will be unusable.
+Funding below 75% will cause rapid deterioration of your transit
+system.  <p>
+
+<h3>Cash Flow</h3>
+
+The cash flow is calculated as follows:
+<p>
+<pre>CashFlow = TaxesCllected - TotalAllocatedFunds
+
+</pre>
+
+It will be a negative number if your yearly maintenance costs are
+greater than your yearly tax intake.  <p>
+
+A major difference between Micropolis and a real city is that Micropolis
+does not allow budget deficits. If you don't have the money, you can't
+spend it. Try not to let your city run with a negative cash flow.  <p>
+
+<h2>Micropolis Map Window</h2>
+
+The Map Window shows the entire area of your city. It has a pallet of
+icons down the left edge, for selecting between different map types.
+The maps show demographic information to help you comprehend the state
+of your city.  <p>
+
+You can select between various views by pressing the left mouse button
+over any of the icons. Some of the icons have submenus, that pop up
+when you hold the button down, so you can select different aspects of
+the view.  <p>
+
+One or more yellow rectangular outlines overlay the map, showing the
+location of the Edit Window and Surveyor Window views of the city. You
+can drag the rectangles around the map to pan the other views. You can
+also "throw" the view, by dragging with the left mouse button, and
+releasing the button while moving the mouse. The view keeps on panning
+and bounces off the edges of the map! Click on a moving rectangle to
+make it sit still, or on the map to stop all the bouncing rectangles.
+Use the middle button to avoid such behavior.  <p>
+
+<h3>Using The Maps</h3>
+
+The Map Window should be constantly referred to in all stages of city
+planning, building and managing.  <p>
+
+Before you build, use the map before beginning a new city to plan: <p>
+
+<ul>
+
+<li>Where you want your city center.
+
+<li>Where you want the high-class waterfront residential areas.
+
+<li>Where you will cross water with bridges, power lines and tunnels.
+
+<li>Where to place power plants.
+
+<li>Where to place large industrial sections away from the residential sections.
+
+<li>The general layout of your city.
+
+</ul>
+
+<p>
+
+Printing the map and sketching in your plan with pencil or pen can
+save a lot of bulldozing and re-zoning and rebuilding.  <p>
+
+During city growth: <p>
+
+<ul>
+
+<li>Use the map to guide your city's growth around forest areas, to
+preserve the trees and improve property values.
+
+<li>Use the Transportation Map along with the Traffic Density map to
+plan traffic control and expansion.
+
+<li>Use the City Form Maps to make sure you have the proper ratio of
+residential to commercial to industrial zones.
+
+<li>Use the Pollution Map to detect problem areas, and disperse the
+industrial zones and/or replace roads with rails.
+
+<li>Printing out the map in various stages of development and doing
+some preliminary expansion planning with pencil can be useful.
+Printouts can also be used for city historical records.
+
+</ul>
+
+During city maintenance: <p>
+
+<ul>
+
+<li>Use the Power Grid Map to locate zones that have lost power.
+
+<li>Use the City Services Maps to evaluate the effective coverage of
+your police and fire departments.
+
+<li>Use the Crime Rate Map to locate problem areas that need more
+police protection.
+
+<li>Use the Pollution Map to locate problem areas.
+
+<li>Use the Transportation and Traffic Density Maps to determine where
+to replace roads with rails.
+
+<li>Use the Land Value Map to locate depressed areas for improvement
+or replacement.
+
+<li>Use the City Form Maps to maintain the proper ratio of residential
+to commercial to industrial zones.
+
+</ul>
+
+<h2>Micropolis Graph Window</h2>
+
+The Graph Window gives you time-based graphs of various city data. It
+can be opened through the Windows Menu.  <p>
+
+Unlike the maps, which only show the current state of your city, the
+Graphs give you a record of the past so you can gauge trends and
+cycles.  <p>
+
+You may view graphs for time periods of either the last 10 years or
+the last 120 years by clicking on the "10 YRS." or "120 YRS." button.
+<p>
+
+<ul>
+
+<li>The Residential Population Graph shows the total population in
+residential zones.
+
+<li>The Commercial Population Graph shows the total population in
+commercial zones.
+
+<li>The Industrial Population Graph shows the total population in
+industrial zones.
+
+<li>The Cash Flow Graph shows your city's cash flow: money collected
+in taxes minus money it took to maintain your city. The center of the
+Cash Flow Graph represents a cash flow of zero. Do not build more
+infrastructure (roads, rails, police departments, fire stations) than
+you can support with tax revenues.
+
+<li>The Crime Rate Graph shows the overall crime rate of the entire
+city.
+
+<li>The Pollution Graph shows the overall average pollution reading of
+the entire city.
+
+</ul>
+
+<h3>Using the Graphs</h3>
+
+The Graphs give information on many of the same factors as the maps,
+but show the information over time. Graphs are for locating trends in
+city life that won't be noticeable in a map. If you look at a map, for
+example the Crime Rate Map, a very slight rise in the crime rate will
+not be noticeable. But on the Crime Rate Graph, you would easily
+locate the upward trend in crime because you will be viewing the
+levels for a number of years at the same time.  <p>
+
+Residential, commercial and industrial population growth and/or
+decline can be tracked and displayed. If you notice a downward trend
+in any of these, refer to the User Reference Card to locate potential
+problems and solutions.  <p>
+
+Use the Cash Flow Graph to track your city's efficiency as it grows.
+If your maintenance costs are higher than your tax revenues, you will
+have a negative cash flow.  <p>
+
+The Crime Rate Graph can be displayed, revealing slight but consistent
+upward or downward trends.  <p>
+
+Use the Pollution Graph to catch rising levels of pollution before
+they reach a problem level.  <p>
+
+<h2>Micropolis Evaluation Window</h2>
+
+The Evaluation Window gives you a performance rating. You can access
+it through the Windows Menu.  <p>
+
+Public Opinion is presented in poll form, rating your overall job as
+Mayor and listing what the public regards as the city's most pressing
+problems. You are advised to keep your residents happy or they might
+migrate away, and you will be left with a "ghost town."  <p>
+
+In general, if more than 55% of the populace thinks you are doing a
+good job, then you can feel secure of keeping your job.  <p>
+
+If 10% or less of the people think something is a problem, then it's
+not too bad.  <p>
+
+These are most of the problems that citizens complain about, and how
+to correct them: <p>
+
+<ul>
+
+<li>Traffic -- Replace dense sections of roads with rails.
+
+<li>Crime -- Add police stations and/or raise property values.
+
+<li>Pollution -- Replace roads with rails, disperse industrial zones.
+
+<li>Housing -- Zone more residences.
+
+<li>Housing Costs -- Zone more residences in low property value areas.
+
+<li>Fires -- Build more fire departments.
+
+<li>Taxes -- Lower taxes (if you can). Or lie through your lips.
+
+<li>Unemployment -- Zone more commercial and industrial areas.
+
+</ul>
+
+Statistics on Population, Net Migration, and Assessed Value are
+displayed, along with the city's Game Level and the Overall City
+Score. This data is calculated once a year at budget time.  <p>
+
+Population is the number of residents in your city.  <p>
+
+The Net Migration statistic provides a rating of the desirability of
+your city. If people are leaving in droves, then you know something is
+rotten in Micropolis.  <p>
+
+The Assessed Value is the combined value of all city-owned property:
+roads, rails, power plants, police and fire stations, airports,
+seaports, parks, etc. It does not include residential, commercial and
+industrial zones.  <p>
+
+The Categories are defined by population as follows: <p>
+
+<ul>
+
+<li>Village: 0 to 1,999
+
+<li>Town: 2,000 to 9,999
+
+<li>City: 10,000 to 49,999
+
+<li>Capital: 50,000 to 99,999
+
+<li>Metropolis: 100,000 to 499,999
+
+<li>Megalopolis: 500,000 and above
+
+</ul>
+
+Overall City Score is a composite score based on the following factors
+(some positive, some negative): <p>
+
+<ul>
+
+<li>Major Factors: Crime, pollution, housing costs, taxes, traffic,
+unemployment, fire protection, unpowered zones, city growth rate. 
+
+<li>Minor Factors: Stadium needed (but not built), seaport needed (but
+not built), airport needed (but not built), road funding, police
+funding, fire department funding, and fires. 
+
+</ul>
+
+A large population is not necessarily a sign of a successful city.
+Population size does not affect the overall city score, since low
+population could indicate a new or growing city.  <p>
+
+Since city growth rate does affect the overall city score, a city in
+which growth has been intentionally stopped for environmental or
+aesthetic reasons will have a slightly lower score.  <p>
+
+<h2>City SimNotice Window</h2>
+
+The Notice Window is used to display important messages, and for
+temporary control panels. When something important happens, it pops up
+to the front. 
+Some times it displays a live view of events happening in the city, 
+that you can click on to scroll the editor window to the location of interest.
+You can dismiss the Notice window by clicking the "Dismiss" button along the bottom edge. <p>
+
+
+
+
+
+
+
+
+
+<h2>Growing a City</h2>
+
+While growing a city, refer often to the User Reference Card. It
+provides a chart of City Dynamics; how all factors of city life and
+growth are related.  <p>
+
+The main points to keep in mind while growing a city are: <p>
+
+<ul>
+
+<li>Grow slowly. Watch your money.
+
+<li>All zones must be powered to develop.
+
+<li>Zones must be developed to generate tax money.
+
+<li>Roads or rails must provide access to and from each zone for it to
+fully develop.
+
+<li>There is a yearly maintenance cost for each section of road, rail,
+bridge and tunnel. This can add up. Don't build too many roads and
+rails and generate high maintenance costs before your city can
+generate enough tax revenues to support them.
+
+<li>Extra power plants and redundant power lines are expensive, but
+can keep zones from losing power during a disaster or emergency and
+deteriorating.
+
+<li>Rails can carry much more traffic than roads. While building and
+zoning an area that you predict will generate heavy traffic, install
+rails instead of roads in the early stages of development.
+
+<li>If you get a lot of heavy traffic warnings, replace roads with
+rails. You can build an entirely roadless city, even if you're not a
+train spotter!
+
+<li>Grouping zones together, four of five in a row touching each
+other, can eliminate a lot of power line segments.
+
+<li>Airports, seaports and stadiums won't help a small city grow -- so
+save your money until the city gets larger. The Sims will tell you
+when they need these things.
+
+<li>Place zones, roads, etc. carefully -- they cannot be moved, and
+you will have to pay to bulldoze them and rebuild.
+
+<li>As a rule of thumb, the number of residential zones should be
+approximately equal to the sum of commercial and industrial zones.
+When your city is small, you will need more industrial zones than
+commercial, and when your city gets larger, you will need more
+commercial zones than industrial.
+
+<li>Separate the residential areas from the industrial areas.
+
+<li>Proximity to forests, parks, and water increases land value, which
+increases the taxes collected. Don't bulldoze any more forest than you
+must. Natural shoreline increases property values more than landfill
+shoreline.
+
+<li>Keep in mind that proximity to downtown raises property values.
+The simulator defines the downtown areas as "the center of mass of the
+population density." It calculates the average geographical center of
+the population.
+
+<li>A bigger, more populous city is not necessarily better. Having a
+self-supporting, profitable city with pleasant surroundings is better
+than a huge city that is always broke and has no forest or shoreline.
+
+<li>Use the various maps and graphs to plan city growth, locate
+problems, and track your progress. Look for areas that need police and
+fire coverage as you go, so you don't have to go back and bulldoze
+developed zones to make room for police and fire stations.
+
+<li>Save your city to disk before trying any major new policy so you
+can go back if your plan doesn't work.
+
+<li>Print out your city in different stages of evolution to track and
+plan growth.
+
+<li>Check the Evaluation Window often. The Sims will let you know how
+you are doing. Also the statistics can be useful; if your population
+is shrinking, don't go zoning new areas that may never develop. Look
+for problems in the existing zoned areas, and spend your time and
+money solving them.
+
+<li>Save your city to disk often!!!
+
+</ul>
+
+<p>
+</section>
+<section class="chapter" id="inside">
+<h1>Inside The Simulator</h1>
+
+<h2>How the Simulator Works and Strategies for Using It</h2>
+
+Many factors influence the chance of your city's prospering or
+floundering: both internal factors (the structure and efficiency of
+your city) and external factors (the regional economy, disasters,
+etc.).  <p>
+
+<h3>Zones</h3>
+
+Your city is divided up into three primary zones: residential,
+commercial and industrial. These zones symbolize the three basic
+pillars upon which a city is based: population, industry, and
+commerce. All three are necessary for your city to grow and thrive.
+<p>
+
+<ul>
+
+<li>Residential Zones are where the Sims live. Here they build houses,
+apartments and community facilities such as churches and schools. Sims
+are the work force for your city's commercial and industrial zones.
+<p>
+
+<li>Industrial Zones are used to site warehouses, factories, and other
+unsightly and polluting structures which have a negative impact on
+surrounding zones. One of the major goals of planning is to separate
+these "nuisances" from the areas where people live. In this
+simulation, industrial zones represent the "basic" production of your
+city. Things produced here are sold outside the city to an "external
+market," bringing money into the city for future growth.  <p>
+
+<li>Commercial Zones represent the retail stores and services in your
+city, including gas stations, grocery stores, banks, and offices.
+Commercial areas are mainly dedicated to producing goods and services
+needed within your city. This is called "non-basic" production or
+production for the "internal market."  <p>
+
+</ul>
+<p>
+
+<h3>Population -- Residential</h3>
+
+The major factors controlling residential population are birthrate,
+availability of jobs and housing, unemployment, and quality of life
+within the city.  <p>
+
+Birthrate as used here, is actually a combination of the birthrate
+(positive) and the deathrate (negative). Within Micropolis there is
+always a positive birthrate.  <p>
+
+Availability of jobs (the employment rate) is a ratio of the current
+commercial and industrial populations to the total residential
+population. As a rule of thumb, the number of commercial and
+industrial zones together should roughly equal the number of
+residential zones.  <p>
+
+If there are more jobs in your city than residents, new settlers will
+be attracted. If the job market declines during a local recession,
+your people will migrate away in search of jobs.  <p>
+
+Housing for your residents is built in the residential zones. These
+zones must be powered and connected to the places of employment by
+roads. The structures built in residential zones are influenced by
+land value and population density.  <p>
+
+Quality of life is a measure of relative "attractiveness" assigned to
+different zone locations. It is affected by negative factors such as
+pollution and crime, and positive factors such as parks and
+accessibility.  <p>
+
+<h3>External Market -- Industrial</h3>
+
+There are thousands of variables that influence your city. All these
+variables can be influenced by your actions with the exception of one.
+<p>
+
+The external market (the economic conditions that exist outside of
+your city) is controlled by the simulation -- there is nothing you can
+do to change it. In many ways, this external market is the original
+source of all city growth. Towns frequently begin as production
+centers (steel towns, refineries, etc.) that service a demand in the
+surrounding region. As time passes, the external market grows to
+reflect the regional growth going on around your city.  <p>
+
+The industry in your city will attempt to grow as the external market
+grows. For this to happen there must be room for expansion (more
+industrial zones) and an adequate labor supply (more residential
+zones).  <p>
+
+<h3>Internal Market -- Commercial</h3>
+
+The internal market is completely influenced by the conditions within
+your city. Internal production, created in the commercial zones,
+represents all the things which are purchased and consumed within the
+city. Food stores, gas stations, retail stores, financial services,
+medical care, etc. -- all depend on a nearby population to service.
+Within Micropolis, the size of the internal market determines the rate at
+which commercial zones will prosper. Commercial zones need enough
+zoned land to build on and an existent, sufficient work force to
+employ. The structures built in commercial zones are mainly influenced
+by land value and population density.  <p>
+
+Commercial zones grow and develop to serve the expanding internal
+market. Commercial growth will usually be slow at first, when the
+population is small and needs very little. As your city grows,
+commercial growth will accelerate and the internal market will become
+a much larger consumer of your total city production. This
+accelerating effect, when the external/industrial production is
+overtaken by the accelerating internal/commercial sector, can turn a
+sleepy little town of 50,000 into a thriving capital of 200,000 in a
+few short years.  <p>
+
+<h3>Tax Rate</h3>
+
+The tax rate you set controls the amount of income generated by your
+city. As taxes are collected each year (simulation time), the Budget
+Window will appear, giving you the fiscal details of your city and a
+chance to adjust rates. The simulation determines the amount of
+revenue collected by assessing each zone an amount based on its land
+value, current level of development and the current tax rate.  <p>
+
+The tax rate has a global affect on your city's growth rate. If you
+set it low (0%-4%), growth will be brisk but the city income will be
+low. If you set it high (10%-20%), you will collect a lot in the short
+run but in the long run tax income will decrease along with the
+population. You must keep tax income high enough to invest in new
+development, but low enough not to scare off residents and businesses.
+A high tax rate is one way to control city growth, should you want to
+experiment with "growth control measures."  <p>
+
+<h3>Budgeting</h3>
+
+City budgeting affects the way your city grows. City infrastructure
+cost is represented by three departments: police, fire, and
+transportation. You may set the funding levels separately for each.
+All three departments will request a certain level of funding each
+year. You may supply all or part of the requested funds, in the
+attempt to balance safety needs and budgetary concerns.  <p>
+
+<ul>
+
+<li>Police Department: Police stations lower the crime rate around a
+territory. The effective radius of your police station is related to
+the amount of funding allocated to the police department. Police
+stations cost $100 per year to fund. 
+
+<li>Fire Department: Fire stations prevent and extinguish fires. The
+level of funding determines the effective radius of a fire station.
+Fire stations put out fires within this radius much sooner than
+outside it, and decrease the chance that they will start in the first
+place. Fire stations cost $100 per year to fund. 
+
+<li>Transportation Department:When you build roads and rail systems
+you are charged for construction and yearly maintenance. The larger
+your transportation network, the more it will cost for upkeep. If you
+decide not to or are unable to pay this maintenance cost, roads will
+slowly deteriorate and become unusable. The maintenance cost for each
+piece is: Road - $1, Bridge - $4, Rail - $4, Rail tunnel - $10.
+
+</ul>
+
+<h3>Power</h3>
+
+Electrical power makes modern cities possible. Efficient and reliable
+power transmission to all zones is the goal of good "power
+management."  <p>
+
+The entire power grid of your city is periodically checked in the
+simulation for links to power. If a zone is connected (by other zones
+or power lines) to a power plant, the zone is considered powered.  <p>
+
+Zones must be powered for development to occur. Many things (such as
+fires, tornadoes, earthquakes and bulldozers) can knock down power
+lines and cause blackouts in parts of your city. Development will stop
+in unpowered zones, and if power is not quickly restored, the zone
+will decline back to its original state of emptiness.  <p>
+
+Redundant power plants and power connections can make your power grid
+more reliable, but running more line adds construction costs.  <p>
+
+<h3>Transportation -- Traffic</h3>
+
+One of the most important elements of city structure is the
+transportation network. It moves Sims and good throughout your city.
+Roads typically occupy as much as 25%-40% of the land in urban areas.
+Traffic along these roads indicates which sections of your road system
+are used the most.  <p>
+
+Traffic levels are simulated by a process known as "Trip Generation."
+Over time, each populated zone in the city will generate a number of
+trips, depending on the population. Each generated trip starts at the
+origin zone, travels down the road, and if a "proper destination" is
+reached, ends at the destination zone -- otherwise, the trip fails.
+Trip failure indicates inaccessibility of a zone and limits its
+growth.  <p>
+
+The majority of generated trips represent people commuting to and from
+work. Additional traffic is generated by residents traveling to
+shopping, recreation, etc. When analyzing traffic, the simulator tests
+the following traffic routes: <p>
+
+<i>Traffic Patterns</i><p>
+
+<ul>
+
+<li>From Residential
+  <ul>
+    <li>To Commercial
+    <li>To Industrial
+  </ul>
+
+<li>From Commercial
+  <ul>
+    <li>To Residential
+    <li>To Industrial
+  </ul>
+
+<li>From Industrial
+  <ul>
+    <li>To Residential
+  </ul>
+
+</ul>
+
+<p>
+
+When Sims drive away from an origin zone, they have a limited "trip
+range" in which to find a destination zone. Heavy traffic decreases
+the trip range. If the destination zone is too far away, the trip is
+unsuccessful. Repeated unsuccessful trips will cause the Sims to move
+out of the origin zone.  <p>
+
+Each road has a limited capacity for traffic. When this capacity is
+exceeded traffic jams will form. Traffic jams drastically lower the
+capacity of a road, compounding the problem and frustrating drivers.
+<p>
+
+Traffic conditions fluctuate quickly. Avoid traffic problems by
+providing several routes for the traffic to take.  <p>
+
+A road must be adjacent to a zone for the zone to be connected to the
+traffic pattern. Zones do not conduct traffic the way they conduct
+power.  <p>
+
+<h3>Pollution</h3>
+
+Pollution levels are tracked in all areas of your city. This is a
+general "nuisance level" that includes air and water pollution, noise
+pollution, toxic wastes, etc. Pollution has a negative impact on the
+growth of residential areas.  <p>
+
+The primary cause of pollution is industrialized zones. The level of
+pollution created by an industrial zone increases with its level of
+growth.  <p>
+
+Traffic is another cause of pollution. There are limited means of
+combating the pollution level. Lowering traffic density, limiting
+industrial development, and separating the pollution from the
+residential areas will help.  <p>
+
+<h3>Crime</h3>
+
+Crime rates are influenced by population density, local law
+enforcement, and land values. As population density increases in an
+area, the number of crimes committed increases. Crime will also
+increase in areas of low land value.  <p>
+
+The most effective way to deal with high crime rates is to introduce a
+police station into the area. Based on its level of funding, the
+police station will reduce the rate of crime in its sphere of
+influence. A long-term approach to lowering crime is to raise the land
+value of the area. One way to do this is to demolish and rezone (urban
+renewal).  <p>
+
+<h3>Land Value</h3>
+
+Land value is one of the most fundamental aspects of urban structure.
+The land value of an area affects how that area is used. In this
+simulation the land value of an area is based on terrain,
+accessibility, pollution, and distance to downtown.  <p>
+
+The farther the residents have to go to work, the lower the land value
+where they live, due in part to transportation costs. The value of
+commercial zones depends greatly on accessibility by the populace.
+<p>
+
+Land value is also affected by surrounding terrain. If land is closer
+to water, trees, agricultural areas, or parks, its value will rise.
+Creative placement of zones within the terrain, with little
+bulldozing, can make good use of this natural advantage.  <p>
+
+Land value and crime rate have a feedback effect on each other. Lower
+land values cause crime rates to rise. Higher crime rates cause land
+values to drop, and can cause "transition areas" near your central
+city to rapidly decline in value.  <p>
+
+<p>
+</section>
+<section class="chapter" id="history">
+<h1>History Of Cities And City Planning</h1>
+
+<h1>By Cliff Ellis</h1>
+
+<h2>Introduction</h2>
+
+The building of cities has a long and complex history. Although city
+planning as an organized profession has existed for less than a
+century, all cities display various degrees of forethought and
+conscious design in their layout and functioning.  <p>
+
+Early humans led a nomadic existence, relying on hunting and gathering
+for sustenance. Between 8,000 and 10,000 years ago, systematic
+cultivation of plants and the domestication of animals allowed for
+more permanent settlements. During the fourth millennium B.C., the
+requirements for the "urban revolution" were finally met: the
+production of a surplus of storable food, a system of writing, a more
+complex social organization, and technological advances such as the
+plough, potter's wheel, loom, and metallurgy.  <p>
+
+Cities exist for many reasons, and the diversity of urban forms can be
+traced to the complex functions that cities perform. Cities serve as
+centers of storage, trade, and manufacture. The agricultural surplus
+from the surrounding countryside is processed and distributed in
+cities. Cities also grew up around marketplaces, where goods from
+distant places could be exchanged for local products. Throughout
+history, cities have been founded at the intersections of
+transportation routes, or at points where goods must shift from one
+mode of transportation to another, as at river and ocean ports.  <p>
+
+Religious elements have been crucial throughout urban history. Ancient
+peoples had sacred places, often associated with cemeteries or
+shrines, around which cities grew. Ancient cities usually had large
+temple precincts with monumental religious buildings. Many medieval
+cities were built near monasteries and cathedrals.  <p>
+
+Cities often provide protection in a precarious world. During attacks,
+the rural populace could flee behind city walls, where defence forces
+assembled to repel the enemy. The wall served this purpose for
+millennia, until the invention of heavy artillery rendered walls
+useless in warfare. With the advent of modern aerial warfare, cities
+have become prime targets for destruction rather than safe havens.
+<p>
+
+Cities serve as centers of government. In particular, the emergence of
+the great nation-states of Europe between 1400 and 1800 led to the
+creation of new capital cities or the investing of existing cities
+with expanded governmental functions.  <p>
+
+Washington, D.C., for example, displays the monumental buildings,
+radial street pattern, and large public spaces typical of capital
+cities.  <p>
+
+Cities, with their concentration of talent, mixture of peoples, and
+economic surplus, have provided a fertile ground for the evolution of
+human culture: the arts, scientific research, and technical
+innovation. They serve as centers of communication, where new ideas
+and information are spread to the surrounding territory and to foreign
+lands.  <p>
+
+<h2>Constraints on City Form</h2>
+
+Cities are physical artifacts inserted into a preexisting natural
+world, and natural constraints must be respected if a settlement is to
+survive and prosper. Cities must conform to the landscape in which
+they are located, although technologies have gradually been developed
+to reorganize the land to suit human purposes. Moderately sloping land
+provides the best urban site, but spectacular effects have been
+achieved on hilly sites such as San Francisco, Rio de Janeiro, and
+Athens.  <p>
+
+Climate influences city form. For example, streets have been aligned
+to take advantage of cooling breezes, and arcades designed to shield
+pedestrians from sun and rain. The architecture of individual
+buildings often reflects adaptations to temperature, rainfall, snow,
+wind and other climatic characteristics.  <p>
+
+Cities must have a healthy water supply, and locations along rivers
+and streams, or near underground watercourses, have always been
+favored. Many large modern cities have outgrown their local water
+supplies and rely upon distant water sources diverted by elaborate
+systems of pipes and canals.  <p>
+
+City location and internal structure have been profoundly influenced
+by natural transportation routes. Cities have often been sited near
+natural harbors, on navigable rivers, or along land routes determined
+by regional topography.  <p>
+
+Finally, cities have had to survive periodic natural disasters such as
+earthquakes, hurricanes, tornados, and floods. The San Francisco
+earthquake of 1906 demonstrated how natural forces can undo decades of
+human labor in a very short time.  <p>
+
+<h2>Elements of Urban Structure</h2>
+
+City planners must weave a complex, ever-changing array of elements
+into a working whole: that is the perennial challenge of city
+planning. The physical elements of the city can be divided into three
+categories: networks, buildings, and open spaces. Many alternative
+arrangements of these components have been tried throughout history,
+but no ideal city form has ever been agreed upon. Lively debates about
+the best way to arrange urban anatomies continue to rage, and show no
+signs of abating.  <p>
+
+<h3>Networks</h3>
+
+Every modern city contains an amazing array of pathways to carry flows
+of people, goods, water, energy, and information. Transportation
+networks are the largest and most visible of these. Ancient cities
+relied on streets, most of them quite narrow by modern standards, to
+carry foot traffic and carts. The modern city contains a complex
+hierarchy of transportation channels, ranging from ten-lane freeways
+to sidewalks. In the United States, the bulk of trips are carried by
+the private automobile, with mass transit a distant second. American
+cities display the low-density sprawl characteristic of auto-centered
+urban development. In contrast, many European cities have the high
+densities necessary to support rail transit.  <p>
+
+Modern cities rely on complex networks of utilities. When cities were
+small, obtaining pure water and disposing of wastes was not a major
+problem, but cities with large populations and high densities require
+expensive public infrastructure. During the nineteenth century, rapid
+urban growth and industrialization caused overcrowding, pollution, and
+disease in urban areas. After the connection between impure water and
+disease was established, American and European cities began to install
+adequate sewer and water systems. Since the late nineteenth century,
+cities have also been laced with wires and conduits carrying
+electricity, gas, and communications signals.  <p>
+
+<h3>Buildings</h3>
+
+Buildings are the most visible elements of the city, the features that
+give each city its unique character. Residential structures occupy
+almost half of all urban land, with the building types ranging from
+scattered single-family homes to dense high-rise apartments.
+Commercial buildings are clustered downtown and at various subcenters,
+with skyscrapers packed into the central business district and
+low-rise structures prevailing elsewhere, although tall buildings are
+becoming more common in the suburbs. Industrial buildings come in many
+forms ranging from large factory complexes in industrial districts to
+small workshops.  <p>
+
+City planners engage in a constant search for the proper arrangement
+of these different types of land use, paying particular attention to
+the compatibility of different activities, population densities,
+traffic generation, economic efficiency, social relationships, and the
+height and bulk of buildings.  <p>
+
+<h3>Open Spaces</h3>
+
+Open space is sometimes treated as a leftover, but it contributes
+greatly to the quality of urban life. "Hard" spaces such as plazas,
+malls, and courtyards provide settings for public activities of all
+kinds. "Soft" spaces such as parks, gardens, lawns, and nature
+preserves provide essential relief from harsh urban conditions and
+serve as space for recreational activities. These "amenities"
+increasingly influence which cities will be perceived as desirable
+places to live.  <p>
+
+<h2>Evolution of Urban Form</h2>
+
+The first true urban settlements appeared around 3,000 B.C. in ancient
+Mesopotamia, Egypt, and the Indus Valley. Ancient cities displayed
+both "organic" and "planned" types of urban form. These societies had
+elaborate religious, political, and military hierarchies. Precincts
+devoted to the activities of the elite were often highly planned and
+regular in form. In contrast, residential areas often grew by a slow
+process of accretion, producing complex, irregular patterns that we
+term "organic." Two typical features of the ancient city are the wall
+and the citadel: the wall for defense in regions periodically swept by
+conquering armies, and the citadel -- a large, elevated precinct
+within the city -- devoted to religious and state functions.  <p>
+
+Greek cities did not follow a single pattern. Cities growing slowly
+from old villages often had an irregular, organic form, adapting
+gradually to the accidents of topography and history. Colonial cities,
+however, were planned prior to settlement using the grid system. The
+grid is easy to lay out, easy to comprehend, and divides urban land
+into uniform rectangular lots suitable for development.  <p>
+
+The Romans engaged in extensive city-building activities as they
+consolidated their empire. Rome itself displayed the informal
+complexity created by centuries of organic growth, although particular
+temple and public districts were highly planned. In contrast, the
+Roman military and colonial towns were laid out in a variation of the
+grid. Many European cities, like London and Paris, sprang from these
+Roman origins.  <p>
+
+We usually associate medieval cities with narrow winding streets
+converging on a market square with a cathedral and city hall. Many
+cities of this period display this pattern, the product of thousands
+of incremental additions to the urban fabric. However, new towns
+seeded throughout undeveloped regions of Europe were based upon the
+familiar grid. In either case, large encircling walls were built for
+defense against marauding armies; new walls enclosing more land were
+built as the city expanded and outgrew its former container.  <p>
+
+During the Renaissance, architects began to systematically study the
+shaping of urban space, as though the city itself were a piece of
+architecture that could be given an aesthetically pleasing and
+functional order. Many of the great public spaces of Rome and other
+Italian cities date from this era. Parts of old cities were rebuilt to
+create elegant squares, long street vistas, and symmetrical building
+arrangements. Responding to advances in firearms during the fifteenth
+century, new city walls were designed with large earthworks to deflect
+artillery, and star-shaped points to provide defenders with sweeping
+lines of fire. Spanish colonial cities in the New World were built
+according to rules codified in the Laws of the Indies of 1573,
+specifying an orderly grid of streets with a central plaza, defensive
+wall, and uniform building style.  <p>
+
+We associate the baroque city with the emergence of great
+nation-states between 1600 and 1750. Ambitious monarchs constructed
+new palaces, courts, and bureaucratic offices. The grand scale was
+sought in urban public spaces: long avenues, radial street networks,
+monumental squares, geometric parks and gardens. Versailles is a clear
+expression of this city-building model; Washington, D.C. is an example
+from the United States. Baroque principles of urban design were used
+by Baron Haussmann in his celebrated restructuring of Paris between
+1853 and 1870. Haussmann carved broad new thoroughfares through the
+tangled web of old Parisian streets, linking major subcenters of the
+city with one another in a pattern which has served as a model for
+many other modernization plans.  <p>
+
+Toward the latter half of the eighteenth century, particularly in
+America, the city as a setting for commerce assumed primacy. The
+buildings of the bourgeoisie expand along with their owners'
+prosperity: banks, office buildings, warehouses, hotels, and small
+factories. New towns founded during this period were conceived as
+commercial enterprises, and the neutral grid was the most effective
+means to divide land up into parcels for sale. The city became a
+checkerboard on which players speculated on shifting land values. No
+longer would religious, political, and cultural imperatives shape
+urban development; rather, the market would be allowed to determine
+the pattern of urban growth. New York, Philadelphia, and Boston around
+1920 exemplify the commercial city of this era, with their bustling,
+mixed-use waterfront districts.  <p>
+
+<h2>Transition to the Industrial City</h2>
+
+Cities have changed more since the Industrial Revolution than in all
+the previous centuries of their existence. New York had a population
+of about 313,000 in 1840 but had reached 4,767,000 in 1910. Chicago
+exploded from 4.000 to 2,185,000 during the same period. Millions of
+rural dwellers no longer needed on farms flocked to the cities, where
+new factories churned out products for the new markets made accessible
+by railroads and steamships. In the United States, millions of
+immigrants from Europe swelled the urban populations. Increasingly,
+urban economies were being woven more rightly into the national and
+international economies.  <p>
+
+Technological innovations poured forth, many with profound impacts on
+urban form. Railroad tracks were driven into the heart of the city.
+Internal rail transportation systems greatly expanded the radius of
+urban settlement: horsecars beginning in the 1830s, cable cars in the
+1870s, and electric trolleys in the 1880s. In the 1880s, the first
+central power plants began providing electrical power to urban areas.
+The rapid communication provided by the telegraph and the telephone
+allowed formerly concentrated urban activities to disperse across a
+wider field.  <p>
+
+The industrial city still focused on the city center, which contained
+both the central business district, defined by large office buildings,
+and substantial numbers of factory and warehouse structures. Both
+trolleys and railroad systems converged on the center of the city,
+which boasted the premier entertainment and shopping establishments.
+The working class lived in crowded districts close to the city center,
+near their place of employment.  <p>
+
+Early American factories were located outside of major cities along
+rivers which provided water power for machinery. After steam power
+became widely available in the 1930s, factories could be located
+within the city in proximity to port facilities, rail lines, and the
+urban labor force. Large manufacturing zones emerged within the major
+northeastern and midwestern cities such as Pittsburgh, Detroit, and
+Cleveland. But by the late nineteenth century, factory
+decentralization had already begun, as manufacturers sought larger
+parcels of land away from the congestion of the city. Gary, Indiana,
+for example, was founded in 1906 on the southern shore of Lake
+Michigan by the United States Steel Company.  <p>
+
+The increasing crowding, pollution, and disease in the central city
+produced a growing desire to escape to a healthier environment in the
+suburbs. The upper classes had always been able to retreat to homes in
+the countryside. Beginning in the 1830s, commuter railroads enabled
+the upper middle class to commute in to the city center. Horsecar
+lines were built in many cities between the 1830s and 1880s, allowing
+the middle class to move out from the central cities into more
+spacious suburbs. Finally, during the 1890s electric trolleys and
+elevated rapid transit lines proliferated, providing cheap urban
+transportation for the majority of the population.  <p>
+
+The central business district of the city underwent a radical
+transformation with the development of the skyscraper between 1870 and
+1900. These tall buildings were not technically feasible until the
+invention of the elevator and steel-frame construction methods.
+Skyscrapers reflect the dynamics of the real estate market; the tall
+building extracts the maximum economic value from a limited parcel of
+land. These office buildings housed the growing numbers of
+white-collar employees in banking, finance, management, and business
+services, all manifestations of the shift from an economy of small
+firms to one of large corporations.  <p>
+
+<h3>The Form of the Modern City
+in the Age of the Automobile</h3>
+
+The city of today may be divided into two parts: <p>
+
+<ul>
+
+<li>An inner zone, coextensive with the boundaries of the old industrial city.
+
+<li>Suburban areas, dating from the 1920s, which have been designed for the automobile from the beginning.
+
+</ul>
+
+The central business districts of American cities have become centers
+of information processing, finance, and administration rather than
+manufacturing. White-collar employees in these economic sectors
+commute in from the suburbs on a network of urban freeways built
+during the 1950s and 1960s; this "hub-and-wheel" freeway pattern can
+be observed on many city maps. New bridges have spanned rivers and
+bays, as in New York and San Francisco, linking together formerly
+separate cities into vast urbanized regions.  <p>
+
+Waves of demolition and rebuilding have produced "Manhattanized"
+downtowns across the land. During the 1950s and 1960s, urban renewal
+programs cleared away large areas of the old city, releasing the land
+for new office buildings, convention centers, hotels, and sports
+complexes. Building surges have converted the downtowns of American
+cities into forests of tall office buildings. More recently, office
+functions not requiring a downtown location have been moved to huge
+office parks in the suburbs.  <p>
+
+Surrounding the central business area lies a large band of old
+mixed-use and residential buildings which hose the urban poor. High
+crime, low income, deteriorating services, inadequate housing, and
+intractable social problems plague these neglected areas of urban
+America. The manufacturing jobs formerly available to inner city
+residents are no longer there, and resources have not been committed
+to replace them.  <p>
+
+These inner city areas have been left behind by a massive migration to
+the suburbs, which began in the late nineteenth century but
+accelerated in the 1920s with the spread of the automobile. Freeway
+building after World War II opened up even larger areas of suburban
+land, which were quickly filled by people fleeing central city
+decline. Today, more people live in suburbs than in cities proper.
+Manufacturers have also moved their production facilities to suburban
+locations which have freeway and rail accessibility.  <p>
+
+Indeed, we have reached a new stage of urbanization beyond the
+metropolis. Most major cities are no longer focused exclusively on the
+traditional downtown. New subcenters have arisen round the periphery,
+and these subcenters supply most of the daily needs of their adjacent
+populations. The old metropolis has become a multi-centered urban
+region. In turn, many of these urban regions have expanded to the
+point where they have coalesced into vast belts of urbanization --
+what the geographer Jean Gottman termed "megalopolis." The prime
+example is the eastern seaboard of the United States from Boston to
+Washington. The planner C.A. Doxiadis has speculated that similar vast
+corridors of urbanization will appear throughout the world during the
+next century. Thus far, American planners have not had much success in
+imposing a rational form on this process. However, New Town and
+greenbelt programs in Britain and the Scandinavian countries have, to
+some extent, prevented formless sprawl from engulfing the countryside.
+<p>
+
+<h3>The Economics of Urban Areas</h3>
+
+Since the 1950s, city planners have increasingly paid attention to the
+economics of urban areas. When many American cities experienced fiscal
+crises during the 1970s, urban financial management assumed even
+greater importance. Today, planners routinely assess the economic
+consequences of all major changes in the form of the city.  <p>
+
+Several basic concepts underlie urban and regional economic analysis.
+First, cities cannot grow if their residents simply provide services
+for one another. The city must create products which can be sold to an
+external purchaser, bringing in money which can be reinvested in new
+production facilities and raw materials. This "economic base" of
+production for external markets is crucial. Without it, the economic
+engine of the city grinds to a halt.  <p>
+
+Once the economic base is established, an elaborate internal market
+can evolve. This market includes the production of goods and services
+for businesses and residents within the city. Obviously, a large part
+of the city's physical plant is devoted to facilities for internal
+transactions: retail stores of all kinds, restaurants, local
+professional services, and so on.  <p>
+
+Modern cities are increasingly engaged in competition for economic
+resources such as industrial plants, corporate headquarters,
+high-technology firms, and government facilities. Cities try to lure
+investment with an array of features: low tax rates, improved
+transportation and utility infrastructure, cheap land, and skilled
+labor force. Amenities such as climate, proximity to recreation,
+parks, elegant architecture, and cultural activities influence the
+location decisions of businesses and individuals. Many older cities
+have difficulty surviving in this new economic game. Abandoned by
+traditional industries, they're now trying to create a new economic
+base involving growth sectors such as high technology.  <p>
+
+Today, cities no longer compete in mere regional or national markets:
+the market is an international one. Multinational firms close plants
+in Chicago or Detroit and build replacements in Asia or Latin America.
+Foreign products dominate whole sectors of the American consumer goods
+market. Huge sums of money shift around the globe in instantaneous
+electronic transactions. Cities must struggle for survival in a
+volatile environment in which the rules are always changing. This
+makes city planning even more challenging than before.  <p>
+
+<h2>Modern City Planning</h2>
+
+Modern city planning can be divided into two distinct but related
+types of planning. visionary city planning proposes radical changes in
+the form of the city, often in conjunction with sweeping changes in
+the social and economic order. Institutionalized city planning is
+lodged within the existing structures of government, and modifies
+urban growth processes in moderate, pragmatic ways. It is constrained
+by the prevailing alignment of political and economic forces within
+the city.  <p>
+
+<h3>Visionary or Utopian City Planning</h3>
+
+People have imagined ideal cities for millennia. Plato's Republic was
+an ideal city, although lacking in the spatial detail of later
+schemes. Renaissance architects designed numerous geometric cities,
+and ever since architects have been the chief source of imaginative
+urban proposals. In the twentieth century, Le Corbusier, Frank Lloyd
+Wright, Paolo Soleri, and dozens of other architects have designed
+cities on paper. Although few have been realized in pure form, they
+have influenced the layout of many new towns and urban redevelopment
+projects.  <p>
+
+In his "Contemporary City for Three Million People" of 1922 and
+"Radiant City" of 1935, Le Corbusier advocated a high-density urban
+alternative, with skyscraper office buildings and mid-rise apartments
+placed within park-like open spaces. Different land uses were located
+in separate districts, forming a rigid geometric pattern with a
+sophisticated system of superhighways and rail transit.  <p>
+
+Frank Lloyd Wright envisioned a decentralized low-density city in
+keeping with his distaste for large cities and belief in frontier
+individualism. The Broadacre City plan of 1935 is a large grid of
+arterials spread across the countryside, with most of the internal
+space devoted to single-family homes on large lots. Areas are also
+carefully set aside for small farms, light industry, orchards,
+recreation areas, and other urban facilities. A network of
+superhighways knits the region together, so spatially dispersed
+facilities are actually very close in terms of travel time. In many
+ways, Wright's Broadacre City resembles American suburban and exurban
+developments of the post-WWII period.  <p>
+
+Many other utopian plans could be catalogued, but the point is that
+planners and architects have generated a complex array of urban
+patterns from which to draw ideas and inspiration. Most city planners,
+however, do not work on a blank canvas; they can only make incremental
+changes to an urban scene already shaped by a complicated historical
+process.  <p>
+
+<h3>Institutionalized City Planning</h3>
+
+The form of the city is determined primarily by thousands of private
+decisions to construct buildings, within a framework of public
+infrastructure and regulations administered by the city, state, and
+federal governments. City planning actions can have enormous impacts
+on land values. From the point of view of land economics, the city is
+an enormous playing field on which thousands of competitors struggle
+to capture value by constructing or trading land and buildings. The
+goal of city planning is to intervene in this game in order to protect
+widely shared public values such as health, safety, environmental
+quality, social equality, and aesthetics.  <p>
+
+The roots of American city planning lie in an array of reform efforts
+of the late nineteenth century: the Parks movement, the City Beautiful
+movement, campaigns for housing regulations, the Progressive movement
+for government reform, and efforts to improve public health through
+the provision of sanitary sewers and clean water supplies. The First
+National Conference on City Planning occurred in 1909, the same year
+as Daniel Burnham's famous Plan of Chicago. That date may be used to
+mark the inauguration of the new profession. The early city planners
+actually came from diverse backgrounds such as architecture, landscape
+architecture, engineering, and law, but they shared a common desire to
+produce a more orderly urban pattern.  <p>
+
+The zoning of land became, and still is, the most potent instrument
+available to American city planners for controlling urban development.
+Zoning is basically the dividing of the city into discrete areas
+within which only certain land uses and types of buildings can be
+constructed. The rationale is that certain activities of building
+types don't mix well; factories and homes, for example. Illogical
+mixtures create nuisances for the parties involved and lower land
+values. After several decades of gradual development, land-use zoning
+received legal approval from the Supreme Court in 1926.  <p>
+
+Zoning isn't the same as planning: it is a legal tool for the
+implementation of plans. Zoning should be closely integrated with a
+Master Plan or Comprehensive Plan that spells out a logical path for
+the city's future in areas such as land use, transportation, parks and
+recreation, environmental quality, and public works construction. In
+the early days of zoning this was often neglected, but this lack of
+coordination between zoning and planning is less common now.  <p>
+
+The other important elements of existing city planning are subdivision
+regulations and environmental regulations. Subdivision regulations
+require that land being subdivided for development be provided with
+adequate street, sewers, water, schools, utilities, and various design
+features. The goal is to prevent shabby, deficient developments that
+produce headaches for both their residents and the city. Since the
+late 1960s, environmental regulations have exerted a stronger
+influence on patterns of urban growth by restricting development in
+floodplains, on unstable slopes, on earthquake faults, or near
+sensitive natural areas. Businesses have been forced to reduce smoke
+emissions and the disposal of wastes has been more closely monitored.
+Overall, the pace of environmental degradation has been slowed, but
+certainly not stopped, and a dismaying backlog of environmental
+hazards remains to be cleaned up. City planners have plenty of work to
+do as we move into the twenty-first century.  <p>
+
+<h2>Conclusion: Good City Form</h2>
+
+What is the good city? We are unlikely to arrive at an unequivocal
+answer; the diversity of human needs and tastes frustrates all
+attempts to provide recipes or instruction manuals for the building of
+cities. However, we can identify the crucial dimensions of city
+performance, and specify the many ways in which cities can achieve
+success along these dimensions.  <p>
+
+A most useful guide in this enterprise is Kevin Lynch's A Theory of
+Good City Form (Cambridge, MA, MIT Press, 1981). Lynch offers five
+basic dimensions of city performance: vitality, sense, fit, access,
+and control. To these he adds two "meta-criteria," efficiency and
+justice.  <p>
+
+For Lynch, a vital city successfully fulfils the biological needs of
+its inhabitants, and provides a safe environment for their activities.
+A sensible city is organized so that its residents can perceive and
+understand the city's form and function. A city with good fit provides
+the buildings, spaces, and networks required for its residents to
+pursue their projects successfully. An accessible city allows people
+of all ages and background to gain the activities, resources,
+services, and information that they need. A city with good control is
+arranged so that its citizens have a say in the management of the
+spaces in which they work and reside.  <p>
+
+Finally, an efficient city achieves the goals listed above at the
+least cost, and balances the achievement of the goals with one
+another. They cannot all be maximized at the same time. And a just
+city distributes benefits among its citizens according to some fair
+standard. Clearly, these two meta-criteria raise difficult issues
+which will continue to spark debates for the foreseeable future.  <p>
+
+These criteria tell aspiring city builders where to aim, while
+acknowledging the diverse ways of achieving good city form. Cities are
+endlessly fascinating because each is unique, the product of decades,
+centuries, or even millennia of historical evolution. As we walk
+through city streets, we walk through time, encountering the
+city-building legacy of past generations. Paris, Venice, Rome, New
+York, Chicago, San Francisco -- each has its glories and its failures.
+In theory, we should be able to learn the lessons of history and build
+cities that our descendants will admire and wish to preserve. That
+remains a constant challenge for all those who undertake the task of
+city planning.  <p>
+
+<p>
+</section>
+<section class="chapter" id="bibliography">
+<h1>Bibliography</h1>
+
+<h2>City Planning Bibliography</h2>
+
+<ul>
+
+<li>Boyer, R., and D. Savageau. <em>Places Rated
+Almanac</em>. Chicago: Rand McNally &amp; Co., 1986.</li>
+
+<li>Callenbach, Ernest. <em>Ecotopia</em>. Berkeley: Banyan Tree
+Books, 1975.</li>
+
+<li>Choay, Francoise. <em>The Modern City: Planning in the 19th
+Century</em>.  New York: George Braziller, 1969.</li>
+
+<li>Clark, David. <em>Urban Geography</em>. Baltimore: The Johns
+Hopkins University Press, 1982.</li>
+
+<li>Clay, Grady. <em>Close-Up, How to Read the American
+City</em>. Chicago: The University of Chicago Press, 1980.</li>
+
+<li>Gallion, A., and S. Eisner. <em>The Urban Pattern</em>. New York:
+Van Nostrand Reinhold Company, 1986.</li>
+
+<li>Greenburg, M., D. Krueckeberg, and C. Michaelson. <em>Local
+population and Employment Projection Techniques</em>. New Brunswick:
+Center for Urban Policy Research, 1987.</li>
+
+<li>Hoskin, Frank P. <em>The Language of Cities</em>. Cambridge:
+Schenkman Publishing Company, 1972.</li>
+
+<li>Jacobs, Jane. <em>The Death and Life of Great American
+Cities</em>. New York: John Wiley &amp; Sons, 1974.</li>
+
+<li>Le Corbusier. <em>The City of Tomorrow and Its Planning</em>. New
+York: Dover Publications, Inc., 1987.</li>
+
+<li>Lynch, Kevin. <em>A Theory of Good City Form</em>. Cambridge: MIT
+Press, 1981.</li>
+
+<li>Register, Richard. <em>Ecocity Berkeley</em>. Berkeley: North
+Atlantic Books, 1987</li>
+
+<li><em>Planning: The magazine of the American Planning
+Association</em>.  1313 E. 60th St. Chicago, IL 60637.</li>
+
+</ul>
+
+<h2>Related Reading for Children</h2>
+
+<h3>Fiction</h3>
+
+<ul>
+
+<li>Burton, Virginia Lee. <em>The Little House</em>. Boston: Houghton Mifflin,
+1942 (reissued 1969).</li>
+
+<li>Murphy, Shirley, and Murphy, Pat. <em>Mrs. Tortino's Return to the
+Sun</em>. Shepard Books, 1980.</li>
+
+<li>Dr. Seuss. <em>The Lorax</em>. New Youk: Random House, 1971.</li>
+
+</ul>
+
+<h3>Nonfiction</h3>
+
+<ul>
+
+<li>Barker, Albert. <em>From Settlement to City</em>. New York: Julian
+Messner, 1978.</li>
+
+<li>Eichner, James A. <em>The First Book of Local Government</em>. New
+York: Franklin Watts, 1976.</li>
+
+<li>Macaulay, David. <em>City: A Story of Roman Planning and
+Construction</em>.  Boston: Houghton Mifflin, 1974.</li>
+
+<li>Macaulay, David. <em>Underground</em>. Boston: Houghton Mifflin,
+1976.</li>
+
+<li>Monroe, Roxie. <em>Artchitects Make Zigzags: Looking at
+Architecture from A to Z</em>. Washington D.C.: National Trust for
+Historic Preservation, 1986.</li>
+
+<li>Rhodes, Dorthy. <em>How to Read a City Map</em>. Chicago: Elk
+Grove Press, 1967.</li>
+
+</ul>
+
+<p>
+For information on city planning and related subjects, contact:
+</p>
+
+<blockquote>
+American Planning Association
+<br/>
+Planners Bookstore
+<br/>
+1313 E. 60th St. Chicago, IL 60637
+<br/>
+(312) 955-9100
+<br/>
+</blockquote>
+
+<br/>
+</section>
+<section class="chapter" id="credits">
+<h1>Credits</h1>
+
+<ul>
+
+<li>Unix Implementation, User Interface, Graphics and Multi-Player Game Design:
+Don Hopkins
+
+<li>TCL/Tk Scripting Language and Toolkit: John Ousterhout (Scriptics).
+
+<li>HyperLook User Interface System:
+Arthur van Hoff, Doug Scoular, Don Hopkins (The Turing Institute, Ltd.)
+
+<li>Original Micropolis Concept and Design:
+Will Wright (Maxis Software)
+
+<li>Contributors to Design:
+Don Hopkins, Arthur van Hoff, Jeff Braun, Robert Strobel, Brian Witt
+
+<li>Graphic Artwork:
+Don Bayless, Will Wright, Scott Martindale, Don Hopkins
+
+<li>Documentation:
+Michael Bremer, Cliff Ellis, Akila Redmer, Tom Bentlery, Will Wright, Don Hopkins
+
+<li>Sounds:
+Will Wright, Steve Hales, Don Hopkins
+
+<li>City Scenarios:
+Jonathan Trachtenberg, Brett G. Durrett
+
+<li>Open Source Code Cleanup, Analysis and Doxygen Documentation (2008-2009):
+Albert Hofkamp
+
+<li>Special Thanks to:
+Will Wright, Lucy Bradshaw, Upmanu Lall, 
+Arthur van Hoff, Dug Scoular, Marcel van Vuure, Bob Adams, Carol
+Adams, Rafael Bracho, Josh Siegel, John Gilmore, Tim Niblett,
+Maxis, Dux Software, The Turing Institute, HyperNeWS Fund Contributers
+
+</ul>
+
+Software and Manual Copyright (C) 2002 by Electronic Arts.
+<p>
+</section>
+<section class="chapter" id="license">
+<p>
+<h2>Micropolis, Unix Version.</h2>
+This game was released for the Unix platform
+in or about 1990 and has been modified for inclusion in the One Laptop
+Per Child program.  Copyright &copy; 1989 - 2007 Electronic Arts Inc.  If
+you need assistance with this program, you may contact:
+<a href="http://wiki.laptop.org/go/Micropolis">http://wiki.laptop.org/go/Micropolis</a> or email  <a href="mailto:micropolis@laptop.org">micropolis@laptop.org</a>.
+</p><p>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or (at
+your option) any later version.
+</p><p>
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+General Public License for more details.  You should have received a
+copy of the GNU General Public License along with this program.  If
+not, see <a href="http://www.gnu.org/licenses/">http://www.gnu.org/licenses/</a>.
+</p><p>
+
+<h3 align="center">ADDITIONAL TERMS per GNU GPL Section 7</h3>
+
+</p><p>
+No trademark or publicity rights are granted.  This license does NOT
+give you any right, title or interest in the trademark SimCity or any
+other Electronic Arts trademark.  You may not distribute any
+modification of this program using the trademark SimCity or claim any
+affliation or association with Electronic Arts Inc. or its employees.
+</p><p>
+
+Any propagation or conveyance of this program must include this
+copyright notice and these terms.
+</p><p>
+
+If you convey this program (or any modifications of it) and assume
+contractual liability for the program to recipients of it, you agree
+to indemnify Electronic Arts for any liability that those contractual
+assumptions impose on Electronic Arts.
+</p><p>
+
+You may not misrepresent the origins of this program; modified
+versions of the program must be marked as such and not identified as
+the original program.
+</p><p>
+
+This disclaimer supplements the one included in the General Public
+License.  <b>TO THE FULLEST EXTENT PERMISSIBLE UNDER APPLICABLE LAW, THIS
+PROGRAM IS PROVIDED TO YOU "AS IS," WITH ALL FAULTS, WITHOUT WARRANTY
+OF ANY KIND, AND YOUR USE IS AT YOUR SOLE RISK.  THE ENTIRE RISK OF
+SATISFACTORY QUALITY AND PERFORMANCE RESIDES WITH YOU.  ELECTRONIC ARTS
+DISCLAIMS ANY AND ALL EXPRESS, IMPLIED OR STATUTORY WARRANTIES,
+INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, SATISFACTORY QUALITY,
+FITNESS FOR A PARTICULAR PURPOSE, NONINFRINGEMENT OF THIRD PARTY
+RIGHTS, AND WARRANTIES (IF ANY) ARISING FROM A COURSE OF DEALING,
+USAGE, OR TRADE PRACTICE.  ELECTRONIC ARTS DOES NOT WARRANT AGAINST
+INTERFERENCE WITH YOUR ENJOYMENT OF THE PROGRAM; THAT THE PROGRAM WILL
+MEET YOUR REQUIREMENTS; THAT OPERATION OF THE PROGRAM WILL BE
+UNINTERRUPTED OR ERROR-FREE, OR THAT THE PROGRAM WILL BE COMPATIBLE
+WITH THIRD PARTY SOFTWARE OR THAT ANY ERRORS IN THE PROGRAM WILL BE
+CORRECTED.  NO ORAL OR WRITTEN ADVICE PROVIDED BY ELECTRONIC ARTS OR
+ANY AUTHORIZED REPRESENTATIVE SHALL CREATE A WARRANTY.  SOME
+JURISDICTIONS DO NOT ALLOW THE EXCLUSION OF OR LIMITATIONS ON IMPLIED
+WARRANTIES OR THE LIMITATIONS ON THE APPLICABLE STATUTORY RIGHTS OF A
+CONSUMER, SO SOME OR ALL OF THE ABOVE EXCLUSIONS AND LIMITATIONS MAY
+NOT APPLY TO YOU.</b>
+</p></section>
+</main>
+<script>if (location.search.includes('print')) addEventListener('load', () => setTimeout(print, 300));</script>
+</body>
+</html>

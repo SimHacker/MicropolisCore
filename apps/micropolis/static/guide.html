@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Playing Micropolis</title>
+<link rel="icon" href="/favicon.png" />
+<style>
+	:root { color-scheme: dark; }
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: #12141f;
+		color: #dfe4f2;
+		font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+	}
+	main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+	h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.25rem; color: #fff; }
+	h2 { font-size: 1.3rem; margin: 2.5rem 0 0.75rem; color: #fff; border-bottom: 1px solid #2c3048; padding-bottom: 0.3rem; }
+	h3 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; color: #fff; }
+	p { margin: 0 0 1rem; }
+	a { color: #8ab8ff; }
+	a:hover { color: #b8d4ff; }
+	.lede { font-size: 1.1rem; color: #b8c4e0; margin-bottom: 1.5rem; }
+	nav.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 1.5rem 0; }
+	.support {
+		display: inline-block;
+		margin: 0.5rem 0 1rem;
+		padding: 0.55rem 1rem;
+		border-radius: 6px;
+		border: 1px solid rgba(255, 200, 64, 0.45);
+		background: rgba(255, 200, 64, 0.1);
+		color: #ffd166;
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.support:hover { background: rgba(255, 200, 64, 0.2); color: #ffe9a8; }
+	.heart { color: #ff6b8a; }
+	.fine { font-size: 0.85rem; color: #98a2c0; }
+	pre {
+		white-space: pre-wrap;
+		font: 0.8rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+		color: #c8d0e6;
+		background: #0c0e17;
+		border: 1px solid #2c3048;
+		border-radius: 6px;
+		padding: 1rem;
+		max-height: 32rem;
+		overflow: auto;
+	}
+	ul.contents { padding-left: 1.2rem; }
+	ul { padding-left: 1.3rem; margin: 0 0 1rem; }
+	li { margin: 0.25rem 0; }
+	li > p { margin: 0.4rem 0; }
+	table { border-collapse: collapse; margin: 0 0 1.25rem; width: 100%; }
+	th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid #2c3048; vertical-align: top; }
+	th { color: #fff; }
+	hr { border: 0; border-top: 1px solid #2c3048; margin: 2rem 0; }
+	dt { font-weight: 700; color: #fff; margin-top: 0.75rem; }
+	dd { margin: 0 0 0.5rem 1.25rem; }
+	.bar {
+		display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+		padding: 0.6rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #2c3048;
+	}
+	.bar .spacer { flex: 1; }
+	.bar button {
+		font: inherit; font-size: 0.85rem; color: #dfe4f2; cursor: pointer;
+		background: #1c2030; border: 1px solid #3a3f5c; border-radius: 5px; padding: 0.25rem 0.7rem;
+	}
+	.bar button:hover { background: #262b40; color: #fff; }
+	.chapter + .chapter { break-before: page; }
+	@page { margin: 1.8cm 1.6cm; }
+	@media print {
+		:root { color-scheme: light; }
+		body { background: #fff; color: #000; font-size: 11pt; }
+		main { max-width: none; padding: 0; }
+		h1, h2, h3, th, dt, code { color: #000; }
+		a { color: #000; text-decoration: none; }
+		.bar, .support, .noprint { display: none !important; }
+		pre { max-height: none; background: none; border: 1px solid #999; color: #000; }
+		h2 { border-color: #999; }
+	}
+	code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; color: #e8eeff; }
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><a href="/">Play</a><a href="/manual/index.html">The manual</a><a href="/about.html">About</a><span class="spacer"></span><button type="button" onclick="print()">Print</button></div>
+<h1>Playing Micropolis</h1>
+<p>This guide is for <a href="/">the game</a>, which fills the whole window. Press <strong>?</strong> while playing, or click the <strong>?</strong> in the top left, for the list of keys.</p>
+<h2 id="the-screen">The screen</h2>
+<ul><li><strong>The map</strong> fills most of the window.</li><li><strong>The tool palette</strong> runs down the left edge. Each tool shows its price and its key.</li><li><p><strong>The heads-up display</strong> is in the top left corner. It shows:</p><ul><li>your money, the date and the city's name;</li><li>the demand bars for residential (R), commercial (C) and industrial (I);</li><li>the tax rate and the speed.</li></ul><p>Clicks pass through it to the map. When you point at it, its background clears so you can see what you are building underneath.</p></li><li><strong>The panels</strong> are in a column on the right. The <strong>»</strong> button in the top right corner hides them, and <strong>«</strong> brings them back. The button never moves.</li></ul>
+<h2 id="building">Building</h2>
+<p>Choose a tool from the palette, by its key, or from the tool pie. Then click or drag on the map.</p>
+<ul><li><strong>Roads, rails and wires</strong> follow your drag tile by tile, so they always join up, however fast you move.</li><li><strong>Zones and buildings</strong> are placed side by side as you drag.</li><li><strong>A refused tool</strong> says so in the HUD and plays "Sorry", or a quiet boop if you turn Sorry off in the Sound panel. The bulldozer is quiet when there is nothing for it to do. Dragging a zone over one of its own kind is quiet too.</li><li><strong>Ctrl</strong> keeps a drag straight: hold it while drawing a road, rail, wire or a row of zones, and the stroke stays on the row or column it started on, whichever way you have gone further. You can press it partway through.</li><li><strong>The bulldozer</strong> clears a building from its centre tile.</li><li><strong>The query tool</strong> opens a report on the tile you click: what kind of tile or zone it is, and its density, land value, crime, pollution and growth.</li></ul>
+<h3 id="the-tool-pie">The tool pie</h3>
+<p>Hold the right mouse button on the map and a pie menu opens around the pointer. Move toward a tool and let go to choose it. Zone and Build open smaller pies with the zones and the larger buildings. The layout is the one the X11 version of SimCity used, so your hand learns where each tool is.</p>
+<p>The pie has every tool, so the Tools palette on the left can be closed with the <strong>«</strong> button in its corner, for more map. The button stays in the corner; <strong>»</strong> opens the palette again.</p>
+<h2 id="moving-around">Moving around</h2>
+<ul><li><strong>Pan:</strong> drag with the middle button, or hold Shift and drag. The pointer becomes a hand. Hold Ctrl as well to pan only across or only up and down.</li><li><strong>Zoom:</strong> the mouse wheel, or the <code>,</code> and <code>.</code> keys.</li><li><strong>Arrow keys</strong> pan, faster the longer you hold them.</li><li><strong>Edge scrolling:</strong> hold the pointer near the edge of the map while drawing and the map scrolls that way, faster nearer the edge. While panning it scrolls the other way, so the drag carries on. Zoomed out, the same speed on screen covers more of the city.</li></ul>
+<h2 id="time">Time</h2>
+<p>The <strong>Speed</strong> panel's slider and the keys <strong>1</strong> to <strong>9</strong> choose a speed, from Super Slow on 1, through Normal on 3, to Flat Out on 9; each notch is two or three times as fast as the one before. The slowest speeds still animate smoothly. <strong>Space</strong> or <strong>0</strong> pauses and resumes; the city resumes at the speed you chose.</p>
+<h2 id="panels">Panels</h2>
+<p>Each panel can be opened and closed from the row of buttons at the top of the column.</p>
+<ul><li><strong>Panel pie:</strong> press on a panel's title bar for its pie.<ul><li>Up and Down move it past the next open panel.</li><li>Top and Bottom move it to either end.</li><li>Fit returns it to its own height.</li><li>Close closes it.</li><li>The choices that do not apply are greyed out.</li></ul></li><li><strong>Resizing:</strong><ul><li>Drag a panel's bottom edge to make it taller or shorter. Double-click the edge to give it back its own height.</li><li>Drag the column's left edge to make it wider or narrower.</li><li>Drag the column's edge well past its narrowest and it reads "Release to close". Let go to close it, or drag back out to keep it.</li></ul></li></ul>
+<p>The panels and their order are remembered for your next visit.</p>
+<h3 id="map">Map</h3>
+<p>The whole city, small. The white rectangle is what the big map shows. Press or drag in it to move the big map there, and scroll or pinch over it to zoom the big map. Drag the panel's bottom edge to make it bigger or smaller.</p>
+<p>The <strong>Overlay</strong> menu shows one of the city's maps over it: population density, rate of growth, traffic, pollution, crime, land value, the power grid, or fire and police coverage. The more there is in a place, the more of its pixels take the overlay's colour, up to half of them. The pixels are picked at random each time, so the overlay shimmers. Rate of growth shows rises in green and falls in red.</p>
+<h3 id="city">City</h3>
+<p>Save the city in this browser, under a name, and load it again later. Download it as a <code>.cty</code> file, or open one. Start one of the scenarios, load one of the bundled cities, or make a new random city.</p>
+<h3 id="speed">Speed</h3>
+<p>A slider with the nine speeds, the name and rate of the one chosen, and Pause.</p>
+<h3 id="demand">Demand</h3>
+<p>The residential, commercial and industrial demand bars. A bar up from the middle line means people want more of that kind of zone. A bar down means there is too much.</p>
+<h3 id="graphs">Graphs</h3>
+<p>The city's history over 10 or 120 years: residential, commercial and industrial population, cash flow, crime and pollution. Click the legend to show or hide each line.</p>
+<h3 id="evaluation">Evaluation</h3>
+<p>What the people think of the mayor, the problems they complain about most, and the city's statistics and score.</p>
+<h3 id="budget">Budget</h3>
+<p>The tax rate and the funding for transportation, police and fire, with the year's taxes, cash flow and funds.</p>
+<ul><li><strong>Auto-budget</strong> lets the city set its own funding each year.</li><li><strong>Without auto-budget,</strong> the city pauses at the end of each year and the Budget panel opens. Adjust the sliders, then choose <strong>Accept and continue</strong>, or <strong>Cancel</strong> to keep last year's budget.</li><li><strong>Pause</strong> stops the city. The large <strong>Continue</strong> button resumes it.</li></ul>
+<h3 id="notice">Notice</h3>
+<p>The latest important news, such as a disaster, a crash or a milestone, with a live view of the place. A notice about the monster, a tornado or the traffic helicopter follows it while it is about. <strong>‹</strong> and <strong>›</strong> step through earlier notices; a new one always shows as it comes. Press the view to slide the big map there, and scroll over it to zoom the view. Clicking the message bar under the map opens its notice here.</p>
+<h3 id="messages">Messages</h3>
+<p>Everything the city has told you, newest first, with the month. Scroll down for older messages. Click a message about a place to slide the map there.</p>
+<h3 id="options">Options</h3>
+<ul><li><strong>The city's options:</strong> auto budget, auto bulldoze, auto goto, disasters, the city's own sounds, animation, messages and notices. With auto goto on, the map slides to where something happens.</li><li><strong>The tile set:</strong> ten looks for the same city. You can also step through them with <code>-</code> and <code>=</code>.</li><li><strong>The game level.</strong></li></ul>
+<h3 id="disasters">Disasters</h3>
+<p>Make a monster, fire, flood, meltdown, tornado or earthquake happen now, and choose whether disasters also happen on their own. An earthquake shakes the whole screen for a few seconds: the map, the minimap, every panel and bar, each its own way. The pies stay still.</p>
+<h3 id="sound">Sound</h3>
+<ul><li><strong>Effects:</strong> sound effects and their volume.</li><li><strong>Speech:</strong> whether the names of tools and pie items are spoken.<ul><li>They can be spoken with the original recordings, or with your computer's speech synthesizer.</li><li>Names without a recording use the synthesizer.</li><li>Items you cannot choose are spoken quietly, at a volume you set.</li></ul></li><li><strong>Voice:</strong> the voice for the synthesizer, with its volume, speed and pitch.</li></ul>
+<h2 id="keys">Keys</h2>
+<table><thead><tr><th>Keys</th><th>What they do</th></tr></thead><tbody><tr><td>Tool letters (shown in the palette)</td><td>Choose a tool</td></tr><tr><td>Right button on the map</td><td>Tool pie</td></tr><tr><td>Middle drag, Shift+drag</td><td>Pan</td></tr><tr><td>Ctrl while dragging</td><td>Keep the stroke or pan straight</td></tr><tr><td>Wheel, <code>,</code> <code>.</code></td><td>Zoom</td></tr><tr><td>Arrow keys</td><td>Pan</td></tr><tr><td>Space, <code>0</code></td><td>Pause and resume</td></tr><tr><td><code>1</code> to <code>6</code></td><td>Speed</td></tr><tr><td><code>[</code> <code>]</code></td><td>Lower and raise taxes</td></tr><tr><td><code>-</code> <code>=</code></td><td>Previous and next tile set</td></tr><tr><td><code>?</code></td><td>Keys and help</td></tr></tbody></table>
+<h2 id="more">More</h2>
+<ul><li><a href="/manual/index.html">The Micropolis manual</a>: the <a href="/manual/tutorial.html">tutorial</a>, the <a href="/manual/reference.html">reference</a>, and <a href="/manual/inside.html">inside the simulator</a>.</li><li><a href="/about.html">About Micropolis</a>: its history and the people behind it.</li></ul>
+<a class="support" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer">🙏 Please Support Free Software <span class="heart">♥</span></a>
+<p class="fine">Micropolis is a registered trademark of Micropolis Corporation (Micropolis GmbH) and is licensed here as a courtesy of the owner under the <a href="/license.html#name">Micropolis Public Name License</a>. See <a href="https://www.micropolis.com">micropolis.com</a>.</p>
+
+</main>
+
+</body>
+</html>

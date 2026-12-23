@@ -27,14 +27,10 @@ export default defineConfig({
           dest: ".",
         },
         {
-          // The sound effects, as the Tcl/Tk version played them (micropolisSound.svelte.ts).
+          // The sound effects, as the Tcl/Tk version played them (micropolisSound.svelte.ts). The
+          // manual is in static/manual, made from documentation/manual by tools/make-info-pages.mjs.
           src: "../../content/micropolis/sounds/*.mp3",
           dest: "sounds",
-        },
-        {
-          // The Micropolis manual (introduction, tutorial, reference), linked from the help.
-          src: "../../documentation/manual/*.html",
-          dest: "manual",
         },
       ]
     }),

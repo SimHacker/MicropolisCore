@@ -66,12 +66,12 @@
 		<section class="help-section help-more">
 			<h3>Read more</h3>
 			<ul>
-				<li><a href="/pages/play-guide" target="_blank" rel="noopener">Playing Micropolis</a>: this screen, its panels and keys</li>
+				<li><a href="/guide.html" target="_blank" rel="noopener">Playing Micropolis</a>: this screen, its panels and keys</li>
 				<li><a href="/manual/tutorial.html" target="_blank" rel="noopener">Tutorial</a>: build a city step by step</li>
 				<li><a href="/manual/reference.html" target="_blank" rel="noopener">Reference</a>: every tool, window and menu</li>
 				<li><a href="/manual/inside.html" target="_blank" rel="noopener">Inside the simulator</a>: how the city works</li>
 				<li><a href="/manual/index.html" target="_blank" rel="noopener">The whole manual</a></li>
-				<li><a href="/pages/about" target="_blank" rel="noopener">About Micropolis</a></li>
+				<li><a href="/about.html" target="_blank" rel="noopener">About Micropolis</a></li>
 			</ul>
 		</section>
 

@@ -9,8 +9,8 @@ nav:
   tooltip: "How to play Micropolis in the browser"
 ---
 
-This guide is for the full-screen game at [/play/micropolis](/play/micropolis). Press **?** while
-playing, or click the **?** in the top left, for the list of keys.
+This guide is for [the game](/), which fills the whole window. Press **?** while playing, or
+click the **?** in the top left, for the list of keys.
 
 ## The screen
 
