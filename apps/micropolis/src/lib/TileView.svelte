@@ -503,6 +503,21 @@
   }
 
   /** True when the GPU draws sprites and cursors, so the DOM layers stand aside. */
+  /** The pointer is drawn by the GPU (`?pointer`) rather than the system's. */
+  export function drawsPointer(): boolean {
+    return showGpuPointer && tileRenderer instanceof WebGPUTileRenderer;
+  }
+
+  /**
+   * Lift the pointer out of the GPU layer while something is drawn above the canvas (a pie menu),
+   * which then draws it above itself; set it back down after.
+   */
+  let pointerLifted = false;
+  export function liftPointer(lifted: boolean): void {
+    pointerLifted = lifted;
+    render();
+  }
+
   export function drawsOverlays(): boolean {
     return tileRenderer instanceof WebGPUTileRenderer;
   }
@@ -533,7 +548,7 @@
     }
     const scale = gpu.backingStoreScale();
     const others = remotePointers.map((p) => ({ ...p, x: p.x * scale, y: p.y * scale }));
-    o.pointers = showGpuPointer && tile ? [...others, { x: screenPos[0] * scale, y: screenPos[1] * scale, shape: 'arrow' }] : others;
+    o.pointers = showGpuPointer && tile && !pointerLifted ? [...others, { x: screenPos[0] * scale, y: screenPos[1] * scale, shape: 'arrow' }] : others;
   }
 
   // Sprites move every frame; the GPU path draws them, so draw again when they change.

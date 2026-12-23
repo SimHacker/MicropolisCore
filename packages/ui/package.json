@@ -36,6 +36,10 @@
 			"types": "./src/input/pointer.svelte.ts",
 			"svelte": "./src/input/pointer.svelte.ts",
 			"default": "./src/input/pointer.svelte.ts"
+		},
+		"./SvgPointer.svelte": {
+			"svelte": "./src/SvgPointer.svelte",
+			"default": "./src/SvgPointer.svelte"
 		}
 	},
 	"scripts": {

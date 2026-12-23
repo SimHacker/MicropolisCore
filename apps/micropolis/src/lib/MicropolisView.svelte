@@ -8,17 +8,10 @@
   import HelpModal from '$lib/HelpModal.svelte';
   import PieMenu from '@hyperties/pie/PieMenu.svelte';
   import type { Item } from '@hyperties/pie';
+  import SvgPointer from '@hyperties/ui/SvgPointer.svelte';
+  import { POINTER_ARROW } from '@micropolis/tile-renderer';
   import { makeToolPies } from '$lib/toolPies';
   import type { ToolId } from '$lib/gameTools';
-
-  /** The tool pie, laid out as the Tcl/Tk version's; open while the right button is down. */
-  const toolPie = makeToolPies();
-  let toolPieAt = $state<{ x: number; y: number } | null>(null);
-
-  function choseTool(_id: string, item: Item | undefined): void {
-    if (typeof item?.action === 'string') toolState.setActiveTool(item.action as ToolId);
-    toolPieAt = null;
-  }
   import Toolbar from '$lib/Toolbar.svelte';
   import MessageOverlay from '$lib/MessageOverlay.svelte';
   import ZoneStatusPanel from '$lib/ZoneStatusPanel.svelte';
@@ -33,10 +26,33 @@
   import { toolFootprintAtCenter } from '$lib/gameTools';
 
   let micropolisSimulator: MicropolisSimulator | null = null;
-  let tileView: TileView | null = null;
+  let tileView = $state<TileView | null>(null);
   let viewRenderRef: (() => void) | null = null;
   /** The WebGPU renderer draws sprites and cursors itself; the DOM layers then only keep time. */
   let gpuOverlays = $state(false);
+
+  /** The tool pie, laid out as the Tcl/Tk version's; open while the right button is down. */
+  const toolPie = makeToolPies();
+  let toolPieAt = $state<{ x: number; y: number } | null>(null);
+
+  /**
+   * While a pie is up, the pointer the GPU draws would be under it (the pie is drawn in the page,
+   * above the canvas), so it is lifted out of the GPU layer into an SVG layer above the pie.
+   */
+  const liftedPointer = $derived(toolPieAt !== null && (tileView?.drawsPointer() ?? false));
+  $effect(() => {
+    tileView?.liftPointer(liftedPointer);
+    document.body.classList.toggle('pointer-lifted', liftedPointer);
+  });
+
+  function openToolPie(x: number, y: number): void {
+    toolPieAt = { x, y };
+  }
+
+  function choseTool(_id: string, item: Item | undefined): void {
+    if (typeof item?.action === 'string') toolState.setActiveTool(item.action as ToolId);
+    toolPieAt = null;
+  }
 
   function getMapViewport() {
     return tileView?.getMapViewport() ?? null;
@@ -124,7 +140,7 @@
   <Toolbar />
   <div class="play-main">
     <div class="map-stack">
-      <TileView bind:this={tileView} onpie={(x, y) => (toolPieAt = { x, y })} />
+      <TileView bind:this={tileView} onpie={openToolPie} />
       <SoftwareSpriteLayer getViewport={getMapViewport} simulator={micropolisSimulator} draw={!gpuOverlays} />
       {#if !gpuOverlays}
         <CursorLayer
@@ -139,6 +155,9 @@
       <HelpModal />
       {#if toolPieAt}
         <PieMenu pie={toolPie} at={toolPieAt} pressed onchoose={choseTool} oncancel={() => (toolPieAt = null)} />
+        {#if liftedPointer}
+          <SvgPointer rows={POINTER_ARROW.rows} hotX={POINTER_ARROW.hotX} hotY={POINTER_ARROW.hotY} at={toolPieAt} />
+        {/if}
       {/if}
     </div>
 
@@ -147,6 +166,13 @@
 </div>
 
 <style>
+
+/* The pointer is drawn above the pie as SVG while a pie is up: no system cursor anywhere, the
+   pie's own elements included. */
+:global(body.pointer-lifted),
+:global(body.pointer-lifted *) {
+  cursor: none !important;
+}
 
 .view-container {
   position: relative;
