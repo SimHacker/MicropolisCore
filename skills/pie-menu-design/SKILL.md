@@ -22,6 +22,9 @@ Two companions go with this file:
   manipulation and its four properties, the gulfs of execution and evaluation, least
   astonishment, self-revelation and rehearsal, stable directions, visible modes, novice to expert
   by choice). When a rule doesn't fit a case, decide from these.
+- [FROM-THE-WEAPON-WHEEL.md](FROM-THE-WEAPON-WHEEL.md): pie menus for players who already use a
+  game's weapon wheel (GTA's), in the game's own words: slot, loadout, equip, tab, stash, and what
+  a mouse adds, distance.
 - [EXAMPLES.md](EXAMPLES.md): what Micropolis's play view does with these pies, each with its
   reason and how it carries over to other programs and libraries. Examples to choose from, not
   requirements.

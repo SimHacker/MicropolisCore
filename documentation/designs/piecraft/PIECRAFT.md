@@ -106,6 +106,11 @@ a bond between a slice of one pie and the centre of another; recipes combine sma
 bigger ones; a molecule broken in a fight comes apart into its element pies and spills their
 items. Progress is access to higher valences and rarer bonds.
 
+**Grand Theft Auto**'s weapon wheel is the pie menu more people have in their hands than any
+other: slots, a loadout of what you carry, a tab button, the rest in the trunk or a stash. PieCraft
+uses those words in the sense players know them, and shows what a mouse adds
+([FROM-THE-WEAPON-WHEEL.md](../../../skills/pie-menu-design/FROM-THE-WEAPON-WHEEL.md)).
+
 **Monster Hunter: World** (2018) is the evidence from shipped games: its players build their own
 radials and item loadouts and flick through them without looking away from the monster, because
 "every second counts". PieCraft goes further: the menu is a thing in the world that can be hit,
