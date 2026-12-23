@@ -8,6 +8,7 @@
 <script lang="ts">
 	import './panel.css';
 	import { commandBus } from '$lib/commands';
+	import { instantTip } from '$lib/quickTips.svelte';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { EDGES, FLOW_MAX, GIFTS, OFFSETS, RULES, STEPS_MAX, egg as eggNow, onEgg, readEgg, type MeltEdges, type MeltRule } from '$lib/egg';
 
@@ -32,14 +33,14 @@
 		<label class="slider">
 			<span class="name">Flow: added at every tile, every step</span>
 			<output>{egg.flow > 0 ? '+' : ''}{egg.flow}</output>
-			<button type="button" class="dice" title="A random flow" aria-label="A random flow" onclick={diceFlow}>🎲</button>
+			<button type="button" class="dice" use:instantTip={'A random flow'} aria-label="A random flow" onclick={diceFlow}>🎲</button>
 			<input type="range" min={-FLOW_MAX} max={FLOW_MAX} step="1" value={egg.flow} oninput={(e) => run('egg.flow', { flow: Number(e.currentTarget.value) })} />
 			<span class="ends" aria-hidden="true"><span>−{FLOW_MAX}</span><button type="button" onclick={() => run('egg.flow', { flow: 0 })}>0</button><span>+{FLOW_MAX}</span></span>
 		</label>
 		<label class="slider">
 			<span class="name">Tile map offset: shifts every tile number</span>
 			<output>{egg.offset}</output>
-			<button type="button" class="dice" title="A random offset" aria-label="A random offset" onclick={diceOffset}>🎲</button>
+			<button type="button" class="dice" use:instantTip={'A random offset'} aria-label="A random offset" onclick={diceOffset}>🎲</button>
 			<input type="range" min="0" max={OFFSETS - 1} step="1" value={egg.offset} oninput={(e) => run('egg.offset', { offset: Number(e.currentTarget.value) })} />
 		</label>
 		<label class="slider">
@@ -69,7 +70,7 @@
 			<div class={['rule', { on }]}>
 				<div class="head">
 					<!-- While it runs, its own button stops it: Melt becomes Stop, the same size. -->
-					<button type="button" class={['go', { stop: on }]} title={on ? 'Stop the zap and go back to simulating the city' : r.about} onclick={() => (on ? run('egg.stop') : zap(r.id))}>{on ? 'Stop' : r.label}</button>
+					<button type="button" class={['go', { stop: on }]} aria-label={on ? 'Stop the zap and go back to simulating the city' : r.label} onclick={() => (on ? run('egg.stop') : zap(r.id))}>{on ? 'Stop' : r.label}</button>
 					<span class="about">{r.about}</span>
 				</div>
 				{#if on}{@render controls()}{/if}
@@ -85,7 +86,7 @@
 		</div>
 		<div class="gifts">
 			{#each GIFTS as amount (amount)}
-				<button type="button" title="No strings attached" onclick={() => run('egg.money', { amount })}>+${amount.toLocaleString()}</button>
+				<button type="button" use:instantTip={'No strings attached'} onclick={() => run('egg.money', { amount })}>+${amount.toLocaleString()}</button>
 			{/each}
 		</div>
 	</section>
@@ -145,24 +146,24 @@
 		border: 1px solid var(--mp-panel-border, #4a4a66);
 		border-radius: 5px;
 	}
-	.head {
-		display: grid;
-		grid-template-columns: 4.2rem 1fr;
-		gap: 0.45rem;
-		align-items: start;
+	/* The button on the left, its description flowing round it and under it. */
+	.head,
+	.row {
+		display: flow-root;
+	}
+	.head > button,
+	.row > button {
+		float: left;
+		margin: 0 0.45rem 0.15rem 0;
+	}
+	.head > .go {
+		width: 4.2rem;
 	}
 	.about {
 		font-size: 0.72rem;
 		opacity: 0.7;
 	}
-	.go {
-		width: 100%;
-	}
 	.row {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		gap: 0.45rem;
-		align-items: start;
 		margin: 0 0 0.4rem 0.5rem;
 	}
 	.gifts {
