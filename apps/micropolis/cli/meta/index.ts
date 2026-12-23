@@ -91,8 +91,7 @@ const apiPayload = {
 		renderSoftware: 'packages/tile-renderer/src/render/software.ts',
 		renderRoute: 'src/routes/render/+page.svelte',
 		i18nKeys: 'src/lib/i18n/keys.ts',
-		commandBus: '../../packages/commands (the app\'s bus: src/lib/commands.ts)',
-		commandMcpService: 'src/lib/CommandMcpService.ts'
+		commandBus: '../../packages/commands (the app\'s bus, log and MCP surface: src/lib/commands.ts)'
 	},
 	formats: {
 		structured: ['json', 'yaml', 'yml'],

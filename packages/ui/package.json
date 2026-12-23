@@ -4,7 +4,7 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
-	"description": "Micropolis's interface parts as Svelte 5 components, skinnable, for micropolisweb.com and the Machine Room cabinet alike",
+	"description": "Interface parts shared by every machine and app: the virtual cursor and pointer grab that pie menus use, cursor presences for many players, afterimages, spin and key-pan input, speech synthesis with the browser's voices classified. Svelte 5, skinnable.",
 	"main": "./src/index.ts",
 	"types": "./src/index.ts",
 	"svelte": "./src/index.ts",
@@ -20,6 +20,17 @@
 		"./DateAfterimage.svelte": {
 			"svelte": "./src/DateAfterimage.svelte",
 			"default": "./src/DateAfterimage.svelte"
+		},
+		"./CursorLayer.svelte": {
+			"svelte": "./src/input/CursorLayer.svelte",
+			"default": "./src/input/CursorLayer.svelte"
+		},
+		"./PointerGrabToggle.svelte": {
+			"svelte": "./src/input/PointerGrabToggle.svelte",
+			"default": "./src/input/PointerGrabToggle.svelte"
+		},
+		"./speech.js": {
+			"default": "./src/audio/speech.js"
 		}
 	},
 	"scripts": {
@@ -31,5 +42,8 @@
 	"devDependencies": {
 		"typescript": "^5.0.0",
 		"vitest": "^2.1.9"
+	},
+	"dependencies": {
+		"@hyperties/render-core": "workspace:*"
 	}
 }

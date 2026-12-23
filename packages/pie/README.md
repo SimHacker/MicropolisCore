@@ -296,8 +296,8 @@ in full when let go on, with voices and timing set by the same options as the re
   next, a pie on every key on the page, and the context pie of Screen Angel (the overlay that
   operates applications through their own interface).
 - Micropolis, as the consumer of the virtual pointer
-  ([virtual-pointer-and-pie-cursors.md](../../documentation/designs/virtual-pointer-and-pie-cursors.md)),
-  in place of `apps/micropolis/src/lib/PieMenu.svelte`.
+  ([virtual-pointer-and-pie-cursors.md](../../documentation/designs/virtual-pointer-and-pie-cursors.md),
+  `@hyperties/ui`'s `input/`).
 
 ## Use
 

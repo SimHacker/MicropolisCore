@@ -12,14 +12,12 @@
   import BudgetModal from '$lib/BudgetModal.svelte';
   import SoftwareSpriteLayer from '$lib/sprites/SoftwareSpriteLayer.svelte';
   import { triggerSkywriting, toggleSkywritingPilot } from '$lib/sprites/plugins/skywriting/SkywritingPlugin.svelte';
-  import CursorLayer from '$lib/input/CursorLayer.svelte';
-  import { tileFootprintScreenRect } from '$lib/input/viewportTileFrame';
+  import CursorLayer from '@hyperties/ui/CursorLayer.svelte';
+  import { tileFootprintScreenRect, type CursorPresence, type ScreenRect } from '@hyperties/ui';
   import { toolState } from '$lib/ToolState.svelte';
   import { commandBus, commandLog } from '$lib/commands';
   import { installMicropolisPort } from '$lib/micropolisPort';
   import { toolFootprintAtCenter } from '$lib/gameTools';
-  import type { CursorPresence } from '$lib/input/types';
-  import type { ScreenRect } from '$lib/input/viewportTileFrame';
 
   let micropolisSimulator: MicropolisSimulator | null = null;
   let tileView: TileView | null = null;

@@ -94,7 +94,7 @@ ghost preview at `hoverTile` — use `MapViewport` / tile-renderer screen↔tile
 `HolodeckStage`; DOM labels/chrome remain on the same component. Config:
 `CursorBackend = 'dom' | 'webgpu' | 'both'`. Measure protocol wires in when holodeck lands;
 until then, cursor geometry comes from shared viewport helpers. See
-[input/README.md](../apps/micropolis/src/lib/input/README.md).
+[input/README.md](../packages/ui/src/input/README.md).
 
 ### P3. Vertical slice — Phase C (classic feedback) — High
 `MessageOverlay` (advisory toasts), `ZoneStatusPanel` (query), `BudgetModal`, `autoGoto`

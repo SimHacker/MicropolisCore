@@ -140,7 +140,7 @@ wrapped by an angel. The pieces, in `packages/cabinet/src`:
   definitions; `mark`, `shot`, `check`, `save`). The player is generic over
   `MachineAdapter`. Branching on what's on screen (`switch`, `if`) and open-ended loops
   (`until`, with budgets) are designed in EVENT-STREAMS.md and not built.
-- Streams. [`stream.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/stream.ts) and [`dialects.ts`](https://github.com/SimHacker/WillWrightShowForFood/blob/main/packages/cabinet/src/stream/dialects.ts)
+- Streams. [`stream.ts`](../../packages/stream/src/stream.ts) and [`dialects.ts`](../../packages/stream/src/dialects.ts) in `@hyperties/stream`
   carry input as `[t, device, kind, ...args]` in each device's own dialect, with a recorder,
   a player, transforms (`retime`, `shift`, `select`, `rename`, `merge`) and a patchbay that
   connects a source in one dialect to a device in another. Because a dialect belongs to the

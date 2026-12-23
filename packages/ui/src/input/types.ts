@@ -47,7 +47,17 @@ export interface CursorState {
 export type CursorAnchorSpace = 'screen' | 'world-tile' | 'world-pixel';
 
 /** Which cursor raster backends are active on `CursorLayer.svelte`. */
-export type CursorBackend = 'dom' | 'webgpu' | 'both';
+export type CursorBackend = 'dom' | 'svg' | 'webgpu' | 'both';
+
+/**
+ * Where cursors can be drawn by something other than this layer: a renderer that takes the
+ * presences each frame and draws them in its own pass (the WebGPU tile renderer's tool cursor and
+ * pointer layers), or an SVG or canvas overlay. `CursorLayer` with backend `webgpu` (or `both`)
+ * hands its presences to the sink it is given; the sink decides how they look.
+ */
+export interface CursorSink {
+	setPresences(presences: readonly CursorPresence[]): void;
+}
 
 /** Which presentation backends participate for one cursor instance. */
 export type CursorDomSlot = 'label' | 'avatar' | 'tooltip' | 'infovis' | 'autoscroll-hint';

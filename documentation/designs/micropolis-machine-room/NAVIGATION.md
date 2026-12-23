@@ -182,7 +182,7 @@ as aliases, so every control panel article works unchanged.
 
 - The outline node (WWSFF `apps/ties/src/lib/Outline.svelte`): Alt-Up and Alt-Down move a row,
   the Menu key and Shift-F10 open its pie, Enter and Space on the handle open the view menu.
-- The map's key pan with a ramp (`apps/micropolis/src/lib/input/keyPanRamp.ts`), its zoom and pan
+- The map's key pan with a ramp (`packages/ui/src/keyPanRamp.ts`, `@hyperties/ui`), its zoom and pan
   commands (`micropolisCommands.ts`).
 - The pie tracker's keyboard (arrows, Tab, Enter, keypad) in `@hyperties/pie`.
 - The input stack and device layers in WWSFF `packages/cabinet/input/`.

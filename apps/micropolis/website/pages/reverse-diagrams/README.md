@@ -28,10 +28,10 @@ The diagram PNGs and combined PDF live in the repository (and are copied into th
 | Page 4 — Map Scan | [`images/diagrams/SimCityReverseDiagrams-Page-4-Map-Scan.png`](../../../../../images/diagrams/SimCityReverseDiagrams-Page-4-Map-Scan.png) |
 | Page 5 — Make Traffic | [`images/diagrams/SimCityReverseDiagrams-Page-5-Make-Traffic.png`](../../../../../images/diagrams/SimCityReverseDiagrams-Page-5-Make-Traffic.png) |
 | Page 6 — Animation Characters | [`images/diagrams/SimCityReverseDiagrams-Page-6-Animation-Characters.png`](../../../../../images/diagrams/SimCityReverseDiagrams-Page-6-Animation-Characters.png) |
-| All pages (PDF) | [`images/diagrams/SimCityReverseDiagrams.pdf`](../../../../../images/diagrams/SimCityReverseDiagrams.pdf) |
+| All pages (PDF) | [`SimCityReverseDiagrams.pdf`](/pdf/SimCityReverseDiagrams.pdf) (in the repository: `images/diagrams/SimCityReverseDiagrams.pdf`) |
 
 Web static copies: `apps/micropolis/static/images/diagrams/` · `apps/micropolis/static/pdf/SimCityReverseDiagrams.pdf`  
-Index: [`images/diagrams/README.md`](../../../../../images/diagrams/README.md)
+Index: [`images/diagrams/README.md`](https://github.com/SimHacker/MicropolisCore/blob/main/images/diagrams/README.md)
 
 ## Diagrams Index
 
@@ -114,9 +114,9 @@ Understanding these characters shows how **SimCity** prioritizes **implication o
 
 ## Full-resolution diagrams
 
-Download all six pages as one file: [**SimCityReverseDiagrams.pdf**](../../../../../images/diagrams/SimCityReverseDiagrams.pdf)
+Download all six pages as one file: [**SimCityReverseDiagrams.pdf**](/pdf/SimCityReverseDiagrams.pdf)
 
-Each image below is the full-resolution PNG from [`images/diagrams/`](../../../../../images/diagrams/README.md). Title first, diagram, then caption.
+Each image below is the full-resolution PNG from [`images/diagrams/`](https://github.com/SimHacker/MicropolisCore/blob/main/images/diagrams/README.md). Title first, diagram, then caption.
 
 ### Page 1 — Simulation Loop (Simulate)
 

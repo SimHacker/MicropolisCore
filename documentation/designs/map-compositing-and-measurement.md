@@ -624,7 +624,7 @@ Historical behaviors to preserve or exceed:
 | `HolodeckStage` | `packages/render-core/src/webgpu/holodeck-stage.ts` |
 | Measure protocol | `packages/render-core/src/measure/`, `schema/holodeck-measure.schema.json` |
 | Svelte measure store | `apps/micropolis/src/lib/holodeck/createMeasureStore.svelte.ts` |
-| Cursor coordinator | `apps/micropolis/src/lib/input/CursorLayer.svelte` |
+| Cursor coordinator | `packages/ui/src/input/CursorLayer.svelte` (`@hyperties/ui`) |
 | `HolodeckPlugin` | `packages/render-core/src/holodeck/types.ts` |
 | `MapViewport` | `packages/render-core/src/viewport/MapViewport.ts` |
 | Legacy WebGL path (frozen) | `packages/tile-renderer/src/WebGLTileRenderer.ts` — bridge only; no new features |

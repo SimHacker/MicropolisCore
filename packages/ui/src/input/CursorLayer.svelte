@@ -2,10 +2,11 @@
   CursorLayer — parallel coordinator for everything a "cursor" is.
 
   Incremental backends (same component, same CursorPresence[] API):
-  - dom (default, playable Phase B): SVG/DOM tile frame + ghost — viewport clip math
-    identical to future WebGPU layer
-  - webgpu (after holodeck): EditingToolCursorPlugin + measure write/patch
-  - both: optional parallel DOM + GPU
+  - dom (default): DOM tile frame + ghost over the canvas, the stopgap where there is no GPU layer
+  - svg: the same over the canvas as SVG (not yet different from dom)
+  - webgpu: the presences go to a `sink`, a renderer that draws cursors in its own pass (the
+    WebGPU tile renderer's tool cursor and pointer layers), or to the holodeck stage
+  - both: DOM and the sink together (debug, transition)
 
   Also coordinates labels, avatars, infovis, autoscroll when configured.
 
@@ -18,6 +19,7 @@
 	import type {
 		CursorBackend,
 		CursorDomSlot,
+		CursorSink,
 		CursorPresence,
 		EdgeAutoscrollPolicy,
 		UnifiedPointer
@@ -27,8 +29,10 @@
 	interface Props {
 		/** Holodeck stage — required only when backend includes `webgpu`. */
 		stage?: HolodeckStage;
-		/** Active raster backends. Default `dom` for playable vertical slice. */
+		/** Where cursors are drawn. Default `dom`. */
 		backend?: CursorBackend;
+		/** For `webgpu` and `both`: what draws the presences in its own pass. */
+		sink?: CursorSink;
 		/** All connected players' cursor bundles (local + remote). */
 		presences?: CursorPresence[];
 		/** Local unified pointer sample (from VirtualPointerController). */
@@ -43,6 +47,7 @@
 
 	let {
 		stage,
+		sink,
 		backend = 'dom',
 		presences = [],
 		localPointer,
@@ -52,7 +57,12 @@
 	}: Props = $props();
 
 	const useWebGpu = $derived(backend === 'webgpu' || backend === 'both');
-	const useDom = $derived(backend === 'dom' || backend === 'both');
+	const useDom = $derived(backend === 'dom' || backend === 'svg' || backend === 'both');
+
+	// A renderer that draws cursors itself gets every presence, local and remote, as they change.
+	$effect(() => {
+		if (useWebGpu && sink) sink.setPresences(presences);
+	});
 
 	const snapshot = $state(createMeasureSnapshot([]));
 

@@ -357,6 +357,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@hyperties/render-core':
+        specifier: workspace:*
+        version: link:../render-core
       svelte:
         specifier: ^5
         version: 5.57.0

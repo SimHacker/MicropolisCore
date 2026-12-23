@@ -3,7 +3,7 @@
   // TODO(virtual-cursor): route this map's pan/zoom/rotate through MapGestureController,
   //   a CONSUMER of the virtual cursor layer.
   //   DESIGN: documentation/designs/virtual-cursor-layer.md §4,§5,§6,§9
-  //   import { MapGestureController } from '$lib/input/MapGestureController';
+  //   import { MapGestureController } from '@hyperties/ui';
   //   onMount: const map = new MapGestureController();
   //            const detach = map.attach(canvasGL!);   // pointer/touch/wheel
   //            map.onChange(cam => { /* drive tileRenderer pan/scale/rotation */ });
