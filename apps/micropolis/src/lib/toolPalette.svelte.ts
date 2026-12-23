@@ -5,7 +5,7 @@
 const KEY = 'micropolis-tools-shown';
 const WIDTH_KEY = 'micropolis-tools-width';
 /** The narrowest and widest the palette can be dragged; null width is its own (its widest row). */
-export const PALETTE_MIN = 96;
+export const PALETTE_MIN = 110;
 export const PALETTE_MAX = 360;
 
 function saved(): boolean {

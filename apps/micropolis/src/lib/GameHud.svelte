@@ -8,7 +8,7 @@
 	import { SPEEDS, speedById } from '$lib/speeds';
 	import { toggleHelp } from '$lib/help.svelte';
 	import { commandBus } from '$lib/commands';
-	import { reveal } from '$lib/panels/stack.svelte';
+	import { peek } from '$lib/panels/stack.svelte';
 	import { setTax } from '$lib/panels/budget.svelte';
 	import type { PanelId } from '$lib/panels/panelIds';
 
@@ -37,8 +37,11 @@
 		return () => removeEventListener('pointermove', onMove);
 	});
 
-	/** The money, the date, the name and the demand bars each open their panels, scrolled to. */
-	const open = (...ids: PanelId[]) => ids.forEach((id) => reveal(id));
+	/**
+	 * The money, the date, the name and the demand bars each bring their panels into view, and a
+	 * second click puts things back as they were (stack.svelte.ts, peek).
+	 */
+	const open = (...ids: PanelId[]) => peek(`hud-${ids.join('+')}`, ids);
 
 	/**
 	 * The tax and the speed are each a slider that pops up under them, placed to fit on the screen

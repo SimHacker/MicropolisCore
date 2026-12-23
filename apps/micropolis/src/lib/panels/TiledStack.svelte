@@ -13,6 +13,7 @@
 	import type { PanelId } from './panelIds';
 	import { budgetWaiting } from './budget.svelte';
 	import { PANELS } from './registry';
+	import { forgetPeek, registerScroller } from './stack.svelte';
 	import { MIN_WIDTH, attention, move, moveTo, openNeighbour, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
 
 	let column = $state<HTMLElement | null>(null);
@@ -22,17 +23,27 @@
 		if (budgetWaiting()) untrack(() => reveal('budget'));
 	});
 
-	// A panel asking to be seen is scrolled into view and flashed.
+	// A panel asking to be seen is scrolled into view, flashed, and swells a little and settles
+	// back, so the eye finds it: a scaling cousin of the earthquake's shake.
 	let flashing = $state<string | null>(null);
 	$effect(() => {
 		const id = attention.panel;
 		void attention.at;
 		if (!id) return;
 		void tick().then(() => {
-			column?.querySelector(`[data-stack-panel="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+			const el = column?.querySelector<HTMLElement>(`[data-stack-panel="${id}"]`);
+			el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+			el?.animate([{ scale: '1' }, { scale: '1.035', offset: 0.4 }, { scale: '1' }], { duration: 650, easing: 'ease-in-out' });
 			flashing = id;
 			setTimeout(() => (flashing = null), 1200);
 		});
+	});
+
+	// The column's scroll, for a peek to put back; a scroll by hand forgets the peek.
+	let panelsBox = $state<HTMLElement | null>(null);
+	$effect(() => {
+		registerScroller({ get: () => panelsBox?.scrollTop ?? 0, set: (top) => panelsBox?.scrollTo({ top, behavior: 'smooth' }) });
+		return () => registerScroller(null);
 	});
 
 	// A panel's title bar opens a pie of what can be done to it: up and down, to the top or the
@@ -238,7 +249,7 @@
 				<button type="button" class="chip" aria-pressed={e.open} onclick={() => toggleOpen(e.panel)}>{PANELS[e.panel].title}</button>
 			{/each}
 		</nav>
-		<div class="panels">
+		<div class="panels" bind:this={panelsBox} onwheel={forgetPeek}>
 			{#each stack.entries as e, i (e.panel)}
 				{#if e.open}
 					{@const info = PANELS[e.panel]}

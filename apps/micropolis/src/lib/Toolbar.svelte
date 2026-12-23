@@ -194,8 +194,8 @@
 
 	/* A pie button: the pie icon, big and bold enough to read at a glance. */
 	.pie-button {
-		margin-right: 0.35rem;
-		padding: 0 0.15rem;
+		margin-right: 0.2rem;
+		padding: 0 0.1rem;
 		font-size: 1.3rem;
 		line-height: 1;
 		background: none;
@@ -211,10 +211,13 @@
 	.title {
 		margin: -0.2rem 0 0;
 		height: 2.6rem;
-		padding: 0.4rem 0.6rem 0.4rem 2.6rem;
+		padding: 0.4rem 0.3rem 0.4rem 2.4rem;
 		box-sizing: border-box;
 		display: flex;
 		align-items: center;
+		/* At the narrowest the word still fits; narrower than that, its end is clipped, not spilled. */
+		white-space: nowrap;
+		overflow: hidden;
 		font-family: system-ui, sans-serif;
 		font-size: 0.8rem;
 		font-weight: 700;

@@ -180,6 +180,43 @@ export function reveal(id: PanelId): void {
 	attention.at = Date.now();
 }
 
+/** The column's scroll position, read and set by the host that shows it (TiledStack). */
+let scroller: { get(): number; set(top: number): void } | null = null;
+export function registerScroller(s: { get(): number; set(top: number): void } | null): void {
+	scroller = s;
+}
+
+/**
+ * A peek: click to bring a panel into view, click again to put things back as they were. The
+ * second click undoes exactly what the first did, no more: it closes the column if the first
+ * opened it, closes the panel if the first opened it, and otherwise scrolls back. If the stack
+ * changed in between (a panel opened, moved, sized, the column scrolled), the peek is forgotten
+ * and the click is a new one. `key` says who peeked (a HUD field), so each field toggles its own.
+ */
+let lastPeek: { key: string; shown: boolean; opened: PanelId[]; scroll: number; after: string } | null = null;
+const stackNow = () => JSON.stringify({ shown: stack.shown, entries: stack.entries });
+
+export function peek(key: string, ids: PanelId[]): void {
+	if (lastPeek && lastPeek.key === key && lastPeek.after === stackNow()) {
+		const p = lastPeek;
+		lastPeek = null;
+		if (!p.shown) setShown(false);
+		else if (p.opened.length) for (const id of p.opened) setOpen(id, false);
+		else scroller?.set(p.scroll);
+		return;
+	}
+	const shown = stack.shown;
+	const scroll = scroller?.get() ?? 0;
+	const opened = ids.filter((id) => !stack.entries.find((e) => e.panel === id)?.open);
+	for (const id of ids) reveal(id);
+	lastPeek = { key, shown, opened, scroll, after: stackNow() };
+}
+
+/** Forget a peek: the stack was changed some other way (a scroll, a drag). */
+export function forgetPeek(): void {
+	lastPeek = null;
+}
+
 /** The stack as JSON, to save or share. */
 export const exportStack = (): string => JSON.stringify(stack, null, 2);
 
