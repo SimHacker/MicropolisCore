@@ -439,10 +439,36 @@ export const POINTER_HAND: PointerShape = {
 	],
 };
 
+/** The open hand: ready to grab the map (Shift held), before the press closes it into `hand`. */
+export const POINTER_OPEN_HAND: PointerShape = {
+	id: 'open-hand',
+	hotX: 8,
+	hotY: 8,
+	rows: [
+		'      XX XX',
+		'   XX X..X..X',
+		'  X..XX..X..X',
+		'  X..XX..X..X XX',
+		'   X..X..X..XX..X',
+		'   X..X..X..X..X',
+		' XX X..........X',
+		'X..XX..........X',
+		'X...X.........X',
+		' X............X',
+		'  X...........X',
+		'  X..........X',
+		'   X.........X',
+		'    X.......X',
+		'     X......X',
+		'     XXXXXXXX',
+	],
+};
+
 export const POINTER_SHAPES: Record<string, PointerShape> = {
 	arrow: POINTER_ARROW,
 	crosshair: POINTER_CROSSHAIR,
 	hand: POINTER_HAND,
+	'open-hand': POINTER_OPEN_HAND,
 };
 
 export interface Pointer {

@@ -658,7 +658,8 @@
     const otherCursors = remoteCursors.map((c) => ({ march: 8, ...c }));
     const tile = toolState.hoverTile;
     const toolId = toolState.activeToolId;
-    if (tile && !panning) {
+    // Holding Shift to grab the map, or dragging it: the hand, and no tile cursor.
+    if (tile && !panning && !shiftPanHeld) {
       const f = toolFootprintAtCenter(tile[0], tile[1], toolId);
       // Can't build here (for now: can't afford it): reddened and greyed.
       const cost = TOOL_BY_ID[toolId]?.cost ?? 0;
@@ -672,7 +673,7 @@
     }
     const scale = gpu.backingStoreScale();
     const others = remotePointers.map((p) => ({ ...p, x: p.x * scale, y: p.y * scale }));
-    o.pointers = showGpuPointer && tile && !pointerLifted ? [...others, { x: screenPos[0] * scale, y: screenPos[1] * scale, shape: panning ? 'hand' : 'arrow' }] : others;
+    o.pointers = showGpuPointer && tile && !pointerLifted ? [...others, { x: screenPos[0] * scale, y: screenPos[1] * scale, shape: panning ? 'hand' : shiftPanHeld ? 'open-hand' : 'arrow' }] : others;
   }
 
   // Sprites move every frame; the GPU path draws them, so draw again when they change.
@@ -893,6 +894,7 @@
 
     if (key === 'Shift') {
       shiftPanHeld = true;
+      render();
     }
     if (key === 'Control') constrainHeld = true;
 
@@ -996,6 +998,7 @@
 
     if (key === 'Shift') {
       shiftPanHeld = false;
+      render();
     }
     if (key === 'Control') constrainHeld = false;
 

@@ -59,7 +59,8 @@ its corner, for more map. The button stays in the corner; **»** opens the palet
 
 ## Moving around
 
-- **Pan:** drag with the middle button, or hold Shift and drag. The pointer becomes a hand. Hold
+- **Pan:** drag with the middle button, or hold Shift and drag. Holding Shift opens the pointer
+  into a hand and puts the tile cursor away; pressing closes the hand on the map. Hold
   Ctrl as well to pan only across or only up and down.
 - **Zoom:** the mouse wheel, or the `,` and `.` keys.
 - **Arrow keys** pan, faster the longer you hold them.
