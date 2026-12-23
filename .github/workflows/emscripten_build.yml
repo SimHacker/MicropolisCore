@@ -8,7 +8,7 @@
 #   2. Run Vitest suite against real WASM (pnpm --filter micropolis run test)
 #   3. Verify monorepo structure invariants (pnpm run verify:structure)
 #   4. Optionally generate Doxygen C++ API docs
-#   5. Build SvelteKit app (pnpm --filter micropolis run build) — includes Jekyll
+#   5. Build SvelteKit app (vite build; content is rendered from Markdown)
 #   6. Deploy to GitHub Pages ONLY if you check "Deploy to GitHub Pages" (default: off)
 
 name: Build Wasm Library with Emscripten
@@ -77,20 +77,11 @@ jobs:
           echo "Doxygen warnings:"
           cat doxygen_warnings || true
 
-      - name: Setup Ruby (for Jekyll)
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.2'
-          working-directory: apps/micropolis/website
-          bundler-cache: true
-
-      - name: Build SvelteKit app (Jekyll → _jekyll_content_build, Vite → build/)
-        # Calls build:jekyll then build:svelte directly — avoids triggering the
-        # prebuild hook (which would re-run make install) while keeping builds ordered.
+      - name: Build SvelteKit app (Vite → build/, content rendered from Markdown)
+        # vite build directly, not `pnpm run build`, so the prebuild hook does not run make install again.
         run: |
           cd apps/micropolis
-          pnpm run build:jekyll
-          pnpm run build:svelte
+          pnpm exec vite build
 
       - name: Assemble Pages output
         run: |

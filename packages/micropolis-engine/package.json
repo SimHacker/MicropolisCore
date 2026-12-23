@@ -7,5 +7,8 @@
 	"scripts": {
 		"build": "make install",
 		"clean": "make clean"
+	},
+	"devDependencies": {
+		"typescript": "^5.7"
 	}
 }
