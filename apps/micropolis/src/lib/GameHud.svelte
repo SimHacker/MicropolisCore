@@ -7,6 +7,7 @@
 	import DemandBody from '$lib/panels/DemandBody.svelte';
 	import { SPEEDS, speedById } from '$lib/speeds';
 	import { toggleHelp } from '$lib/help.svelte';
+	import { instantTip } from '$lib/quickTips.svelte';
 	import { commandBus } from '$lib/commands';
 	import { peek } from '$lib/panels/stack.svelte';
 	import { setTax } from '$lib/panels/budget.svelte';
@@ -114,18 +115,18 @@
 
 <div class="game-hud" data-shake class:beside-toggle={!toolPalette.shown} class:see-through={seeThrough} aria-live="polite" bind:this={hud}>
 	<div class="hud-row hud-row-primary">
-		<button type="button" class="hot hud-funds" title="Money: open the budget" onclick={() => open('budget')}><Afterimage value={`$${funds.toLocaleString()}`} /></button>
+		<button type="button" class="hot hud-funds" use:instantTip={"Money: click to see the Budget; click again to put it away"} onclick={() => open('budget')}><Afterimage value={`$${funds.toLocaleString()}`} /></button>
 		<span class="hud-date" title={dateLabel}>
-			<button type="button" class="hot" title="The date: open the graphs" onclick={() => open('graph')}><DateAfterimage month={micropolisReactive.cityMonth} year={micropolisReactive.cityYear} /></button>
+			<button type="button" class="hot" use:instantTip={"The date: click to see the Graphs; click again to put them away"} onclick={() => open('graph')}><DateAfterimage month={micropolisReactive.cityMonth} year={micropolisReactive.cityYear} /></button>
 			·
-			<button type="button" class="hot" title="The city: open the City panel and its evaluation" onclick={() => open('city', 'evaluation')}>{micropolisReactive.cityName || 'Micropolis'}</button>
+			<button type="button" class="hot" use:instantTip={"The city: click to see it and its Evaluation; click again to put them away"} onclick={() => open('city', 'evaluation')}>{micropolisReactive.cityName || 'Micropolis'}</button>
 		</span>
 	</div>
 	<div class="hud-row hud-meta">
-		<button type="button" class="hot hud-rci" title="Demand: open the Demand panel" onclick={() => open('demand')}><DemandBody compact /></button>
-		<button type="button" class="hot hud-tax" title="Tax: press and drag left or right" onpointerdown={(e) => startScrub(e, 'tax')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{taxLabel}</button>
-		<button type="button" class="hot hud-speed" class:paused={micropolisReactive.simPaused} title="Speed: press and drag left or right" onpointerdown={(e) => startScrub(e, 'speed')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{simLabel}</button>
-		<button bind:this={helpButton} type="button" class="hot hud-help" title="Keys and help (?)" aria-label="Keys and help" onclick={toggleHelp}>?</button>
+		<button type="button" class="hot hud-rci" use:instantTip={"Demand for residential, commercial and industrial zones: click to see the Demand panel"} onclick={() => open('demand')}><DemandBody compact /></button>
+		<button type="button" class="hot hud-tax" use:instantTip={"Tax: press and drag right for higher, left for lower; click to keep the slider up"} onpointerdown={(e) => startScrub(e, 'tax')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{taxLabel}</button>
+		<button type="button" class="hot hud-speed" class:paused={micropolisReactive.simPaused} use:instantTip={"Speed: press and drag right for faster, left for slower; click to keep the slider up"} onpointerdown={(e) => startScrub(e, 'speed')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{simLabel}</button>
+		<button bind:this={helpButton} type="button" class="hot hud-help" use:instantTip={"Keys and help (or press ?)"} aria-label="Keys and help" onclick={toggleHelp}>?</button>
 	</div>
 	{#if scrub}
 		{@const r = range(scrub.kind)}

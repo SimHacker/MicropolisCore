@@ -12,6 +12,7 @@
   import { POINTER_ARROW } from '@micropolis/tile-renderer';
   import { makeToolPies } from '$lib/toolPies';
   import { shakeAll } from '$lib/shake';
+  import InstantTip from '$lib/InstantTip.svelte';
   import { registerToolPie } from '$lib/toolPalette.svelte';
   import { pieLock, pieOpen, piePointer } from '$lib/piePointer.svelte';
   import { pieCancelled, pieChosen, pieHighlight, startSound } from '$lib/micropolisSound.svelte';
@@ -242,6 +243,7 @@
     <MessageOverlay />
   </div>
   <TiledStack />
+  <InstantTip />
   <!-- Above every pie and panel, wherever the pie was opened from. -->
   {#if liftedPointer && !pointerLocked}
     <SvgPointer rows={POINTER_ARROW.rows} hotX={POINTER_ARROW.hotX} hotY={POINTER_ARROW.hotY} at={{ x: piePointer.x, y: piePointer.y }} />

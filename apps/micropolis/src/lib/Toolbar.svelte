@@ -3,6 +3,7 @@
 	import { toolState } from '$lib/ToolState.svelte';
 	import { PALETTE_MIN, openToolPie, setToolPaletteWidth, toggleToolPalette, toolPalette } from '$lib/toolPalette.svelte';
 	import { sayThanks } from '$lib/micropolisSound.svelte';
+	import { instantTip } from '$lib/quickTips.svelte';
 
 	function selectTool(id: ToolId) {
 		toolState.setActiveTool(id);
@@ -127,7 +128,7 @@
 		<button
 			type="button"
 			class="pie-button"
-			title="The tool pie: every tool, round the pointer. Hold the right button anywhere on the map to pop it up there."
+			use:instantTip={"The tool pie: every tool in a ring around the pointer, quicker than this list. Press the right mouse button anywhere on the map and it pops up right there: flick toward a tool and let go. Once your hand knows the way, drag this palette's edge closed and give the whole screen to your city."}
 			aria-label="Open the tool pie"
 			onpointerdown={(e) => {
 				e.preventDefault();
