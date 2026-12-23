@@ -22,20 +22,22 @@ export { PANEL_IDS, isPanelId, type PanelId } from './panelIds';
 export interface PanelInfo {
 	id: PanelId;
 	title: string;
+	/** What it is, in a line: for the menus that offer it. */
+	about: string;
 	body: Component;
 }
 
 export const PANELS: Record<PanelId, PanelInfo> = {
-	map: { id: 'map', title: 'Map', body: MapBody },
-	city: { id: 'city', title: 'City', body: CityBody },
-	speed: { id: 'speed', title: 'Speed', body: SpeedBody },
-	demand: { id: 'demand', title: 'Demand', body: DemandBody as Component },
-	budget: { id: 'budget', title: 'Budget', body: BudgetBody },
-	evaluation: { id: 'evaluation', title: 'Evaluation', body: EvaluationBody },
-	graph: { id: 'graph', title: 'Graphs', body: GraphBody },
-	notice: { id: 'notice', title: 'Notice', body: NoticeBody },
-	messages: { id: 'messages', title: 'Messages', body: MessagesBody },
-	options: { id: 'options', title: 'Options', body: OptionsBody },
-	disasters: { id: 'disasters', title: 'Disasters', body: DisastersBody },
-	sound: { id: 'sound', title: 'Sound', body: SoundSettings },
+	map: { id: 'map', title: 'Map', about: 'The whole city small, with overlays', body: MapBody },
+	city: { id: 'city', title: 'City', about: 'Save, load, download and start cities', body: CityBody },
+	speed: { id: 'speed', title: 'Speed', about: 'How fast time goes, and pause', body: SpeedBody },
+	demand: { id: 'demand', title: 'Demand', about: 'What the city wants built next', body: DemandBody as Component },
+	budget: { id: 'budget', title: 'Budget', about: 'Taxes and what the city spends', body: BudgetBody },
+	evaluation: { id: 'evaluation', title: 'Evaluation', about: 'How the city is doing, and what people think', body: EvaluationBody },
+	graph: { id: 'graph', title: 'Graphs', about: 'The city over ten or 120 years', body: GraphBody },
+	notice: { id: 'notice', title: 'Notice', about: 'The latest news, with a live view of it', body: NoticeBody },
+	messages: { id: 'messages', title: 'Messages', about: 'Everything the city has said', body: MessagesBody },
+	options: { id: 'options', title: 'Options', about: 'The city options, tile set and level', body: OptionsBody },
+	disasters: { id: 'disasters', title: 'Disasters', about: 'Make one happen, if you dare', body: DisastersBody },
+	sound: { id: 'sound', title: 'Sound', about: 'Sounds, speech and the voice', body: SoundSettings },
 };

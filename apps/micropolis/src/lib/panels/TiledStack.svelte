@@ -130,7 +130,7 @@
 		const now = stack.entries[i]?.height;
 		const near = (h: number) => now !== undefined && Math.abs(now - h) <= 2;
 		// Size, a submenu: Big up, Small down, its own size to the right, each greyed when it is so.
-		const size = pie({ count: 4, first: 0, clockwise: true, label: 'Size' }, [
+		const size = pie({ count: 4, first: 0, clockwise: true, label: 'Size', note: 'Make this panel bigger or smaller' }, [
 			item('Big', 'big', near(sizes.big), 'Taller, to see more of it'),
 			item('Own size', 'fit', now === undefined, 'Back to its own height'),
 			item('Small', 'small', near(sizes.small), 'Shorter, to make room for others'),
@@ -142,7 +142,7 @@
 		 * Panels for all of them on the left (the same menu of panels as the column's background,
 		 * for when the panels cover it). The slot after Size is kept for what comes next.
 		 */
-		return pie({ count: 8, first: 0, clockwise: true, label: PANELS[id].title }, [
+		return pie({ count: 8, first: 0, clockwise: true, label: PANELS[id].title, note: `${PANELS[id].about}. Move it, size it, or close it` }, [
 			item('Up', 'up', first, 'Up past the panel above'),
 			item('Close', 'close', false, 'Close this panel'),
 			{ label: 'Size', about: 'Big, small, or its own size', submenu: size },
@@ -336,8 +336,13 @@
 	let panelsPie = $state<{ at: { x: number; y: number }; pressed: boolean } | null>(null);
 	const panelsMenu = $derived(
 		pie(
-			{ count: stack.entries.length, first: 0, clockwise: true, label: 'Panels' },
-			stack.entries.map((e): Item => ({ label: PANELS[e.panel].title, action: `toggle:${e.panel}`, checked: e.open })),
+			{ count: stack.entries.length, first: 0, clockwise: true, label: 'Panels', note: 'Check a panel to open it, uncheck to close it' },
+			stack.entries.map((e): Item => ({
+				label: PANELS[e.panel].title,
+				action: `toggle:${e.panel}`,
+				checked: e.open,
+				about: `${e.open ? 'Close' : 'Open'} ${PANELS[e.panel].title}: ${PANELS[e.panel].about}`,
+			})),
 		),
 	);
 	function chosePanelsItem(_id: string, item: Item | undefined) {
