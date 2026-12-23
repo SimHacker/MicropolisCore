@@ -47,13 +47,15 @@ export interface EggState {
 	/** The mega earthquake's energy, 1 to 10, and how long it lasts, in seconds. */
 	quakeEnergy: number;
 	quakeSeconds: number;
+	/** A mega earthquake is shaking now. */
+	quaking: boolean;
 }
 
 /**
  * Plain, not a rune, so the commands that change it run in the CLI too; the panel listens
  * (`onEgg`) and keeps its own reactive copy.
  */
-export const egg: EggState = { melting: false, rule: 'melt', flow: -7, edges: 'wrap', steps: 1, offset: 0, quakeEnergy: 10, quakeSeconds: MEGA_SECONDS };
+export const egg: EggState = { melting: false, rule: 'melt', flow: -7, edges: 'wrap', steps: 1, offset: 0, quakeEnergy: 10, quakeSeconds: MEGA_SECONDS, quaking: false };
 const listeners = new Set<(e: EggState) => void>();
 /** Be told whenever the eggs' state changes; returns the function that stops it. */
 export function onEgg(fn: (e: EggState) => void): () => void {
@@ -206,9 +208,17 @@ export function megaQuake(
 	// How much of the city falls: a third at energy 1, all of it at 10.
 	const share = 0.3 + (0.7 * (egg.quakeEnergy - 1)) / 9;
 	setMegaSeconds(seconds);
+	egg.quaking = true;
+	changed();
 	m.makeEarthquake();
 	quakeListeners.forEach((fn) => fn(megaStrength(egg.quakeEnergy)));
-	if (!map) return 0;
+	if (!map) {
+		setTimeout(() => {
+			egg.quaking = false;
+			changed();
+		}, seconds * 1000);
+		return 0;
+	}
 	// The solid tiles, in a random order: the order they fall in.
 	const solid: number[] = [];
 	for (let i = 0; i < map.length; i++) if ((map[i]! & LOMASK) > WATER_HIGH) solid.push(i);
@@ -238,7 +248,11 @@ export function megaQuake(
 		}
 		sim.syncMapViews();
 		sim.render();
-		if (t >= seconds) stop(timer);
+		if (t >= seconds) {
+			stop(timer);
+			egg.quaking = false;
+			changed();
+		}
 	};
 	const timer = every(fall, 100);
 	return Math.floor(solid.length * share);

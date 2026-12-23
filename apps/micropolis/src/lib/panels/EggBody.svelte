@@ -98,7 +98,7 @@
 			<span class="about">The monster, fire, flood, meltdown, tornado and earthquake, at once</span>
 		</div>
 		<div class="row">
-			<button type="button" class="mega" onclick={() => run('egg.mega-quake')}>Mega Earthquake</button>
+			<button type="button" class={['mega', { quaking: egg.quaking }]} onclick={() => run('egg.mega-quake')}>Mega Earthquake</button>
 			<span class="about">Rises, pounds and falls, scattering fires as it shakes; at full energy nothing solid is left</span>
 		</div>
 		<div class="quake">
