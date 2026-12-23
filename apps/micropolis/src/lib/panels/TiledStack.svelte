@@ -230,20 +230,17 @@
 {/if}
 
 <style>
-	/* The panels float over the map's right side; the map keeps its whole width. */
+	/* The panels tile beside the map: the map ends where they begin, so nothing of it is hidden
+	   and its edge autoscroll works. Hidden, they take no room at all. */
 	.stack {
-		position: absolute;
-		top: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 24;
+		position: relative;
+		flex: none;
 		display: flex;
 		flex-direction: column;
 		min-height: 0;
-		background: var(--mp-stack-bg, rgba(18, 20, 31, 0.94));
+		background: var(--mp-stack-bg, #12141f);
 		color: var(--mp-panel-text, #e8eeff);
 		border-left: 1px solid var(--mp-panel-border, #3a3a52);
-		box-shadow: -4px 0 12px rgba(0, 0, 0, 0.35);
 	}
 	.stack.closing {
 		border-left: 2px dashed var(--mp-accent-border, #e0a030);

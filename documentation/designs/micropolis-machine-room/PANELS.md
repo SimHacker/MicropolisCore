@@ -26,8 +26,9 @@ It is saved as JSON, and can be exported, shared, imported and reset. A stack kn
 how it is drawn; a host draws it.
 
 - **The tiled host** (`TiledStack.svelte`) is the play page's.
-  - It is one column floating over the map's right side, as the OLPC version tiled its windows;
-    the map keeps its whole width.
+  - It is one column tiled beside the map, as the OLPC version tiled its windows: the map ends
+    where the column begins, so none of it is hidden and its edge autoscroll works. Hidden, the
+    column takes no room.
   - One toggle in the top right corner shows and hides it. It never moves or changes size; only
     its arrow turns.
   - A strip of chips opens and closes panels.
