@@ -10510,7 +10510,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         },
         {
           panel: "demand",
-          open: true
+          open: false
         },
         {
           panel: "graph",
