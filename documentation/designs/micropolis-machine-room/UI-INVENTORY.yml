@@ -116,6 +116,11 @@ renderer:
     scale (device pixels per cursor line: 1 zoomed far out, 2 and 3 closer, fat up close; by a
     table from tile size, or fixed), and the pointer scale (the virtual cursor's pixel size).
     Lines are snapped to whole device pixels so they are crisp at every zoom.
+  one_pass: >
+    As much as possible is drawn by WebGPU in one pass: tiles, overlays, sprites, cursors,
+    pointers, and later pies and the HUD. DOM and SVG layers (CursorLayer, the DOM sprite layer)
+    are stopgaps: they draw only where WebGPU is missing (the canvas renderer), and a part that
+    starts as DOM moves into the pass once it settles.
   layers:
     # In draw order, bottom first. `holodeck` is the HolodeckLayer id in render-core
     # (holodeck/types.ts). Every layer that draws things a person can point at also writes the
