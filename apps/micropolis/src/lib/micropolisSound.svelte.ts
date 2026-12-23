@@ -122,30 +122,57 @@ export function pieItemToken(item: Item): string | null {
 	return null;
 }
 
-/** What was said last and when, so choosing the item just spoken does not say it twice. */
-let lastSaid = { token: '', at: 0 };
+/**
+ * What was said last, when, and whether it was heard: choosing the item just spoken does not
+ * say it twice, but a name cut off before it started (a mouse-ahead pie) is said on choosing.
+ */
+let lastSaid = { token: '', at: 0, heard: false };
 const REPEAT_MS = 2000;
 
 /** Say a name: its recording if the source is custom and it has one, else the synthesizer. */
 function say(token: string | null, text: string, loudness = 1): void {
 	if (!soundPrefs.speech || !text) return;
-	globalThis.speechSynthesis?.cancel();
 	voicePlayer.stopCut();
-	lastSaid = { token: token ?? text, at: performance.now() };
+	const asked = { token: token ?? text, at: performance.now(), heard: false };
+	lastSaid = asked;
 	const recording = soundPrefs.speechSource === 'custom' && token ? recordingOf(token) : null;
-	if (!recording) return synthesize(text, loudness);
-	const asked = lastSaid;
+	if (!recording) return synthesize(text, loudness, asked);
+	hushSynth();
 	void voicePlayer.play(recording, { cut: true, volume: voice.volume * loudness }).then((played) => {
-		if (!played && lastSaid === asked) synthesize(text, loudness);
+		if (lastSaid !== asked) return;
+		if (played) asked.heard = true;
+		else synthesize(text, loudness, asked);
 	});
 }
 
-function synthesize(text: string, loudness = 1): void {
-	if (!globalThis.speechSynthesis) return;
-	speechSynthesis.cancel();
-	const u = utterance(text);
-	u.volume *= loudness;
-	speechSynthesis.speak(u);
+/** Stop the synthesizer, if it has anything to stop. */
+function hushSynth(): boolean {
+	const synth = globalThis.speechSynthesis;
+	if (!synth || !(synth.speaking || synth.pending)) return false;
+	synth.cancel();
+	return true;
+}
+
+/**
+ * Speak with the synthesizer, latest call winning. Chrome drops an utterance spoken in the same
+ * turn as a cancel, so after a cancel the speaking waits a moment; a stuck paused synthesizer
+ * is resumed.
+ */
+function synthesize(text: string, loudness: number, asked: typeof lastSaid): void {
+	const synth = globalThis.speechSynthesis;
+	if (!synth) return;
+	const speak = () => {
+		if (lastSaid !== asked) return;
+		const u = utterance(text);
+		u.volume *= loudness;
+		u.onstart = () => {
+			asked.heard = true;
+		};
+		if (synth.paused) synth.resume();
+		synth.speak(u);
+	};
+	if (hushSynth()) setTimeout(speak, 30);
+	else speak();
 }
 
 function apply(): void {
@@ -197,7 +224,7 @@ export function toolUsed(tool: ToolId): void {
 /** A tool was chosen: its name, unless it was the last thing said (pointed at in the pie). */
 export function toolChosen(tool: ToolId): void {
 	const token = toolToken(tool);
-	if (lastSaid.token === token && performance.now() - lastSaid.at < REPEAT_MS) return;
+	if (lastSaid.token === token && lastSaid.heard && performance.now() - lastSaid.at < REPEAT_MS) return;
 	say(token, TOOL_BY_ID[tool]?.label ?? tool);
 }
 
