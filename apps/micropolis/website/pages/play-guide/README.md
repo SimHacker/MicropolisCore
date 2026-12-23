@@ -168,7 +168,7 @@ Click a message about a place to slide the map there.
 - **The city's options:** auto budget, auto bulldoze, auto goto, disasters, the city's own
   sounds, animation, messages and notices. With auto goto on, the map slides to where something
   happens.
-- **The tile set:** ten looks for the same city. You can also step through them with `-` and `=`.
+- **The tile set:** ten looks for the same city. The minimap always shows the classic tiles.
 - **The game level.**
 - **Start fresh:** **Reset Options** puts the options back as a new city has them and the tile
   set back to Classic. **Reset Interface** puts the panels, the tool palette, the overlay, sound
@@ -227,7 +227,6 @@ link opens in a new tab, so the city keeps running.
 | Space, `0` | Pause and resume |
 | `1` to `6` | Speed |
 | `[` `]` | Lower and raise taxes |
-| `-` `=` | Previous and next tile set |
 | `?` | Keys and help |
 
 ## More

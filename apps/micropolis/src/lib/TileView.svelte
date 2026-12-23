@@ -60,8 +60,10 @@
 
   let { onpie }: Props = $props();
 
+  // The ten tile sets are stacked in one atlas, 960 tiles each: saying so is what lets each tile's
+  // mop value pick its set (the renderers' tileSet row). As a bare URL it would be one set of all.
   const tileLayers = [
-    tileLayer_all10,
+    { url: tileLayer_all10, tileCount: 960, tilesPerSet: 960 },
   ];
 
   const tileWidth = 16;

@@ -162,7 +162,7 @@
 		<button
 			type="button"
 			class="pie-button"
-			use:instantTip={"The tool pie: every tool around the pointer. Press the right button anywhere on the map, flick toward a tool, let go.\n• Shift-drag (or middle-drag) moves the map.\n• Hold Ctrl to draw straight.\n• Wheel zooms.\n• Space pauses, 1 to 9 set the speed.\n• - and = change the tile set.\n• Know the pie? Drag this palette's edge closed for more map. Press ? for every key."}
+			use:instantTip={"The tool pie: every tool around the pointer. Press the right button anywhere on the map, flick toward a tool, let go.\n• Shift-drag (or middle-drag) moves the map.\n• Hold Ctrl to draw straight.\n• Wheel zooms.\n• Space pauses, 1 to 9 set the speed.\n• Know the pie? Drag this palette's edge closed for more map. Press ? for every key."}
 			aria-label="Open the tool pie"
 			onpointerdown={(e) => {
 				e.preventDefault();

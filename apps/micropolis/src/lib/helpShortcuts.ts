@@ -39,7 +39,6 @@ export const HELP_SECTIONS: HelpSection[] = [
 	{
 		title: 'Appearance',
 		rows: [
-			{ keys: '= −', action: 'Next / previous tile set (also in Options)' },
 		],
 	},
 	{

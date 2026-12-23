@@ -172,8 +172,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       id: 'tile-set.next',
       label: 'Next Tile Set',
       icon: 'tiles',
-      context: ['view', 'keyboard', 'pie-menu'],
-      shortcut: '=',
+      context: ['view', 'pie-menu'],
       policy: { risk: 'safe', allowLLM: true },
       enabled: hasView,
       run: ({ simulator }) => {
@@ -185,8 +184,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       id: 'tile-set.previous',
       label: 'Previous Tile Set',
       icon: 'tiles',
-      context: ['view', 'keyboard', 'pie-menu'],
-      shortcut: '-',
+      context: ['view', 'pie-menu'],
       policy: { risk: 'safe', allowLLM: true },
       enabled: hasView,
       run: ({ simulator }) => {
@@ -214,8 +212,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       id: 'tile-layer.next',
       label: 'Next Tile Layer',
       icon: 'layers',
-      context: ['view', 'keyboard', 'pie-menu'],
-      shortcut: 'plus',
+      context: ['view', 'pie-menu'],
       policy: { risk: 'safe', allowLLM: true },
       enabled: hasView,
       run: ({ simulator, tileRenderer, tileLayersLength }) => {
@@ -228,8 +225,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       id: 'tile-layer.previous',
       label: 'Previous Tile Layer',
       icon: 'layers',
-      context: ['view', 'keyboard', 'pie-menu'],
-      shortcut: '_',
+      context: ['view', 'pie-menu'],
       policy: { risk: 'safe', allowLLM: true },
       enabled: hasView,
       run: ({ simulator, tileRenderer, tileLayersLength }) => {

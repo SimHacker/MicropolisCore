@@ -70,7 +70,6 @@
 					<option value={t.id}>{t.label}</option>
 				{/each}
 			</select>
-			<span class="keys"><kbd>-</kbd> <kbd>=</kbd></span>
 		</div>
 	</section>
 
@@ -118,17 +117,6 @@
 		border: 1px solid var(--mp-panel-border, #4a4a66);
 		border-radius: 4px;
 		padding: 0.15rem 0.3rem;
-	}
-	.keys {
-		margin-left: 0.4rem;
-		opacity: 0.6;
-		font-size: 0.7rem;
-	}
-	kbd {
-		font: inherit;
-		padding: 0 0.25rem;
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		border-radius: 3px;
 	}
 	.check {
 		display: flex;
