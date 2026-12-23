@@ -160,6 +160,17 @@
 	}
 
 	/**
+	 * Pressing the column's empty background is pressing its edge: drag left and right to make it
+	 * wider or narrower, or crush it closed. Panels, chips and the strip keep their own presses.
+	 */
+	function grabBackground(event: PointerEvent) {
+		const t = event.target as HTMLElement;
+		if (event.button !== 0 || (t !== event.currentTarget && !t.classList.contains('panels'))) return;
+		event.preventDefault();
+		startResize(event);
+	}
+
+	/**
 	 * Pull the closed column out from the screen's edge. It comes out at its own width, saying
 	 * "Release to Close" until pulled as far as crushing it would arm a close; let go before that
 	 * and it goes back, after it and it stays.
@@ -191,7 +202,8 @@
 <div class="grip" class:open={stack.shown} role="separator" aria-orientation="vertical" aria-label="Pull out the panels" title="Pull out the panels" onpointerdown={startOpen}></div>
 
 {#if stack.shown}
-	<aside class="stack" class:closing style:width="{stack.width}px" aria-label="{stack.name} panels" bind:this={column}>
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+	<aside class="stack" class:closing style:width="{stack.width}px" aria-label="{stack.name} panels" bind:this={column} onpointerdown={grabBackground}>
 		{#if closing}
 			<div class="release" role="status">Release<br />to<br />Close</div>
 		{/if}

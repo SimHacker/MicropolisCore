@@ -48,6 +48,17 @@
 	}
 
 	/**
+	 * Pressing the palette's empty background is pressing its edge: drag to make it wider or
+	 * narrower, or crush it closed. The tools and buttons keep their own presses.
+	 */
+	function grabBackground(event: PointerEvent) {
+		const t = event.target as HTMLElement;
+		if (event.button !== 0 || (t !== event.currentTarget && !t.classList.contains('tools'))) return;
+		event.preventDefault();
+		startResize(event);
+	}
+
+	/**
 	 * Pull the closed palette out from the screen's left edge, as the panels come out from the
 	 * right: "Release to Close" until pulled far enough, then it stays at its own width.
 	 */
@@ -88,7 +99,8 @@
 >
 
 {#if toolPalette.shown}
-<nav class="toolbar" class:closing class:sized={toolPalette.width !== null} style:width={toolPalette.width !== null ? `${toolPalette.width}px` : null} aria-label="City tools" data-shake bind:this={palette}>
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<nav onpointerdown={grabBackground} class="toolbar" class:closing class:sized={toolPalette.width !== null} style:width={toolPalette.width !== null ? `${toolPalette.width}px` : null} aria-label="City tools" data-shake bind:this={palette}>
 	{#if closing}<div class="release" role="status">Release<br />to<br />Close</div>{/if}
 	<div
 		class="resize"
