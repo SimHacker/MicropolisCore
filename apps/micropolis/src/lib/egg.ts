@@ -165,6 +165,13 @@ export function fund(sim: MicropolisSimulator, random = Math.random): { funds: n
 }
 
 const quakeListeners = new Set<(strength: number) => void>();
+const rumbleListeners = new Set<(level: number) => void>();
+/** Be told, every moment of a mega earthquake, how loud its rumble is (0 to 1). */
+export function onRumble(fn: (level: number) => void): () => void {
+	rumbleListeners.add(fn);
+	return () => void rumbleListeners.delete(fn);
+}
+
 /** Be told when a mega earthquake starts, to shake every view; returns the function that stops it. */
 export function onMegaQuake(fn: (strength: number) => void): () => void {
 	quakeListeners.add(fn);
@@ -255,6 +262,7 @@ export function megaQuake(
 	};
 	const begun = now();
 	let done = 0;
+	let rumbled = -1;
 	let timer: unknown;
 	// Stopped early (stopQuake): no more falls, no more shaking, and what fell stays fallen.
 	ending = () => {
@@ -266,6 +274,12 @@ export function megaQuake(
 	};
 	const fall = () => {
 		const t = (now() - begun) / 1000;
+		// The rumble: a low one every 0.8 seconds, as loud as the shake is then.
+		if (t - rumbled >= 0.8 && t < seconds) {
+			rumbled = t;
+			const level = shakeEnvelope(t, seconds);
+			rumbleListeners.forEach((fn) => fn(level));
+		}
 		const want = Math.floor(solid.length * fallen(t));
 		for (; done < want; done++) {
 			const i = solid[done]!;

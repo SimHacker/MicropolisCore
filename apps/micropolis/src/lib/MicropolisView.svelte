@@ -12,11 +12,11 @@
   import { POINTER_ARROW } from '@micropolis/tile-renderer';
   import { makeToolPies } from '$lib/toolPies';
   import { shakeAll } from '$lib/shake';
-  import { onMegaQuake } from '$lib/egg';
+  import { onMegaQuake, onRumble } from '$lib/egg';
   import InstantTip from '$lib/InstantTip.svelte';
   import { registerToolPie } from '$lib/toolPalette.svelte';
   import { pieLock, pieOpen, piePointer } from '$lib/piePointer.svelte';
-  import { pieCancelled, pieChosen, pieHighlight, startSound } from '$lib/micropolisSound.svelte';
+  import { hushEffects, pieCancelled, pieChosen, pieHighlight, rumble, startSound } from '$lib/micropolisSound.svelte';
   import TiledStack from '$lib/panels/TiledStack.svelte';
   import { startBudget } from '$lib/panels/budget.svelte';
   import type { ToolId } from '$lib/gameTools';
@@ -108,7 +108,14 @@
 
   // The Eggs' mega earthquake shakes every view as an engine quake does, only far harder and longer.
   // Stopped early, it comes as strength 0, which stops every view's shake at once.
-  $effect(() => onMegaQuake((strength) => micropolisReactive.shakeFor(strength)));
+  $effect(() =>
+    onMegaQuake((strength) => {
+      micropolisReactive.shakeFor(strength);
+      // Stopped: every rumble stops with it.
+      if (strength <= 0) hushEffects();
+    }),
+  );
+  $effect(() => onRumble(rumble));
 
   // An earthquake shakes the whole interface, each panel, bar and overlay its own way: everything
   // marked data-shake. Not the pies, which fly over the city rather than sit on it.

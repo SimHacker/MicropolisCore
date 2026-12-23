@@ -325,3 +325,14 @@ export function pieChosen(): void {
 export function pieCancelled(): void {
 	player.play('oop', { volume: 0.8 });
 }
+
+/** A mega earthquake's rumble, as loud as the shake is now (0 to 1): the engine's low explosion, slowed. */
+export function rumble(level: number): void {
+	if (level <= 0.02) return;
+	void player.play('ExplosionLow', { volume: Math.min(1, level), speed: 0.55 + 0.25 * level });
+}
+
+/** Silence every effect sounding now: the mega earthquake, stopped. */
+export function hushEffects(): void {
+	player.stopAll();
+}

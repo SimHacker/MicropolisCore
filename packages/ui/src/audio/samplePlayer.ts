@@ -26,6 +26,10 @@ export class SamplePlayer {
 	enabled = true;
 	private cutSource: AudioBufferSourceNode | null = null;
 	private cutAsked = 0;
+	/** What is sounding now, so it can all be stopped at once (stopAll). */
+	private readonly sounding = new Set<AudioBufferSourceNode>();
+	/** Bumped by stopAll, so a sample still loading when everything stopped does not start after. */
+	private hushes = 0;
 
 	constructor(
 		/** The URL a sample's name is found at. */
@@ -60,9 +64,10 @@ export class SamplePlayer {
 		if (!this.enabled || !this.context || this.context.state !== 'running') return Promise.resolve(false);
 		const ctx = this.context;
 		const asked = options.cut ? ++this.cutAsked : 0;
+		const hushes = this.hushes;
 		if (options.cut) this.stopCut();
 		return this.buffer(name).then((buffer) => {
-			if (!buffer || (options.cut && asked !== this.cutAsked)) return false;
+			if (!buffer || (options.cut && asked !== this.cutAsked) || hushes !== this.hushes) return false;
 			const source = ctx.createBufferSource();
 			source.buffer = buffer;
 			source.playbackRate.value = options.speed ?? 1;
@@ -70,9 +75,25 @@ export class SamplePlayer {
 			gain.gain.value = Math.max(0, Math.min(1, (options.volume ?? 1) * this.volume));
 			source.connect(gain).connect(ctx.destination);
 			source.start();
+			this.sounding.add(source);
+			source.onended = () => this.sounding.delete(source);
 			if (options.cut) this.cutSource = source;
 			return true;
 		});
+	}
+
+	/** Stop everything sounding now, and anything still loading, at once. */
+	stopAll(): void {
+		this.hushes += 1;
+		for (const source of this.sounding) {
+			try {
+				source.stop();
+			} catch {
+				/* already ended */
+			}
+		}
+		this.sounding.clear();
+		this.cutSource = null;
 	}
 
 	/** Stop the sample last played with `cut`, if it is still sounding. */
