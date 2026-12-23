@@ -30,11 +30,11 @@ export function makeToolPies(): Pie {
 	return pie({ count: 8, first: fromTk(0), clockwise: false, label: 'Tools', note: 'Point at a tool, let go' }, [
 		toolItem('road'),
 		toolItem('bulldoze'),
-		{ label: 'Zone', about: 'Zones and services: residential, commercial, industrial, police, fire, query', submenu: zone },
+		{ label: 'Zone', about: 'Zones, police, fire, query', submenu: zone },
 		toolItem('wire'),
 		toolItem('rail'),
 		toolItem('chalk'),
-		{ label: 'Build', about: 'Buildings: power plants, seaport, airport, stadium, park', submenu: build },
+		{ label: 'Build', about: 'Power, ports, stadium, park', submenu: build },
 		toolItem('eraser'),
 	]);
 }
