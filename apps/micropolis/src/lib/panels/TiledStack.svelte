@@ -63,6 +63,8 @@
 		if (event.button !== 0 && event.button !== 2) return;
 		if ((event.target as HTMLElement).closest('button')) return;
 		event.preventDefault();
+		// Every move and the release come here, wherever the pointer goes, for the pie.
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
 		panelPie = { id, pie: piePosition(id), at: { x: event.clientX, y: event.clientY }, pressed: true };
 	}
 
@@ -126,33 +128,42 @@
 
 	/** How far past its narrowest the column is crushed before letting go closes it. */
 	const CLOSE_PAST = 60;
-	/** Crushed past its narrowest: letting go now closes the column. */
-	let closing = $state(false);
+	/** How far out a press at its narrowest has to pull to become a resize, not a close. */
+	const PULL_TO_RESIZE = 6;
+	/** What letting go now does: open the column, close it, or nothing (a resize). Shown on it. */
+	let releaseTo = $state<'open' | 'close' | null>(null);
+	/** The edge is held: pressed on it or the background, or pulled from the screen's side. */
+	let edgeHeld = $state(false);
 
 	/**
-	 * Drag the column's left edge to set its width. Crushing it well past its narrowest arms a
-	 * close, shown on the column; letting go then closes it, and it opens again at the width it
-	 * had before the drag. Dragging back out disarms it.
+	 * Drag the column's left edge (or its background) to set its width. At its narrowest a press
+	 * says "Release to Close" at once, and letting go closes it: a click there toggles it. Pulled
+	 * out, it resizes instead. Wider, crushing it well past its narrowest arms the close. Closed,
+	 * it opens again at the width it had before the drag.
 	 */
 	function startResize(event: PointerEvent) {
+		edgeHeld = true;
 		const target = event.currentTarget as HTMLElement;
 		target.setPointerCapture(event.pointerId);
 		const startX = event.clientX;
 		const startWidth = stack.width;
+		const atNarrowest = startWidth <= MIN_WIDTH;
+		releaseTo = atNarrowest ? 'close' : null;
 		const onMove = (e: PointerEvent) => {
 			const wanted = startWidth + (startX - e.clientX);
-			closing = wanted < MIN_WIDTH - CLOSE_PAST;
+			releaseTo = atNarrowest ? (wanted > MIN_WIDTH + PULL_TO_RESIZE ? null : 'close') : wanted < MIN_WIDTH - CLOSE_PAST ? 'close' : null;
 			setWidth(wanted);
 		};
 		const onUp = () => {
 			target.removeEventListener('pointermove', onMove);
 			target.removeEventListener('pointerup', onUp);
 			target.removeEventListener('pointercancel', onUp);
-			if (closing) {
-				closing = false;
+			if (releaseTo === 'close') {
 				setWidth(startWidth);
 				setShown(false);
 			}
+			releaseTo = null;
+			edgeHeld = false;
 		};
 		target.addEventListener('pointermove', onMove);
 		target.addEventListener('pointerup', onUp);
@@ -171,26 +182,27 @@
 	}
 
 	/**
-	 * Pull the closed column out from the screen's edge. It comes out at its own width, saying
-	 * "Release to Close" until pulled as far as crushing it would arm a close; let go before that
-	 * and it goes back, after it and it stays.
+	 * Press the edge of the closed column: it comes out at its narrowest, saying "Release to Open",
+	 * and letting go leaves it open: a click opens it. Pulled further, it follows the pull.
 	 */
 	function startOpen(event: PointerEvent) {
 		if (stack.shown) return;
+		edgeHeld = true;
 		const target = event.currentTarget as HTMLElement;
 		target.setPointerCapture(event.pointerId);
 		const startX = event.clientX;
+		setWidth(MIN_WIDTH);
 		setShown(true);
-		closing = true;
+		releaseTo = 'open';
 		const onMove = (e: PointerEvent) => {
-			closing = startX - e.clientX < MIN_WIDTH - CLOSE_PAST;
+			setWidth(Math.max(MIN_WIDTH, startX - e.clientX));
 		};
 		const onUp = () => {
 			target.removeEventListener('pointermove', onMove);
 			target.removeEventListener('pointerup', onUp);
 			target.removeEventListener('pointercancel', onUp);
-			if (closing) setShown(false);
-			closing = false;
+			releaseTo = null;
+			edgeHeld = false;
 		};
 		target.addEventListener('pointermove', onMove);
 		target.addEventListener('pointerup', onUp);
@@ -199,16 +211,17 @@
 </script>
 
 <!-- Closed, the column leaves a thin edge along the screen's side to pull it out by. -->
-<div class="grip" class:open={stack.shown} role="separator" aria-orientation="vertical" aria-label="Pull out the panels" title="Pull out the panels" onpointerdown={startOpen}></div>
+<div class="grip" class:active={edgeHeld} class:open={stack.shown} role="separator" aria-orientation="vertical" aria-label="Pull out the panels" title="Pull out the panels" onpointerdown={startOpen}></div>
 
 {#if stack.shown}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-	<aside class="stack" class:closing style:width="{stack.width}px" aria-label="{stack.name} panels" bind:this={column} onpointerdown={grabBackground}>
-		{#if closing}
-			<div class="release" role="status">Release<br />to<br />Close</div>
+	<aside class="stack" class:closing={releaseTo === 'close'} class:opening={releaseTo === 'open'} style:width="{stack.width}px" aria-label="{stack.name} panels" bind:this={column} onpointerdown={grabBackground}>
+		{#if releaseTo}
+			<div class="release" role="status">Release<br />to<br />{releaseTo === 'open' ? 'Open' : 'Close'}</div>
 		{/if}
 		<div
 			class="resize"
+		class:active={edgeHeld}
 			role="separator"
 			aria-orientation="vertical"
 			aria-label="Resize panels"
@@ -294,7 +307,14 @@
 	.stack.closing {
 		border-left: 2px dashed var(--mp-accent-border, #e0a030);
 	}
-	.stack.closing > :not(.release):not(.resize) {
+	.stack.opening {
+		border-left: 2px dashed var(--mp-accent, #5b92ff);
+	}
+	.stack.opening .release {
+		color: var(--mp-accent, #8ab8ff);
+	}
+	.stack.closing > :not(.release):not(.resize),
+	.stack.opening > :not(.release):not(.resize) {
 		opacity: 0.35;
 		filter: grayscale(0.6);
 	}
@@ -324,8 +344,10 @@
 		touch-action: none;
 		background: linear-gradient(to left, rgba(138, 184, 255, 0.35), transparent);
 	}
-	.grip:hover {
-		background: linear-gradient(to left, rgba(138, 184, 255, 0.7), transparent);
+	.grip:hover,
+	.grip.active {
+		background: rgba(138, 184, 255, 0.95);
+		box-shadow: 0 0 12px 3px rgba(91, 146, 255, 0.6);
 	}
 	/* Open, the column covers it; it stays, so a pull that opened the column keeps its pointer. */
 	.grip.open {
@@ -457,5 +479,12 @@
 		font-size: 1rem;
 		line-height: 1;
 		cursor: pointer;
+	}
+
+	/* The edge lights up under the pointer, and stays lit while it is held or dragged. */
+	.resize:hover,
+	.resize.active {
+		background: linear-gradient(to right, transparent, rgba(138, 184, 255, 0.95) 45%, rgba(138, 184, 255, 0.95) 55%, transparent);
+		box-shadow: 0 0 10px 2px rgba(91, 146, 255, 0.55);
 	}
 </style>

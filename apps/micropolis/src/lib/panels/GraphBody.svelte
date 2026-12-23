@@ -5,6 +5,34 @@
 <script lang="ts">
 	import './panel.css';
 	import { SERIES, SCALE_LABEL, readHistory, type HistoryScale, type SeriesId } from './history.svelte';
+	import { setHeight } from './stack.svelte';
+
+	/**
+	 * The edge under the graph drags it taller or shorter: the panel grows or shrinks with it, the
+	 * graph taking the difference. Double-click gives the panel back its own height.
+	 */
+	let splitHeld = $state(false);
+	function startSplit(e: PointerEvent) {
+		if (e.button !== 0) return;
+		const edge = e.currentTarget as HTMLElement;
+		const body = edge.closest('.body') as HTMLElement | null;
+		if (!body) return;
+		e.preventDefault();
+		edge.setPointerCapture(e.pointerId);
+		splitHeld = true;
+		const startY = e.clientY;
+		const startHeight = body.getBoundingClientRect().height;
+		const move = (m: PointerEvent) => setHeight('graph', startHeight + (m.clientY - startY));
+		const up = () => {
+			splitHeld = false;
+			edge.removeEventListener('pointermove', move);
+			edge.removeEventListener('pointerup', up);
+			edge.removeEventListener('pointercancel', up);
+		};
+		edge.addEventListener('pointermove', move);
+		edge.addEventListener('pointerup', up);
+		edge.addEventListener('pointercancel', up);
+	}
 
 	let scale = $state<HistoryScale>('ten');
 	let shown = $state<Record<SeriesId, boolean>>({ res: true, com: true, ind: true, money: true, crime: true, pollution: true });
@@ -40,6 +68,17 @@
 			{/if}
 		{/each}
 	</svg>
+
+	<div
+		class="split"
+		class:active={splitHeld}
+		role="separator"
+		aria-orientation="horizontal"
+		aria-label="Make the graph taller or shorter"
+		title="Drag to make the graph taller or shorter; double-click for its own height"
+		onpointerdown={startSplit}
+		ondblclick={() => setHeight('graph', null)}
+	></div>
 
 	<div class="legend">
 		{#each SERIES as info (info.id)}
@@ -81,10 +120,29 @@
 		border: 1px solid var(--mp-panel-border, #5a5a78);
 		border-radius: 3px;
 	}
+	/* As many columns as fit, each wide enough for its whole label: three across when there is
+	   room, two or one in a narrow panel, never one cut short. */
+	/* The edge between the graph and its legend, lit under the pointer and while dragged. */
+	.split {
+		flex: none;
+		height: 7px;
+		margin: -2px 0;
+		cursor: ns-resize;
+		touch-action: none;
+		border-radius: 3px;
+	}
+	.split:hover,
+	.split.active {
+		background: linear-gradient(to bottom, transparent, rgba(138, 184, 255, 0.95) 40%, rgba(138, 184, 255, 0.95) 60%, transparent);
+		box-shadow: 0 0 10px 2px rgba(91, 146, 255, 0.5);
+	}
 	.legend {
 		display: grid;
-		grid-template-columns: 1fr 1fr 1fr;
+		grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr));
 		gap: 0.15rem 0.4rem;
+	}
+	.key {
+		white-space: nowrap;
 	}
 	.swatch {
 		width: 0.7rem;

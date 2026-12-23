@@ -33,6 +33,8 @@
 
 	function openOverlayPie(e: PointerEvent) {
 		e.preventDefault();
+		// Every move and the release come here, wherever the pointer goes, for the pie.
+		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 		piePressed = true;
 		pieAt = { x: e.clientX, y: e.clientY };
 	}

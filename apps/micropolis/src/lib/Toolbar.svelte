@@ -11,36 +11,45 @@
 	// Its toggle stays in the top left corner, the same size open or closed, as the panels' does in
 	// the top right; only its arrow turns.
 
-	/** Past its narrowest by this much, letting go closes it: it says so at once. */
+	/** Past its narrowest by this much, letting go closes it. */
 	const CLOSE_PAST = 4;
-	let closing = $state(false);
+	/** How far out a press at its narrowest has to pull to become a resize, not a close. */
+	const PULL_TO_RESIZE = 6;
+	/** What letting go now does: open the palette, close it, or nothing (a resize). Shown on it. */
+	let releaseTo = $state<'open' | 'close' | null>(null);
+	/** The edge is held: pressed on it or the background, or pulled from the screen's side. */
+	let edgeHeld = $state(false);
 	let palette = $state<HTMLElement | null>(null);
 
 	/**
-	 * Drag the palette's right edge to set its width, as the panels' left edge does. Crushing it
-	 * well past its narrowest arms a close, shown on the palette; letting go then closes it, and
-	 * it opens again at the width it had. Double-click gives it back its own width.
+	 * Drag the palette's right edge (or its background) to set its width, as the panels' left edge
+	 * does. At its narrowest a press says "Release to Close" at once, and letting go closes it: a
+	 * click there toggles it. Pulled out, it resizes. Double-click gives it back its own width.
 	 */
 	function startResize(event: PointerEvent) {
+		edgeHeld = true;
 		const target = event.currentTarget as HTMLElement;
 		target.setPointerCapture(event.pointerId);
 		const startX = event.clientX;
 		const startWidth = toolPalette.width;
 		const from = palette?.getBoundingClientRect().width ?? PALETTE_MIN;
+		const atNarrowest = from <= PALETTE_MIN + 1;
+		releaseTo = atNarrowest ? 'close' : null;
 		const onMove = (e: PointerEvent) => {
 			const wanted = from + (e.clientX - startX);
-			closing = wanted < PALETTE_MIN - CLOSE_PAST;
+			releaseTo = atNarrowest ? (wanted > PALETTE_MIN + PULL_TO_RESIZE ? null : 'close') : wanted < PALETTE_MIN - CLOSE_PAST ? 'close' : null;
 			setToolPaletteWidth(wanted);
 		};
 		const onUp = () => {
 			target.removeEventListener('pointermove', onMove);
 			target.removeEventListener('pointerup', onUp);
 			target.removeEventListener('pointercancel', onUp);
-			if (closing) {
-				closing = false;
+			if (releaseTo === 'close') {
 				setToolPaletteWidth(startWidth);
 				toggleToolPalette();
 			}
+			releaseTo = null;
+			edgeHeld = false;
 		};
 		target.addEventListener('pointermove', onMove);
 		target.addEventListener('pointerup', onUp);
@@ -59,25 +68,27 @@
 	}
 
 	/**
-	 * Pull the closed palette out from the screen's left edge, as the panels come out from the
-	 * right: "Release to Close" until pulled far enough, then it stays at its own width.
+	 * Press the edge of the closed palette: it comes out at its narrowest, saying "Release to Open",
+	 * and letting go leaves it open: a click opens it. Pulled further, it follows the pull.
 	 */
 	function startOpen(event: PointerEvent) {
 		if (toolPalette.shown) return;
+		edgeHeld = true;
 		const target = event.currentTarget as HTMLElement;
 		target.setPointerCapture(event.pointerId);
 		const startX = event.clientX;
+		setToolPaletteWidth(PALETTE_MIN);
 		toggleToolPalette();
-		closing = true;
+		releaseTo = 'open';
 		const onMove = (e: PointerEvent) => {
-			closing = e.clientX - startX < PALETTE_MIN - 40;
+			setToolPaletteWidth(Math.max(PALETTE_MIN, e.clientX - startX));
 		};
 		const onUp = () => {
 			target.removeEventListener('pointermove', onMove);
 			target.removeEventListener('pointerup', onUp);
 			target.removeEventListener('pointercancel', onUp);
-			if (closing) toggleToolPalette();
-			closing = false;
+			releaseTo = null;
+			edgeHeld = false;
 		};
 		target.addEventListener('pointermove', onMove);
 		target.addEventListener('pointerup', onUp);
@@ -86,7 +97,7 @@
 </script>
 
 <!-- Closed, the palette leaves a thin edge along the screen's left side to pull it out by. -->
-<div class="grip" class:open={toolPalette.shown} role="separator" aria-orientation="vertical" aria-label="Pull out the tools" title="Pull out the tools" onpointerdown={startOpen}></div>
+<div class="grip" class:active={edgeHeld} class:open={toolPalette.shown} role="separator" aria-orientation="vertical" aria-label="Pull out the tools" title="Pull out the tools" onpointerdown={startOpen}></div>
 
 <button
 	type="button"
@@ -100,10 +111,11 @@
 
 {#if toolPalette.shown}
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<nav onpointerdown={grabBackground} class="toolbar" class:closing class:sized={toolPalette.width !== null} style:width={toolPalette.width !== null ? `${toolPalette.width}px` : null} aria-label="City tools" data-shake bind:this={palette}>
-	{#if closing}<div class="release" role="status">Release<br />to<br />Close</div>{/if}
+<nav onpointerdown={grabBackground} class="toolbar" class:closing={releaseTo === 'close'} class:opening={releaseTo === 'open'} class:sized={toolPalette.width !== null} style:width={toolPalette.width !== null ? `${toolPalette.width}px` : null} aria-label="City tools" data-shake bind:this={palette}>
+	{#if releaseTo}<div class="release" role="status">Release<br />to<br />{releaseTo === 'open' ? 'Open' : 'Close'}</div>{/if}
 	<div
 		class="resize"
+		class:active={edgeHeld}
 		role="separator"
 		aria-orientation="vertical"
 		aria-label="Resize the tools"
@@ -119,6 +131,8 @@
 			aria-label="Open the tool pie"
 			onpointerdown={(e) => {
 				e.preventDefault();
+				// Every move and the release come here, wherever the pointer goes, for the pie.
+				e.currentTarget.setPointerCapture(e.pointerId);
 				openToolPie(e.clientX, e.clientY);
 			}}
 			oncontextmenu={(e) => e.preventDefault()}
@@ -337,8 +351,10 @@
 		touch-action: none;
 		background: linear-gradient(to right, rgba(138, 184, 255, 0.35), transparent);
 	}
-	.grip:hover {
-		background: linear-gradient(to right, rgba(138, 184, 255, 0.7), transparent);
+	.grip:hover,
+	.grip.active {
+		background: rgba(138, 184, 255, 0.95);
+		box-shadow: 0 0 12px 3px rgba(91, 146, 255, 0.6);
 	}
 	.grip.open {
 		background: none;
@@ -367,7 +383,14 @@
 	.toolbar.closing {
 		border-right: 2px dashed #e0a030;
 	}
-	.toolbar.closing > :not(.release):not(.resize) {
+	.toolbar.opening {
+		border-right: 2px dashed #5b92ff;
+	}
+	.toolbar.opening .release {
+		color: #8ab8ff;
+	}
+	.toolbar.closing > :not(.release):not(.resize),
+	.toolbar.opening > :not(.release):not(.resize) {
 		opacity: 0.35;
 		filter: grayscale(0.6);
 	}
@@ -443,5 +466,12 @@
 
 	.tool-item.active .tool-key {
 		color: #ffe566;
+	}
+
+	/* The edge lights up under the pointer, and stays lit while it is held or dragged. */
+	.resize:hover,
+	.resize.active {
+		background: linear-gradient(to right, transparent, rgba(138, 184, 255, 0.95) 45%, rgba(138, 184, 255, 0.95) 55%, transparent);
+		box-shadow: 0 0 10px 2px rgba(91, 146, 255, 0.55);
 	}
 </style>
