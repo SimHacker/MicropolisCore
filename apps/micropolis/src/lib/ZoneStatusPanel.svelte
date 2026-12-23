@@ -99,33 +99,41 @@
 		background: rgba(255, 255, 255, 0.16);
 	}
 
+	/* Each label and its value at their own width, side by side, wrapping as a line of text
+	   does: nothing is cut short, and no column is wider than what is in it. */
 	.zone-stats {
-		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
-		gap: 0.35rem 0.75rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.7rem;
 		margin: 0;
 	}
 
 	.stat {
-		display: grid;
-		grid-template-columns: 1fr auto;
+		display: flex;
 		align-items: baseline;
-		gap: 0.45rem;
-		min-width: 0;
+		gap: 0.4rem;
+		white-space: nowrap;
 	}
 
+	/* A label ends in a colon and is dim; its value is bright and bold; a faint dot parts
+	   one pair from the next. */
 	dt {
 		margin: 0;
-		opacity: 0.72;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		opacity: 0.6;
+	}
+	dt::after {
+		content: ':';
 	}
 
 	dd {
 		margin: 0;
-		font-variant-numeric: tabular-nums;
-		font-weight: 600;
-		text-align: right;
+		font-weight: 700;
+		color: #fff;
+	}
+
+	.stat + .stat::before {
+		content: '·';
+		margin-right: 0.7rem;
+		opacity: 0.35;
 	}
 </style>

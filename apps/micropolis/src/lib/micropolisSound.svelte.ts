@@ -187,9 +187,14 @@ function hushSynth(): boolean {
 function synthesize(text: string, loudness: number, asked: typeof lastSaid): void {
 	const synth = globalThis.speechSynthesis;
 	if (!synth) return;
-	const speak = () => {
+	const speak = (retry = true) => {
 		if (lastSaid !== asked) return;
 		const u = utterance(text);
+		// Held until it is done: Chrome drops an utterance collected before it starts.
+		speaking = u;
+		u.onend = () => {
+			if (speaking === u) speaking = null;
+		};
 		u.volume *= loudness;
 		u.onstart = () => {
 			asked.heard = true;
@@ -201,8 +206,16 @@ function synthesize(text: string, loudness: number, asked: typeof lastSaid): voi
 		};
 		if (synth.paused) synth.resume();
 		synth.speak(u);
+		// Chrome's synthesizer can stick, taking utterances and never starting them: if this one
+		// has not started in a moment, clear it out and say it once more.
+		if (retry)
+			setTimeout(() => {
+				if (lastSaid !== asked || asked.heard) return;
+				synth.cancel();
+				setTimeout(() => speak(false), 30);
+			}, 900);
 	};
-	if (hushSynth()) setTimeout(speak, 30);
+	if (hushSynth()) setTimeout(() => speak(), 30);
 	else speak();
 }
 
@@ -287,9 +300,15 @@ export function pieHighlight(item: Item | null | undefined): void {
 	say(pieItemToken(item), item.submenu && label ? `${label}?` : label, item.disabled ? soundPrefs.disabledVolume : 1);
 }
 
-/** The Support Free Software button: "Thank you!", in the synthesizer's voice. */
+/** The utterance being spoken, held so Chrome does not collect it before it starts. */
+let speaking: SpeechSynthesisUtterance | null = null;
+
+/** The Support Free Software button: "Thank you!", in the synthesizer's voice, whatever the speech settings. */
 export function sayThanks(): void {
-	say(null, 'Thank you!');
+	const asked = { token: 'thanks', at: performance.now(), heard: false };
+	lastSaid = asked;
+	voicePlayer.stopCut();
+	synthesize('Thank you!', 1, asked);
 }
 
 /** Asked for what is already going (a second monster or tornado): a low boop, not a Sorry. */

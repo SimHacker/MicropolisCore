@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { GAME_TOOL_GROUPS, toolMenuLabel, toolPrice, type ToolId } from '$lib/gameTools';
 	import { toolState } from '$lib/ToolState.svelte';
-	import { toggleToolPalette, toolPalette } from '$lib/toolPalette.svelte';
+	import { PALETTE_MIN, setToolPaletteWidth, toggleToolPalette, toolPalette } from '$lib/toolPalette.svelte';
 	import { sayThanks } from '$lib/micropolisSound.svelte';
 
 	function selectTool(id: ToolId) {
@@ -10,6 +10,42 @@
 
 	// Its toggle stays in the top left corner, the same size open or closed, as the panels' does in
 	// the top right; only its arrow turns.
+
+	/** How far past its narrowest the palette is crushed before letting go closes it. */
+	const CLOSE_PAST = 60;
+	let closing = $state(false);
+	let palette = $state<HTMLElement | null>(null);
+
+	/**
+	 * Drag the palette's right edge to set its width, as the panels' left edge does. Crushing it
+	 * well past its narrowest arms a close, shown on the palette; letting go then closes it, and
+	 * it opens again at the width it had. Double-click gives it back its own width.
+	 */
+	function startResize(event: PointerEvent) {
+		const target = event.currentTarget as HTMLElement;
+		target.setPointerCapture(event.pointerId);
+		const startX = event.clientX;
+		const startWidth = toolPalette.width;
+		const from = palette?.getBoundingClientRect().width ?? PALETTE_MIN;
+		const onMove = (e: PointerEvent) => {
+			const wanted = from + (e.clientX - startX);
+			closing = wanted < PALETTE_MIN - CLOSE_PAST;
+			setToolPaletteWidth(wanted);
+		};
+		const onUp = () => {
+			target.removeEventListener('pointermove', onMove);
+			target.removeEventListener('pointerup', onUp);
+			target.removeEventListener('pointercancel', onUp);
+			if (closing) {
+				closing = false;
+				setToolPaletteWidth(startWidth);
+				toggleToolPalette();
+			}
+		};
+		target.addEventListener('pointermove', onMove);
+		target.addEventListener('pointerup', onUp);
+		target.addEventListener('pointercancel', onUp);
+	}
 </script>
 
 <button
@@ -23,7 +59,17 @@
 >
 
 {#if toolPalette.shown}
-<nav class="toolbar" aria-label="City tools" data-shake>
+<nav class="toolbar" class:closing class:sized={toolPalette.width !== null} style:width={toolPalette.width !== null ? `${toolPalette.width}px` : null} aria-label="City tools" data-shake bind:this={palette}>
+	{#if closing}<div class="release" role="status">Release to close</div>{/if}
+	<div
+		class="resize"
+		role="separator"
+		aria-orientation="vertical"
+		aria-label="Resize the tools"
+		title="Drag to resize; double-click for its own width"
+		onpointerdown={startResize}
+		ondblclick={() => setToolPaletteWidth(null)}
+	></div>
 	<h2 class="title">Tools</h2>
 	{#each GAME_TOOL_GROUPS as group (group.id)}
 		{#if group.label}
@@ -82,6 +128,7 @@
 	}
 
 	.toolbar {
+		position: relative;
 		flex-shrink: 0;
 		width: max-content;
 		max-width: 40vw;
@@ -183,6 +230,48 @@
 		background: #304878;
 		color: #fff;
 		box-shadow: inset 2px 0 0 #8ab8ff;
+	}
+
+	/* Its right edge drags to resize it, as the panels' left edge does. */
+	.resize {
+		position: absolute;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		width: 6px;
+		cursor: ew-resize;
+		z-index: 2;
+		touch-action: none;
+	}
+	/* Given a width, names stay whole; narrower than a row, its price is what goes. */
+	.toolbar.sized {
+		max-width: none;
+	}
+	.toolbar.sized .tool-price {
+		min-width: 0;
+		overflow: hidden;
+	}
+	.toolbar.closing {
+		border-right: 2px dashed #e0a030;
+	}
+	.toolbar.closing > :not(.release):not(.resize) {
+		opacity: 0.35;
+		filter: grayscale(0.6);
+	}
+	.release {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		font-family: system-ui, sans-serif;
+		font-size: 0.7rem;
+		font-weight: 600;
+		color: #e0a030;
+		background: rgba(8, 12, 20, 0.35);
+		pointer-events: none;
 	}
 
 	/* At the foot of the palette, below every tool: a quiet button as wide as the tools make the

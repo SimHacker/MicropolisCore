@@ -34,14 +34,18 @@ export const ZONE_KINDS: readonly string[] = [
 	'Ur 238'
 ];
 
+/**
+ * From stri.202, but land value in single words, as the other rows are: the Tk version said
+ * Slum, Lower Class, Middle Class and High.
+ */
 export const ZONE_LEVELS: readonly string[] = [
 	'Low',
 	'Medium',
 	'High',
 	'Very High',
 	'Slum',
-	'Lower Class',
-	'Middle Class',
+	'Low',
+	'Medium',
 	'High',
 	'Safe',
 	'Light',
