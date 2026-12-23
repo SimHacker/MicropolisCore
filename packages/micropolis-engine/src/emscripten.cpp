@@ -1206,6 +1206,8 @@ function createTypedArrayFromMap(mapInstance) {
 
     // User Interface and Preferences
     .property("autoGoto", &Micropolis::autoGoto)
+    // A flood spreads while this counts down (doFlood); set it to start one.
+    .property("floodCount", &Micropolis::floodCount)
     .property("autoBudget", &Micropolis::autoBudget)
     .property("autoBulldoze", &Micropolis::autoBulldoze)
     .property("enableSound", &Micropolis::enableSound)

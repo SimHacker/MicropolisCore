@@ -27,7 +27,14 @@
 	 */
 	async function make(id: string) {
 		const r = await commandBus.dispatch(`disaster.${id}`, { source: 'panel' });
-		if (r.handled !== false) return;
+		if (r.handled !== false) {
+			// Asked for, it is shown: the map slides to it, and its notice opens with a view of it.
+			const x = micropolisReactive.messageX;
+			const y = micropolisReactive.messageY;
+			if (x >= 0 && y >= 0) micropolisReactive.panMapTo(x, y, true);
+			reveal('notice');
+			return;
+		}
 		if ((r.data as { busy?: boolean } | undefined)?.busy) {
 			stillGoing();
 			if (BEGAN[id] !== undefined && notice.show(BEGAN[id]!)) reveal('notice');

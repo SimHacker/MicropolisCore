@@ -8,6 +8,7 @@
  * Attach once per shared simulator (`attach` / `detach` around the MicropolisView lifecycle).
  */
 
+import { DISASTER_MESSAGES } from './engineMessages';
 import type { EditingTool, GameLevel, Micropolis, JSCallback, ToolResult } from '../types/micropolisengine.d.js';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import { heapU16FromEmscriptenModule } from './wasm/heap';
@@ -125,6 +126,7 @@ export interface LoggedMessage {
 	month: number;
 }
 const MESSAGE_LOG_LENGTH = 2000;
+
 let messageLog = $state<LoggedMessage[]>([]);
 
 class MicropolisReactiveCallback {
@@ -208,6 +210,11 @@ class MicropolisReactiveCallback {
 		const last = messageLog[messageLog.length - 1];
 		if (index > 0 && !(last && last.index === index && last.year === cityYear && last.month === cityMonth)) {
 			messageLog.push({ index, x, y, picture, important, year: cityYear, month: cityMonth });
+			// Auto-goto: the engine has the option but never acts on it, so the page does. News about a
+			// place slides the map there: an important message, or a disaster.
+			if (x >= 0 && y >= 0 && (important || DISASTER_MESSAGES.has(index)) && attachedSimulator?.micropolis?.autoGoto) {
+				mapPanHandler?.(x, y, true);
+			}
 			if (messageLog.length > MESSAGE_LOG_LENGTH) messageLog.splice(0, messageLog.length - MESSAGE_LOG_LENGTH);
 		}
 	}

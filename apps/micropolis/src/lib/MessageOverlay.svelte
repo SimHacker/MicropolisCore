@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { messageText } from '$lib/engineMessages';
-	import { notice } from '$lib/panels/notice.svelte';
+	import { isNotice, notice } from '$lib/panels/notice.svelte';
 	import { reveal } from '$lib/panels/stack.svelte';
 
 	/** The bar opens what it says in the side panel: an important message as its notice, with its view; any other in the message log. */
 	function open(): void {
 		const i = micropolisReactive.messageIndex;
 		if (i < 0) return;
-		if (micropolisReactive.messageImportant && notice.show(i)) reveal('notice');
+		if (isNotice({ index: i, important: micropolisReactive.messageImportant }) && notice.show(i)) reveal('notice');
 		else reveal('messages');
 	}
 

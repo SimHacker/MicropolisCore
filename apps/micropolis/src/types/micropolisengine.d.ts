@@ -539,6 +539,7 @@ export interface Micropolis extends ClassHandle {
   policeEffect: number;
   fireEffect: number;
   autoGoto: boolean;
+  floodCount: number;
   autoBudget: boolean;
   autoBulldoze: boolean;
   enableSound: boolean;

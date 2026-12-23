@@ -63,3 +63,9 @@ export function messageText(index: number): string {
 	if (index < 0) return '';
 	return ENGINE_MESSAGES[index] ?? `City message #${index}`;
 }
+
+/**
+ * Disasters and crashes: news whether or not the engine marks them important (it sends a fire, a
+ * flood or an earthquake as plain messages). They are notices, and auto-goto slides to them.
+ */
+export const DISASTER_MESSAGES: ReadonlySet<number> = new Set([20, 21, 22, 23, 24, 25, 26, 27, 30, 32, 42, 43]);

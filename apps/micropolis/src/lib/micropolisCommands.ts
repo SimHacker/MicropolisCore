@@ -108,7 +108,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       run: ({ simulator }) => {
         if (!simulator?.micropolis) return;
         simulator.syncMapViews();
-        const out = disaster.make(simulator.micropolis, simulator.mapData);
+        const out = disaster.make(simulator.micropolis, simulator.mapData, simulator.micropolisengine?.WORLD_H ?? 100);
         return out.ok ? { handled: true } : { handled: false, message: out.why, data: { busy: !!out.busy } };
       },
     })),

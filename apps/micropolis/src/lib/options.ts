@@ -37,13 +37,49 @@ export type DisasterOutcome = { ok: true } | { ok: false; why: string; busy?: bo
 export interface Disaster {
 	id: string;
 	label: string;
-	/** `map` is the engine's map, cell (x, y) at x × height + y. */
-	make(m: Micropolis, map: Uint16Array | null): DisasterOutcome;
+	/** `map` is the engine's map, `height` cells to a column: cell (x, y) at x × height + y. */
+	make(m: Micropolis, map: Uint16Array | null, height: number): DisasterOutcome;
 }
 
 const LOMASK = 0x3ff;
 /** The engine's tile numbers and sprite types used here (tile.h, sprite.h). */
 const NUCLEAR = 816;
+const DIRT = 0;
+const WATER_LOW = 2;
+const WATER_HIGH = 20;
+const FLOOD = 48;
+const BULLBIT = 0x1000;
+const BURNBIT = 0x2000;
+const MESSAGE_FLOODING_REPORTED = 42;
+
+/**
+ * Start a flood where the engine found no shore: on ground that can flood (bare, or anything
+ * that can burn and be bulldozed), beside water if there is any, else anywhere.
+ */
+function floodAnywhere(m: Micropolis, map: Uint16Array, height: number): DisasterOutcome {
+	const width = Math.floor(map.length / height);
+	const floodable = (c: number) => c === DIRT || (c & (BULLBIT | BURNBIT)) === (BULLBIT | BURNBIT);
+	const water = (x: number, y: number) => {
+		if (x < 0 || y < 0 || x >= width || y >= height) return false;
+		const t = map[x * height + y]! & LOMASK;
+		return t >= WATER_LOW && t <= WATER_HIGH;
+	};
+	const shore: [number, number][] = [];
+	const ground: [number, number][] = [];
+	for (let x = 0; x < width; x++)
+		for (let y = 0; y < height; y++) {
+			if (!floodable(map[x * height + y]!)) continue;
+			ground.push([x, y]);
+			if (water(x - 1, y) || water(x + 1, y) || water(x, y - 1) || water(x, y + 1)) shore.push([x, y]);
+		}
+	const from = shore.length ? shore : ground;
+	if (!from.length) return { ok: false, why: 'There is nowhere here that can flood' };
+	const [x, y] = from[Math.floor(Math.random() * from.length)]!;
+	m.setTile(x, y, FLOOD);
+	(m as unknown as { floodCount: number }).floodCount = 30;
+	m.sendMessage(MESSAGE_FLOODING_REPORTED, x, y, true, true);
+	return { ok: true };
+}
 const SPRITE_MONSTER = 5;
 const SPRITE_TORNADO = 6;
 
@@ -94,7 +130,14 @@ export const DISASTERS: readonly Disaster[] = [
 		},
 	},
 	{ id: 'fire', label: 'Fire', make: (m, map) => untilItTakes(map, 40, () => m.makeFire(), 'Nothing here will burn') },
-	{ id: 'flood', label: 'Flood', make: (m, map) => untilItTakes(map, 20, () => m.makeFlood(), 'There is no shore to flood') },
+	{
+		id: 'flood',
+		label: 'Flood',
+		make: (m, map, height) => {
+			const out = untilItTakes(map, 20, () => m.makeFlood(), '');
+			return out.ok || !map ? out : floodAnywhere(m, map, height);
+		},
+	},
 	{
 		id: 'meltdown',
 		label: 'Meltdown',
