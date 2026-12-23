@@ -23,6 +23,8 @@ files:
     - GLANCE.yml
     - CARD.yml
     - SKILL.md
+    - PRINCIPLES.md
+    - EXAMPLES.md
   code:
     - ../../packages/pie/src/shape.ts
     - ../../packages/pie/src/layout.ts

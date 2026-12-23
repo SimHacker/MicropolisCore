@@ -1,0 +1,143 @@
+# The principles behind the rules
+
+The rules in [SKILL.md](SKILL.md) and the examples in [EXAMPLES.md](EXAMPLES.md) come from a
+few ideas about people and pointing. When a rule doesn't fit a case, go back to the principle it
+serves and decide from that. This file says what each principle is, where it comes from, and
+which choices it explains, so a person or an agent can judge a new case rather than copy an old
+one.
+
+## Fitts' law: big and near is fast
+
+Paul Fitts (1954) measured how long it takes to point at a target. The time grows with the
+logarithm of distance over width: in MacKenzie's form, T = a + b log2(D/W + 1). Two
+consequences decide most of pie menu design:
+
+- **Nearness and size trade against each other, and the pie wins both.** Every slice starts at
+  the cursor, so its distance is as small as it can be, and it widens as it goes out, so its
+  width grows with the distance travelled. A linear menu puts item n at n times the distance
+  with the same width.
+- **An edge is a target of infinite depth.** The pointer stops at the screen's edge, so a target
+  on the edge can't be overshot (Bruce Tognazzini's essays on Fitts' law). A slice that runs out
+  to the edge of the screen, a thin grip along the window edge, and a toggle that never moves
+  all use this.
+- **The pixel under the pointer is the cheapest of all** (zero distance). That is why the pie
+  opens under the cursor, why a click on a background can do something useful instead of
+  nothing, and why a press can start the command immediately.
+
+Applied: give the frequent commands big targets near where the hand already is, put things on
+edges, and don't make people travel to a menu bar for something they could do where they are.
+
+## Hick and Hyman: fewer, known choices are quicker
+
+Choosing among n equally likely items takes time growing with log2(n + 1) (Hick 1952, Hyman
+1953). Once a person knows the layout, choosing is recall of a direction rather than search, and
+the cost falls further. Eight directions with names (the compass) or twelve (the clock) are
+easier to hold in mind than seven with none. See rule 3.
+
+## Direct manipulation
+
+Ben Shneiderman ("Direct Manipulation: A Step Beyond Programming Languages", 1983) named the
+properties of interfaces where people feel they act on the thing itself:
+
+1. **A continuous representation of the objects of interest.** The city stays in view, and the
+   pie is drawn over it with a see-through centre rather than in front of it.
+2. **Physical actions or labelled presses instead of complex syntax.** A stroke in a direction is
+   the command. Pies "fully saturate gesture space": every stroke means something.
+3. **Rapid, incremental, reversible operations whose effect on the object is immediately
+   visible.** A preview while pointing (the overlay shown on the map as the pointer passes over
+   its slice), reselection before release, cancel by returning to the centre, and a second click
+   that undoes the first.
+4. **A layered or spiral approach to learning**, usable with little knowledge and leading on to
+   more: the pie read and clicked by a novice is the same pie flicked by an expert.
+
+Hutchins, Hollan and Norman ("Direct Manipulation Interfaces", 1985) describe two gulfs between
+person and system: the **gulf of execution** (how do I do what I want?) and the **gulf of
+evaluation** (what happened, and is it what I wanted?). A pie narrows the first by showing the
+choices around the pointer and saying what each does; feedback in the world, speech and a
+preview narrow the second.
+
+## The principle of least astonishment
+
+From programming language and interface design: a feature should behave as most of the people
+using it expect, and when it can't, it should not surprise them in a costly way. In pies:
+
+- The pie appears where the press was, not somewhere it was moved to; it moves only as much as it
+  must to stay on screen.
+- There is one pointer, never two (a drawn one and the system's out of step).
+- The same command is in the same direction on every pie where it appears (Fabrik's finding:
+  "high error rates will occur" otherwise).
+- A key that people press to see what it does never destroys their work.
+- What the label says is what the item does, in the palette, the pie and the speech alike.
+
+## Self-revelation and rehearsal
+
+Gordon Kurtenbach and Bill Buxton's account of marking menus: a menu should **reveal itself** to
+those who need it (show its items when the person hesitates) and its use should **rehearse** the
+expert's motion (choosing by sight makes the same stroke as choosing blind). Pie menus did both
+from the start (mouse-ahead with display suppression, 1986). This is why the pie waits until the
+hand is still before drawing, why a quick flick chooses without drawing, and why the gesture
+for a choice is the same whether or not the menu shows.
+
+A front door matters as much: the first pie a person opens should tell them what it is and what
+to do in it. An empty centre with no words is a locked door to a novice.
+
+## Feedback, and errors that speak
+
+Shneiderman's eight golden rules include **offer informative feedback**, **permit easy reversal
+of actions**, **prevent errors**, and **support an internal locus of control** (people should
+feel they are in charge, not the system). Norman adds **mapping** (controls arranged like what
+they control) and **constraints** (making the wrong action impossible or obvious).
+
+- A refused action says so (a sound, a word) instead of silently doing nothing; silence reads as
+  a broken program.
+- A choice made without seeing the menu is confirmed some other way: the effect itself, a
+  sound, a spoken name.
+- People can turn off or soften feedback they find annoying; that is their control, not a loss
+  of feedback.
+
+## Focus and inform, instead of dazzle and distract
+
+Don's phrase for in-menu feedback. Highlight what is pointed at, bring its label toward the
+pointer where the eyes are, say what it does in a line, and draw nothing that pulls attention
+away from the choice or from the world behind it. Animation that tells the person something
+(a panel swelling as it is revealed, the city shaking in an earthquake) is information;
+animation for its own sake is noise. The pie itself stays still while the world under it moves,
+because it is the person's instrument, not part of the scene.
+
+## Stability: directions are memory
+
+Experts remember directions, and the path a sequence of strokes leaves ("zig-zag-zig") becomes
+muscle memory (Mark Weiser's reading). Anything that moves a direction someone has learned throws
+that memory away. Fix a pie's shape before filling it, leave blanks blank, and keep a slot free
+for what is coming rather than reshuffling later.
+
+## Modes and their visibility
+
+Jef Raskin (*The Humane Interface*, 2000) warns against modes that people forget they are in.
+A pie is a mode, but a **spring-loaded** one: it lasts only as long as the button is held or the
+menu is visibly up, so no one forgets it. Other modes should be shown the same way: a banner
+saying what release will do ("Release to Close"), a cursor that changes while a modifier key
+is held (the open hand under Shift), a highlighted edge while it is being dragged.
+
+## Novice to expert, by choice
+
+People move from novice to expert at their own pace and can go back. Offer every way at once
+(a palette, a menu button, a pie, a key) and let each teach the next: the palette mirrors the pie,
+a tip on the pie's button names the shortcut, and the palette can be closed once the pie is
+known. Never take the slower way away from those who want it, and never force the faster one on
+those who don't.
+
+## Sources
+
+- Paul Fitts, "The information capacity of the human motor system in controlling the amplitude
+  of movement", 1954; I. Scott MacKenzie's Shannon formulation, 1992.
+- W. E. Hick, 1952; Ray Hyman, 1953.
+- Ben Shneiderman, "Direct Manipulation: A Step Beyond Programming Languages", *IEEE Computer*,
+  1983; *Designing the User Interface* (the eight golden rules).
+- Edwin Hutchins, James Hollan and Donald Norman, "Direct Manipulation Interfaces", 1985; Donald
+  Norman, *The Design of Everyday Things*.
+- Gordon Kurtenbach and William Buxton, the marking menu papers, 1993 and 1994.
+- Jef Raskin, *The Humane Interface*, 2000.
+- Bruce Tognazzini, "First Principles of Interaction Design" and his writing on Fitts' law.
+- Jack Callahan, Don Hopkins, Mark Weiser and Ben Shneiderman, "An Empirical Comparison of Pie vs.
+  Linear Menus", CHI 1988; Don Hopkins, "Pie Menus: A 30 Year Retrospective", 2018.

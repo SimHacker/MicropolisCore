@@ -15,6 +15,16 @@ shut. Each rule says where it comes from and which part of `@hyperties/pie`
 ([packages/pie](../../packages/pie/README.md)) carries it out. When rules pull against each
 other, the section "Weighing" says how to choose, and the person's own placement always wins.
 
+Two companions go with this file:
+
+- [PRINCIPLES.md](PRINCIPLES.md): the reasons behind the rules (Fitts' law, Hick and Hyman, direct
+  manipulation and its four properties, the gulfs of execution and evaluation, least
+  astonishment, self-revelation and rehearsal, stable directions, visible modes, novice to expert
+  by choice). When a rule doesn't fit a case, decide from these.
+- [EXAMPLES.md](EXAMPLES.md): what Micropolis's play view does with these pies, each with its
+  reason and how it carries over to other programs and libraries. Examples to choose from, not
+  requirements.
+
 ## What a pie menu is for
 
 - **Direction, not distance, picks the item.** "Pie menus are fast because the distance to each

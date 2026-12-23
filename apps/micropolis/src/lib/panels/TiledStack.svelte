@@ -406,6 +406,7 @@
 			onpointerdown={startResize}
 		></div>
 		<nav class="strip" class:hidden={stripHeight === 0} class:releasing={stripRelease === 'close'} aria-label="Panels" data-shake bind:this={strip} style:height={stripHeight !== null ? `${stripHeight}px` : null}>
+			<span class="corner" aria-hidden="true"></span>
 			{#each stack.entries as e (e.panel)}
 				<button type="button" class="chip" aria-pressed={e.open} onclick={() => toggleOpen(e.panel)}>{PANELS[e.panel].title}</button>
 			{/each}
@@ -568,13 +569,12 @@
 		z-index: 2;
 		touch-action: none;
 	}
+	/* The buttons flow round the » in the top corner and use the width under it. */
 	.strip {
 		flex: none;
-		display: flex;
-		flex-wrap: wrap;
-		align-content: flex-start;
-		gap: 0.25rem;
-		padding: 0.4rem 2.6rem 0.4rem 0.4rem;
+		display: block;
+		font-size: 0;
+		padding: 0.4rem 0.15rem 0.15rem 0.4rem;
 		box-sizing: border-box;
 		overflow-y: auto;
 		border-bottom: 1px solid var(--mp-panel-border, #3a3a52);
@@ -642,7 +642,14 @@
 	.panels.strip-low > :global(.panel:first-child header) {
 		padding-right: 2.6rem;
 	}
+	.strip .corner {
+		float: right;
+		width: 2.2rem;
+		height: 1.8rem;
+	}
 	.chip {
+		display: inline-block;
+		margin: 0 0.25rem 0.25rem 0;
 		padding: 0.15rem 0.45rem;
 		font-size: 0.72rem;
 		border-radius: 999px;
