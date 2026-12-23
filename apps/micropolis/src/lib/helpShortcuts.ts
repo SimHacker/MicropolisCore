@@ -22,6 +22,7 @@ export const HELP_SECTIONS: HelpSection[] = [
 			{ keys: 'Panel title', action: 'Press for the panel pie: up, down, top, bottom, fit, close' },
 			{ keys: 'Middle drag', action: 'Pan map' },
 			{ keys: 'Shift+drag', action: 'Pan map' },
+			{ keys: 'Ctrl+drag', action: 'Keep a stroke or pan straight' },
 			{ keys: 'Wheel', action: 'Zoom in / out' },
 			{ keys: '← → ↑ ↓', action: 'Pan map' },
 			{ keys: ', .', action: 'Zoom in / out' },

@@ -35,6 +35,9 @@ Choose a tool from the palette, by its key, or from the tool pie. Then click or 
 - **Zones and buildings** are placed side by side as you drag.
 - **A refused tool** says so in the HUD and plays "Sorry". The bulldozer is quiet when there is
   nothing for it to do. Dragging a zone over one of its own kind is quiet too.
+- **Ctrl** keeps a drag straight: hold it while drawing a road, rail, wire or a row of zones,
+  and the stroke stays on the row or column it started on, whichever way you have gone further.
+  You can press it partway through.
 - **The bulldozer** clears a building from its centre tile.
 - **The query tool** opens a report on the tile you click: what kind of tile or zone it is, and
   its density, land value, crime, pollution and growth.
@@ -46,9 +49,13 @@ tool and let go to choose it. Zone and Build open smaller pies with the zones an
 buildings. The layout is the one the X11 version of SimCity used, so your hand learns where each
 tool is.
 
+The pie has every tool, so the Tools palette on the left can be closed with the **«** button in
+its corner, for more map. The button stays in the corner; **»** opens the palette again.
+
 ## Moving around
 
-- **Pan:** drag with the middle button, or hold Shift and drag. The pointer becomes a hand.
+- **Pan:** drag with the middle button, or hold Shift and drag. The pointer becomes a hand. Hold
+  Ctrl as well to pan only across or only up and down.
 - **Zoom:** the mouse wheel, or the `,` and `.` keys.
 - **Arrow keys** pan, faster the longer you hold them.
 - **Edge scrolling:** hold the pointer near the edge of the map while drawing and the map scrolls
@@ -173,6 +180,7 @@ map, the minimap, every panel and bar, each its own way. The pies stay still.
 | Tool letters (shown in the palette) | Choose a tool |
 | Right button on the map | Tool pie |
 | Middle drag, Shift+drag | Pan |
+| Ctrl while dragging | Keep the stroke or pan straight |
 | Wheel, `,` `.` | Zoom |
 | Arrow keys | Pan |
 | Space, `0` | Pause and resume |
