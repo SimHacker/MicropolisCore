@@ -144,6 +144,18 @@ The engine binds:
 - **Notices that pop out.** Dragging the Notice panel out of the column makes it a window over the
   map; later, window management lets people move and size every panel, and pull panels out into
   browser tabs of their own.
+- **Mobile, played well.** On a phone or tablet the game should be as good as on a desktop: the
+  panels as a sheet that slides up over the map rather than a column beside it, touch targets
+  big enough for a finger, pinch to zoom and two fingers to pan, a long press for the tool pie,
+  and the HUD and palette laid out for a narrow screen in either orientation.
+- **Tilt cursor control.** A hand-held device's tilt, smoothed over time, is a direction, and a
+  direction is all a pie needs: tilt toward an item, hold, and it is chosen; level again and it
+  is the centre. Tilt can also steer the virtual cursor over the map and pan at its edges.
+  Tilt and motion gestures are one more source the virtual cursor takes input from, beside a
+  mouse, a pad and the keys, not something one program handles (the pie skill's "Remote
+  gestures"). Today TileView only logs `devicemotion`; this needs `deviceorientation`, iOS's
+  permission prompt (`DeviceOrientationEvent.requestPermission`, from a tap), a calibration to
+  whatever angle the person holds the device at, a dead zone around level, and smoothing.
 
 ## Views to come
 
