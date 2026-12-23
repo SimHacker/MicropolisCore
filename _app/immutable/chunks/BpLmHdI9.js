@@ -2,26 +2,26 @@ const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./CDYpnzuA.js","./CA9P
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
-import { d as $h, a as z, f as ne, c as Rn, e as er } from "./BAyo8LJ7.js";
+import { d as $h, a as q, f as re, c as Rn, e as er } from "./BAyo8LJ7.js";
 import { o as Fr, a as cl } from "./Dc8Kb7To.js";
-import { q as gu, v as sr, u as vu, G as Wh, aX as zh, h as ns, aP as Hh, aY as Vh, aZ as Yh, a_ as qh, a$ as yu, Q as Mr, Y as dc, b0 as jh, r as P, b as Xh, m as Gh, aw as wu, a8 as q, ae as Rt, w as a, a9 as O, b1 as Ft, p as kt, B as yt, t as ce, a as xt, c as I, s as R, x as oe, aL as Cn, b2 as Lr, f as ft, b3 as Vo, y as Kh, ak as Jh } from "./CA9PJL_Y.js";
-import { d as Jt, a as ie, e as bn, s as ae } from "./D2oPMndJ.js";
-import { i as Ce } from "./CXdrlzJn.js";
-import { b as rn } from "./Tlk7i9BK.js";
-import { _ as Zh, p as Et, c as Qh } from "./BjLvNcFg.js";
-import { t as ep, s as mt, c as $r } from "./DxIA99IJ.js";
-import { d as tp, r as np, c as rp, C as fc, a as ip, t as Ms, p as sp, D as op, b as ap, P as Yo } from "./D2cnA4pD.js";
-import { s as pe, r as jt, a as Or, b as Nn } from "./C7jpQuc8.js";
-import { e as ht, i as Hs } from "./CDYpnzuA.js";
-import { i as bu } from "./BSApA5TW.js";
-let E_;
+import { q as vu, v as sr, u as yu, G as Wh, aX as zh, h as ns, aP as Hh, aY as Vh, aZ as Yh, a_ as qh, a$ as wu, Q as Mr, Y as fc, b0 as jh, r as E, b as Xh, m as Gh, aw as bu, a8 as K, ae as It, w as a, a9 as I, b1 as Dt, p as At, B as bt, t as ce, a as Pt, c as L, s as R, x as oe, aL as Cn, b2 as Lr, f as mt, b3 as Vo, y as Kh, ak as Jh } from "./CA9PJL_Y.js";
+import { d as Zt, a as ie, e as vn, s as ae } from "./D2oPMndJ.js";
+import { i as Ee } from "./CXdrlzJn.js";
+import { b as Gt } from "./Tlk7i9BK.js";
+import { _ as Zh, p as Ct, c as Qh } from "./BjLvNcFg.js";
+import { t as ep, s as ct, c as $r } from "./DxIA99IJ.js";
+import { d as tp, r as np, c as rp, C as hc, a as ip, t as Cs, p as sp, D as op, b as ap, P as Yo } from "./D2cnA4pD.js";
+import { s as fe, r as jt, a as Or, b as Nn } from "./C7jpQuc8.js";
+import { e as gt, i as Vs } from "./CDYpnzuA.js";
+import { i as _u } from "./BSApA5TW.js";
+let M_;
 let __tla = (async () => {
   function Sr(n, e, t) {
-    gu(() => {
+    vu(() => {
       var r = sr(() => e(n, t == null ? void 0 : t()) || {});
       if (t && (r == null ? void 0 : r.update)) {
         var i = false, o = {};
-        vu(() => {
+        yu(() => {
           var c = t();
           Wh(c), i && zh(o, c) && (o = c, r.update(c));
         }), i = true;
@@ -35,7 +35,7 @@ let __tla = (async () => {
       e[i] !== o && (t[i] == null ? n.style.removeProperty(i) : n.style.setProperty(i, o, r));
     }
   }
-  function At(n, e, t, r) {
+  function Tt(n, e, t, r) {
     var i = n.__style;
     if (ns || i !== e) {
       var o = ep(e, r);
@@ -43,7 +43,7 @@ let __tla = (async () => {
     } else r && (Array.isArray(r) ? (qo(n, t == null ? void 0 : t[0], r[0]), qo(n, t == null ? void 0 : t[1], r[1], "important")) : qo(n, t, r));
     return r;
   }
-  function cs(n, e, t = false) {
+  function us(n, e, t = false) {
     if (n.multiple) {
       if (e == null) return;
       if (!Vh(e)) return Yh();
@@ -61,7 +61,7 @@ let __tla = (async () => {
   }
   function vo(n) {
     var e = new MutationObserver(() => {
-      cs(n, n.__value);
+      us(n, n.__value);
     });
     e.observe(n, {
       childList: true,
@@ -76,7 +76,7 @@ let __tla = (async () => {
   }
   function lp(n, e, t = e) {
     var r = /* @__PURE__ */ new WeakSet(), i = true;
-    yu(n, "change", (o) => {
+    wu(n, "change", (o) => {
       var c = o ? "[selected]" : ":checked", d;
       if (n.multiple) d = [].map.call(n.querySelectorAll(c), Xi);
       else {
@@ -84,13 +84,13 @@ let __tla = (async () => {
         d = h && Xi(h);
       }
       t(d), n.__value = d, Mr !== null && r.add(Mr);
-    }), gu(() => {
+    }), vu(() => {
       var o = e();
       if (n === document.activeElement) {
         var c = Mr;
         if (r.has(c)) return;
       }
-      if (cs(n, o, i), i && o === void 0) {
+      if (us(n, o, i), i && o === void 0) {
         var d = n.querySelector(":checked");
         d !== null && (o = Xi(d), t(o));
       }
@@ -111,25 +111,25 @@ let __tla = (async () => {
   }
   function up(n, e) {
     var t = ns;
-    cp() || (dc(false), n.textContent = "", n.append(jh("")));
+    cp() || (fc(false), n.textContent = "", n.append(jh("")));
     try {
       e();
     } finally {
-      t && (ns ? P(n) : (dc(true), Xh(n)));
+      t && (ns ? E(n) : (fc(true), Xh(n)));
     }
   }
   function dp(n, e, t = e) {
     var r = /* @__PURE__ */ new WeakSet();
-    yu(n, "input", async (i) => {
+    wu(n, "input", async (i) => {
       var o = i ? n.defaultValue : n.value;
-      if (o = Xo(n) ? Go(o) : o, t(o), Mr !== null && r.add(Mr), await wu(), o !== (o = e())) {
+      if (o = Xo(n) ? Go(o) : o, t(o), Mr !== null && r.add(Mr), await bu(), o !== (o = e())) {
         var c = n.selectionStart, d = n.selectionEnd, h = n.value.length;
         if (n.value = o ?? "", d !== null) {
           var f = n.value.length;
           c === d && d === h && f > h ? (n.selectionStart = f, n.selectionEnd = f) : (n.selectionStart = c, n.selectionEnd = Math.min(d, f));
         }
       }
-    }), (ns && n.defaultValue !== n.value || sr(e) == null && n.value) && (t(Xo(n) ? Go(n.value) : n.value), Mr !== null && r.add(Mr)), vu(() => {
+    }), (ns && n.defaultValue !== n.value || sr(e) == null && n.value) && (t(Xo(n) ? Go(n.value) : n.value), Mr !== null && r.add(Mr)), yu(() => {
       var i = e();
       if (n === document.activeElement) {
         var o = Mr;
@@ -224,7 +224,7 @@ let __tla = (async () => {
   function Pi(n) {
     return Zn.find((e) => e.id === n) ?? Zn.find((e) => e.id === yo);
   }
-  function _u(n) {
+  function Su(n) {
     const e = n.engineSpeed === 3 ? 1 : n.engineSpeed === 2 ? 0.3333333333333333 : 0.2;
     return n.ticksPerSecond * n.passes * e / (n.every ?? 1);
   }
@@ -235,8 +235,8 @@ let __tla = (async () => {
       var _a3;
       function s(U) {
         U = U.split("-")[0];
-        for (var ee = U.split(".").slice(0, 3); ee.length < 3; ) ee.push("00");
-        return ee = ee.map((me, Ie, Pe) => me.padStart(2, "0")), ee.join("");
+        for (var ne = U.split(".").slice(0, 3); ne.length < 3; ) ne.push("00");
+        return ne = ne.map((me, Pe, Te) => me.padStart(2, "0")), ne.join("");
       }
       var l = (U) => [
         U / 1e4 | 0,
@@ -244,13 +244,13 @@ let __tla = (async () => {
         U % 100
       ].join("."), u = 2147483647, p = typeof process < "u" && ((_a3 = process.versions) == null ? void 0 : _a3.node) ? s(process.versions.node) : u;
       if (p < 180300) throw new Error(`This emscripten-generated code requires node v${l(180300)} (detected v${l(p)})`);
-      var w = typeof navigator < "u" && navigator.userAgent;
-      if (w) {
-        var S = w.includes("Safari/") && !w.includes("Chrome/") && w.match(/Version\/(\d+\.?\d*\.?\d*)/) ? s(w.match(/Version\/(\d+\.?\d*\.?\d*)/)[1]) : u;
-        if (S < 15e4) throw new Error(`This emscripten-generated code requires Safari v${l(15e4)} (detected v${S})`);
-        var A = w.match(/Firefox\/(\d+(?:\.\d+)?)/) ? parseFloat(w.match(/Firefox\/(\d+(?:\.\d+)?)/)[1]) : u;
+      var y = typeof navigator < "u" && navigator.userAgent;
+      if (y) {
+        var k = y.includes("Safari/") && !y.includes("Chrome/") && y.match(/Version\/(\d+\.?\d*\.?\d*)/) ? s(y.match(/Version\/(\d+\.?\d*\.?\d*)/)[1]) : u;
+        if (k < 15e4) throw new Error(`This emscripten-generated code requires Safari v${l(15e4)} (detected v${k})`);
+        var A = y.match(/Firefox\/(\d+(?:\.\d+)?)/) ? parseFloat(y.match(/Firefox\/(\d+(?:\.\d+)?)/)[1]) : u;
         if (A < 79) throw new Error(`This emscripten-generated code requires Firefox v79 (detected v${A})`);
-        var N = w.match(/Chrome\/(\d+(?:\.\d+)?)/) ? parseFloat(w.match(/Chrome\/(\d+(?:\.\d+)?)/)[1]) : u;
+        var N = y.match(/Chrome\/(\d+(?:\.\d+)?)/) ? parseFloat(y.match(/Chrome\/(\d+(?:\.\d+)?)/)[1]) : u;
         if (N < 85) throw new Error(`This emscripten-generated code requires Chrome v85 (detected v${N})`);
       }
     })();
@@ -268,68 +268,68 @@ let __tla = (async () => {
       var s = typeof ENVIRONMENT_IS_PTHREAD < "u" && ENVIRONMENT_IS_PTHREAD, l = typeof ENVIRONMENT_IS_WASM_WORKER < "u" && ENVIRONMENT_IS_WASM_WORKER;
       if (s || l) return;
       var u = globalThis.process && globalThis.process.versions && globalThis.process.versions.node && globalThis.process.type != "renderer";
-      async function p(w) {
+      async function p(y) {
         typeof window == "object" ? window.encodeURIComponent(window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/")) + "/") : typeof process > "u" && typeof location < "u" && encodeURIComponent(location.pathname.substring(0, location.pathname.lastIndexOf("/")) + "/");
-        var S = "build/micropolisengine.data", A = "micropolisengine.data", N = t.locateFile ? t.locateFile(A, "") : A, U = w.remote_package_size;
-        async function ee(we, qe) {
+        var k = "build/micropolisengine.data", A = "micropolisengine.data", N = t.locateFile ? t.locateFile(A, "") : A, U = y.remote_package_size;
+        async function ne(ye, Ye) {
           if (u) {
-            var nt = d("fs").readFileSync(we);
-            return new Uint8Array(nt).buffer;
+            var lt = d("fs").readFileSync(ye);
+            return new Uint8Array(lt).buffer;
           }
           t.dataFileDownloads || (t.dataFileDownloads = {});
           try {
-            var Tt = await fetch(we);
+            var Mt = await fetch(ye);
           } catch (jn) {
-            throw new Error(`Network Error: ${we}`, {
+            throw new Error(`Network Error: ${ye}`, {
               e: jn
             });
           }
-          if (!Tt.ok) throw new Error(`${Tt.status}: ${Tt.url}`);
-          const vt = [], Ct = Tt.headers, $t = Number(Ct.get("Content-Length") || qe);
-          let nn = 0;
+          if (!Mt.ok) throw new Error(`${Mt.status}: ${Mt.url}`);
+          const St = [], Lt = Mt.headers, Wt = Number(Lt.get("Content-Length") || Ye);
+          let rn = 0;
           t.setStatus && t.setStatus("Downloading data...");
-          const En = Tt.body.getReader();
+          const En = Mt.body.getReader();
           for (; ; ) {
-            var { done: Ht, value: ii } = await En.read();
-            if (Ht) break;
-            vt.push(ii), nn += ii.length, t.dataFileDownloads[we] = {
-              loaded: nn,
-              total: $t
+            var { done: Vt, value: ii } = await En.read();
+            if (Vt) break;
+            St.push(ii), rn += ii.length, t.dataFileDownloads[ye] = {
+              loaded: rn,
+              total: Wt
             };
-            let jn = 0, Ps = 0;
-            for (const uc of Object.values(t.dataFileDownloads)) jn += uc.loaded, Ps += uc.total;
-            t.setStatus && t.setStatus(`Downloading data... (${jn}/${Ps})`);
+            let jn = 0, Ms = 0;
+            for (const dc of Object.values(t.dataFileDownloads)) jn += dc.loaded, Ms += dc.total;
+            t.setStatus && t.setStatus(`Downloading data... (${jn}/${Ms})`);
           }
-          const Di = new Uint8Array(vt.map((jn) => jn.length).reduce((jn, Ps) => jn + Ps, 0));
-          let cc = 0;
-          for (const jn of vt) Di.set(jn, cc), cc += jn.length;
+          const Di = new Uint8Array(St.map((jn) => jn.length).reduce((jn, Ms) => jn + Ms, 0));
+          let uc = 0;
+          for (const jn of St) Di.set(jn, uc), uc += jn.length;
           return Di.buffer;
         }
-        var me, Ie = t.getPreloadedPackage && t.getPreloadedPackage(N, U);
-        Ie || (me = ee(N, U));
-        async function Pe(we) {
-          function qe(Ct, $t) {
-            if (!Ct) throw new Error($t);
+        var me, Pe = t.getPreloadedPackage && t.getPreloadedPackage(N, U);
+        Pe || (me = ne(N, U));
+        async function Te(ye) {
+          function Ye(Lt, Wt) {
+            if (!Lt) throw new Error(Wt);
           }
-          we.FS_createPath("/", "cities", true, true);
-          for (var nt of w.files) {
-            var Tt = nt.filename;
-            we.addRunDependency(`fp ${Tt}`);
+          ye.FS_createPath("/", "cities", true, true);
+          for (var lt of y.files) {
+            var Mt = lt.filename;
+            ye.addRunDependency(`fp ${Mt}`);
           }
-          async function vt(Ct) {
-            qe(Ct, "Loading data file failed."), qe(Ct.constructor.name === ArrayBuffer.name, "bad input to processPackageData " + Ct.constructor.name);
-            var $t = new Uint8Array(Ct);
-            for (var nn of w.files) {
-              var En = nn.filename, Ht = $t.subarray(nn.start, nn.end);
-              we.FS_createDataFile(En, null, Ht, true, true, true), we.removeRunDependency(`fp ${En}`);
+          async function St(Lt) {
+            Ye(Lt, "Loading data file failed."), Ye(Lt.constructor.name === ArrayBuffer.name, "bad input to processPackageData " + Lt.constructor.name);
+            var Wt = new Uint8Array(Lt);
+            for (var rn of y.files) {
+              var En = rn.filename, Vt = Wt.subarray(rn.start, rn.end);
+              ye.FS_createDataFile(En, null, Vt, true, true, true), ye.removeRunDependency(`fp ${En}`);
             }
-            we.removeRunDependency("datafile_build/micropolisengine.data");
+            ye.removeRunDependency("datafile_build/micropolisengine.data");
           }
-          we.addRunDependency("datafile_build/micropolisengine.data"), we.preloadResults || (we.preloadResults = {}), we.preloadResults[S] = {
+          ye.addRunDependency("datafile_build/micropolisengine.data"), ye.preloadResults || (ye.preloadResults = {}), ye.preloadResults[k] = {
             fromCache: false
-          }, Ie || (Ie = await me), vt(Ie);
+          }, Pe || (Pe = await me), St(Pe);
         }
-        t.calledRun ? Pe(t) : (t.preRun || (t.preRun = []), t.preRun.push(Pe));
+        t.calledRun ? Te(t) : (t.preRun || (t.preRun = []), t.preRun.push(Te));
       }
       p({
         files: [
@@ -504,36 +504,36 @@ let __tla = (async () => {
     });
     var f = (s, l) => {
       throw l;
-    }, b = import.meta.url, y = "";
+    }, b = import.meta.url, v = "";
     function g(s) {
-      return t.locateFile ? t.locateFile(s, y) : y + s;
+      return t.locateFile ? t.locateFile(s, v) : v + s;
     }
-    var k, _;
+    var S, T;
     if (o) {
       if (!(((_e2 = (_d2 = globalThis.process) == null ? void 0 : _d2.versions) == null ? void 0 : _e2.node) && ((_f2 = globalThis.process) == null ? void 0 : _f2.type) != "renderer")) throw new Error("not compiled for this environment (did you build to HTML and try to run it not on the web, or set ENVIRONMENT to something - like node - and run it someplace else - like on the web?)");
-      var v = d("node:fs");
-      b.startsWith("file:") && (y = d("node:path").dirname(d("node:url").fileURLToPath(b)) + "/"), _ = (l) => {
-        l = C(l) ? new URL(l) : l;
-        var u = v.readFileSync(l);
-        return x(Buffer.isBuffer(u)), u;
-      }, k = async (l, u = true) => {
-        l = C(l) ? new URL(l) : l;
-        var p = v.readFileSync(l, u ? void 0 : "utf8");
-        return x(u ? Buffer.isBuffer(p) : typeof p == "string"), p;
+      var w = d("node:fs");
+      b.startsWith("file:") && (v = d("node:path").dirname(d("node:url").fileURLToPath(b)) + "/"), T = (l) => {
+        l = M(l) ? new URL(l) : l;
+        var u = w.readFileSync(l);
+        return _(Buffer.isBuffer(u)), u;
+      }, S = async (l, u = true) => {
+        l = M(l) ? new URL(l) : l;
+        var p = w.readFileSync(l, u ? void 0 : "utf8");
+        return _(u ? Buffer.isBuffer(p) : typeof p == "string"), p;
       }, process.argv.length > 1 && process.argv[1].replace(/\\/g, "/"), process.argv.slice(2), f = (l, u) => {
         throw process.exitCode = l, u;
       };
     } else if (!c) if (r || i) {
       try {
-        y = new URL(".", b).href;
+        v = new URL(".", b).href;
       } catch {
       }
       if (!(globalThis.window || globalThis.WorkerGlobalScope)) throw new Error("not compiled for this environment (did you build to HTML and try to run it not on the web, or set ENVIRONMENT to something - like node - and run it someplace else - like on the web?)");
-      i && (_ = (s) => {
+      i && (T = (s) => {
         var l = new XMLHttpRequest();
         return l.open("GET", s, false), l.responseType = "arraybuffer", l.send(null), new Uint8Array(l.response);
-      }), k = async (s) => {
-        x(!C(s), "readAsync does not work with file:// URLs");
+      }), S = async (s) => {
+        _(!M(s), "readAsync does not work with file:// URLs");
         var l = await fetch(s, {
           credentials: "same-origin"
         });
@@ -541,158 +541,158 @@ let __tla = (async () => {
         throw new Error(l.status + " : " + l.url);
       };
     } else throw new Error("environment detection error");
-    var T = console.log.bind(console), M = console.error.bind(console);
-    x(!c, "shell environment detected but not enabled at build time.  Add `shell` to `-sENVIRONMENT` to enable.");
-    var E;
-    globalThis.WebAssembly || M("no native wasm support detected");
-    var L = false;
-    function x(s, l) {
-      s || le("Assertion failed" + (l ? ": " + l : ""));
+    var x = console.log.bind(console), O = console.error.bind(console);
+    _(!c, "shell environment detected but not enabled at build time.  Add `shell` to `-sENVIRONMENT` to enable.");
+    var P;
+    globalThis.WebAssembly || O("no native wasm support detected");
+    var D = false;
+    function _(s, l) {
+      s || V("Assertion failed" + (l ? ": " + l : ""));
     }
-    var C = (s) => s.startsWith("file://");
-    function D() {
+    var M = (s) => s.startsWith("file://");
+    function C() {
       var s = Wo();
-      x((s & 3) == 0), s == 0 && (s += 4), X[s >> 2] = 34821223, X[s + 4 >> 2] = 2310721022, X[0] = 1668509029;
+      _((s & 3) == 0), s == 0 && (s += 4), J[s >> 2] = 34821223, J[s + 4 >> 2] = 2310721022, J[0] = 1668509029;
     }
-    function G() {
-      if (!L) {
+    function H() {
+      if (!D) {
         var s = Wo();
         s == 0 && (s += 4);
-        var l = X[s >> 2], u = X[s + 4 >> 2];
-        (l != 34821223 || u != 2310721022) && le(`Stack overflow! Stack cookie has been overwritten at ${Ve(s)}, expected hex dwords 0x89BACDFE and 0x2135467, but received ${Ve(u)} ${Ve(l)}`), X[0] != 1668509029 && le("Runtime error: The application has corrupted its heap memory area (address zero)!");
+        var l = J[s >> 2], u = J[s + 4 >> 2];
+        (l != 34821223 || u != 2310721022) && V(`Stack overflow! Stack cookie has been overwritten at ${Be(s)}, expected hex dwords 0x89BACDFE and 0x2135467, but received ${Be(u)} ${Be(l)}`), J[0] != 1668509029 && V("Runtime error: The application has corrupted its heap memory area (address zero)!");
       }
     }
     (() => {
       var s = new Int16Array(1), l = new Int8Array(s.buffer);
-      s[0] = 25459, (l[0] !== 115 || l[1] !== 99) && le("Runtime error: expected the system to be little-endian! (Run with -sSUPPORT_BIG_ENDIAN to bypass)");
+      s[0] = 25459, (l[0] !== 115 || l[1] !== 99) && V("Runtime error: expected the system to be little-endian! (Run with -sSUPPORT_BIG_ENDIAN to bypass)");
     })();
-    function $(s) {
+    function W(s) {
       Object.getOwnPropertyDescriptor(t, s) || Object.defineProperty(t, s, {
         configurable: true,
         set() {
-          le(`Attempt to set \`Module.${s}\` after it has already been processed.  This can happen, for example, when code is injected via '--post-js' rather than '--pre-js'`);
+          V(`Attempt to set \`Module.${s}\` after it has already been processed.  This can happen, for example, when code is injected via '--post-js' rather than '--pre-js'`);
         }
       });
     }
     function Z(s) {
-      return () => x(false, `call to '${s}' via reference taken before Wasm module initialization`);
+      return () => _(false, `call to '${s}' via reference taken before Wasm module initialization`);
     }
-    function fe(s) {
-      Object.getOwnPropertyDescriptor(t, s) && le(`\`Module.${s}\` was supplied but \`${s}\` not included in INCOMING_MODULE_JS_API`);
+    function le(s) {
+      Object.getOwnPropertyDescriptor(t, s) && V(`\`Module.${s}\` was supplied but \`${s}\` not included in INCOMING_MODULE_JS_API`);
     }
-    function ke(s) {
+    function _e(s) {
       return s === "FS_createPath" || s === "FS_createDataFile" || s === "FS_createPreloadedFile" || s === "FS_preloadFile" || s === "FS_unlink" || s === "addRunDependency" || s === "FS_createLazyFile" || s === "FS_createDevice" || s === "removeRunDependency";
     }
-    function H(s) {
-      Q(s);
+    function we(s) {
+      Se(s);
     }
-    function Q(s) {
+    function Se(s) {
       Object.getOwnPropertyDescriptor(t, s) || Object.defineProperty(t, s, {
         configurable: true,
         get() {
           var l = `'${s}' was not exported. add it to EXPORTED_RUNTIME_METHODS (see the Emscripten FAQ)`;
-          ke(s) && (l += ". Alternatively, forcing filesystem support (-sFORCE_FILESYSTEM) can export this for you"), le(l);
+          _e(s) && (l += ". Alternatively, forcing filesystem support (-sFORCE_FILESYSTEM) can export this for you"), V(l);
         }
       });
     }
-    var se, ge, Te = false;
-    function Se() {
-      var s = As.buffer;
-      je = new Int8Array(s), Oe = new Int16Array(s), Ke = new Uint8Array(s), t.HEAPU16 = ye = new Uint16Array(s), Be = new Int32Array(s), X = new Uint32Array(s), Nt = new Float32Array(s), j = new Float64Array(s), rt = new BigInt64Array(s), We = new BigUint64Array(s);
+    var ze, Re, De = false;
+    function ke() {
+      var s = Ps.buffer;
+      Ae = new Int8Array(s), Me = new Int16Array(s), je = new Uint8Array(s), t.HEAPU16 = he = new Uint16Array(s), Ie = new Int32Array(s), J = new Uint32Array(s), qe = new Float32Array(s), j = new Float64Array(s), tt = new BigInt64Array(s), Ge = new BigUint64Array(s);
     }
-    x(globalThis.Int32Array && globalThis.Float64Array && Int32Array.prototype.subarray && Int32Array.prototype.set, "JS engine does not provide full typed array support");
-    function Me() {
+    _(globalThis.Int32Array && globalThis.Float64Array && Int32Array.prototype.subarray && Int32Array.prototype.set, "JS engine does not provide full typed array support");
+    function We() {
       if (t.preRun) for (typeof t.preRun == "function" && (t.preRun = [
         t.preRun
       ]); t.preRun.length; ) be(t.preRun.shift());
-      $("preRun"), ct(Y);
+      W("preRun"), Qe(X);
     }
-    function Ee() {
-      x(!Te), Te = true, G(), !t.noFSInit && !m.initialized && m.init(), ri.__wasm_call_ctors(), m.ignorePermissions = false;
+    function Fe() {
+      _(!De), De = true, H(), !t.noFSInit && !m.initialized && m.init(), ri.__wasm_call_ctors(), m.ignorePermissions = false;
     }
-    function ve() {
-      if (G(), t.postRun) for (typeof t.postRun == "function" && (t.postRun = [
+    function z() {
+      if (H(), t.postRun) for (typeof t.postRun == "function" && (t.postRun = [
         t.postRun
-      ]); t.postRun.length; ) wt(t.postRun.shift());
-      $("postRun"), ct(it);
+      ]); t.postRun.length; ) it(t.postRun.shift());
+      W("postRun"), Qe(nt);
     }
-    function le(s) {
+    function V(s) {
       var _a3;
-      (_a3 = t.onAbort) == null ? void 0 : _a3.call(t, s), s = `Aborted(${s})`, M(s), L = true;
+      (_a3 = t.onAbort) == null ? void 0 : _a3.call(t, s), s = `Aborted(${s})`, O(s), D = true;
       var l = new WebAssembly.RuntimeError(s);
-      throw ge == null ? void 0 : ge(l), l;
+      throw Re == null ? void 0 : Re(l), l;
     }
-    function W(s, l) {
+    function $(s, l) {
       return (...u) => {
-        x(Te, `native function \`${s}\` called before runtime initialization`);
+        _(De, `native function \`${s}\` called before runtime initialization`);
         var p = ri[s];
-        return x(p, `exported native function \`${s}\` not found`), x(u.length <= l, `native function \`${s}\` called with ${u.length} args but expects ${l}`), p(...u);
+        return _(p, `exported native function \`${s}\` not found`), _(u.length <= l, `native function \`${s}\` called with ${u.length} args but expects ${l}`), p(...u);
       };
     }
-    var re;
-    function _e() {
+    var se;
+    function pe() {
       return t.locateFile ? g("micropolisengine.wasm") : new URL("" + new URL("../assets/micropolisengine.B441rtZA.wasm", import.meta.url).href, import.meta.url).href;
     }
-    function xe(s) {
-      if (s == re && E) return new Uint8Array(E);
-      if (_) return _(s);
+    function ge(s) {
+      if (s == se && P) return new Uint8Array(P);
+      if (T) return T(s);
       throw "both async and sync fetching of the wasm failed";
     }
-    async function K(s) {
-      if (!E) try {
-        var l = await k(s);
+    async function Y(s) {
+      if (!P) try {
+        var l = await S(s);
         return new Uint8Array(l);
       } catch {
       }
-      return xe(s);
+      return ge(s);
     }
-    async function Le(s, l) {
+    async function ve(s, l) {
       try {
-        var u = await K(s), p = await WebAssembly.instantiate(u, l);
+        var u = await Y(s), p = await WebAssembly.instantiate(u, l);
         return p;
-      } catch (w) {
-        M(`failed to asynchronously prepare wasm: ${w}`), C(s) && M(`warning: Loading from a file URI (${s}) is not supported in most browsers. See https://emscripten.org/docs/getting_started/FAQ.html#how-do-i-run-a-local-webserver-for-testing-why-does-my-program-stall-in-downloading-or-preparing`), le(w);
+      } catch (y) {
+        O(`failed to asynchronously prepare wasm: ${y}`), M(s) && O(`warning: Loading from a file URI (${s}) is not supported in most browsers. See https://emscripten.org/docs/getting_started/FAQ.html#how-do-i-run-a-local-webserver-for-testing-why-does-my-program-stall-in-downloading-or-preparing`), V(y);
       }
     }
-    async function ue(s, l, u) {
+    async function Q(s, l, u) {
       if (!s && !o) try {
         var p = fetch(l, {
           credentials: "same-origin"
-        }), w = await WebAssembly.instantiateStreaming(p, u);
-        return w;
-      } catch (S) {
-        M(`wasm streaming compile failed: ${S}`), M("falling back to ArrayBuffer instantiation");
+        }), y = await WebAssembly.instantiateStreaming(p, u);
+        return y;
+      } catch (k) {
+        O(`wasm streaming compile failed: ${k}`), O("falling back to ArrayBuffer instantiation");
       }
-      return Le(l, u);
+      return ve(l, u);
     }
-    function He() {
+    function Xe() {
       var s = {
-        env: ac,
-        wasi_snapshot_preview1: ac
+        env: lc,
+        wasi_snapshot_preview1: lc
       };
       return s;
     }
-    async function te() {
+    async function ee() {
       function s(A, N) {
-        return ri = A.exports, Dh(ri), Se(), ri;
+        return ri = A.exports, Dh(ri), ke(), ri;
       }
       var l = t;
       function u(A) {
-        return x(t === l, "the Module object should not be replaced during async compilation - perhaps the order of HTML elements is wrong?"), l = null, s(A.instance);
+        return _(t === l, "the Module object should not be replaced during async compilation - perhaps the order of HTML elements is wrong?"), l = null, s(A.instance);
       }
-      var p = He();
+      var p = Xe();
       if (t.instantiateWasm) return new Promise((A, N) => {
         try {
-          t.instantiateWasm(p, (U, ee) => {
-            A(s(U, ee));
+          t.instantiateWasm(p, (U, ne) => {
+            A(s(U, ne));
           });
         } catch (U) {
-          M(`Module.instantiateWasm callback failed with error: ${U}`), N(U);
+          O(`Module.instantiateWasm callback failed with error: ${U}`), N(U);
         }
       });
-      re ?? (re = _e());
-      var w = await ue(E, re, p), S = u(w);
-      return S;
+      se ?? (se = pe());
+      var y = await Q(P, se, p), k = u(y);
+      return k;
     }
     class de {
       constructor(l) {
@@ -700,92 +700,92 @@ let __tla = (async () => {
         this.message = `Program terminated with exit(${l})`, this.status = l;
       }
     }
-    var Oe, Be, rt, je, Nt, j, ye, X, We, Ke, ct = (s) => {
+    var Me, Ie, tt, Ae, qe, j, he, J, Ge, je, Qe = (s) => {
       for (; s.length > 0; ) s.shift()(t);
-    }, it = [], wt = (s) => it.push(s), Y = [], be = (s) => Y.push(s), De = true;
-    function Ve(s) {
-      return x(typeof s == "number", `ptrToString expects a number, got ${typeof s}`), s >>>= 0, "0x" + s.toString(16).padStart(8, "0");
+    }, nt = [], it = (s) => nt.push(s), X = [], be = (s) => X.push(s), Le = true;
+    function Be(s) {
+      return _(typeof s == "number", `ptrToString expects a number, got ${typeof s}`), s >>>= 0, "0x" + s.toString(16).padStart(8, "0");
     }
-    var Qe = (s) => {
-      Qe.shown || (Qe.shown = {}), Qe.shown[s] || (Qe.shown[s] = 1, o && (s = "warning: " + s), M(s));
-    }, ut = globalThis.TextDecoder && new TextDecoder(), dt = (s, l, u, p) => {
-      var w = l + u;
-      if (p) return w;
-      for (; s[l] && !(l >= w); ) ++l;
+    var et = (s) => {
+      et.shown || (et.shown = {}), et.shown[s] || (et.shown[s] = 1, o && (s = "warning: " + s), O(s));
+    }, st = globalThis.TextDecoder && new TextDecoder(), ut = (s, l, u, p) => {
+      var y = l + u;
+      if (p) return y;
+      for (; s[l] && !(l >= y); ) ++l;
       return l;
-    }, Pt = (s, l = 0, u, p) => {
-      var w = dt(s, l, u, p);
-      if (w - l > 16 && s.buffer && ut) return ut.decode(s.subarray(l, w));
-      for (var S = ""; l < w; ) {
+    }, vt = (s, l = 0, u, p) => {
+      var y = ut(s, l, u, p);
+      if (y - l > 16 && s.buffer && st) return st.decode(s.subarray(l, y));
+      for (var k = ""; l < y; ) {
         var A = s[l++];
         if (!(A & 128)) {
-          S += String.fromCharCode(A);
+          k += String.fromCharCode(A);
           continue;
         }
         var N = s[l++] & 63;
         if ((A & 224) == 192) {
-          S += String.fromCharCode((A & 31) << 6 | N);
+          k += String.fromCharCode((A & 31) << 6 | N);
           continue;
         }
         var U = s[l++] & 63;
-        if ((A & 240) == 224 ? A = (A & 15) << 12 | N << 6 | U : ((A & 248) != 240 && Qe(`Invalid UTF-8 leading byte ${Ve(A)} encountered when deserializing a UTF-8 string in wasm memory to a JS string!`), A = (A & 7) << 18 | N << 12 | U << 6 | s[l++] & 63), A < 65536) S += String.fromCharCode(A);
+        if ((A & 240) == 224 ? A = (A & 15) << 12 | N << 6 | U : ((A & 248) != 240 && et(`Invalid UTF-8 leading byte ${Be(A)} encountered when deserializing a UTF-8 string in wasm memory to a JS string!`), A = (A & 7) << 18 | N << 12 | U << 6 | s[l++] & 63), A < 65536) k += String.fromCharCode(A);
         else {
-          var ee = A - 65536;
-          S += String.fromCharCode(55296 | ee >> 10, 56320 | ee & 1023);
+          var ne = A - 65536;
+          k += String.fromCharCode(55296 | ne >> 10, 56320 | ne & 1023);
         }
       }
-      return S;
-    }, Vt = (s, l, u) => (x(typeof s == "number", `UTF8ToString expects a number (got ${typeof s})`), s ? Pt(Ke, s, l, u) : ""), Je = (s, l, u, p) => le(`Assertion failed: ${Vt(s)}, at: ` + [
-      l ? Vt(l) : "unknown filename",
+      return k;
+    }, yt = (s, l, u) => (_(typeof s == "number", `UTF8ToString expects a number (got ${typeof s})`), s ? vt(je, s, l, u) : ""), Je = (s, l, u, p) => V(`Assertion failed: ${yt(s)}, at: ` + [
+      l ? yt(l) : "unknown filename",
       u,
-      p ? Vt(p) : "unknown function"
+      p ? yt(p) : "unknown function"
     ]);
-    class st {
+    class dt {
       constructor(l) {
         this.excPtr = l, this.ptr = l - 24;
       }
       set_type(l) {
-        X[this.ptr + 4 >> 2] = l;
+        J[this.ptr + 4 >> 2] = l;
       }
       get_type() {
-        return X[this.ptr + 4 >> 2];
+        return J[this.ptr + 4 >> 2];
       }
       set_destructor(l) {
-        X[this.ptr + 8 >> 2] = l;
+        J[this.ptr + 8 >> 2] = l;
       }
       get_destructor() {
-        return X[this.ptr + 8 >> 2];
+        return J[this.ptr + 8 >> 2];
       }
       set_caught(l) {
-        l = l ? 1 : 0, je[this.ptr + 12] = l;
+        l = l ? 1 : 0, Ae[this.ptr + 12] = l;
       }
       get_caught() {
-        return je[this.ptr + 12] != 0;
+        return Ae[this.ptr + 12] != 0;
       }
       set_rethrown(l) {
-        l = l ? 1 : 0, je[this.ptr + 13] = l;
+        l = l ? 1 : 0, Ae[this.ptr + 13] = l;
       }
       get_rethrown() {
-        return je[this.ptr + 13] != 0;
+        return Ae[this.ptr + 13] != 0;
       }
       init(l, u) {
         this.set_adjusted_ptr(0), this.set_type(l), this.set_destructor(u);
       }
       set_adjusted_ptr(l) {
-        X[this.ptr + 16 >> 2] = l;
+        J[this.ptr + 16 >> 2] = l;
       }
       get_adjusted_ptr() {
-        return X[this.ptr + 16 >> 2];
+        return J[this.ptr + 16 >> 2];
       }
     }
     var sn = (s, l, u) => {
-      var p = new st(s);
-      p.init(l, u), x(false, "Exception thrown, but exception catching is not enabled. Compile with -sNO_DISABLE_EXCEPTION_CATCHING or -sEXCEPTION_CATCHING_ALLOWED=[..] to catch.");
+      var p = new dt(s);
+      p.init(l, u), _(false, "Exception thrown, but exception catching is not enabled. Compile with -sNO_DISABLE_EXCEPTION_CATCHING or -sEXCEPTION_CATCHING_ALLOWED=[..] to catch.");
     }, un = () => {
-      x(ot.varargs != null);
-      var s = Be[+ot.varargs >> 2];
-      return ot.varargs += 4, s;
-    }, vn = un, et = {
+      _(ft.varargs != null);
+      var s = Ie[+ft.varargs >> 2];
+      return ft.varargs += 4, s;
+    }, yn = un, ot = {
       isAbs: (s) => s.charAt(0) === "/",
       splitPath: (s) => {
         var l = /^(\/?|)([\s\S]*?)((?:\.{1,2}|[^\/]+?|)(\.[^.\/]*|))(?:[\/]*)$/;
@@ -793,52 +793,52 @@ let __tla = (async () => {
       },
       normalizeArray: (s, l) => {
         for (var u = 0, p = s.length - 1; p >= 0; p--) {
-          var w = s[p];
-          w === "." ? s.splice(p, 1) : w === ".." ? (s.splice(p, 1), u++) : u && (s.splice(p, 1), u--);
+          var y = s[p];
+          y === "." ? s.splice(p, 1) : y === ".." ? (s.splice(p, 1), u++) : u && (s.splice(p, 1), u--);
         }
         if (l) for (; u; u--) s.unshift("..");
         return s;
       },
       normalize: (s) => {
-        var l = et.isAbs(s), u = s.slice(-1) === "/";
-        return s = et.normalizeArray(s.split("/").filter((p) => !!p), !l).join("/"), !s && !l && (s = "."), s && u && (s += "/"), (l ? "/" : "") + s;
+        var l = ot.isAbs(s), u = s.slice(-1) === "/";
+        return s = ot.normalizeArray(s.split("/").filter((p) => !!p), !l).join("/"), !s && !l && (s = "."), s && u && (s += "/"), (l ? "/" : "") + s;
       },
       dirname: (s) => {
-        var l = et.splitPath(s), u = l[0], p = l[1];
+        var l = ot.splitPath(s), u = l[0], p = l[1];
         return !u && !p ? "." : (p && (p = p.slice(0, -1)), u + p);
       },
       basename: (s) => s && s.match(/([^\/]+|\/)\/*$/)[1],
-      join: (...s) => et.normalize(s.join("/")),
-      join2: (s, l) => et.normalize(s + "/" + l)
+      join: (...s) => ot.normalize(s.join("/")),
+      join2: (s, l) => ot.normalize(s + "/" + l)
     }, dn = () => {
       if (o) {
         var s = d("node:crypto");
         return (l) => s.randomFillSync(l);
       }
       return (l) => (crypto.getRandomValues(l), 0);
-    }, tn = (s) => (tn = dn())(s), fn = {
+    }, nn = (s) => (nn = dn())(s), fn = {
       resolve: (...s) => {
         for (var l = "", u = false, p = s.length - 1; p >= -1 && !u; p--) {
-          var w = p >= 0 ? s[p] : m.cwd();
-          if (typeof w != "string") throw new TypeError("Arguments to path.resolve must be strings");
-          if (!w) return "";
-          l = w + "/" + l, u = et.isAbs(w);
+          var y = p >= 0 ? s[p] : m.cwd();
+          if (typeof y != "string") throw new TypeError("Arguments to path.resolve must be strings");
+          if (!y) return "";
+          l = y + "/" + l, u = ot.isAbs(y);
         }
-        return l = et.normalizeArray(l.split("/").filter((S) => !!S), !u).join("/"), (u ? "/" : "") + l || ".";
+        return l = ot.normalizeArray(l.split("/").filter((k) => !!k), !u).join("/"), (u ? "/" : "") + l || ".";
       },
       relative: (s, l) => {
         s = fn.resolve(s).slice(1), l = fn.resolve(l).slice(1);
-        function u(ee) {
-          for (var me = 0; me < ee.length && ee[me] === ""; me++) ;
-          for (var Ie = ee.length - 1; Ie >= 0 && ee[Ie] === ""; Ie--) ;
-          return me > Ie ? [] : ee.slice(me, Ie - me + 1);
+        function u(ne) {
+          for (var me = 0; me < ne.length && ne[me] === ""; me++) ;
+          for (var Pe = ne.length - 1; Pe >= 0 && ne[Pe] === ""; Pe--) ;
+          return me > Pe ? [] : ne.slice(me, Pe - me + 1);
         }
-        for (var p = u(s.split("/")), w = u(l.split("/")), S = Math.min(p.length, w.length), A = S, N = 0; N < S; N++) if (p[N] !== w[N]) {
+        for (var p = u(s.split("/")), y = u(l.split("/")), k = Math.min(p.length, y.length), A = k, N = 0; N < k; N++) if (p[N] !== y[N]) {
           A = N;
           break;
         }
         for (var U = [], N = A; N < p.length; N++) U.push("..");
-        return U = U.concat(w.slice(A)), U.join("/");
+        return U = U.concat(y.slice(A)), U.join("/");
       }
     }, _n = [], hn = (s) => {
       for (var l = 0, u = 0; u < s.length; ++u) {
@@ -847,38 +847,38 @@ let __tla = (async () => {
       }
       return l;
     }, Ln = (s, l, u, p) => {
-      if (x(typeof s == "string", `stringToUTF8Array expects a string (got ${typeof s})`), !(p > 0)) return 0;
-      for (var w = u, S = u + p - 1, A = 0; A < s.length; ++A) {
+      if (_(typeof s == "string", `stringToUTF8Array expects a string (got ${typeof s})`), !(p > 0)) return 0;
+      for (var y = u, k = u + p - 1, A = 0; A < s.length; ++A) {
         var N = s.codePointAt(A);
         if (N <= 127) {
-          if (u >= S) break;
+          if (u >= k) break;
           l[u++] = N;
         } else if (N <= 2047) {
-          if (u + 1 >= S) break;
+          if (u + 1 >= k) break;
           l[u++] = 192 | N >> 6, l[u++] = 128 | N & 63;
         } else if (N <= 65535) {
-          if (u + 2 >= S) break;
+          if (u + 2 >= k) break;
           l[u++] = 224 | N >> 12, l[u++] = 128 | N >> 6 & 63, l[u++] = 128 | N & 63;
         } else {
-          if (u + 3 >= S) break;
-          N > 1114111 && Qe(`Invalid Unicode code point ${Ve(N)} encountered when serializing a JS string to a UTF-8 string in wasm memory! (Valid unicode code points should be in range 0-0x10FFFF).`), l[u++] = 240 | N >> 18, l[u++] = 128 | N >> 12 & 63, l[u++] = 128 | N >> 6 & 63, l[u++] = 128 | N & 63, A++;
+          if (u + 3 >= k) break;
+          N > 1114111 && et(`Invalid Unicode code point ${Be(N)} encountered when serializing a JS string to a UTF-8 string in wasm memory! (Valid unicode code points should be in range 0-0x10FFFF).`), l[u++] = 240 | N >> 18, l[u++] = 128 | N >> 12 & 63, l[u++] = 128 | N >> 6 & 63, l[u++] = 128 | N & 63, A++;
         }
       }
-      return l[u] = 0, u - w;
+      return l[u] = 0, u - y;
     }, On = (s, l, u) => {
-      var p = hn(s) + 1, w = new Array(p), S = Ln(s, w, 0, w.length);
-      return w.length = S, w;
+      var p = hn(s) + 1, y = new Array(p), k = Ln(s, y, 0, y.length);
+      return y.length = k, y;
     }, yr = () => {
       var _a3;
       if (!_n.length) {
         var s = null;
         if (o) {
-          var l = 256, u = Buffer.alloc(l), p = 0, w = process.stdin.fd;
+          var l = 256, u = Buffer.alloc(l), p = 0, y = process.stdin.fd;
           try {
-            p = v.readSync(w, u, 0, l);
-          } catch (S) {
-            if (S.toString().includes("EOF")) p = 0;
-            else throw S;
+            p = w.readSync(y, u, 0, l);
+          } catch (k) {
+            if (k.toString().includes("EOF")) p = 0;
+            else throw k;
           }
           p > 0 && (s = u.slice(0, p).toString("utf-8"));
         } else ((_a3 = globalThis.window) == null ? void 0 : _a3.prompt) && (s = window.prompt("Input: "), s !== null && (s += `
@@ -912,29 +912,29 @@ let __tla = (async () => {
         fsync(s) {
           s.tty.ops.fsync(s.tty);
         },
-        read(s, l, u, p, w) {
+        read(s, l, u, p, y) {
           if (!s.tty || !s.tty.ops.get_char) throw new m.ErrnoError(60);
-          for (var S = 0, A = 0; A < p; A++) {
+          for (var k = 0, A = 0; A < p; A++) {
             var N;
             try {
               N = s.tty.ops.get_char(s.tty);
             } catch {
               throw new m.ErrnoError(29);
             }
-            if (N === void 0 && S === 0) throw new m.ErrnoError(6);
+            if (N === void 0 && k === 0) throw new m.ErrnoError(6);
             if (N == null) break;
-            S++, l[u + A] = N;
+            k++, l[u + A] = N;
           }
-          return S && (s.node.atime = Date.now()), S;
+          return k && (s.node.atime = Date.now()), k;
         },
-        write(s, l, u, p, w) {
+        write(s, l, u, p, y) {
           if (!s.tty || !s.tty.ops.put_char) throw new m.ErrnoError(60);
           try {
-            for (var S = 0; S < p; S++) s.tty.ops.put_char(s.tty, l[u + S]);
+            for (var k = 0; k < p; k++) s.tty.ops.put_char(s.tty, l[u + k]);
           } catch {
             throw new m.ErrnoError(29);
           }
-          return p && (s.node.mtime = s.node.ctime = Date.now()), S;
+          return p && (s.node.mtime = s.node.ctime = Date.now()), k;
         }
       },
       default_tty_ops: {
@@ -942,11 +942,11 @@ let __tla = (async () => {
           return yr();
         },
         put_char(s, l) {
-          l === null || l === 10 ? (T(Pt(s.output)), s.output = []) : l != 0 && s.output.push(l);
+          l === null || l === 10 ? (x(vt(s.output)), s.output = []) : l != 0 && s.output.push(l);
         },
         fsync(s) {
           var _a3;
-          ((_a3 = s.output) == null ? void 0 : _a3.length) > 0 && (T(Pt(s.output)), s.output = []);
+          ((_a3 = s.output) == null ? void 0 : _a3.length) > 0 && (x(vt(s.output)), s.output = []);
         },
         ioctl_tcgets(s) {
           return {
@@ -1002,81 +1002,81 @@ let __tla = (async () => {
       },
       default_tty1_ops: {
         put_char(s, l) {
-          l === null || l === 10 ? (M(Pt(s.output)), s.output = []) : l != 0 && s.output.push(l);
+          l === null || l === 10 ? (O(vt(s.output)), s.output = []) : l != 0 && s.output.push(l);
         },
         fsync(s) {
           var _a3;
-          ((_a3 = s.output) == null ? void 0 : _a3.length) > 0 && (M(Pt(s.output)), s.output = []);
+          ((_a3 = s.output) == null ? void 0 : _a3.length) > 0 && (O(vt(s.output)), s.output = []);
         }
       }
-    }, gt = (s) => {
-      le("internal error: mmapAlloc called but `emscripten_builtin_memalign` native symbol not exported");
-    }, Ae = {
+    }, _t = (s) => {
+      V("internal error: mmapAlloc called but `emscripten_builtin_memalign` native symbol not exported");
+    }, xe = {
       ops_table: null,
       mount(s) {
-        return Ae.createNode(null, "/", 16895, 0);
+        return xe.createNode(null, "/", 16895, 0);
       },
       createNode(s, l, u, p) {
         if (m.isBlkdev(u) || m.isFIFO(u)) throw new m.ErrnoError(63);
-        Ae.ops_table || (Ae.ops_table = {
+        xe.ops_table || (xe.ops_table = {
           dir: {
             node: {
-              getattr: Ae.node_ops.getattr,
-              setattr: Ae.node_ops.setattr,
-              lookup: Ae.node_ops.lookup,
-              mknod: Ae.node_ops.mknod,
-              rename: Ae.node_ops.rename,
-              unlink: Ae.node_ops.unlink,
-              rmdir: Ae.node_ops.rmdir,
-              readdir: Ae.node_ops.readdir,
-              symlink: Ae.node_ops.symlink
+              getattr: xe.node_ops.getattr,
+              setattr: xe.node_ops.setattr,
+              lookup: xe.node_ops.lookup,
+              mknod: xe.node_ops.mknod,
+              rename: xe.node_ops.rename,
+              unlink: xe.node_ops.unlink,
+              rmdir: xe.node_ops.rmdir,
+              readdir: xe.node_ops.readdir,
+              symlink: xe.node_ops.symlink
             },
             stream: {
-              llseek: Ae.stream_ops.llseek
+              llseek: xe.stream_ops.llseek
             }
           },
           file: {
             node: {
-              getattr: Ae.node_ops.getattr,
-              setattr: Ae.node_ops.setattr
+              getattr: xe.node_ops.getattr,
+              setattr: xe.node_ops.setattr
             },
             stream: {
-              llseek: Ae.stream_ops.llseek,
-              read: Ae.stream_ops.read,
-              write: Ae.stream_ops.write,
-              mmap: Ae.stream_ops.mmap,
-              msync: Ae.stream_ops.msync
+              llseek: xe.stream_ops.llseek,
+              read: xe.stream_ops.read,
+              write: xe.stream_ops.write,
+              mmap: xe.stream_ops.mmap,
+              msync: xe.stream_ops.msync
             }
           },
           link: {
             node: {
-              getattr: Ae.node_ops.getattr,
-              setattr: Ae.node_ops.setattr,
-              readlink: Ae.node_ops.readlink
+              getattr: xe.node_ops.getattr,
+              setattr: xe.node_ops.setattr,
+              readlink: xe.node_ops.readlink
             },
             stream: {}
           },
           chrdev: {
             node: {
-              getattr: Ae.node_ops.getattr,
-              setattr: Ae.node_ops.setattr
+              getattr: xe.node_ops.getattr,
+              setattr: xe.node_ops.setattr
             },
             stream: m.chrdev_stream_ops
           }
         });
-        var w = m.createNode(s, l, u, p);
-        return m.isDir(w.mode) ? (w.node_ops = Ae.ops_table.dir.node, w.stream_ops = Ae.ops_table.dir.stream, w.contents = {}) : m.isFile(w.mode) ? (w.node_ops = Ae.ops_table.file.node, w.stream_ops = Ae.ops_table.file.stream, w.usedBytes = 0, w.contents = Ae.emptyFileContents ?? (Ae.emptyFileContents = new Uint8Array(0))) : m.isLink(w.mode) ? (w.node_ops = Ae.ops_table.link.node, w.stream_ops = Ae.ops_table.link.stream) : m.isChrdev(w.mode) && (w.node_ops = Ae.ops_table.chrdev.node, w.stream_ops = Ae.ops_table.chrdev.stream), w.atime = w.mtime = w.ctime = Date.now(), s && (s.contents[l] = w, s.atime = s.mtime = s.ctime = w.atime), w;
+        var y = m.createNode(s, l, u, p);
+        return m.isDir(y.mode) ? (y.node_ops = xe.ops_table.dir.node, y.stream_ops = xe.ops_table.dir.stream, y.contents = {}) : m.isFile(y.mode) ? (y.node_ops = xe.ops_table.file.node, y.stream_ops = xe.ops_table.file.stream, y.usedBytes = 0, y.contents = xe.emptyFileContents ?? (xe.emptyFileContents = new Uint8Array(0))) : m.isLink(y.mode) ? (y.node_ops = xe.ops_table.link.node, y.stream_ops = xe.ops_table.link.stream) : m.isChrdev(y.mode) && (y.node_ops = xe.ops_table.chrdev.node, y.stream_ops = xe.ops_table.chrdev.stream), y.atime = y.mtime = y.ctime = Date.now(), s && (s.contents[l] = y, s.atime = s.mtime = s.ctime = y.atime), y;
       },
       getFileDataAsTypedArray(s) {
-        return x(m.isFile(s.mode), "getFileDataAsTypedArray called on non-file"), s.contents.subarray(0, s.usedBytes);
+        return _(m.isFile(s.mode), "getFileDataAsTypedArray called on non-file"), s.contents.subarray(0, s.usedBytes);
       },
       expandFileStorage(s, l) {
         var u = s.contents.length;
         if (!(u >= l)) {
           var p = 1024 * 1024;
           l = Math.max(l, u * (u < p ? 2 : 1.125) >>> 0), u && (l = Math.max(l, 256));
-          var w = Ae.getFileDataAsTypedArray(s);
-          s.contents = new Uint8Array(l), s.contents.set(w);
+          var y = xe.getFileDataAsTypedArray(s);
+          s.contents = new Uint8Array(l), s.contents.set(y);
         }
       },
       resizeFileStorage(s, l) {
@@ -1097,13 +1097,13 @@ let __tla = (async () => {
             "mtime",
             "ctime"
           ]) l[u] != null && (s[u] = l[u]);
-          l.size !== void 0 && Ae.resizeFileStorage(s, l.size);
+          l.size !== void 0 && xe.resizeFileStorage(s, l.size);
         },
         lookup(s, l) {
           throw new m.ErrnoError(44);
         },
         mknod(s, l, u, p) {
-          return Ae.createNode(s, l, u, p);
+          return xe.createNode(s, l, u, p);
         },
         rename(s, l, u) {
           var p;
@@ -1112,7 +1112,7 @@ let __tla = (async () => {
           } catch {
           }
           if (p) {
-            if (m.isDir(s.mode)) for (var w in p.contents) throw new m.ErrnoError(55);
+            if (m.isDir(s.mode)) for (var y in p.contents) throw new m.ErrnoError(55);
             m.hashRemoveNode(p);
           }
           delete s.parent.contents[s.name], l.contents[u] = s, s.name = u, l.ctime = l.mtime = s.parent.ctime = s.parent.mtime = Date.now();
@@ -1133,7 +1133,7 @@ let __tla = (async () => {
           ];
         },
         symlink(s, l, u) {
-          var p = Ae.createNode(s, l, 41471, 0);
+          var p = xe.createNode(s, l, 41471, 0);
           return p.link = u, p;
         },
         readlink(s) {
@@ -1142,40 +1142,40 @@ let __tla = (async () => {
         }
       },
       stream_ops: {
-        read(s, l, u, p, w) {
-          var S = s.node.contents;
-          if (w >= s.node.usedBytes) return 0;
-          var A = Math.min(s.node.usedBytes - w, p);
-          return x(A >= 0), l.set(S.subarray(w, w + A), u), A;
+        read(s, l, u, p, y) {
+          var k = s.node.contents;
+          if (y >= s.node.usedBytes) return 0;
+          var A = Math.min(s.node.usedBytes - y, p);
+          return _(A >= 0), l.set(k.subarray(y, y + A), u), A;
         },
-        write(s, l, u, p, w, S) {
-          if (x(l.subarray, "FS.write expects a TypedArray"), l.buffer === je.buffer && (S = false), !p) return 0;
+        write(s, l, u, p, y, k) {
+          if (_(l.subarray, "FS.write expects a TypedArray"), l.buffer === Ae.buffer && (k = false), !p) return 0;
           var A = s.node;
-          return A.mtime = A.ctime = Date.now(), S ? (x(w === 0, "canOwn must imply no weird position inside the file"), A.contents = l.subarray(u, u + p), A.usedBytes = p) : A.usedBytes === 0 && w === 0 ? (A.contents = l.slice(u, u + p), A.usedBytes = p) : (Ae.expandFileStorage(A, w + p), A.contents.set(l.subarray(u, u + p), w), A.usedBytes = Math.max(A.usedBytes, w + p)), p;
+          return A.mtime = A.ctime = Date.now(), k ? (_(y === 0, "canOwn must imply no weird position inside the file"), A.contents = l.subarray(u, u + p), A.usedBytes = p) : A.usedBytes === 0 && y === 0 ? (A.contents = l.slice(u, u + p), A.usedBytes = p) : (xe.expandFileStorage(A, y + p), A.contents.set(l.subarray(u, u + p), y), A.usedBytes = Math.max(A.usedBytes, y + p)), p;
         },
         llseek(s, l, u) {
           var p = l;
           if (u === 1 ? p += s.position : u === 2 && m.isFile(s.node.mode) && (p += s.node.usedBytes), p < 0) throw new m.ErrnoError(28);
           return p;
         },
-        mmap(s, l, u, p, w) {
+        mmap(s, l, u, p, y) {
           if (!m.isFile(s.node.mode)) throw new m.ErrnoError(43);
-          var S, A, N = s.node.contents;
-          if (!(w & 2) && N.buffer === je.buffer) A = false, S = N.byteOffset;
+          var k, A, N = s.node.contents;
+          if (!(y & 2) && N.buffer === Ae.buffer) A = false, k = N.byteOffset;
           else {
-            if (A = true, S = gt(), !S) throw new m.ErrnoError(48);
-            N && ((u > 0 || u + l < N.length) && (N.subarray ? N = N.subarray(u, u + l) : N = Array.prototype.slice.call(N, u, u + l)), je.set(N, S));
+            if (A = true, k = _t(), !k) throw new m.ErrnoError(48);
+            N && ((u > 0 || u + l < N.length) && (N.subarray ? N = N.subarray(u, u + l) : N = Array.prototype.slice.call(N, u, u + l)), Ae.set(N, k));
           }
           return {
-            ptr: S,
+            ptr: k,
             allocated: A
           };
         },
-        msync(s, l, u, p, w) {
-          return Ae.stream_ops.write(s, l, 0, p, u, false), 0;
+        msync(s, l, u, p, y) {
+          return xe.stream_ops.write(s, l, 0, p, u, false), 0;
         }
       }
-    }, Wt = (s) => {
+    }, zt = (s) => {
       if (typeof s != "string") return s;
       var l = {
         r: 0,
@@ -1187,10 +1187,10 @@ let __tla = (async () => {
       }, u = l[s];
       if (typeof u > "u") throw new Error(`Unknown file open mode: ${s}`);
       return u;
-    }, Zt = (s) => (typeof s == "string" && (s = On(s)), s.subarray || (s = new Uint8Array(s)), s), Qt = (s, l) => {
+    }, Qt = (s) => (typeof s == "string" && (s = On(s)), s.subarray || (s = new Uint8Array(s)), s), en = (s, l) => {
       var u = 0;
       return s && (u |= 365), l && (u |= 146), u;
-    }, Oi = (s) => Vt(sc(s)), Dn = {
+    }, Oi = (s) => yt(oc(s)), Dn = {
       EPERM: 63,
       ENOENT: 44,
       ESRCH: 71,
@@ -1313,45 +1313,45 @@ let __tla = (async () => {
       EOWNERDEAD: 62,
       ESTRPIPE: 135
     }, B = async (s) => {
-      var l = await k(s);
-      return x(l, `Loading data file "${s}" failed (no arrayBuffer).`), new Uint8Array(l);
-    }, J = (...s) => m.createDataFile(...s), Re = (s) => {
+      var l = await S(s);
+      return _(l, `Loading data file "${s}" failed (no arrayBuffer).`), new Uint8Array(l);
+    }, te = (...s) => m.createDataFile(...s), Ce = (s) => {
       for (var l = s; ; ) {
         if (!Ne[s]) return s;
         s = l + Math.random();
       }
-    }, Ye = 0, Xe = null, Ne = {}, pt = null, Mt = (s) => {
+    }, Ve = 0, Ke = null, Ne = {}, wt = null, Rt = (s) => {
       var _a3;
-      if (Ye--, (_a3 = t.monitorRunDependencies) == null ? void 0 : _a3.call(t, Ye), x(s, "removeRunDependency requires an ID"), x(Ne[s]), delete Ne[s], Ye == 0 && (pt !== null && (clearInterval(pt), pt = null), Xe)) {
-        var l = Xe;
-        Xe = null, l();
+      if (Ve--, (_a3 = t.monitorRunDependencies) == null ? void 0 : _a3.call(t, Ve), _(s, "removeRunDependency requires an ID"), _(Ne[s]), delete Ne[s], Ve == 0 && (wt !== null && (clearInterval(wt), wt = null), Ke)) {
+        var l = Ke;
+        Ke = null, l();
       }
-    }, Yt = (s) => {
+    }, qt = (s) => {
       var _a3, _b3;
-      Ye++, (_a3 = t.monitorRunDependencies) == null ? void 0 : _a3.call(t, Ye), x(s, "addRunDependency requires an ID"), x(!Ne[s]), Ne[s] = 1, pt === null && globalThis.setInterval && (pt = setInterval(() => {
-        if (L) {
-          clearInterval(pt), pt = null;
+      Ve++, (_a3 = t.monitorRunDependencies) == null ? void 0 : _a3.call(t, Ve), _(s, "addRunDependency requires an ID"), _(!Ne[s]), Ne[s] = 1, wt === null && globalThis.setInterval && (wt = setInterval(() => {
+        if (D) {
+          clearInterval(wt), wt = null;
           return;
         }
         var l = false;
-        for (var u in Ne) l || (l = true, M("still waiting on run dependencies:")), M(`dependency: ${u}`);
-        l && M("(end of list)");
-      }, 1e4), (_b3 = pt.unref) == null ? void 0 : _b3.call(pt));
-    }, en = [], Un = async (s, l) => {
+        for (var u in Ne) l || (l = true, O("still waiting on run dependencies:")), O(`dependency: ${u}`);
+        l && O("(end of list)");
+      }, 1e4), (_b3 = wt.unref) == null ? void 0 : _b3.call(wt));
+    }, tn = [], Un = async (s, l) => {
       typeof Browser < "u" && Browser.init();
-      for (var u of en) if (u.canHandle(l)) return x(u.handle.constructor.name === "AsyncFunction", "Filesystem plugin handlers must be async functions (See #24914)"), u.handle(s, l);
+      for (var u of tn) if (u.canHandle(l)) return _(u.handle.constructor.name === "AsyncFunction", "Filesystem plugin handlers must be async functions (See #24914)"), u.handle(s, l);
       return s;
-    }, Fn = async (s, l, u, p, w, S, A, N) => {
-      var U = l ? fn.resolve(et.join2(s, l)) : s, ee = Re(`cp ${U}`);
-      Yt(ee);
+    }, Fn = async (s, l, u, p, y, k, A, N) => {
+      var U = l ? fn.resolve(ot.join2(s, l)) : s, ne = Ce(`cp ${U}`);
+      qt(ne);
       try {
         var me = u;
-        typeof u == "string" && (me = await B(u)), me = await Un(me, U), N == null ? void 0 : N(), S || J(s, l, me, p, w, A);
+        typeof u == "string" && (me = await B(u)), me = await Un(me, U), N == null ? void 0 : N(), k || te(s, l, me, p, y, A);
       } finally {
-        Mt(ee);
+        Rt(ne);
       }
-    }, on = (s, l, u, p, w, S, A, N, U, ee) => {
-      Fn(s, l, u, p, w, N, U, ee).then(S).catch(A);
+    }, on = (s, l, u, p, y, k, A, N, U, ne) => {
+      Fn(s, l, u, p, y, N, U, ne).then(k).catch(A);
     }, m = {
       root: null,
       mounts: [],
@@ -1366,7 +1366,7 @@ let __tla = (async () => {
       syncFSRequests: 0,
       ErrnoError: class extends Error {
         constructor(s) {
-          super(Te ? Oi(s) : "");
+          super(De ? Oi(s) : "");
           __publicField(this, "name", "ErrnoError");
           this.errno = s;
           for (var l in Dn) if (Dn[l] === s) {
@@ -1437,39 +1437,39 @@ let __tla = (async () => {
       },
       lookupPath(s, l = {}) {
         if (!s) throw new m.ErrnoError(44);
-        l.follow_mount ?? (l.follow_mount = true), et.isAbs(s) || (s = m.cwd() + "/" + s);
+        l.follow_mount ?? (l.follow_mount = true), ot.isAbs(s) || (s = m.cwd() + "/" + s);
         e: for (var u = 0; u < 40; u++) {
-          for (var p = s.split("/").filter((ee) => !!ee), w = m.root, S = "/", A = 0; A < p.length; A++) {
+          for (var p = s.split("/").filter((ne) => !!ne), y = m.root, k = "/", A = 0; A < p.length; A++) {
             var N = A === p.length - 1;
             if (N && l.parent) break;
             if (p[A] !== ".") {
               if (p[A] === "..") {
-                if (S = et.dirname(S), m.isRoot(w)) {
-                  s = S + "/" + p.slice(A + 1).join("/"), u--;
+                if (k = ot.dirname(k), m.isRoot(y)) {
+                  s = k + "/" + p.slice(A + 1).join("/"), u--;
                   continue e;
-                } else w = w.parent;
+                } else y = y.parent;
                 continue;
               }
-              S = et.join2(S, p[A]);
+              k = ot.join2(k, p[A]);
               try {
-                w = m.lookupNode(w, p[A]);
-              } catch (ee) {
-                if ((ee == null ? void 0 : ee.errno) === 44 && N && l.noent_okay) return {
-                  path: S
+                y = m.lookupNode(y, p[A]);
+              } catch (ne) {
+                if ((ne == null ? void 0 : ne.errno) === 44 && N && l.noent_okay) return {
+                  path: k
                 };
-                throw ee;
+                throw ne;
               }
-              if (m.isMountpoint(w) && (!N || l.follow_mount) && (w = w.mounted.root), m.isLink(w.mode) && (!N || l.follow)) {
-                if (!w.node_ops.readlink) throw new m.ErrnoError(52);
-                var U = w.node_ops.readlink(w);
-                et.isAbs(U) || (U = et.dirname(S) + "/" + U), s = U + "/" + p.slice(A + 1).join("/");
+              if (m.isMountpoint(y) && (!N || l.follow_mount) && (y = y.mounted.root), m.isLink(y.mode) && (!N || l.follow)) {
+                if (!y.node_ops.readlink) throw new m.ErrnoError(52);
+                var U = y.node_ops.readlink(y);
+                ot.isAbs(U) || (U = ot.dirname(k) + "/" + U), s = U + "/" + p.slice(A + 1).join("/");
                 continue e;
               }
             }
           }
           return {
-            path: S,
-            node: w
+            path: k,
+            node: y
           };
         }
         throw new m.ErrnoError(32);
@@ -1505,16 +1505,16 @@ let __tla = (async () => {
       lookupNode(s, l) {
         var u = m.mayLookup(s);
         if (u) throw new m.ErrnoError(u);
-        for (var p = m.hashName(s.id, l), w = m.nameTable[p]; w; w = w.name_next) {
-          var S = w.name;
-          if (w.parent.id === s.id && S === l) return w;
+        for (var p = m.hashName(s.id, l), y = m.nameTable[p]; y; y = y.name_next) {
+          var k = y.name;
+          if (y.parent.id === s.id && k === l) return y;
         }
         return m.lookup(s, l);
       },
       createNode(s, l, u, p) {
-        x(typeof s == "object");
-        var w = new m.FSNode(s, l, u, p);
-        return m.hashAddNode(w), w;
+        _(typeof s == "object");
+        var y = new m.FSNode(s, l, u, p);
+        return m.hashAddNode(y), y;
       },
       destroyNode(s) {
         m.hashRemoveNode(s);
@@ -1575,11 +1575,11 @@ let __tla = (async () => {
         var p;
         try {
           p = m.lookupNode(s, l);
-        } catch (S) {
-          return S.errno;
+        } catch (k) {
+          return k.errno;
         }
-        var w = m.nodePermissions(s, "wx");
-        if (w) return w;
+        var y = m.nodePermissions(s, "wx");
+        if (y) return y;
         if (u) {
           if (!m.isDir(p.mode)) return 54;
           if (m.isRoot(p) || m.getPath(p) === m.cwd()) return 10;
@@ -1608,7 +1608,7 @@ let __tla = (async () => {
       },
       getStream: (s) => m.streams[s],
       createStream(s, l = -1) {
-        return x(l >= -1), s = Object.assign(new m.FSStream(), s), l == -1 && (l = m.nextfd()), s.fd = l, m.streams[l] = s, s;
+        return _(l >= -1), s = Object.assign(new m.FSStream(), s), l == -1 && (l = m.nextfd()), s.fd = l, m.streams[l] = s, s;
       },
       closeStream(s) {
         m.streams[s] = null;
@@ -1619,8 +1619,8 @@ let __tla = (async () => {
         return (_b3 = (_a3 = u.stream_ops) == null ? void 0 : _a3.dup) == null ? void 0 : _b3.call(_a3, u), u;
       },
       doSetAttr(s, l, u) {
-        var p = s == null ? void 0 : s.stream_ops.setattr, w = p ? s : l;
-        p ?? (p = l.node_ops.setattr), m.checkOpExists(p, 63), p(w, u);
+        var p = s == null ? void 0 : s.stream_ops.setattr, y = p ? s : l;
+        p ?? (p = l.node_ops.setattr), m.checkOpExists(p, 63), p(y, u);
       },
       chrdev_stream_ops: {
         open(s) {
@@ -1651,27 +1651,27 @@ let __tla = (async () => {
         return l;
       },
       syncfs(s, l) {
-        typeof s == "function" && (l = s, s = false), m.syncFSRequests++, m.syncFSRequests > 1 && M(`warning: ${m.syncFSRequests} FS.syncfs operations in flight at once, probably just doing extra work`);
+        typeof s == "function" && (l = s, s = false), m.syncFSRequests++, m.syncFSRequests > 1 && O(`warning: ${m.syncFSRequests} FS.syncfs operations in flight at once, probably just doing extra work`);
         var u = m.getMounts(m.root.mount), p = 0;
-        function w(N) {
-          return x(m.syncFSRequests > 0), m.syncFSRequests--, l(N);
+        function y(N) {
+          return _(m.syncFSRequests > 0), m.syncFSRequests--, l(N);
         }
-        function S(N) {
-          if (N) return S.errored ? void 0 : (S.errored = true, w(N));
-          ++p >= u.length && w(null);
+        function k(N) {
+          if (N) return k.errored ? void 0 : (k.errored = true, y(N));
+          ++p >= u.length && y(null);
         }
-        for (var A of u) A.type.syncfs ? A.type.syncfs(A, s, S) : S(null);
+        for (var A of u) A.type.syncfs ? A.type.syncfs(A, s, k) : k(null);
       },
       mount(s, l, u) {
         if (typeof s == "string") throw s;
-        var p = u === "/", w = !u, S;
+        var p = u === "/", y = !u, k;
         if (p && m.root) throw new m.ErrnoError(10);
-        if (!p && !w) {
+        if (!p && !y) {
           var A = m.lookupPath(u, {
             follow_mount: false
           });
-          if (u = A.path, S = A.node, m.isMountpoint(S)) throw new m.ErrnoError(10);
-          if (!m.isDir(S.mode)) throw new m.ErrnoError(54);
+          if (u = A.path, k = A.node, m.isMountpoint(k)) throw new m.ErrnoError(10);
+          if (!m.isDir(k.mode)) throw new m.ErrnoError(54);
         }
         var N = {
           type: s,
@@ -1679,21 +1679,21 @@ let __tla = (async () => {
           mountpoint: u,
           mounts: []
         }, U = s.mount(N);
-        return U.mount = N, N.root = U, p ? m.root = U : S && (S.mounted = N, S.mount && S.mount.mounts.push(N)), U;
+        return U.mount = N, N.root = U, p ? m.root = U : k && (k.mounted = N, k.mount && k.mount.mounts.push(N)), U;
       },
       unmount(s) {
         var l = m.lookupPath(s, {
           follow_mount: false
         });
         if (!m.isMountpoint(l.node)) throw new m.ErrnoError(28);
-        var u = l.node, p = u.mounted, w = m.getMounts(p);
-        for (var [S, A] of Object.entries(m.nameTable)) for (; A; ) {
+        var u = l.node, p = u.mounted, y = m.getMounts(p);
+        for (var [k, A] of Object.entries(m.nameTable)) for (; A; ) {
           var N = A.name_next;
-          w.includes(A.mount) && m.destroyNode(A), A = N;
+          y.includes(A.mount) && m.destroyNode(A), A = N;
         }
         u.mounted = null;
         var U = u.mount.mounts.indexOf(p);
-        x(U !== -1), u.mount.mounts.splice(U, 1);
+        _(U !== -1), u.mount.mounts.splice(U, 1);
       },
       lookup(s, l) {
         return s.node_ops.lookup(s, l);
@@ -1701,13 +1701,13 @@ let __tla = (async () => {
       mknod(s, l, u) {
         var p = m.lookupPath(s, {
           parent: true
-        }), w = p.node, S = et.basename(s);
-        if (!S) throw new m.ErrnoError(28);
-        if (S === "." || S === "..") throw new m.ErrnoError(20);
-        var A = m.mayCreate(w, S);
+        }), y = p.node, k = ot.basename(s);
+        if (!k) throw new m.ErrnoError(28);
+        if (k === "." || k === "..") throw new m.ErrnoError(20);
+        var A = m.mayCreate(y, k);
         if (A) throw new m.ErrnoError(A);
-        if (!w.node_ops.mknod) throw new m.ErrnoError(63);
-        return w.node_ops.mknod(w, S, l, u);
+        if (!y.node_ops.mknod) throw new m.ErrnoError(63);
+        return y.node_ops.mknod(y, k, l, u);
       },
       statfs(s) {
         return m.statfsNode(m.lookupPath(s, {
@@ -1740,12 +1740,12 @@ let __tla = (async () => {
       },
       mkdirTree(s, l) {
         var u = s.split("/"), p = "";
-        for (var w of u) if (w) {
-          (p || et.isAbs(s)) && (p += "/"), p += w;
+        for (var y of u) if (y) {
+          (p || ot.isAbs(s)) && (p += "/"), p += y;
           try {
             m.mkdir(p, l);
-          } catch (S) {
-            if (S.errno != 20) throw S;
+          } catch (k) {
+            if (k.errno != 20) throw k;
           }
         }
       },
@@ -1758,52 +1758,52 @@ let __tla = (async () => {
           parent: true
         }), p = u.node;
         if (!p) throw new m.ErrnoError(44);
-        var w = et.basename(l), S = m.mayCreate(p, w);
-        if (S) throw new m.ErrnoError(S);
+        var y = ot.basename(l), k = m.mayCreate(p, y);
+        if (k) throw new m.ErrnoError(k);
         if (!p.node_ops.symlink) throw new m.ErrnoError(63);
-        return p.node_ops.symlink(p, w, s);
+        return p.node_ops.symlink(p, y, s);
       },
       rename(s, l) {
-        var u = et.dirname(s), p = et.dirname(l), w = et.basename(s), S = et.basename(l), A, N, U;
+        var u = ot.dirname(s), p = ot.dirname(l), y = ot.basename(s), k = ot.basename(l), A, N, U;
         if (A = m.lookupPath(s, {
           parent: true
         }), N = A.node, A = m.lookupPath(l, {
           parent: true
         }), U = A.node, !N || !U) throw new m.ErrnoError(44);
         if (N.mount !== U.mount) throw new m.ErrnoError(75);
-        var ee = m.lookupNode(N, w), me = fn.relative(s, p);
+        var ne = m.lookupNode(N, y), me = fn.relative(s, p);
         if (me.charAt(0) !== ".") throw new m.ErrnoError(28);
         if (me = fn.relative(l, u), me.charAt(0) !== ".") throw new m.ErrnoError(55);
-        var Ie;
+        var Pe;
         try {
-          Ie = m.lookupNode(U, S);
+          Pe = m.lookupNode(U, k);
         } catch {
         }
-        if (ee !== Ie) {
-          var Pe = m.isDir(ee.mode), we = m.mayDelete(N, w, Pe);
-          if (we) throw new m.ErrnoError(we);
-          if (we = Ie ? m.mayDelete(U, S, Pe) : m.mayCreate(U, S), we) throw new m.ErrnoError(we);
+        if (ne !== Pe) {
+          var Te = m.isDir(ne.mode), ye = m.mayDelete(N, y, Te);
+          if (ye) throw new m.ErrnoError(ye);
+          if (ye = Pe ? m.mayDelete(U, k, Te) : m.mayCreate(U, k), ye) throw new m.ErrnoError(ye);
           if (!N.node_ops.rename) throw new m.ErrnoError(63);
-          if (m.isMountpoint(ee) || Ie && m.isMountpoint(Ie)) throw new m.ErrnoError(10);
-          if (U !== N && (we = m.nodePermissions(N, "w"), we)) throw new m.ErrnoError(we);
-          m.hashRemoveNode(ee);
+          if (m.isMountpoint(ne) || Pe && m.isMountpoint(Pe)) throw new m.ErrnoError(10);
+          if (U !== N && (ye = m.nodePermissions(N, "w"), ye)) throw new m.ErrnoError(ye);
+          m.hashRemoveNode(ne);
           try {
-            N.node_ops.rename(ee, U, S), ee.parent = U;
-          } catch (qe) {
-            throw qe;
+            N.node_ops.rename(ne, U, k), ne.parent = U;
+          } catch (Ye) {
+            throw Ye;
           } finally {
-            m.hashAddNode(ee);
+            m.hashAddNode(ne);
           }
         }
       },
       rmdir(s) {
         var l = m.lookupPath(s, {
           parent: true
-        }), u = l.node, p = et.basename(s), w = m.lookupNode(u, p), S = m.mayDelete(u, p, true);
-        if (S) throw new m.ErrnoError(S);
+        }), u = l.node, p = ot.basename(s), y = m.lookupNode(u, p), k = m.mayDelete(u, p, true);
+        if (k) throw new m.ErrnoError(k);
         if (!u.node_ops.rmdir) throw new m.ErrnoError(63);
-        if (m.isMountpoint(w)) throw new m.ErrnoError(10);
-        u.node_ops.rmdir(u, p), m.destroyNode(w);
+        if (m.isMountpoint(y)) throw new m.ErrnoError(10);
+        u.node_ops.rmdir(u, p), m.destroyNode(y);
       },
       readdir(s) {
         var l = m.lookupPath(s, {
@@ -1816,11 +1816,11 @@ let __tla = (async () => {
           parent: true
         }), u = l.node;
         if (!u) throw new m.ErrnoError(44);
-        var p = et.basename(s), w = m.lookupNode(u, p), S = m.mayDelete(u, p, false);
-        if (S) throw new m.ErrnoError(S);
+        var p = ot.basename(s), y = m.lookupNode(u, p), k = m.mayDelete(u, p, false);
+        if (k) throw new m.ErrnoError(k);
         if (!u.node_ops.unlink) throw new m.ErrnoError(63);
-        if (m.isMountpoint(w)) throw new m.ErrnoError(10);
-        u.node_ops.unlink(u, p), m.destroyNode(w);
+        if (m.isMountpoint(y)) throw new m.ErrnoError(10);
+        u.node_ops.unlink(u, p), m.destroyNode(y);
       },
       readlink(s) {
         var l = m.lookupPath(s), u = l.node;
@@ -1831,12 +1831,12 @@ let __tla = (async () => {
       stat(s, l) {
         var u = m.lookupPath(s, {
           follow: !l
-        }), p = u.node, w = m.checkOpExists(p.node_ops.getattr, 63);
-        return w(p);
+        }), p = u.node, y = m.checkOpExists(p.node_ops.getattr, 63);
+        return y(p);
       },
       fstat(s) {
-        var l = m.getStreamChecked(s), u = l.node, p = l.stream_ops.getattr, w = p ? l : u;
-        return p ?? (p = u.node_ops.getattr), m.checkOpExists(p, 63), p(w);
+        var l = m.getStreamChecked(s), u = l.node, p = l.stream_ops.getattr, y = p ? l : u;
+        return p ?? (p = u.node_ops.getattr), m.checkOpExists(p, 63), p(y);
       },
       lstat(s) {
         return m.stat(s, true);
@@ -1851,10 +1851,10 @@ let __tla = (async () => {
       chmod(s, l, u) {
         var p;
         if (typeof s == "string") {
-          var w = m.lookupPath(s, {
+          var y = m.lookupPath(s, {
             follow: !u
           });
-          p = w.node;
+          p = y.node;
         } else p = s;
         m.doChmod(null, p, l, u);
       },
@@ -1872,14 +1872,14 @@ let __tla = (async () => {
         });
       },
       chown(s, l, u, p) {
-        var w;
+        var y;
         if (typeof s == "string") {
-          var S = m.lookupPath(s, {
+          var k = m.lookupPath(s, {
             follow: !p
           });
-          w = S.node;
-        } else w = s;
-        m.doChown(null, w, p);
+          y = k.node;
+        } else y = s;
+        m.doChown(null, y, p);
       },
       lchown(s, l, u) {
         m.chown(s, l, u, true);
@@ -1917,30 +1917,30 @@ let __tla = (async () => {
       utime(s, l, u) {
         var p = m.lookupPath(s, {
           follow: true
-        }), w = p.node, S = m.checkOpExists(w.node_ops.setattr, 63);
-        S(w, {
+        }), y = p.node, k = m.checkOpExists(y.node_ops.setattr, 63);
+        k(y, {
           atime: l,
           mtime: u
         });
       },
       open(s, l, u = 438) {
         if (s === "") throw new m.ErrnoError(44);
-        l = Wt(l), l & 64 ? u = u & 4095 | 32768 : u = 0;
-        var p, w;
+        l = zt(l), l & 64 ? u = u & 4095 | 32768 : u = 0;
+        var p, y;
         if (typeof s == "object") p = s;
         else {
-          w = s.endsWith("/");
-          var S = m.lookupPath(s, {
+          y = s.endsWith("/");
+          var k = m.lookupPath(s, {
             follow: !(l & 131072),
             noent_okay: true
           });
-          p = S.node, s = S.path;
+          p = k.node, s = k.path;
         }
         var A = false;
         if (l & 64) if (p) {
           if (l & 128) throw new m.ErrnoError(20);
         } else {
-          if (w) throw new m.ErrnoError(31);
+          if (y) throw new m.ErrnoError(31);
           p = m.mknod(s, u | 511, 0), A = true;
         }
         if (!p) throw new m.ErrnoError(44);
@@ -1983,54 +1983,54 @@ let __tla = (async () => {
         if (u != 0 && u != 1 && u != 2) throw new m.ErrnoError(28);
         return s.position = s.stream_ops.llseek(s, l, u), s.ungotten = [], s.position;
       },
-      read(s, l, u, p, w) {
-        if (x(u >= 0), p < 0 || w < 0) throw new m.ErrnoError(28);
+      read(s, l, u, p, y) {
+        if (_(u >= 0), p < 0 || y < 0) throw new m.ErrnoError(28);
         if (m.isClosed(s)) throw new m.ErrnoError(8);
         if ((s.flags & 2097155) === 1) throw new m.ErrnoError(8);
         if (m.isDir(s.node.mode)) throw new m.ErrnoError(31);
         if (!s.stream_ops.read) throw new m.ErrnoError(28);
-        var S = typeof w < "u";
-        if (!S) w = s.position;
+        var k = typeof y < "u";
+        if (!k) y = s.position;
         else if (!s.seekable) throw new m.ErrnoError(70);
-        var A = s.stream_ops.read(s, l, u, p, w);
-        return S || (s.position += A), A;
+        var A = s.stream_ops.read(s, l, u, p, y);
+        return k || (s.position += A), A;
       },
-      write(s, l, u, p, w, S) {
-        if (x(u >= 0), x(l.subarray, "FS.write expects a TypedArray"), p < 0 || w < 0) throw new m.ErrnoError(28);
+      write(s, l, u, p, y, k) {
+        if (_(u >= 0), _(l.subarray, "FS.write expects a TypedArray"), p < 0 || y < 0) throw new m.ErrnoError(28);
         if (m.isClosed(s)) throw new m.ErrnoError(8);
         if (!(s.flags & 2097155)) throw new m.ErrnoError(8);
         if (m.isDir(s.node.mode)) throw new m.ErrnoError(31);
         if (!s.stream_ops.write) throw new m.ErrnoError(28);
         s.seekable && s.flags & 1024 && m.llseek(s, 0, 2);
-        var A = typeof w < "u";
-        if (!A) w = s.position;
+        var A = typeof y < "u";
+        if (!A) y = s.position;
         else if (!s.seekable) throw new m.ErrnoError(70);
-        var N = s.stream_ops.write(s, l, u, p, w, S);
+        var N = s.stream_ops.write(s, l, u, p, y, k);
         return A || (s.position += N), N;
       },
-      mmap(s, l, u, p, w) {
-        if (p & 2 && !(w & 2) && (s.flags & 2097155) !== 2) throw new m.ErrnoError(2);
+      mmap(s, l, u, p, y) {
+        if (p & 2 && !(y & 2) && (s.flags & 2097155) !== 2) throw new m.ErrnoError(2);
         if ((s.flags & 2097155) === 1) throw new m.ErrnoError(2);
         if (!s.stream_ops.mmap) throw new m.ErrnoError(43);
         if (!l) throw new m.ErrnoError(28);
-        return s.stream_ops.mmap(s, l, u, p, w);
+        return s.stream_ops.mmap(s, l, u, p, y);
       },
-      msync(s, l, u, p, w) {
-        return x(u >= 0), s.stream_ops.msync ? s.stream_ops.msync(s, l, u, p, w) : 0;
+      msync(s, l, u, p, y) {
+        return _(u >= 0), s.stream_ops.msync ? s.stream_ops.msync(s, l, u, p, y) : 0;
       },
       ioctl(s, l, u) {
         if (!s.stream_ops.ioctl) throw new m.ErrnoError(59);
         return s.stream_ops.ioctl(s, l, u);
       },
       readFile(s, l = {}) {
-        l.flags = l.flags || 0, l.encoding = l.encoding || "binary", l.encoding !== "utf8" && l.encoding !== "binary" && le(`Invalid encoding type "${l.encoding}"`);
-        var u = m.open(s, l.flags), p = m.stat(s), w = p.size, S = new Uint8Array(w);
-        return m.read(u, S, 0, w, 0), l.encoding === "utf8" && (S = Pt(S)), m.close(u), S;
+        l.flags = l.flags || 0, l.encoding = l.encoding || "binary", l.encoding !== "utf8" && l.encoding !== "binary" && V(`Invalid encoding type "${l.encoding}"`);
+        var u = m.open(s, l.flags), p = m.stat(s), y = p.size, k = new Uint8Array(y);
+        return m.read(u, k, 0, y, 0), l.encoding === "utf8" && (k = vt(k)), m.close(u), k;
       },
       writeFile(s, l, u = {}) {
         u.flags = u.flags || 577;
         var p = m.open(s, u.flags, u.mode);
-        l = Zt(l), m.write(p, l, 0, l.byteLength, void 0, u.canOwn), m.close(p);
+        l = Qt(l), m.write(p, l, 0, l.byteLength, void 0, u.canOwn), m.close(p);
       },
       cwd: () => m.currentPath,
       chdir(s) {
@@ -2049,10 +2049,10 @@ let __tla = (async () => {
       createDefaultDevices() {
         m.mkdir("/dev"), m.registerDevice(m.makedev(1, 3), {
           read: () => 0,
-          write: (p, w, S, A, N) => A,
+          write: (p, y, k, A, N) => A,
           llseek: () => 0
         }), m.mkdev("/dev/null", m.makedev(1, 3)), Sn.register(m.makedev(5, 0), Sn.default_tty_ops), Sn.register(m.makedev(6, 0), Sn.default_tty1_ops), m.mkdev("/dev/tty", m.makedev(5, 0)), m.mkdev("/dev/tty1", m.makedev(6, 0));
-        var s = new Uint8Array(1024), l = 0, u = () => (l === 0 && (tn(s), l = s.byteLength), s[--l]);
+        var s = new Uint8Array(1024), l = 0, u = () => (l === 0 && (nn(s), l = s.byteLength), s[--l]);
         m.createDevice("/dev", "random", u), m.createDevice("/dev", "urandom", u), m.mkdir("/dev/shm"), m.mkdir("/dev/shm/tmp");
       },
       createSpecialDirectories() {
@@ -2062,18 +2062,18 @@ let __tla = (async () => {
           mount() {
             var l = m.createNode(s, "fd", 16895, 73);
             return l.stream_ops = {
-              llseek: Ae.stream_ops.llseek
+              llseek: xe.stream_ops.llseek
             }, l.node_ops = {
               lookup(u, p) {
-                var w = +p, S = m.getStreamChecked(w), A = {
+                var y = +p, k = m.getStreamChecked(y), A = {
                   parent: null,
                   mount: {
                     mountpoint: "fake"
                   },
                   node_ops: {
-                    readlink: () => S.path
+                    readlink: () => k.path
                   },
-                  id: w + 1
+                  id: y + 1
                 };
                 return A.parent = A, A;
               },
@@ -2086,16 +2086,16 @@ let __tla = (async () => {
       },
       createStandardStreams(s, l, u) {
         s ? m.createDevice("/dev", "stdin", s) : m.symlink("/dev/tty", "/dev/stdin"), l ? m.createDevice("/dev", "stdout", null, l) : m.symlink("/dev/tty", "/dev/stdout"), u ? m.createDevice("/dev", "stderr", null, u) : m.symlink("/dev/tty1", "/dev/stderr");
-        var p = m.open("/dev/stdin", 0), w = m.open("/dev/stdout", 1), S = m.open("/dev/stderr", 1);
-        x(p.fd === 0, `invalid handle for stdin (${p.fd})`), x(w.fd === 1, `invalid handle for stdout (${w.fd})`), x(S.fd === 2, `invalid handle for stderr (${S.fd})`);
+        var p = m.open("/dev/stdin", 0), y = m.open("/dev/stdout", 1), k = m.open("/dev/stderr", 1);
+        _(p.fd === 0, `invalid handle for stdin (${p.fd})`), _(y.fd === 1, `invalid handle for stdout (${y.fd})`), _(k.fd === 2, `invalid handle for stderr (${k.fd})`);
       },
       staticInit() {
-        m.nameTable = new Array(4096), m.mount(Ae, {}, "/"), m.createDefaultDirectories(), m.createDefaultDevices(), m.createSpecialDirectories(), m.filesystems = {
-          MEMFS: Ae
+        m.nameTable = new Array(4096), m.mount(xe, {}, "/"), m.createDefaultDirectories(), m.createDefaultDevices(), m.createSpecialDirectories(), m.filesystems = {
+          MEMFS: xe
         };
       },
       init(s, l, u) {
-        x(!m.initialized, "FS.init was previously called. If you want to initialize later with custom parameters, remove any earlier calls (note that one is automatically added to the generated code)"), m.initialized = true, s ?? (s = t.stdin), l ?? (l = t.stdout), u ?? (u = t.stderr), m.createStandardStreams(s, l, u);
+        _(!m.initialized, "FS.init was previously called. If you want to initialize later with custom parameters, remove any earlier calls (note that one is automatically added to the generated code)"), m.initialized = true, s ?? (s = t.stdin), l ?? (l = t.stdout), u ?? (u = t.stderr), m.createStandardStreams(s, l, u);
       },
       quit() {
         m.initialized = false, $o(0);
@@ -2128,20 +2128,20 @@ let __tla = (async () => {
           var u = m.lookupPath(s, {
             parent: true
           });
-          p.parentExists = true, p.parentPath = u.path, p.parentObject = u.node, p.name = et.basename(s), u = m.lookupPath(s, {
+          p.parentExists = true, p.parentPath = u.path, p.parentObject = u.node, p.name = ot.basename(s), u = m.lookupPath(s, {
             follow: !l
           }), p.exists = true, p.path = u.path, p.object = u.node, p.name = u.node.name, p.isRoot = u.path === "/";
-        } catch (w) {
-          p.error = w.errno;
+        } catch (y) {
+          p.error = y.errno;
         }
         return p;
       },
       createPath(s, l, u, p) {
         s = typeof s == "string" ? s : m.getPath(s);
-        for (var w = l.split("/").reverse(); w.length; ) {
-          var S = w.pop();
-          if (S) {
-            var A = et.join2(s, S);
+        for (var y = l.split("/").reverse(); y.length; ) {
+          var k = y.pop();
+          if (k) {
+            var A = ot.join2(s, k);
             try {
               m.mkdir(A);
             } catch (N) {
@@ -2152,23 +2152,23 @@ let __tla = (async () => {
         }
         return A;
       },
-      createFile(s, l, u, p, w) {
-        var S = et.join2(typeof s == "string" ? s : m.getPath(s), l), A = Qt(p, w);
-        return m.create(S, A);
+      createFile(s, l, u, p, y) {
+        var k = ot.join2(typeof s == "string" ? s : m.getPath(s), l), A = en(p, y);
+        return m.create(k, A);
       },
-      createDataFile(s, l, u, p, w, S) {
+      createDataFile(s, l, u, p, y, k) {
         var A = l;
-        s && (s = typeof s == "string" ? s : m.getPath(s), A = l ? et.join2(s, l) : s);
-        var N = Qt(p, w), U = m.create(A, N);
+        s && (s = typeof s == "string" ? s : m.getPath(s), A = l ? ot.join2(s, l) : s);
+        var N = en(p, y), U = m.create(A, N);
         if (u) {
-          u = Zt(u), m.chmod(U, N | 146);
-          var ee = m.open(U, 577);
-          m.write(ee, u, 0, u.length, 0, S), m.close(ee), m.chmod(U, N);
+          u = Qt(u), m.chmod(U, N | 146);
+          var ne = m.open(U, 577);
+          m.write(ne, u, 0, u.length, 0, k), m.close(ne), m.chmod(U, N);
         }
       },
       createDevice(s, l, u, p) {
         var _a3;
-        var w = et.join2(typeof s == "string" ? s : m.getPath(s), l), S = Qt(!!u, !!p);
+        var y = ot.join2(typeof s == "string" ? s : m.getPath(s), l), k = en(!!u, !!p);
         (_a3 = m.createDevice).major ?? (_a3.major = 64);
         var A = m.makedev(m.createDevice.major++, 0);
         return m.registerDevice(A, {
@@ -2179,68 +2179,68 @@ let __tla = (async () => {
             var _a4;
             ((_a4 = p == null ? void 0 : p.buffer) == null ? void 0 : _a4.length) && p(10);
           },
-          read(N, U, ee, me, Ie) {
-            for (var Pe = 0, we = 0; we < me; we++) {
-              var qe;
+          read(N, U, ne, me, Pe) {
+            for (var Te = 0, ye = 0; ye < me; ye++) {
+              var Ye;
               try {
-                qe = u();
+                Ye = u();
               } catch {
                 throw new m.ErrnoError(29);
               }
-              if (qe === void 0 && Pe === 0) throw new m.ErrnoError(6);
-              if (qe == null) break;
-              Pe++, U[ee + we] = qe;
+              if (Ye === void 0 && Te === 0) throw new m.ErrnoError(6);
+              if (Ye == null) break;
+              Te++, U[ne + ye] = Ye;
             }
-            return Pe && (N.node.atime = Date.now()), Pe;
+            return Te && (N.node.atime = Date.now()), Te;
           },
-          write(N, U, ee, me, Ie) {
-            for (var Pe = 0; Pe < me; Pe++) try {
-              p(U[ee + Pe]);
+          write(N, U, ne, me, Pe) {
+            for (var Te = 0; Te < me; Te++) try {
+              p(U[ne + Te]);
             } catch {
               throw new m.ErrnoError(29);
             }
-            return me && (N.node.mtime = N.node.ctime = Date.now()), Pe;
+            return me && (N.node.mtime = N.node.ctime = Date.now()), Te;
           }
-        }), m.mkdev(w, S, A);
+        }), m.mkdev(y, k, A);
       },
       forceLoadFile(s) {
         if (s.isDevice || s.isFolder || s.link || s.contents) return true;
-        if (globalThis.XMLHttpRequest) le("Lazy loading should have been performed (contents set) in createLazyFile, but it was not. Lazy loading only works in web workers. Use --embed-file or --preload-file in emcc on the main thread.");
+        if (globalThis.XMLHttpRequest) V("Lazy loading should have been performed (contents set) in createLazyFile, but it was not. Lazy loading only works in web workers. Use --embed-file or --preload-file in emcc on the main thread.");
         else try {
-          s.contents = _(s.url);
+          s.contents = T(s.url);
         } catch {
           throw new m.ErrnoError(29);
         }
       },
-      createLazyFile(s, l, u, p, w) {
-        class S {
+      createLazyFile(s, l, u, p, y) {
+        class k {
           constructor() {
             __publicField(this, "lengthKnown", false);
             __publicField(this, "chunks", []);
           }
-          get(Pe) {
-            if (!(Pe > this.length - 1 || Pe < 0)) {
-              var we = Pe % this.chunkSize, qe = Pe / this.chunkSize | 0;
-              return this.getter(qe)[we];
+          get(Te) {
+            if (!(Te > this.length - 1 || Te < 0)) {
+              var ye = Te % this.chunkSize, Ye = Te / this.chunkSize | 0;
+              return this.getter(Ye)[ye];
             }
           }
-          setDataGetter(Pe) {
-            this.getter = Pe;
+          setDataGetter(Te) {
+            this.getter = Te;
           }
           cacheLength() {
-            var Pe = new XMLHttpRequest();
-            Pe.open("HEAD", u, false), Pe.send(null), Pe.status >= 200 && Pe.status < 300 || Pe.status === 304 || le("Couldn't load " + u + ". Status: " + Pe.status);
-            var we = Number(Pe.getResponseHeader("Content-length")), qe, nt = (qe = Pe.getResponseHeader("Accept-Ranges")) && qe === "bytes", Tt = (qe = Pe.getResponseHeader("Content-Encoding")) && qe === "gzip", vt = 1024 * 1024;
-            nt || (vt = we);
-            var Ct = (nn, En) => {
-              nn > En && le("invalid range (" + nn + ", " + En + ") or no bytes requested!"), En > we - 1 && le("only " + we + " bytes available! programmer error!");
-              var Ht = new XMLHttpRequest();
-              return Ht.open("GET", u, false), we !== vt && Ht.setRequestHeader("Range", "bytes=" + nn + "-" + En), Ht.responseType = "arraybuffer", Ht.overrideMimeType && Ht.overrideMimeType("text/plain; charset=x-user-defined"), Ht.send(null), Ht.status >= 200 && Ht.status < 300 || Ht.status === 304 || le("Couldn't load " + u + ". Status: " + Ht.status), Ht.response !== void 0 ? new Uint8Array(Ht.response || []) : On(Ht.responseText || "");
-            }, $t = this;
-            $t.setDataGetter((nn) => {
-              var En = nn * vt, Ht = (nn + 1) * vt - 1;
-              return Ht = Math.min(Ht, we - 1), typeof $t.chunks[nn] > "u" && ($t.chunks[nn] = Ct(En, Ht)), typeof $t.chunks[nn] > "u" && le("doXHR failed!"), $t.chunks[nn];
-            }), (Tt || !we) && (vt = we = 1, we = this.getter(0).length, vt = we, T("LazyFiles on gzip forces download of the whole file when length is accessed")), this._length = we, this._chunkSize = vt, this.lengthKnown = true;
+            var Te = new XMLHttpRequest();
+            Te.open("HEAD", u, false), Te.send(null), Te.status >= 200 && Te.status < 300 || Te.status === 304 || V("Couldn't load " + u + ". Status: " + Te.status);
+            var ye = Number(Te.getResponseHeader("Content-length")), Ye, lt = (Ye = Te.getResponseHeader("Accept-Ranges")) && Ye === "bytes", Mt = (Ye = Te.getResponseHeader("Content-Encoding")) && Ye === "gzip", St = 1024 * 1024;
+            lt || (St = ye);
+            var Lt = (rn, En) => {
+              rn > En && V("invalid range (" + rn + ", " + En + ") or no bytes requested!"), En > ye - 1 && V("only " + ye + " bytes available! programmer error!");
+              var Vt = new XMLHttpRequest();
+              return Vt.open("GET", u, false), ye !== St && Vt.setRequestHeader("Range", "bytes=" + rn + "-" + En), Vt.responseType = "arraybuffer", Vt.overrideMimeType && Vt.overrideMimeType("text/plain; charset=x-user-defined"), Vt.send(null), Vt.status >= 200 && Vt.status < 300 || Vt.status === 304 || V("Couldn't load " + u + ". Status: " + Vt.status), Vt.response !== void 0 ? new Uint8Array(Vt.response || []) : On(Vt.responseText || "");
+            }, Wt = this;
+            Wt.setDataGetter((rn) => {
+              var En = rn * St, Vt = (rn + 1) * St - 1;
+              return Vt = Math.min(Vt, ye - 1), typeof Wt.chunks[rn] > "u" && (Wt.chunks[rn] = Lt(En, Vt)), typeof Wt.chunks[rn] > "u" && V("doXHR failed!"), Wt.chunks[rn];
+            }), (Mt || !ye) && (St = ye = 1, ye = this.getter(0).length, St = ye, x("LazyFiles on gzip forces download of the whole file when length is accessed")), this._length = ye, this._chunkSize = St, this.lengthKnown = true;
           }
           get length() {
             return this.lengthKnown || this.cacheLength(), this._length;
@@ -2250,8 +2250,8 @@ let __tla = (async () => {
           }
         }
         if (globalThis.XMLHttpRequest) {
-          i || le("Cannot do synchronous binary XHRs outside webworkers in modern browsers. Use --embed-file or --preload-file in emcc");
-          var A = new S(), N = {
+          i || V("Cannot do synchronous binary XHRs outside webworkers in modern browsers. Use --embed-file or --preload-file in emcc");
+          var A = new k(), N = {
             isDevice: false,
             contents: A
           };
@@ -2259,7 +2259,7 @@ let __tla = (async () => {
           isDevice: false,
           url: u
         };
-        var U = m.createFile(s, l, N, p, w);
+        var U = m.createFile(s, l, N, p, y);
         N.contents ? U.contents = N.contents : N.url && (U.contents = null, U.url = N.url), Object.defineProperties(U, {
           usedBytes: {
             get: function() {
@@ -2267,34 +2267,34 @@ let __tla = (async () => {
             }
           }
         });
-        var ee = {};
-        for (const [Ie, Pe] of Object.entries(U.stream_ops)) ee[Ie] = (...we) => (m.forceLoadFile(U), Pe(...we));
-        function me(Ie, Pe, we, qe, nt) {
-          var Tt = Ie.node.contents;
-          if (nt >= Tt.length) return 0;
-          var vt = Math.min(Tt.length - nt, qe);
-          if (x(vt >= 0), Tt.slice) for (var Ct = 0; Ct < vt; Ct++) Pe[we + Ct] = Tt[nt + Ct];
-          else for (var Ct = 0; Ct < vt; Ct++) Pe[we + Ct] = Tt.get(nt + Ct);
-          return vt;
+        var ne = {};
+        for (const [Pe, Te] of Object.entries(U.stream_ops)) ne[Pe] = (...ye) => (m.forceLoadFile(U), Te(...ye));
+        function me(Pe, Te, ye, Ye, lt) {
+          var Mt = Pe.node.contents;
+          if (lt >= Mt.length) return 0;
+          var St = Math.min(Mt.length - lt, Ye);
+          if (_(St >= 0), Mt.slice) for (var Lt = 0; Lt < St; Lt++) Te[ye + Lt] = Mt[lt + Lt];
+          else for (var Lt = 0; Lt < St; Lt++) Te[ye + Lt] = Mt.get(lt + Lt);
+          return St;
         }
-        return ee.read = (Ie, Pe, we, qe, nt) => (m.forceLoadFile(U), me(Ie, Pe, we, qe, nt)), ee.mmap = (Ie, Pe, we, qe, nt) => {
+        return ne.read = (Pe, Te, ye, Ye, lt) => (m.forceLoadFile(U), me(Pe, Te, ye, Ye, lt)), ne.mmap = (Pe, Te, ye, Ye, lt) => {
           m.forceLoadFile(U);
-          var Tt = gt();
-          if (!Tt) throw new m.ErrnoError(48);
-          return me(Ie, je, Tt, Pe, we), {
-            ptr: Tt,
+          var Mt = _t();
+          if (!Mt) throw new m.ErrnoError(48);
+          return me(Pe, Ae, Mt, Te, ye), {
+            ptr: Mt,
             allocated: true
           };
-        }, U.stream_ops = ee, U;
+        }, U.stream_ops = ne, U;
       }
-    }, ot = {
+    }, ft = {
       calculateAt(s, l, u) {
-        if (et.isAbs(l)) return l;
+        if (ot.isAbs(l)) return l;
         var p;
         if (s === -100) p = m.cwd();
         else {
-          var w = ot.getStreamFromFD(s);
-          p = w.path;
+          var y = ft.getStreamFromFD(s);
+          p = y.path;
         }
         if (l.length == 0) {
           if (!u) throw new m.ErrnoError(44);
@@ -2303,18 +2303,18 @@ let __tla = (async () => {
         return p + "/" + l;
       },
       writeStat(s, l) {
-        X[s >> 2] = l.dev, X[s + 4 >> 2] = l.mode, X[s + 8 >> 2] = l.nlink, X[s + 12 >> 2] = l.uid, X[s + 16 >> 2] = l.gid, X[s + 20 >> 2] = l.rdev, rt[s + 24 >> 3] = BigInt(l.size), Be[s + 32 >> 2] = 4096, Be[s + 36 >> 2] = l.blocks;
-        var u = l.atime.getTime(), p = l.mtime.getTime(), w = l.ctime.getTime();
-        return rt[s + 40 >> 3] = BigInt(Math.floor(u / 1e3)), X[s + 48 >> 2] = u % 1e3 * 1e3 * 1e3, rt[s + 56 >> 3] = BigInt(Math.floor(p / 1e3)), X[s + 64 >> 2] = p % 1e3 * 1e3 * 1e3, rt[s + 72 >> 3] = BigInt(Math.floor(w / 1e3)), X[s + 80 >> 2] = w % 1e3 * 1e3 * 1e3, rt[s + 88 >> 3] = BigInt(l.ino), 0;
+        J[s >> 2] = l.dev, J[s + 4 >> 2] = l.mode, J[s + 8 >> 2] = l.nlink, J[s + 12 >> 2] = l.uid, J[s + 16 >> 2] = l.gid, J[s + 20 >> 2] = l.rdev, tt[s + 24 >> 3] = BigInt(l.size), Ie[s + 32 >> 2] = 4096, Ie[s + 36 >> 2] = l.blocks;
+        var u = l.atime.getTime(), p = l.mtime.getTime(), y = l.ctime.getTime();
+        return tt[s + 40 >> 3] = BigInt(Math.floor(u / 1e3)), J[s + 48 >> 2] = u % 1e3 * 1e3 * 1e3, tt[s + 56 >> 3] = BigInt(Math.floor(p / 1e3)), J[s + 64 >> 2] = p % 1e3 * 1e3 * 1e3, tt[s + 72 >> 3] = BigInt(Math.floor(y / 1e3)), J[s + 80 >> 2] = y % 1e3 * 1e3 * 1e3, tt[s + 88 >> 3] = BigInt(l.ino), 0;
       },
       writeStatFs(s, l) {
-        X[s + 4 >> 2] = l.bsize, X[s + 60 >> 2] = l.bsize, rt[s + 8 >> 3] = BigInt(l.blocks), rt[s + 16 >> 3] = BigInt(l.bfree), rt[s + 24 >> 3] = BigInt(l.bavail), rt[s + 32 >> 3] = BigInt(l.files), rt[s + 40 >> 3] = BigInt(l.ffree), X[s + 48 >> 2] = l.fsid, X[s + 64 >> 2] = l.flags, X[s + 56 >> 2] = l.namelen;
+        J[s + 4 >> 2] = l.bsize, J[s + 60 >> 2] = l.bsize, tt[s + 8 >> 3] = BigInt(l.blocks), tt[s + 16 >> 3] = BigInt(l.bfree), tt[s + 24 >> 3] = BigInt(l.bavail), tt[s + 32 >> 3] = BigInt(l.files), tt[s + 40 >> 3] = BigInt(l.ffree), J[s + 48 >> 2] = l.fsid, J[s + 64 >> 2] = l.flags, J[s + 56 >> 2] = l.namelen;
       },
-      doMsync(s, l, u, p, w) {
+      doMsync(s, l, u, p, y) {
         if (!m.isFile(l.node.mode)) throw new m.ErrnoError(43);
         if (p & 2) return 0;
-        var S = Ke.slice(s, s + u);
-        m.msync(l, S, w, u, p);
+        var k = je.slice(s, s + u);
+        m.msync(l, k, y, u, p);
       },
       getStreamFromFD(s) {
         var l = m.getStreamChecked(s);
@@ -2322,21 +2322,21 @@ let __tla = (async () => {
       },
       varargs: void 0,
       getStr(s) {
-        var l = Vt(s);
+        var l = yt(s);
         return l;
       }
     };
     function ar(s, l, u) {
-      ot.varargs = u;
+      ft.varargs = u;
       try {
-        var p = ot.getStreamFromFD(s);
+        var p = ft.getStreamFromFD(s);
         switch (l) {
           case 0: {
-            var w = un();
-            if (w < 0) return -28;
-            for (; m.streams[w]; ) w++;
-            var S;
-            return S = m.dupStream(p, w), S.fd;
+            var y = un();
+            if (y < 0) return -28;
+            for (; m.streams[y]; ) y++;
+            var k;
+            return k = m.dupStream(p, y), k.fd;
           }
           case 1:
           case 2:
@@ -2344,12 +2344,12 @@ let __tla = (async () => {
           case 3:
             return p.flags;
           case 4: {
-            var w = un();
-            return p.flags |= w, 0;
+            var y = un();
+            return p.flags |= y, 0;
           }
           case 12: {
-            var w = vn(), A = 0;
-            return Oe[w + A >> 1] = 2, 0;
+            var y = yn(), A = 0;
+            return Me[y + A >> 1] = 2, 0;
           }
           case 13:
           case 14:
@@ -2362,18 +2362,18 @@ let __tla = (async () => {
       }
     }
     function Fi(s, l, u) {
-      ot.varargs = u;
+      ft.varargs = u;
       try {
-        var p = ot.getStreamFromFD(s);
+        var p = ft.getStreamFromFD(s);
         switch (l) {
           case 21509:
             return p.tty ? 0 : -59;
           case 21505: {
             if (!p.tty) return -59;
             if (p.tty.ops.ioctl_tcgets) {
-              var w = p.tty.ops.ioctl_tcgets(p), S = vn();
-              Be[S >> 2] = w.c_iflag || 0, Be[S + 4 >> 2] = w.c_oflag || 0, Be[S + 8 >> 2] = w.c_cflag || 0, Be[S + 12 >> 2] = w.c_lflag || 0;
-              for (var A = 0; A < 32; A++) je[S + A + 17] = w.c_cc[A] || 0;
+              var y = p.tty.ops.ioctl_tcgets(p), k = yn();
+              Ie[k >> 2] = y.c_iflag || 0, Ie[k + 4 >> 2] = y.c_oflag || 0, Ie[k + 8 >> 2] = y.c_cflag || 0, Ie[k + 12 >> 2] = y.c_lflag || 0;
+              for (var A = 0; A < 32; A++) Ae[k + A + 17] = y.c_cc[A] || 0;
               return 0;
             }
             return 0;
@@ -2387,34 +2387,34 @@ let __tla = (async () => {
           case 21508: {
             if (!p.tty) return -59;
             if (p.tty.ops.ioctl_tcsets) {
-              for (var S = vn(), N = Be[S >> 2], U = Be[S + 4 >> 2], ee = Be[S + 8 >> 2], me = Be[S + 12 >> 2], Ie = [], A = 0; A < 32; A++) Ie.push(je[S + A + 17]);
+              for (var k = yn(), N = Ie[k >> 2], U = Ie[k + 4 >> 2], ne = Ie[k + 8 >> 2], me = Ie[k + 12 >> 2], Pe = [], A = 0; A < 32; A++) Pe.push(Ae[k + A + 17]);
               return p.tty.ops.ioctl_tcsets(p.tty, l, {
                 c_iflag: N,
                 c_oflag: U,
-                c_cflag: ee,
+                c_cflag: ne,
                 c_lflag: me,
-                c_cc: Ie
+                c_cc: Pe
               });
             }
             return 0;
           }
           case 21519: {
             if (!p.tty) return -59;
-            var S = vn();
-            return Be[S >> 2] = 0, 0;
+            var k = yn();
+            return Ie[k >> 2] = 0, 0;
           }
           case 21520:
             return p.tty ? -28 : -59;
           case 21537:
           case 21531: {
-            var S = vn();
-            return m.ioctl(p, l, S);
+            var k = yn();
+            return m.ioctl(p, l, k);
           }
           case 21523: {
             if (!p.tty) return -59;
             if (p.tty.ops.ioctl_tiocgwinsz) {
-              var Pe = p.tty.ops.ioctl_tiocgwinsz(p.tty), S = vn();
-              Oe[S >> 1] = Pe[0], Oe[S + 2 >> 1] = Pe[1];
+              var Te = p.tty.ops.ioctl_tiocgwinsz(p.tty), k = yn();
+              Me[k >> 1] = Te[0], Me[k + 2 >> 1] = Te[1];
             }
             return 0;
           }
@@ -2425,98 +2425,98 @@ let __tla = (async () => {
           default:
             return -28;
         }
-      } catch (we) {
-        if (typeof m > "u" || we.name !== "ErrnoError") throw we;
-        return -we.errno;
+      } catch (ye) {
+        if (typeof m > "u" || ye.name !== "ErrnoError") throw ye;
+        return -ye.errno;
       }
     }
     function kn(s, l, u, p) {
-      ot.varargs = p;
+      ft.varargs = p;
       try {
-        l = ot.getStr(l), l = ot.calculateAt(s, l);
-        var w = p ? un() : 0;
-        return m.open(l, u, w).fd;
-      } catch (S) {
-        if (typeof m > "u" || S.name !== "ErrnoError") throw S;
-        return -S.errno;
+        l = ft.getStr(l), l = ft.calculateAt(s, l);
+        var y = p ? un() : 0;
+        return m.open(l, u, y).fd;
+      } catch (k) {
+        if (typeof m > "u" || k.name !== "ErrnoError") throw k;
+        return -k.errno;
       }
     }
-    var Dr = () => le("native code called abort()"), F = (s) => {
+    var Dr = () => V("native code called abort()"), F = (s) => {
       for (var l = ""; ; ) {
-        var u = Ke[s++];
+        var u = je[s++];
         if (!u) return l;
         l += String.fromCharCode(u);
       }
-    }, he = {}, $e = {}, Ze = {}, bt = class extends Error {
+    }, ue = {}, $e = {}, rt = {}, kt = class extends Error {
       constructor(l) {
         super(l), this.name = "BindingError";
       }
-    }, Fe = (s) => {
-      throw new bt(s);
+    }, Oe = (s) => {
+      throw new kt(s);
     };
     function pn(s, l, u = {}) {
       var p = l.name;
-      if (s || Fe(`type "${p}" must have a positive integer typeid pointer`), $e.hasOwnProperty(s)) {
+      if (s || Oe(`type "${p}" must have a positive integer typeid pointer`), $e.hasOwnProperty(s)) {
         if (u.ignoreDuplicateRegistrations) return;
-        Fe(`Cannot register type '${p}' twice`);
+        Oe(`Cannot register type '${p}' twice`);
       }
-      if ($e[s] = l, delete Ze[s], he.hasOwnProperty(s)) {
-        var w = he[s];
-        delete he[s], w.forEach((S) => S());
+      if ($e[s] = l, delete rt[s], ue.hasOwnProperty(s)) {
+        var y = ue[s];
+        delete ue[s], y.forEach((k) => k());
       }
     }
-    function tt(s, l, u = {}) {
+    function at(s, l, u = {}) {
       return pn(s, l, u);
     }
-    var zt = (s, l, u) => {
+    var Ht = (s, l, u) => {
       switch (l) {
         case 1:
-          return u ? (p) => je[p] : (p) => Ke[p];
+          return u ? (p) => Ae[p] : (p) => je[p];
         case 2:
-          return u ? (p) => Oe[p >> 1] : (p) => ye[p >> 1];
+          return u ? (p) => Me[p >> 1] : (p) => he[p >> 1];
         case 4:
-          return u ? (p) => Be[p >> 2] : (p) => X[p >> 2];
+          return u ? (p) => Ie[p >> 2] : (p) => J[p >> 2];
         case 8:
-          return u ? (p) => rt[p >> 3] : (p) => We[p >> 3];
+          return u ? (p) => tt[p >> 3] : (p) => Ge[p >> 3];
         default:
           throw new TypeError(`invalid integer width (${l}): ${s}`);
       }
-    }, _t = (s) => {
+    }, xt = (s) => {
       if (s === null) return "null";
       var l = typeof s;
       return l === "object" || l === "array" || l === "function" ? s.toString() : "" + s;
     }, an = (s, l, u, p) => {
-      if (l < u || l > p) throw new TypeError(`Passing a number "${_t(l)}" from JS side to C/C++ side to an argument of type "${s}", which is outside the valid range [${u}, ${p}]!`);
-    }, nr = (s, l, u, p, w) => {
+      if (l < u || l > p) throw new TypeError(`Passing a number "${xt(l)}" from JS side to C/C++ side to an argument of type "${s}", which is outside the valid range [${u}, ${p}]!`);
+    }, nr = (s, l, u, p, y) => {
       l = F(l);
-      const S = p === 0n;
+      const k = p === 0n;
       let A = (N) => N;
-      if (S) {
+      if (k) {
         const N = u * 8;
-        A = (U) => BigInt.asUintN(N, U), w = A(w);
+        A = (U) => BigInt.asUintN(N, U), y = A(y);
       }
-      tt(s, {
+      at(s, {
         name: l,
         fromWireType: A,
         toWireType: (N, U) => {
           if (typeof U == "number") U = BigInt(U);
-          else if (typeof U != "bigint") throw new TypeError(`Cannot convert "${_t(U)}" to ${l}`);
-          return an(l, U, p, w), U;
+          else if (typeof U != "bigint") throw new TypeError(`Cannot convert "${xt(U)}" to ${l}`);
+          return an(l, U, p, y), U;
         },
-        readValueFromPointer: zt(l, u, !S),
+        readValueFromPointer: Ht(l, u, !k),
         destructorFunction: null
       });
-    }, ze = (s, l, u, p) => {
-      l = F(l), tt(s, {
+    }, He = (s, l, u, p) => {
+      l = F(l), at(s, {
         name: l,
-        fromWireType: function(w) {
-          return !!w;
+        fromWireType: function(y) {
+          return !!y;
         },
-        toWireType: function(w, S) {
-          return S ? u : p;
+        toWireType: function(y, k) {
+          return k ? u : p;
         },
-        readValueFromPointer: function(w) {
-          return this.fromWireType(Ke[w]);
+        readValueFromPointer: function(y) {
+          return this.fromWireType(je[y]);
         },
         destructorFunction: null
       });
@@ -2528,11 +2528,11 @@ let __tla = (async () => {
       ptrType: s.ptrType,
       smartPtr: s.smartPtr,
       smartPtrType: s.smartPtrType
-    }), at = (s) => {
+    }), ht = (s) => {
       function l(u) {
         return u.$$.ptrType.registeredClass.name;
       }
-      Fe(l(s) + " instance already deleted");
+      Oe(l(s) + " instance already deleted");
     }, mn = false, ln = (s) => {
     }, Qr = (s) => {
       s.smartPtr ? s.smartPtrType.rawDestructor(s.smartPtr) : s.ptrType.registeredClass.rawDestructor(s.ptr);
@@ -2545,10 +2545,10 @@ let __tla = (async () => {
       if (u.baseClass === void 0) return null;
       var p = Yn(s, l, u.baseClass);
       return p === null ? null : u.downcast(p);
-    }, ei = {}, Ur = {}, ws = (s, l) => {
-      for (l === void 0 && Fe("ptr should not be undefined"); s.baseClass; ) l = s.upcast(l), s = s.baseClass;
+    }, ei = {}, Ur = {}, bs = (s, l) => {
+      for (l === void 0 && Oe("ptr should not be undefined"); s.baseClass; ) l = s.upcast(l), s = s.baseClass;
       return l;
-    }, bs = (s, l) => (l = ws(s, l), Ur[l]), Ro = class extends Error {
+    }, _s = (s, l) => (l = bs(s, l), Ur[l]), Ro = class extends Error {
       constructor(l) {
         super(l), this.name = "InternalError";
       }
@@ -2566,16 +2566,16 @@ let __tla = (async () => {
         }
       }));
     };
-    function _s(s) {
+    function Ss(s) {
       var l = this.getPointee(s);
       if (!l) return this.destructor(s), null;
-      var u = bs(this.registeredClass, l);
+      var u = _s(this.registeredClass, l);
       if (u !== void 0) {
         if (u.$$.count.value === 0) return u.$$.ptr = l, u.$$.smartPtr = s, u.clone();
         var p = u.clone();
         return this.destructor(s), p;
       }
-      function w() {
+      function y() {
         return this.isSmartPointer ? rr(this.registeredClass.instancePrototype, {
           ptrType: this.pointeeType,
           ptr: l,
@@ -2586,12 +2586,12 @@ let __tla = (async () => {
           ptr: s
         });
       }
-      var S = this.registeredClass.getActualType(l), A = ei[S];
-      if (!A) return w.call(this);
+      var k = this.registeredClass.getActualType(l), A = ei[k];
+      if (!A) return y.call(this);
       var N;
       this.isConst ? N = A.constPointerType : N = A.pointerType;
       var U = Yn(l, this.registeredClass, N.registeredClass);
-      return U === null ? w.call(this) : this.isSmartPointer ? rr(N.registeredClass.instancePrototype, {
+      return U === null ? y.call(this) : this.isSmartPointer ? rr(N.registeredClass.instancePrototype, {
         ptrType: N,
         ptr: U,
         smartPtrType: this,
@@ -2606,28 +2606,28 @@ let __tla = (async () => {
     }), Br = (l) => {
       var u = l.$$, p = !!u.smartPtr;
       if (p) {
-        var w = {
+        var y = {
           $$: u
-        }, S = u.ptrType.registeredClass, A = new Error(`Embind found a leaked C++ instance ${S.name} <${Ve(u.ptr)}>.
+        }, k = u.ptrType.registeredClass, A = new Error(`Embind found a leaked C++ instance ${k.name} <${Be(u.ptr)}>.
 We'll free it automatically in this case, but this functionality is not reliable across various environments.
 Make sure to invoke .delete() manually once you're done with the instance instead.
 Originally allocated`);
-        "captureStackTrace" in Error && Error.captureStackTrace(A, _s), w.leakWarning = A.stack.replace(/^Error: /, ""), mn.register(l, w, l);
+        "captureStackTrace" in Error && Error.captureStackTrace(A, Ss), y.leakWarning = A.stack.replace(/^Error: /, ""), mn.register(l, y, l);
       }
       return l;
     }, ln = (l) => mn.unregister(l), Br(s)) : (Br = (l) => l, s), gf = () => {
-      let s = Ss.prototype;
+      let s = ks.prototype;
       Object.assign(s, {
         isAliasOf(u) {
-          if (!(this instanceof Ss) || !(u instanceof Ss)) return false;
-          var p = this.$$.ptrType.registeredClass, w = this.$$.ptr;
+          if (!(this instanceof ks) || !(u instanceof ks)) return false;
+          var p = this.$$.ptrType.registeredClass, y = this.$$.ptr;
           u.$$ = u.$$;
-          for (var S = u.$$.ptrType.registeredClass, A = u.$$.ptr; p.baseClass; ) w = p.upcast(w), p = p.baseClass;
-          for (; S.baseClass; ) A = S.upcast(A), S = S.baseClass;
-          return p === S && w === A;
+          for (var k = u.$$.ptrType.registeredClass, A = u.$$.ptr; p.baseClass; ) y = p.upcast(y), p = p.baseClass;
+          for (; k.baseClass; ) A = k.upcast(A), k = k.baseClass;
+          return p === k && y === A;
         },
         clone() {
-          if (this.$$.ptr || at(this), this.$$.preservePointerOnDelete) return this.$$.count.value += 1, this;
+          if (this.$$.ptr || ht(this), this.$$.preservePointerOnDelete) return this.$$.count.value += 1, this;
           var u = Br(Object.create(Object.getPrototypeOf(this), {
             $$: {
               value: Ue(this.$$)
@@ -2636,57 +2636,57 @@ Originally allocated`);
           return u.$$.count.value += 1, u.$$.deleteScheduled = false, u;
         },
         delete() {
-          this.$$.ptr || at(this), this.$$.deleteScheduled && !this.$$.preservePointerOnDelete && Fe("Object already scheduled for deletion"), ln(this), Bn(this.$$), this.$$.preservePointerOnDelete || (this.$$.smartPtr = void 0, this.$$.ptr = void 0);
+          this.$$.ptr || ht(this), this.$$.deleteScheduled && !this.$$.preservePointerOnDelete && Oe("Object already scheduled for deletion"), ln(this), Bn(this.$$), this.$$.preservePointerOnDelete || (this.$$.smartPtr = void 0, this.$$.ptr = void 0);
         },
         isDeleted() {
           return !this.$$.ptr;
         },
         deleteLater() {
-          return this.$$.ptr || at(this), this.$$.deleteScheduled && !this.$$.preservePointerOnDelete && Fe("Object already scheduled for deletion"), this.$$.deleteScheduled = true, this;
+          return this.$$.ptr || ht(this), this.$$.deleteScheduled && !this.$$.preservePointerOnDelete && Oe("Object already scheduled for deletion"), this.$$.deleteScheduled = true, this;
         }
       });
       const l = Symbol.dispose;
       l && (s[l] = s.delete);
     };
-    function Ss() {
+    function ks() {
     }
-    var ks = (s, l) => Object.defineProperty(l, "name", {
+    var xs = (s, l) => Object.defineProperty(l, "name", {
       value: s
-    }), Yl = (s, l, u) => {
+    }), ql = (s, l, u) => {
       if (s[l].overloadTable === void 0) {
         var p = s[l];
-        s[l] = function(...w) {
-          return s[l].overloadTable.hasOwnProperty(w.length) || Fe(`Function '${u}' called with an invalid number of arguments (${w.length}) - expects one of (${s[l].overloadTable})!`), s[l].overloadTable[w.length].apply(this, w);
+        s[l] = function(...y) {
+          return s[l].overloadTable.hasOwnProperty(y.length) || Oe(`Function '${u}' called with an invalid number of arguments (${y.length}) - expects one of (${s[l].overloadTable})!`), s[l].overloadTable[y.length].apply(this, y);
         }, s[l].overloadTable = [], s[l].overloadTable[p.argCount] = p;
       }
     }, Ni = (s, l, u) => {
-      t.hasOwnProperty(s) ? ((u === void 0 || t[s].overloadTable !== void 0 && t[s].overloadTable[u] !== void 0) && Fe(`Cannot register public name '${s}' twice`), Yl(t, s, s), t[s].overloadTable.hasOwnProperty(u) && Fe(`Cannot register multiple overloads of a function with the same number of arguments (${u})!`), t[s].overloadTable[u] = l) : (t[s] = l, t[s].argCount = u);
+      t.hasOwnProperty(s) ? ((u === void 0 || t[s].overloadTable !== void 0 && t[s].overloadTable[u] !== void 0) && Oe(`Cannot register public name '${s}' twice`), ql(t, s, s), t[s].overloadTable.hasOwnProperty(u) && Oe(`Cannot register multiple overloads of a function with the same number of arguments (${u})!`), t[s].overloadTable[u] = l) : (t[s] = l, t[s].argCount = u);
     }, vf = 48, yf = 57, wf = (s) => {
-      x(typeof s == "string"), s = s.replace(/[^a-zA-Z0-9_]/g, "$");
+      _(typeof s == "string"), s = s.replace(/[^a-zA-Z0-9_]/g, "$");
       var l = s.charCodeAt(0);
       return l >= vf && l <= yf ? `_${s}` : s;
     };
-    function bf(s, l, u, p, w, S, A, N) {
-      this.name = s, this.constructor = l, this.instancePrototype = u, this.rawDestructor = p, this.baseClass = w, this.getActualType = S, this.upcast = A, this.downcast = N, this.pureVirtualFunctions = [];
+    function bf(s, l, u, p, y, k, A, N) {
+      this.name = s, this.constructor = l, this.instancePrototype = u, this.rawDestructor = p, this.baseClass = y, this.getActualType = k, this.upcast = A, this.downcast = N, this.pureVirtualFunctions = [];
     }
-    var xs = (s, l, u) => {
-      for (; l !== u; ) l.upcast || Fe(`Expected null or instance of ${u.name}, got an instance of ${l.name}`), s = l.upcast(s), l = l.baseClass;
+    var Ts = (s, l, u) => {
+      for (; l !== u; ) l.upcast || Oe(`Expected null or instance of ${u.name}, got an instance of ${l.name}`), s = l.upcast(s), l = l.baseClass;
       return s;
     };
     function _f(s, l) {
-      if (l === null) return this.isReference && Fe(`null is not a valid ${this.name}`), 0;
-      l.$$ || Fe(`Cannot pass "${_t(l)}" as a ${this.name}`), l.$$.ptr || Fe(`Cannot pass deleted object as a pointer of type ${this.name}`);
-      var u = l.$$.ptrType.registeredClass, p = xs(l.$$.ptr, u, this.registeredClass);
+      if (l === null) return this.isReference && Oe(`null is not a valid ${this.name}`), 0;
+      l.$$ || Oe(`Cannot pass "${xt(l)}" as a ${this.name}`), l.$$.ptr || Oe(`Cannot pass deleted object as a pointer of type ${this.name}`);
+      var u = l.$$.ptrType.registeredClass, p = Ts(l.$$.ptr, u, this.registeredClass);
       return p;
     }
     function Sf(s, l) {
       var u;
-      if (l === null) return this.isReference && Fe(`null is not a valid ${this.name}`), this.isSmartPointer ? (u = this.rawConstructor(), s !== null && s.push(this.rawDestructor, u), u) : 0;
-      (!l || !l.$$) && Fe(`Cannot pass "${_t(l)}" as a ${this.name}`), l.$$.ptr || Fe(`Cannot pass deleted object as a pointer of type ${this.name}`), !this.isConst && l.$$.ptrType.isConst && Fe(`Cannot convert argument of type ${l.$$.smartPtrType ? l.$$.smartPtrType.name : l.$$.ptrType.name} to parameter type ${this.name}`);
+      if (l === null) return this.isReference && Oe(`null is not a valid ${this.name}`), this.isSmartPointer ? (u = this.rawConstructor(), s !== null && s.push(this.rawDestructor, u), u) : 0;
+      (!l || !l.$$) && Oe(`Cannot pass "${xt(l)}" as a ${this.name}`), l.$$.ptr || Oe(`Cannot pass deleted object as a pointer of type ${this.name}`), !this.isConst && l.$$.ptrType.isConst && Oe(`Cannot convert argument of type ${l.$$.smartPtrType ? l.$$.smartPtrType.name : l.$$.ptrType.name} to parameter type ${this.name}`);
       var p = l.$$.ptrType.registeredClass;
-      if (u = xs(l.$$.ptr, p, this.registeredClass), this.isSmartPointer) switch (l.$$.smartPtr === void 0 && Fe("Passing raw pointer to smart pointer is illegal"), this.sharingPolicy) {
+      if (u = Ts(l.$$.ptr, p, this.registeredClass), this.isSmartPointer) switch (l.$$.smartPtr === void 0 && Oe("Passing raw pointer to smart pointer is illegal"), this.sharingPolicy) {
         case 0:
-          l.$$.smartPtrType === this ? u = l.$$.smartPtr : Fe(`Cannot convert argument of type ${l.$$.smartPtrType ? l.$$.smartPtrType.name : l.$$.ptrType.name} to parameter type ${this.name}`);
+          l.$$.smartPtrType === this ? u = l.$$.smartPtr : Oe(`Cannot convert argument of type ${l.$$.smartPtrType ? l.$$.smartPtrType.name : l.$$.ptrType.name} to parameter type ${this.name}`);
           break;
         case 1:
           u = l.$$.smartPtr;
@@ -2694,26 +2694,26 @@ Originally allocated`);
         case 2:
           if (l.$$.smartPtrType === this) u = l.$$.smartPtr;
           else {
-            var w = l.clone();
-            u = this.rawShare(u, $n.toHandle(() => w.delete())), s !== null && s.push(this.rawDestructor, u);
+            var y = l.clone();
+            u = this.rawShare(u, $n.toHandle(() => y.delete())), s !== null && s.push(this.rawDestructor, u);
           }
           break;
         default:
-          Fe("Unsupported sharing policy");
+          Oe("Unsupported sharing policy");
       }
       return u;
     }
     function kf(s, l) {
-      if (l === null) return this.isReference && Fe(`null is not a valid ${this.name}`), 0;
-      l.$$ || Fe(`Cannot pass "${_t(l)}" as a ${this.name}`), l.$$.ptr || Fe(`Cannot pass deleted object as a pointer of type ${this.name}`), l.$$.ptrType.isConst && Fe(`Cannot convert argument of type ${l.$$.ptrType.name} to parameter type ${this.name}`);
-      var u = l.$$.ptrType.registeredClass, p = xs(l.$$.ptr, u, this.registeredClass);
+      if (l === null) return this.isReference && Oe(`null is not a valid ${this.name}`), 0;
+      l.$$ || Oe(`Cannot pass "${xt(l)}" as a ${this.name}`), l.$$.ptr || Oe(`Cannot pass deleted object as a pointer of type ${this.name}`), l.$$.ptrType.isConst && Oe(`Cannot convert argument of type ${l.$$.ptrType.name} to parameter type ${this.name}`);
+      var u = l.$$.ptrType.registeredClass, p = Ts(l.$$.ptr, u, this.registeredClass);
       return p;
     }
-    function Ts(s) {
-      return this.fromWireType(X[s >> 2]);
+    function Es(s) {
+      return this.fromWireType(J[s >> 2]);
     }
     var xf = () => {
-      Object.assign(Es.prototype, {
+      Object.assign(As.prototype, {
         getPointee(s) {
           return this.rawGetPointee && (s = this.rawGetPointee(s)), s;
         },
@@ -2721,62 +2721,62 @@ Originally allocated`);
           var _a3;
           (_a3 = this.rawDestructor) == null ? void 0 : _a3.call(this, s);
         },
-        readValueFromPointer: Ts,
-        fromWireType: _s
+        readValueFromPointer: Es,
+        fromWireType: Ss
       });
     };
-    function Es(s, l, u, p, w, S, A, N, U, ee, me) {
-      this.name = s, this.registeredClass = l, this.isReference = u, this.isConst = p, this.isSmartPointer = w, this.pointeeType = S, this.sharingPolicy = A, this.rawGetPointee = N, this.rawConstructor = U, this.rawShare = ee, this.rawDestructor = me, !w && l.baseClass === void 0 ? p ? (this.toWireType = _f, this.destructorFunction = null) : (this.toWireType = kf, this.destructorFunction = null) : this.toWireType = Sf;
+    function As(s, l, u, p, y, k, A, N, U, ne, me) {
+      this.name = s, this.registeredClass = l, this.isReference = u, this.isConst = p, this.isSmartPointer = y, this.pointeeType = k, this.sharingPolicy = A, this.rawGetPointee = N, this.rawConstructor = U, this.rawShare = ne, this.rawDestructor = me, !y && l.baseClass === void 0 ? p ? (this.toWireType = _f, this.destructorFunction = null) : (this.toWireType = kf, this.destructorFunction = null) : this.toWireType = Sf;
     }
-    var ql = (s, l, u) => {
+    var jl = (s, l, u) => {
       t.hasOwnProperty(s) || ti("Replacing nonexistent public symbol"), t[s].overloadTable !== void 0 && u !== void 0 ? t[s].overloadTable[u] = l : (t[s] = l, t[s].argCount = u);
-    }, jl = [], Tf = (s) => {
-      var l = jl[s];
-      return l || (jl[s] = l = zo.get(s)), x(zo.get(s) == l, "JavaScript-side Wasm function table mirror is out of date!"), l;
+    }, Xl = [], Tf = (s) => {
+      var l = Xl[s];
+      return l || (Xl[s] = l = zo.get(s)), _(zo.get(s) == l, "JavaScript-side Wasm function table mirror is out of date!"), l;
     }, lr = (s, l, u = false) => {
-      x(!u, "Async bindings are only supported with JSPI."), s = F(s);
+      _(!u, "Async bindings are only supported with JSPI."), s = F(s);
       function p() {
-        var S = Tf(l);
-        return S;
+        var k = Tf(l);
+        return k;
       }
-      var w = p();
-      return typeof w != "function" && Fe(`unknown function pointer with signature ${s}: ${l}`), w;
+      var y = p();
+      return typeof y != "function" && Oe(`unknown function pointer with signature ${s}: ${l}`), y;
     };
     class Ef extends Error {
     }
-    var Xl = (s) => {
-      var l = ic(s), u = F(l);
+    var Gl = (s) => {
+      var l = sc(s), u = F(l);
       return wr(l), u;
     }, ni = (s, l) => {
       var u = [], p = {};
-      function w(S) {
-        if (!p[S] && !$e[S]) {
-          if (Ze[S]) {
-            Ze[S].forEach(w);
+      function y(k) {
+        if (!p[k] && !$e[k]) {
+          if (rt[k]) {
+            rt[k].forEach(y);
             return;
           }
-          u.push(S), p[S] = true;
+          u.push(k), p[k] = true;
         }
       }
-      throw l.forEach(w), new Ef(`${s}: ` + u.map(Xl).join([
+      throw l.forEach(y), new Ef(`${s}: ` + u.map(Gl).join([
         ", "
       ]));
     }, cr = (s, l, u) => {
-      s.forEach((N) => Ze[N] = l);
+      s.forEach((N) => rt[N] = l);
       function p(N) {
         var U = u(N);
         U.length !== s.length && ti("Mismatched type converter count");
-        for (var ee = 0; ee < s.length; ++ee) tt(s[ee], U[ee]);
+        for (var ne = 0; ne < s.length; ++ne) at(s[ne], U[ne]);
       }
-      var w = new Array(l.length), S = [], A = 0;
-      for (let [N, U] of l.entries()) $e.hasOwnProperty(U) ? w[N] = $e[U] : (S.push(U), he.hasOwnProperty(U) || (he[U] = []), he[U].push(() => {
-        w[N] = $e[U], ++A, A === S.length && p(w);
+      var y = new Array(l.length), k = [], A = 0;
+      for (let [N, U] of l.entries()) $e.hasOwnProperty(U) ? y[N] = $e[U] : (k.push(U), ue.hasOwnProperty(U) || (ue[U] = []), ue[U].push(() => {
+        y[N] = $e[U], ++A, A === k.length && p(y);
       }));
-      S.length === 0 && p(w);
-    }, Af = (s, l, u, p, w, S, A, N, U, ee, me, Ie, Pe) => {
-      me = F(me), S = lr(w, S), N && (N = lr(A, N)), ee && (ee = lr(U, ee)), Pe = lr(Ie, Pe);
-      var we = wf(me);
-      Ni(we, function() {
+      k.length === 0 && p(y);
+    }, Af = (s, l, u, p, y, k, A, N, U, ne, me, Pe, Te) => {
+      me = F(me), k = lr(y, k), N && (N = lr(A, N)), ne && (ne = lr(U, ne)), Te = lr(Pe, Te);
+      var ye = wf(me);
+      Ni(ye, function() {
         ni(`Cannot construct ${me} due to unbound types`, [
           p
         ]);
@@ -2786,37 +2786,37 @@ Originally allocated`);
         u
       ], p ? [
         p
-      ] : [], (qe) => {
+      ] : [], (Ye) => {
         var _a3;
-        qe = qe[0];
-        var nt, Tt;
-        p ? (nt = qe.registeredClass, Tt = nt.instancePrototype) : Tt = Ss.prototype;
-        var vt = ks(me, function(...ii) {
-          if (Object.getPrototypeOf(this) !== Ct) throw new bt(`Use 'new' to construct ${me}`);
-          if ($t.constructor_body === void 0) throw new bt(`${me} has no accessible constructor`);
-          var Di = $t.constructor_body[ii.length];
-          if (Di === void 0) throw new bt(`Tried to invoke ctor of ${me} with invalid number of parameters (${ii.length}) - expected (${Object.keys($t.constructor_body).toString()}) parameters instead!`);
+        Ye = Ye[0];
+        var lt, Mt;
+        p ? (lt = Ye.registeredClass, Mt = lt.instancePrototype) : Mt = ks.prototype;
+        var St = xs(me, function(...ii) {
+          if (Object.getPrototypeOf(this) !== Lt) throw new kt(`Use 'new' to construct ${me}`);
+          if (Wt.constructor_body === void 0) throw new kt(`${me} has no accessible constructor`);
+          var Di = Wt.constructor_body[ii.length];
+          if (Di === void 0) throw new kt(`Tried to invoke ctor of ${me} with invalid number of parameters (${ii.length}) - expected (${Object.keys(Wt.constructor_body).toString()}) parameters instead!`);
           return Di.apply(this, ii);
-        }), Ct = Object.create(Tt, {
+        }), Lt = Object.create(Mt, {
           constructor: {
-            value: vt
+            value: St
           }
         });
-        vt.prototype = Ct;
-        var $t = new bf(me, vt, Ct, Pe, nt, S, N, ee);
-        $t.baseClass && ((_a3 = $t.baseClass).__derivedClasses ?? (_a3.__derivedClasses = []), $t.baseClass.__derivedClasses.push($t));
-        var nn = new Es(me, $t, true, false, false), En = new Es(me + "*", $t, false, false, false), Ht = new Es(me + " const*", $t, false, true, false);
+        St.prototype = Lt;
+        var Wt = new bf(me, St, Lt, Te, lt, k, N, ne);
+        Wt.baseClass && ((_a3 = Wt.baseClass).__derivedClasses ?? (_a3.__derivedClasses = []), Wt.baseClass.__derivedClasses.push(Wt));
+        var rn = new As(me, Wt, true, false, false), En = new As(me + "*", Wt, false, false, false), Vt = new As(me + " const*", Wt, false, true, false);
         return ei[s] = {
           pointerType: En,
-          constPointerType: Ht
-        }, ql(we, vt), [
-          nn,
+          constPointerType: Vt
+        }, jl(ye, St), [
+          rn,
           En,
-          Ht
+          Vt
         ];
       });
     }, Lo = (s, l) => {
-      for (var u = [], p = 0; p < s; p++) u.push(X[l + p * 4 >> 2]);
+      for (var u = [], p = 0; p < s; p++) u.push(J[l + p * 4 >> 2]);
       return u;
     }, Oo = (s) => {
       for (; s.length; ) {
@@ -2824,29 +2824,29 @@ Originally allocated`);
         u(l);
       }
     };
-    function Gl(s) {
+    function Kl(s) {
       for (var l = 1; l < s.length; ++l) if (s[l] !== null && s[l].destructorFunction === void 0) return true;
       return false;
     }
-    function Pf(s, l, u, p, w) {
+    function Pf(s, l, u, p, y) {
       if (s < l || s > u) {
-        var S = l == u ? l : `${l} to ${u}`;
-        w(`function ${p} called with ${s} arguments, expected ${S}`);
+        var k = l == u ? l : `${l} to ${u}`;
+        y(`function ${p} called with ${s} arguments, expected ${k}`);
       }
     }
     function Mf(s, l, u, p) {
-      var w = Gl(s), S = s.length - 2, A = [], N = [
+      var y = Kl(s), k = s.length - 2, A = [], N = [
         "fn"
       ];
       l && N.push("thisWired");
-      for (var U = 0; U < S; ++U) A.push(`arg${U}`), N.push(`arg${U}Wired`);
+      for (var U = 0; U < k; ++U) A.push(`arg${U}`), N.push(`arg${U}Wired`);
       A = A.join(","), N = N.join(",");
-      var ee = `return function (${A}) {
+      var ne = `return function (${A}) {
 `;
-      ee += `checkArgCount(arguments.length, minArgs, maxArgs, humanName, throwBindingError);
-`, w && (ee += `var destructors = [];
+      ne += `checkArgCount(arguments.length, minArgs, maxArgs, humanName, throwBindingError);
+`, y && (ne += `var destructors = [];
 `);
-      var me = w ? "destructors" : "null", Ie = [
+      var me = y ? "destructors" : "null", Pe = [
         "humanName",
         "throwBindingError",
         "invoker",
@@ -2855,93 +2855,93 @@ Originally allocated`);
         "fromRetWire",
         "toClassParamWire"
       ];
-      l && (ee += `var thisWired = toClassParamWire(${me}, this);
+      l && (ne += `var thisWired = toClassParamWire(${me}, this);
 `);
-      for (var U = 0; U < S; ++U) {
-        var Pe = `toArg${U}Wire`;
-        ee += `var arg${U}Wired = ${Pe}(${me}, arg${U});
-`, Ie.push(Pe);
+      for (var U = 0; U < k; ++U) {
+        var Te = `toArg${U}Wire`;
+        ne += `var arg${U}Wired = ${Te}(${me}, arg${U});
+`, Pe.push(Te);
       }
-      if (ee += (u || p ? "var rv = " : "") + `invoker(${N});
-`, w) ee += `runDestructors(destructors);
+      if (ne += (u || p ? "var rv = " : "") + `invoker(${N});
+`, y) ne += `runDestructors(destructors);
 `;
       else for (var U = l ? 1 : 2; U < s.length; ++U) {
-        var we = U === 1 ? "thisWired" : "arg" + (U - 2) + "Wired";
-        s[U].destructorFunction !== null && (ee += `${we}_dtor(${we});
-`, Ie.push(`${we}_dtor`));
+        var ye = U === 1 ? "thisWired" : "arg" + (U - 2) + "Wired";
+        s[U].destructorFunction !== null && (ne += `${ye}_dtor(${ye});
+`, Pe.push(`${ye}_dtor`));
       }
-      return u && (ee += `var ret = fromRetWire(rv);
+      return u && (ne += `var ret = fromRetWire(rv);
 return ret;
-`), ee += `}
-`, Ie.push("checkArgCount", "minArgs", "maxArgs"), ee = `if (arguments.length !== ${Ie.length}){ throw new Error(humanName + "Expected ${Ie.length} closure arguments " + arguments.length + " given."); }
-${ee}`, new Function(Ie, ee);
+`), ne += `}
+`, Pe.push("checkArgCount", "minArgs", "maxArgs"), ne = `if (arguments.length !== ${Pe.length}){ throw new Error(humanName + "Expected ${Pe.length} closure arguments " + arguments.length + " given."); }
+${ne}`, new Function(Pe, ne);
     }
     function Cf(s) {
       for (var l = s.length - 2, u = s.length - 1; u >= 2 && s[u].optional; --u) l--;
       return l;
     }
-    function Fo(s, l, u, p, w, S) {
+    function Fo(s, l, u, p, y, k) {
       var A = l.length;
-      A < 2 && Fe("argTypes array size mismatch! Must at least get return value and 'this' types!"), x(!S, "Async bindings are only supported with JSPI.");
-      for (var N = l[1] !== null && u !== null, U = Gl(l), ee = !l[0].isVoid, me = A - 2, Ie = Cf(l), Pe = l[0], we = l[1], qe = [
+      A < 2 && Oe("argTypes array size mismatch! Must at least get return value and 'this' types!"), _(!k, "Async bindings are only supported with JSPI.");
+      for (var N = l[1] !== null && u !== null, U = Kl(l), ne = !l[0].isVoid, me = A - 2, Pe = Cf(l), Te = l[0], ye = l[1], Ye = [
         s,
-        Fe,
+        Oe,
         p,
-        w,
+        y,
         Oo,
-        Pe.fromWireType.bind(Pe),
-        we == null ? void 0 : we.toWireType.bind(we)
-      ], nt = 2; nt < A; ++nt) {
-        var Tt = l[nt];
-        qe.push(Tt.toWireType.bind(Tt));
+        Te.fromWireType.bind(Te),
+        ye == null ? void 0 : ye.toWireType.bind(ye)
+      ], lt = 2; lt < A; ++lt) {
+        var Mt = l[lt];
+        Ye.push(Mt.toWireType.bind(Mt));
       }
-      if (!U) for (var nt = N ? 1 : 2; nt < l.length; ++nt) l[nt].destructorFunction !== null && qe.push(l[nt].destructorFunction);
-      qe.push(Pf, Ie, me);
-      var Ct = Mf(l, N, ee, S)(...qe);
-      return ks(s, Ct);
+      if (!U) for (var lt = N ? 1 : 2; lt < l.length; ++lt) l[lt].destructorFunction !== null && Ye.push(l[lt].destructorFunction);
+      Ye.push(Pf, Pe, me);
+      var Lt = Mf(l, N, ne, k)(...Ye);
+      return xs(s, Lt);
     }
-    var If = (s, l, u, p, w, S) => {
-      x(l > 0);
+    var If = (s, l, u, p, y, k) => {
+      _(l > 0);
       var A = Lo(l, u);
-      w = lr(p, w), cr([], [
+      y = lr(p, y), cr([], [
         s
       ], (N) => {
         N = N[0];
         var U = `constructor ${N.name}`;
-        if (N.registeredClass.constructor_body === void 0 && (N.registeredClass.constructor_body = []), N.registeredClass.constructor_body[l - 1] !== void 0) throw new bt(`Cannot register multiple constructors with identical number of parameters (${l - 1}) for class '${N.name}'! Overload resolution is currently only performed using the parameter count, not actual type info!`);
+        if (N.registeredClass.constructor_body === void 0 && (N.registeredClass.constructor_body = []), N.registeredClass.constructor_body[l - 1] !== void 0) throw new kt(`Cannot register multiple constructors with identical number of parameters (${l - 1}) for class '${N.name}'! Overload resolution is currently only performed using the parameter count, not actual type info!`);
         return N.registeredClass.constructor_body[l - 1] = () => {
           ni(`Cannot construct ${N.name} due to unbound types`, A);
-        }, cr([], A, (ee) => (ee.splice(1, 0, null), N.registeredClass.constructor_body[l - 1] = Fo(U, ee, null, w, S), [])), [];
+        }, cr([], A, (ne) => (ne.splice(1, 0, null), N.registeredClass.constructor_body[l - 1] = Fo(U, ne, null, y, k), [])), [];
       });
-    }, Kl = (s) => {
+    }, Jl = (s) => {
       s = s.trim();
       const l = s.indexOf("(");
-      return l === -1 ? s : (x(s.endsWith(")"), "Parentheses for argument names should match."), s.slice(0, l));
-    }, Rf = (s, l, u, p, w, S, A, N, U, ee) => {
+      return l === -1 ? s : (_(s.endsWith(")"), "Parentheses for argument names should match."), s.slice(0, l));
+    }, Rf = (s, l, u, p, y, k, A, N, U, ne) => {
       var me = Lo(u, p);
-      l = F(l), l = Kl(l), S = lr(w, S, U), cr([], [
+      l = F(l), l = Jl(l), k = lr(y, k, U), cr([], [
         s
-      ], (Ie) => {
-        Ie = Ie[0];
-        var Pe = `${Ie.name}.${l}`;
-        l.startsWith("@@") && (l = Symbol[l.substring(2)]), N && Ie.registeredClass.pureVirtualFunctions.push(l);
-        function we() {
-          ni(`Cannot call ${Pe} due to unbound types`, me);
+      ], (Pe) => {
+        Pe = Pe[0];
+        var Te = `${Pe.name}.${l}`;
+        l.startsWith("@@") && (l = Symbol[l.substring(2)]), N && Pe.registeredClass.pureVirtualFunctions.push(l);
+        function ye() {
+          ni(`Cannot call ${Te} due to unbound types`, me);
         }
-        var qe = Ie.registeredClass.instancePrototype, nt = qe[l];
-        return nt === void 0 || nt.overloadTable === void 0 && nt.className !== Ie.name && nt.argCount === u - 2 ? (we.argCount = u - 2, we.className = Ie.name, qe[l] = we) : (Yl(qe, l, Pe), qe[l].overloadTable[u - 2] = we), cr([], me, (Tt) => {
-          var vt = Fo(Pe, Tt, Ie, S, A, U);
-          return qe[l].overloadTable === void 0 ? (vt.argCount = u - 2, qe[l] = vt) : qe[l].overloadTable[u - 2] = vt, [];
+        var Ye = Pe.registeredClass.instancePrototype, lt = Ye[l];
+        return lt === void 0 || lt.overloadTable === void 0 && lt.className !== Pe.name && lt.argCount === u - 2 ? (ye.argCount = u - 2, ye.className = Pe.name, Ye[l] = ye) : (ql(Ye, l, Te), Ye[l].overloadTable[u - 2] = ye), cr([], me, (Mt) => {
+          var St = Fo(Te, Mt, Pe, k, A, U);
+          return Ye[l].overloadTable === void 0 ? (St.argCount = u - 2, Ye[l] = St) : Ye[l].overloadTable[u - 2] = St, [];
         }), [];
       });
-    }, Jl = (s, l, u) => (s instanceof Object || Fe(`${u} with invalid "this": ${s}`), s instanceof l.registeredClass.constructor || Fe(`${u} incompatible with "this" of type ${s.constructor.name}`), s.$$.ptr || Fe(`cannot call emscripten binding method ${u} on deleted object`), xs(s.$$.ptr, s.$$.ptrType.registeredClass, l.registeredClass)), Lf = (s, l, u, p, w, S, A, N, U, ee) => {
-      l = F(l), w = lr(p, w), cr([], [
+    }, Zl = (s, l, u) => (s instanceof Object || Oe(`${u} with invalid "this": ${s}`), s instanceof l.registeredClass.constructor || Oe(`${u} incompatible with "this" of type ${s.constructor.name}`), s.$$.ptr || Oe(`cannot call emscripten binding method ${u} on deleted object`), Ts(s.$$.ptr, s.$$.ptrType.registeredClass, l.registeredClass)), Lf = (s, l, u, p, y, k, A, N, U, ne) => {
+      l = F(l), y = lr(p, y), cr([], [
         s
       ], (me) => {
         me = me[0];
-        var Ie = `${me.name}.${l}`, Pe = {
+        var Pe = `${me.name}.${l}`, Te = {
           get() {
-            ni(`Cannot access ${Ie} due to unbound types`, [
+            ni(`Cannot access ${Pe} due to unbound types`, [
               u,
               A
             ]);
@@ -2949,38 +2949,38 @@ ${ee}`, new Function(Ie, ee);
           enumerable: true,
           configurable: true
         };
-        return U ? Pe.set = () => ni(`Cannot access ${Ie} due to unbound types`, [
+        return U ? Te.set = () => ni(`Cannot access ${Pe} due to unbound types`, [
           u,
           A
-        ]) : Pe.set = (we) => Fe(Ie + " is a read-only property"), Object.defineProperty(me.registeredClass.instancePrototype, l, Pe), cr([], U ? [
+        ]) : Te.set = (ye) => Oe(Pe + " is a read-only property"), Object.defineProperty(me.registeredClass.instancePrototype, l, Te), cr([], U ? [
           u,
           A
         ] : [
           u
-        ], (we) => {
-          var qe = we[0], nt = {
+        ], (ye) => {
+          var Ye = ye[0], lt = {
             get() {
-              var vt = Jl(this, me, Ie + " getter");
-              return qe.fromWireType(w(S, vt));
+              var St = Zl(this, me, Pe + " getter");
+              return Ye.fromWireType(y(k, St));
             },
             enumerable: true
           };
           if (U) {
             U = lr(N, U);
-            var Tt = we[1];
-            nt.set = function(vt) {
-              var Ct = Jl(this, me, Ie + " setter"), $t = [];
-              U(ee, Ct, Tt.toWireType($t, vt)), Oo($t);
+            var Mt = ye[1];
+            lt.set = function(St) {
+              var Lt = Zl(this, me, Pe + " setter"), Wt = [];
+              U(ne, Lt, Mt.toWireType(Wt, St)), Oo(Wt);
             };
           }
-          return Object.defineProperty(me.registeredClass.instancePrototype, l, nt), [];
+          return Object.defineProperty(me.registeredClass.instancePrototype, l, lt), [];
         }), [];
       });
     }, Of = (s, l, u) => {
       s = F(s), cr([], [
         l
       ], (p) => (p = p[0], t[s] = p.fromWireType(u), []));
-    }, Zl = [], qn = [
+    }, Ql = [], qn = [
       0,
       1,
       ,
@@ -2992,9 +2992,9 @@ ${ee}`, new Function(Ie, ee);
       false,
       1
     ], No = (s) => {
-      s > 9 && --qn[s + 1] === 0 && (x(qn[s] !== void 0, "Decref for unallocated handle."), qn[s], qn[s] = void 0, Zl.push(s));
+      s > 9 && --qn[s + 1] === 0 && (_(qn[s] !== void 0, "Decref for unallocated handle."), qn[s], qn[s] = void 0, Ql.push(s));
     }, $n = {
-      toValue: (s) => (s || Fe(`Cannot use deleted val. handle = ${s}`), x(s === 2 || qn[s] !== void 0 && s % 2 === 0, `invalid handle: ${s}`), qn[s]),
+      toValue: (s) => (s || Oe(`Cannot use deleted val. handle = ${s}`), _(s === 2 || qn[s] !== void 0 && s % 2 === 0, `invalid handle: ${s}`), qn[s]),
       toHandle: (s) => {
         switch (s) {
           case void 0:
@@ -3006,7 +3006,7 @@ ${ee}`, new Function(Ie, ee);
           case false:
             return 8;
           default: {
-            const l = Zl.pop() || qn.length;
+            const l = Ql.pop() || qn.length;
             return qn[l] = s, qn[l + 1] = 1, l;
           }
         }
@@ -3018,27 +3018,27 @@ ${ee}`, new Function(Ie, ee);
         return No(s), l;
       },
       toWireType: (s, l) => $n.toHandle(l),
-      readValueFromPointer: Ts,
+      readValueFromPointer: Es,
       destructorFunction: null
-    }, Nf = (s) => tt(s, Ff), Do = (s, l, u) => {
+    }, Nf = (s) => at(s, Ff), Do = (s, l, u) => {
       switch (l) {
         case 1:
           return u ? function(p) {
-            return this.fromWireType(je[p]);
+            return this.fromWireType(Ae[p]);
           } : function(p) {
-            return this.fromWireType(Ke[p]);
+            return this.fromWireType(je[p]);
           };
         case 2:
           return u ? function(p) {
-            return this.fromWireType(Oe[p >> 1]);
+            return this.fromWireType(Me[p >> 1]);
           } : function(p) {
-            return this.fromWireType(ye[p >> 1]);
+            return this.fromWireType(he[p >> 1]);
           };
         case 4:
           return u ? function(p) {
-            return this.fromWireType(Be[p >> 2]);
+            return this.fromWireType(Ie[p >> 2]);
           } : function(p) {
-            return this.fromWireType(X[p >> 2]);
+            return this.fromWireType(J[p >> 2]);
           };
         default:
           throw new TypeError(`invalid integer width (${l}): ${s}`);
@@ -3047,34 +3047,34 @@ ${ee}`, new Function(Ie, ee);
     function Df(s) {
       return s === 0 ? "object" : s === 1 ? "number" : "string";
     }
-    var Uf = (s, l, u, p, w) => {
+    var Uf = (s, l, u, p, y) => {
       l = F(l);
-      const S = Df(w);
-      switch (S) {
+      const k = Df(y);
+      switch (k) {
         case "object": {
-          let ee = function() {
+          let ne = function() {
           };
-          ee.values = {}, tt(s, {
+          ne.values = {}, at(s, {
             name: l,
-            constructor: ee,
-            valueType: S,
+            constructor: ne,
+            valueType: k,
             fromWireType: function(me) {
               return this.constructor.values[me];
             },
-            toWireType: (me, Ie) => Ie.value,
+            toWireType: (me, Pe) => Pe.value,
             readValueFromPointer: Do(l, u, p),
             destructorFunction: null
-          }), Ni(l, ee);
+          }), Ni(l, ne);
           break;
         }
         case "number": {
           var A = {};
-          tt(s, {
+          at(s, {
             name: l,
             keysMap: A,
-            valueType: S,
-            fromWireType: (ee) => ee,
-            toWireType: (ee, me) => me,
+            valueType: k,
+            fromWireType: (ne) => ne,
+            toWireType: (ne, me) => me,
             readValueFromPointer: Do(l, u, p),
             destructorFunction: null
           }), Ni(l, A), delete t[l].argCount;
@@ -3082,17 +3082,17 @@ ${ee}`, new Function(Ie, ee);
         }
         case "string": {
           var N = {}, U = {}, A = {};
-          tt(s, {
+          at(s, {
             name: l,
             valuesMap: N,
             reverseMap: U,
             keysMap: A,
-            valueType: S,
+            valueType: k,
             fromWireType: function(me) {
               return this.reverseMap[me];
             },
-            toWireType: function(me, Ie) {
-              return this.valuesMap[Ie];
+            toWireType: function(me, Pe) {
+              return this.valuesMap[Pe];
             },
             readValueFromPointer: Do(l, u, p),
             destructorFunction: null
@@ -3100,23 +3100,23 @@ ${ee}`, new Function(Ie, ee);
           break;
         }
       }
-    }, Ql = (s, l) => {
+    }, ec = (s, l) => {
       var u = $e[s];
-      return u === void 0 && Fe(`${l} has unknown type ${Xl(s)}`), u;
+      return u === void 0 && Oe(`${l} has unknown type ${Gl(s)}`), u;
     }, Bf = (s, l, u) => {
-      var p = Ql(s, "enum");
+      var p = ec(s, "enum");
       switch (l = F(l), p.valueType) {
         case "object": {
-          var w = p.constructor, S = Object.create(p.constructor.prototype, {
+          var y = p.constructor, k = Object.create(p.constructor.prototype, {
             value: {
               value: u
             },
             constructor: {
-              value: ks(`${p.name}_${l}`, function() {
+              value: xs(`${p.name}_${l}`, function() {
               })
             }
           });
-          w.values[u] = S, w[l] = S;
+          y.values[u] = k, y[l] = k;
           break;
         }
         case "number": {
@@ -3132,7 +3132,7 @@ ${ee}`, new Function(Ie, ee);
       switch (l) {
         case 4:
           return function(u) {
-            return this.fromWireType(Nt[u >> 2]);
+            return this.fromWireType(qe[u >> 2]);
           };
         case 8:
           return function(u) {
@@ -3142,43 +3142,43 @@ ${ee}`, new Function(Ie, ee);
           throw new TypeError(`invalid float width (${l}): ${s}`);
       }
     }, Wf = (s, l, u) => {
-      l = F(l), tt(s, {
+      l = F(l), at(s, {
         name: l,
         fromWireType: (p) => p,
-        toWireType: (p, w) => {
-          if (typeof w != "number" && typeof w != "boolean") throw new TypeError(`Cannot convert ${_t(w)} to ${l}`);
-          return w;
+        toWireType: (p, y) => {
+          if (typeof y != "number" && typeof y != "boolean") throw new TypeError(`Cannot convert ${xt(y)} to ${l}`);
+          return y;
         },
         readValueFromPointer: $f(l, u),
         destructorFunction: null
       });
-    }, zf = (s, l, u, p, w, S, A, N) => {
+    }, zf = (s, l, u, p, y, k, A, N) => {
       var U = Lo(l, u);
-      s = F(s), s = Kl(s), w = lr(p, w, A), Ni(s, function() {
+      s = F(s), s = Jl(s), y = lr(p, y, A), Ni(s, function() {
         ni(`Cannot call ${s} due to unbound types`, U);
-      }, l - 1), cr([], U, (ee) => {
+      }, l - 1), cr([], U, (ne) => {
         var me = [
-          ee[0],
+          ne[0],
           null
-        ].concat(ee.slice(1));
-        return ql(s, Fo(s, me, null, w, S, A), l - 1), [];
+        ].concat(ne.slice(1));
+        return jl(s, Fo(s, me, null, y, k, A), l - 1), [];
       });
-    }, Hf = (s, l, u, p, w) => {
+    }, Hf = (s, l, u, p, y) => {
       l = F(l);
-      const S = p === 0;
+      const k = p === 0;
       let A = (U) => U;
-      if (S) {
+      if (k) {
         var N = 32 - 8 * u;
-        A = (U) => U << N >>> N, w = A(w);
+        A = (U) => U << N >>> N, y = A(y);
       }
-      tt(s, {
+      at(s, {
         name: l,
         fromWireType: A,
-        toWireType: (U, ee) => {
-          if (typeof ee != "number" && typeof ee != "boolean") throw new TypeError(`Cannot convert "${_t(ee)}" to ${l}`);
-          return an(l, ee, p, w), ee;
+        toWireType: (U, ne) => {
+          if (typeof ne != "number" && typeof ne != "boolean") throw new TypeError(`Cannot convert "${xt(ne)}" to ${l}`);
+          return an(l, ne, p, y), ne;
         },
-        readValueFromPointer: zt(l, u, p !== 0),
+        readValueFromPointer: Ht(l, u, p !== 0),
         destructorFunction: null
       });
     }, Vf = (s, l, u) => {
@@ -3193,69 +3193,69 @@ ${ee}`, new Function(Ie, ee);
         Float64Array,
         BigInt64Array,
         BigUint64Array
-      ], w = p[l];
-      function S(A) {
-        var N = X[A >> 2], U = X[A + 4 >> 2];
-        return new w(je.buffer, U, N);
+      ], y = p[l];
+      function k(A) {
+        var N = J[A >> 2], U = J[A + 4 >> 2];
+        return new y(Ae.buffer, U, N);
       }
-      u = F(u), tt(s, {
+      u = F(u), at(s, {
         name: u,
-        fromWireType: S,
-        readValueFromPointer: S
+        fromWireType: k,
+        readValueFromPointer: k
       }, {
         ignoreDuplicateRegistrations: true
       });
-    }, Yf = (s, l, u) => (x(typeof u == "number", "stringToUTF8(str, outPtr, maxBytesToWrite) is missing the third parameter that specifies the length of the output buffer!"), Ln(s, Ke, l, u)), qf = (s, l) => {
-      l = F(l), tt(s, {
+    }, Yf = (s, l, u) => (_(typeof u == "number", "stringToUTF8(str, outPtr, maxBytesToWrite) is missing the third parameter that specifies the length of the output buffer!"), Ln(s, je, l, u)), qf = (s, l) => {
+      l = F(l), at(s, {
         name: l,
         fromWireType(u) {
-          var p = X[u >> 2], w = u + 4, S;
-          return S = Vt(w, p, true), wr(u), S;
+          var p = J[u >> 2], y = u + 4, k;
+          return k = yt(y, p, true), wr(u), k;
         },
         toWireType(u, p) {
           p instanceof ArrayBuffer && (p = new Uint8Array(p));
-          var w, S = typeof p == "string";
-          S || ArrayBuffer.isView(p) && p.BYTES_PER_ELEMENT == 1 || Fe("Cannot pass non-string to std::string"), S ? w = hn(p) : w = p.length;
-          var A = Bo(4 + w + 1), N = A + 4;
-          return X[A >> 2] = w, S ? Yf(p, N, w + 1) : Ke.set(p, N), u !== null && u.push(wr, A), A;
+          var y, k = typeof p == "string";
+          k || ArrayBuffer.isView(p) && p.BYTES_PER_ELEMENT == 1 || Oe("Cannot pass non-string to std::string"), k ? y = hn(p) : y = p.length;
+          var A = Bo(4 + y + 1), N = A + 4;
+          return J[A >> 2] = y, k ? Yf(p, N, y + 1) : je.set(p, N), u !== null && u.push(wr, A), A;
         },
-        readValueFromPointer: Ts,
+        readValueFromPointer: Es,
         destructorFunction(u) {
           wr(u);
         }
       });
-    }, ec = globalThis.TextDecoder ? new TextDecoder("utf-16le") : void 0, jf = (s, l, u) => {
-      x(s % 2 == 0, "Pointer passed to UTF16ToString must be aligned to two bytes!");
-      var p = s >> 1, w = dt(ye, p, l / 2, u);
-      if (w - p > 16 && ec) return ec.decode(ye.subarray(p, w));
-      for (var S = "", A = p; A < w; ++A) {
-        var N = ye[A];
-        S += String.fromCharCode(N);
+    }, tc = globalThis.TextDecoder ? new TextDecoder("utf-16le") : void 0, jf = (s, l, u) => {
+      _(s % 2 == 0, "Pointer passed to UTF16ToString must be aligned to two bytes!");
+      var p = s >> 1, y = ut(he, p, l / 2, u);
+      if (y - p > 16 && tc) return tc.decode(he.subarray(p, y));
+      for (var k = "", A = p; A < y; ++A) {
+        var N = he[A];
+        k += String.fromCharCode(N);
       }
-      return S;
+      return k;
     }, Xf = (s, l, u) => {
-      if (x(l % 2 == 0, "Pointer passed to stringToUTF16 must be aligned to two bytes!"), x(typeof u == "number", "stringToUTF16(str, outPtr, maxBytesToWrite) is missing the third parameter that specifies the length of the output buffer!"), u ?? (u = 2147483647), u < 2) return 0;
+      if (_(l % 2 == 0, "Pointer passed to stringToUTF16 must be aligned to two bytes!"), _(typeof u == "number", "stringToUTF16(str, outPtr, maxBytesToWrite) is missing the third parameter that specifies the length of the output buffer!"), u ?? (u = 2147483647), u < 2) return 0;
       u -= 2;
-      for (var p = l, w = u < s.length * 2 ? u / 2 : s.length, S = 0; S < w; ++S) {
-        var A = s.charCodeAt(S);
-        Oe[l >> 1] = A, l += 2;
+      for (var p = l, y = u < s.length * 2 ? u / 2 : s.length, k = 0; k < y; ++k) {
+        var A = s.charCodeAt(k);
+        Me[l >> 1] = A, l += 2;
       }
-      return Oe[l >> 1] = 0, l - p;
+      return Me[l >> 1] = 0, l - p;
     }, Gf = (s) => s.length * 2, Kf = (s, l, u) => {
-      x(s % 4 == 0, "Pointer passed to UTF32ToString must be aligned to four bytes!");
-      for (var p = "", w = s >> 2, S = 0; !(S >= l / 4); S++) {
-        var A = X[w + S];
+      _(s % 4 == 0, "Pointer passed to UTF32ToString must be aligned to four bytes!");
+      for (var p = "", y = s >> 2, k = 0; !(k >= l / 4); k++) {
+        var A = J[y + k];
         if (!A && !u) break;
         p += String.fromCodePoint(A);
       }
       return p;
     }, Jf = (s, l, u) => {
-      if (x(l % 4 == 0, "Pointer passed to stringToUTF32 must be aligned to four bytes!"), x(typeof u == "number", "stringToUTF32(str, outPtr, maxBytesToWrite) is missing the third parameter that specifies the length of the output buffer!"), u ?? (u = 2147483647), u < 4) return 0;
-      for (var p = l, w = p + u - 4, S = 0; S < s.length; ++S) {
-        var A = s.codePointAt(S);
-        if (A > 65535 && S++, Be[l >> 2] = A, l += 4, l + 4 > w) break;
+      if (_(l % 4 == 0, "Pointer passed to stringToUTF32 must be aligned to four bytes!"), _(typeof u == "number", "stringToUTF32(str, outPtr, maxBytesToWrite) is missing the third parameter that specifies the length of the output buffer!"), u ?? (u = 2147483647), u < 4) return 0;
+      for (var p = l, y = p + u - 4, k = 0; k < s.length; ++k) {
+        var A = s.codePointAt(k);
+        if (A > 65535 && k++, Ie[l >> 2] = A, l += 4, l + 4 > y) break;
       }
-      return Be[l >> 2] = 0, l - p;
+      return Ie[l >> 2] = 0, l - p;
     }, Zf = (s) => {
       for (var l = 0, u = 0; u < s.length; ++u) {
         var p = s.codePointAt(u);
@@ -3264,25 +3264,25 @@ ${ee}`, new Function(Ie, ee);
       return l;
     }, Qf = (s, l, u) => {
       u = F(u);
-      var p, w, S;
-      l === 2 ? (p = jf, w = Xf, S = Gf) : (x(l === 4, "only 2-byte and 4-byte strings are currently supported"), p = Kf, w = Jf, S = Zf), tt(s, {
+      var p, y, k;
+      l === 2 ? (p = jf, y = Xf, k = Gf) : (_(l === 4, "only 2-byte and 4-byte strings are currently supported"), p = Kf, y = Jf, k = Zf), at(s, {
         name: u,
         fromWireType: (A) => {
-          var N = X[A >> 2], U = p(A + 4, N * l, true);
+          var N = J[A >> 2], U = p(A + 4, N * l, true);
           return wr(A), U;
         },
         toWireType: (A, N) => {
-          typeof N != "string" && Fe(`Cannot pass non-string to C++ string type ${u}`);
-          var U = S(N), ee = Bo(4 + U + l);
-          return X[ee >> 2] = U / l, w(N, ee + 4, U + l), A !== null && A.push(wr, ee), ee;
+          typeof N != "string" && Oe(`Cannot pass non-string to C++ string type ${u}`);
+          var U = k(N), ne = Bo(4 + U + l);
+          return J[ne >> 2] = U / l, y(N, ne + 4, U + l), A !== null && A.push(wr, ne), ne;
         },
-        readValueFromPointer: Ts,
+        readValueFromPointer: Es,
         destructorFunction(A) {
           wr(A);
         }
       });
     }, eh = (s, l) => {
-      l = F(l), tt(s, {
+      l = F(l), at(s, {
         isVoid: true,
         name: l,
         fromWireType: () => {
@@ -3294,22 +3294,22 @@ ${ee}`, new Function(Ie, ee);
       var l = Uo.length;
       return Uo.push(s), l;
     }, nh = (s, l) => {
-      for (var u = new Array(s), p = 0; p < s; ++p) u[p] = Ql(X[l + p * 4 >> 2], `parameter ${p}`);
+      for (var u = new Array(s), p = 0; p < s; ++p) u[p] = ec(J[l + p * 4 >> 2], `parameter ${p}`);
       return u;
     }, rh = (s, l, u) => {
-      var p = [], w = s(p, u);
-      return p.length && (X[l >> 2] = $n.toHandle(p)), w;
-    }, ih = {}, tc = (s) => {
+      var p = [], y = s(p, u);
+      return p.length && (J[l >> 2] = $n.toHandle(p)), y;
+    }, ih = {}, nc = (s) => {
       var l = ih[s];
       return l === void 0 ? F(s) : l;
     }, sh = (s, l, u) => {
-      var p = 8, [w, ...S] = nh(s, l), A = w.toWireType.bind(w), N = S.map((we) => we.readValueFromPointer.bind(we));
+      var p = 8, [y, ...k] = nh(s, l), A = y.toWireType.bind(y), N = k.map((ye) => ye.readValueFromPointer.bind(ye));
       s--;
       var U = {
         toValue: $n.toValue
-      }, ee = N.map((we, qe) => {
-        var nt = `argFromPtr${qe}`;
-        return U[nt] = we, `${nt}(args${qe ? "+" + qe * p : ""})`;
+      }, ne = N.map((ye, Ye) => {
+        var lt = `argFromPtr${Ye}`;
+        return U[lt] = ye, `${lt}(args${Ye ? "+" + Ye * p : ""})`;
       }), me;
       switch (u) {
         case 0:
@@ -3322,53 +3322,53 @@ ${ee}`, new Function(Ie, ee);
           me = "";
           break;
         case 1:
-          U.getStringOrSymbol = tc, me = "toValue(handle)[getStringOrSymbol(methodName)]";
+          U.getStringOrSymbol = nc, me = "toValue(handle)[getStringOrSymbol(methodName)]";
           break;
       }
-      me += `(${ee})`, w.isVoid || (U.toReturnWire = A, U.emval_returnValue = rh, me = `return emval_returnValue(toReturnWire, destructorsRef, ${me})`), me = `return function (handle, methodName, destructorsRef, args) {
+      me += `(${ne})`, y.isVoid || (U.toReturnWire = A, U.emval_returnValue = rh, me = `return emval_returnValue(toReturnWire, destructorsRef, ${me})`), me = `return function (handle, methodName, destructorsRef, args) {
 ${me}
 }`;
-      var Ie = new Function(Object.keys(U), me)(...Object.values(U)), Pe = `methodCaller<(${S.map((we) => we.name)}) => ${w.name}>`;
-      return th(ks(Pe, Ie));
+      var Pe = new Function(Object.keys(U), me)(...Object.values(U)), Te = `methodCaller<(${k.map((ye) => ye.name)}) => ${y.name}>`;
+      return th(xs(Te, Pe));
     }, oh = (s) => {
       s > 9 && (qn[s + 1] += 1);
-    }, ah = (s, l, u, p, w) => Uo[s](l, u, p, w), lh = () => $n.toHandle([]), ch = (s) => $n.toHandle(tc(s)), uh = () => $n.toHandle({}), dh = (s) => {
+    }, ah = (s, l, u, p, y) => Uo[s](l, u, p, y), lh = () => $n.toHandle([]), ch = (s) => $n.toHandle(nc(s)), uh = () => $n.toHandle({}), dh = (s) => {
       var l = $n.toValue(s);
       Oo(l), No(s);
     }, fh = (s, l, u) => {
       s = $n.toValue(s), l = $n.toValue(l), u = $n.toValue(u), s[l] = u;
-    }, hh = () => Date.now(), ph = () => 2147483648, mh = (s, l) => (x(l, "alignment argument is required"), Math.ceil(s / l) * l), gh = (s) => {
-      var l = As.buffer.byteLength, u = (s - l + 65535) / 65536 | 0;
+    }, hh = () => Date.now(), ph = () => 2147483648, mh = (s, l) => (_(l, "alignment argument is required"), Math.ceil(s / l) * l), gh = (s) => {
+      var l = Ps.buffer.byteLength, u = (s - l + 65535) / 65536 | 0;
       try {
-        return As.grow(u), Se(), 1;
+        return Ps.grow(u), ke(), 1;
       } catch (p) {
-        M(`growMemory: Attempted to grow heap from ${l} bytes to ${s} bytes, but got error: ${p}`);
+        O(`growMemory: Attempted to grow heap from ${l} bytes to ${s} bytes, but got error: ${p}`);
       }
     }, vh = (s) => {
-      var l = Ke.length;
-      s >>>= 0, x(s > l);
+      var l = je.length;
+      s >>>= 0, _(s > l);
       var u = ph();
-      if (s > u) return M(`Cannot enlarge memory, requested ${s} bytes, but the limit is ${u} bytes!`), false;
+      if (s > u) return O(`Cannot enlarge memory, requested ${s} bytes, but the limit is ${u} bytes!`), false;
       for (var p = 1; p <= 4; p *= 2) {
-        var w = l * (1 + 0.2 / p);
-        w = Math.min(w, s + 100663296);
-        var S = Math.min(u, mh(Math.max(s, w), 65536)), A = gh(S);
+        var y = l * (1 + 0.2 / p);
+        y = Math.min(y, s + 100663296);
+        var k = Math.min(u, mh(Math.max(s, y), 65536)), A = gh(k);
         if (A) return true;
       }
-      return M(`Failed to grow the heap from ${l} bytes to ${S} bytes, not enough memory!`), false;
-    }, nc = 0, rc = () => De || nc > 0, yh = (s) => {
+      return O(`Failed to grow the heap from ${l} bytes to ${k} bytes, not enough memory!`), false;
+    }, rc = 0, ic = () => Le || rc > 0, yh = (s) => {
       var _a3;
-      rc() || ((_a3 = t.onExit) == null ? void 0 : _a3.call(t, s), L = true), f(s, new de(s));
+      ic() || ((_a3 = t.onExit) == null ? void 0 : _a3.call(t, s), D = true), f(s, new de(s));
     }, wh = (s, l) => {
-      if (Bh(), rc() && !l) {
-        var u = `program exited (with status: ${s}), but keepRuntimeAlive() is set (counter=${nc}) due to an async operation, so halting execution but not exiting the runtime or preventing further async execution (you can use emscripten_force_exit, if you want to force a true shutdown)`;
-        ge == null ? void 0 : ge(u), M(u);
+      if (Bh(), ic() && !l) {
+        var u = `program exited (with status: ${s}), but keepRuntimeAlive() is set (counter=${rc}) due to an async operation, so halting execution but not exiting the runtime or preventing further async execution (you can use emscripten_force_exit, if you want to force a true shutdown)`;
+        Re == null ? void 0 : Re(u), O(u);
       }
       yh(s);
     }, bh = wh;
     function _h(s) {
       try {
-        var l = ot.getStreamFromFD(s);
+        var l = ft.getStreamFromFD(s);
         return m.close(l), 0;
       } catch (u) {
         if (typeof m > "u" || u.name !== "ErrnoError") throw u;
@@ -3376,19 +3376,19 @@ ${me}
       }
     }
     var Sh = (s, l, u, p) => {
-      for (var w = 0, S = 0; S < u; S++) {
-        var A = X[l >> 2], N = X[l + 4 >> 2];
+      for (var y = 0, k = 0; k < u; k++) {
+        var A = J[l >> 2], N = J[l + 4 >> 2];
         l += 8;
-        var U = m.read(s, je, A, N, p);
+        var U = m.read(s, Ae, A, N, p);
         if (U < 0) return -1;
-        if (w += U, U < N) break;
+        if (y += U, U < N) break;
       }
-      return w;
+      return y;
     };
     function kh(s, l, u, p) {
       try {
-        var w = ot.getStreamFromFD(s), S = Sh(w, l, u);
-        return X[p >> 2] = S, 0;
+        var y = ft.getStreamFromFD(s), k = Sh(y, l, u);
+        return J[p >> 2] = k, 0;
       } catch (A) {
         if (typeof m > "u" || A.name !== "ErrnoError") throw A;
         return A.errno;
@@ -3399,41 +3399,41 @@ ${me}
       l = Eh(l);
       try {
         if (isNaN(l)) return 61;
-        var w = ot.getStreamFromFD(s);
-        return m.llseek(w, l, u), rt[p >> 3] = BigInt(w.position), w.getdents && l === 0 && u === 0 && (w.getdents = null), 0;
-      } catch (S) {
-        if (typeof m > "u" || S.name !== "ErrnoError") throw S;
-        return S.errno;
+        var y = ft.getStreamFromFD(s);
+        return m.llseek(y, l, u), tt[p >> 3] = BigInt(y.position), y.getdents && l === 0 && u === 0 && (y.getdents = null), 0;
+      } catch (k) {
+        if (typeof m > "u" || k.name !== "ErrnoError") throw k;
+        return k.errno;
       }
     }
     var Ph = (s, l, u, p) => {
-      for (var w = 0, S = 0; S < u; S++) {
-        var A = X[l >> 2], N = X[l + 4 >> 2];
+      for (var y = 0, k = 0; k < u; k++) {
+        var A = J[l >> 2], N = J[l + 4 >> 2];
         l += 8;
-        var U = m.write(s, je, A, N, p);
+        var U = m.write(s, Ae, A, N, p);
         if (U < 0) return -1;
-        if (w += U, U < N) break;
+        if (y += U, U < N) break;
       }
-      return w;
+      return y;
     };
     function Mh(s, l, u, p) {
       try {
-        var w = ot.getStreamFromFD(s), S = Ph(w, l, u);
-        return X[p >> 2] = S, 0;
+        var y = ft.getStreamFromFD(s), k = Ph(y, l, u);
+        return J[p >> 2] = k, 0;
       } catch (A) {
         if (typeof m > "u" || A.name !== "ErrnoError") throw A;
         return A.errno;
       }
     }
     var Ch = (...s) => m.createPath(...s), Ih = (...s) => m.unlink(...s), Rh = (...s) => m.createLazyFile(...s), Lh = (...s) => m.createDevice(...s);
-    m.createPreloadedFile = on, m.preloadFile = Fn, m.staticInit(), gf(), xf(), x(qn.length === 5 * 2);
+    m.createPreloadedFile = on, m.preloadFile = Fn, m.staticInit(), gf(), xf(), _(qn.length === 5 * 2);
     {
-      if (t.noExitRuntime && (De = t.noExitRuntime), t.preloadPlugins && (en = t.preloadPlugins), t.print && (T = t.print), t.printErr && (M = t.printErr), t.wasmBinary && (E = t.wasmBinary), Nh(), t.arguments && t.arguments, t.thisProgram && t.thisProgram, x(typeof t.memoryInitializerPrefixURL > "u", "Module.memoryInitializerPrefixURL option was removed, use Module.locateFile instead"), x(typeof t.pthreadMainPrefixURL > "u", "Module.pthreadMainPrefixURL option was removed, use Module.locateFile instead"), x(typeof t.cdInitializerPrefixURL > "u", "Module.cdInitializerPrefixURL option was removed, use Module.locateFile instead"), x(typeof t.filePackagePrefixURL > "u", "Module.filePackagePrefixURL option was removed, use Module.locateFile instead"), x(typeof t.read > "u", "Module.read option was removed"), x(typeof t.readAsync > "u", "Module.readAsync option was removed (modify readAsync in JS)"), x(typeof t.readBinary > "u", "Module.readBinary option was removed (modify readBinary in JS)"), x(typeof t.setWindowTitle > "u", "Module.setWindowTitle option was removed (modify emscripten_set_window_title in JS)"), x(typeof t.TOTAL_MEMORY > "u", "Module.TOTAL_MEMORY has been renamed Module.INITIAL_MEMORY"), x(typeof t.ENVIRONMENT > "u", "Module.ENVIRONMENT has been deprecated. To force the environment, use the ENVIRONMENT compile-time option (for example, -sENVIRONMENT=web or -sENVIRONMENT=node)"), x(typeof t.STACK_SIZE > "u", "STACK_SIZE can no longer be set at runtime.  Use -sSTACK_SIZE at link time"), x(typeof t.wasmMemory > "u", "Use of `wasmMemory` detected.  Use -sIMPORTED_MEMORY to define wasmMemory externally"), x(typeof t.INITIAL_MEMORY > "u", "Detected runtime INITIAL_MEMORY setting.  Use -sIMPORTED_MEMORY to define wasmMemory dynamically"), t.preInit) for (typeof t.preInit == "function" && (t.preInit = [
+      if (t.noExitRuntime && (Le = t.noExitRuntime), t.preloadPlugins && (tn = t.preloadPlugins), t.print && (x = t.print), t.printErr && (O = t.printErr), t.wasmBinary && (P = t.wasmBinary), Nh(), t.arguments && t.arguments, t.thisProgram && t.thisProgram, _(typeof t.memoryInitializerPrefixURL > "u", "Module.memoryInitializerPrefixURL option was removed, use Module.locateFile instead"), _(typeof t.pthreadMainPrefixURL > "u", "Module.pthreadMainPrefixURL option was removed, use Module.locateFile instead"), _(typeof t.cdInitializerPrefixURL > "u", "Module.cdInitializerPrefixURL option was removed, use Module.locateFile instead"), _(typeof t.filePackagePrefixURL > "u", "Module.filePackagePrefixURL option was removed, use Module.locateFile instead"), _(typeof t.read > "u", "Module.read option was removed"), _(typeof t.readAsync > "u", "Module.readAsync option was removed (modify readAsync in JS)"), _(typeof t.readBinary > "u", "Module.readBinary option was removed (modify readBinary in JS)"), _(typeof t.setWindowTitle > "u", "Module.setWindowTitle option was removed (modify emscripten_set_window_title in JS)"), _(typeof t.TOTAL_MEMORY > "u", "Module.TOTAL_MEMORY has been renamed Module.INITIAL_MEMORY"), _(typeof t.ENVIRONMENT > "u", "Module.ENVIRONMENT has been deprecated. To force the environment, use the ENVIRONMENT compile-time option (for example, -sENVIRONMENT=web or -sENVIRONMENT=node)"), _(typeof t.STACK_SIZE > "u", "STACK_SIZE can no longer be set at runtime.  Use -sSTACK_SIZE at link time"), _(typeof t.wasmMemory > "u", "Use of `wasmMemory` detected.  Use -sIMPORTED_MEMORY to define wasmMemory externally"), _(typeof t.INITIAL_MEMORY > "u", "Detected runtime INITIAL_MEMORY setting.  Use -sIMPORTED_MEMORY to define wasmMemory dynamically"), t.preInit) for (typeof t.preInit == "function" && (t.preInit = [
         t.preInit
       ]); t.preInit.length > 0; ) t.preInit.shift()();
-      $("preInit");
+      W("preInit");
     }
-    t.addRunDependency = Yt, t.removeRunDependency = Mt, t.FS_preloadFile = Fn, t.FS_unlink = Ih, t.FS_createPath = Ch, t.FS_createDevice = Lh, t.FS = m, t.FS_createDataFile = J, t.FS_createLazyFile = Rh;
+    t.addRunDependency = qt, t.removeRunDependency = Rt, t.FS_preloadFile = Fn, t.FS_unlink = Ih, t.FS_createPath = Ch, t.FS_createDevice = Lh, t.FS = m, t.FS_createDataFile = te, t.FS_createLazyFile = Rh;
     var Oh = [
       "writeI53ToI64",
       "writeI53ToI64Clamped",
@@ -3602,7 +3602,7 @@ ${me}
       "setDelayFunction",
       "count_emval_handles"
     ];
-    Oh.forEach(H);
+    Oh.forEach(we);
     var Fh = [
       "run",
       "out",
@@ -3908,15 +3908,15 @@ ${me}
       "emval_methodCallers",
       "emval_addMethodCaller"
     ];
-    Fh.forEach(Q);
+    Fh.forEach(Se);
     function Nh() {
-      fe("fetchSettings"), fe("logReadFiles"), fe("loadSplitModule"), fe("onMalloc"), fe("onRealloc"), fe("onFree"), fe("onSbrkGrow");
+      le("fetchSettings"), le("logReadFiles"), le("loadSplitModule"), le("onMalloc"), le("onRealloc"), le("onFree"), le("onSbrkGrow");
     }
-    var ic = Z("___getTypeName"), Bo = Z("_malloc"), wr = Z("_free"), $o = Z("_fflush"), Wo = Z("_emscripten_stack_get_end"), sc = Z("_strerror"), oc = Z("_emscripten_stack_init"), As = Z("wasmMemory"), zo = Z("wasmTable");
+    var sc = Z("___getTypeName"), Bo = Z("_malloc"), wr = Z("_free"), $o = Z("_fflush"), Wo = Z("_emscripten_stack_get_end"), oc = Z("_strerror"), ac = Z("_emscripten_stack_init"), Ps = Z("wasmMemory"), zo = Z("wasmTable");
     function Dh(s) {
-      x(typeof s.__getTypeName < "u", "missing Wasm export: __getTypeName"), x(typeof s.malloc < "u", "missing Wasm export: malloc"), x(typeof s.free < "u", "missing Wasm export: free"), x(typeof s.fflush < "u", "missing Wasm export: fflush"), x(typeof s.emscripten_stack_get_end < "u", "missing Wasm export: emscripten_stack_get_end"), x(typeof s.emscripten_stack_get_base < "u", "missing Wasm export: emscripten_stack_get_base"), x(typeof s.strerror < "u", "missing Wasm export: strerror"), x(typeof s.emscripten_stack_init < "u", "missing Wasm export: emscripten_stack_init"), x(typeof s.emscripten_stack_get_free < "u", "missing Wasm export: emscripten_stack_get_free"), x(typeof s._emscripten_stack_restore < "u", "missing Wasm export: _emscripten_stack_restore"), x(typeof s._emscripten_stack_alloc < "u", "missing Wasm export: _emscripten_stack_alloc"), x(typeof s.emscripten_stack_get_current < "u", "missing Wasm export: emscripten_stack_get_current"), x(typeof s.memory < "u", "missing Wasm export: memory"), x(typeof s.__indirect_function_table < "u", "missing Wasm export: __indirect_function_table"), ic = W("__getTypeName", 1), Bo = W("malloc", 1), wr = W("free", 1), $o = W("fflush", 1), Wo = s.emscripten_stack_get_end, s.emscripten_stack_get_base, sc = W("strerror", 1), oc = s.emscripten_stack_init, s.emscripten_stack_get_free, s._emscripten_stack_restore, s._emscripten_stack_alloc, s.emscripten_stack_get_current, As = t.wasmMemory = s.memory, zo = s.__indirect_function_table;
+      _(typeof s.__getTypeName < "u", "missing Wasm export: __getTypeName"), _(typeof s.malloc < "u", "missing Wasm export: malloc"), _(typeof s.free < "u", "missing Wasm export: free"), _(typeof s.fflush < "u", "missing Wasm export: fflush"), _(typeof s.emscripten_stack_get_end < "u", "missing Wasm export: emscripten_stack_get_end"), _(typeof s.emscripten_stack_get_base < "u", "missing Wasm export: emscripten_stack_get_base"), _(typeof s.strerror < "u", "missing Wasm export: strerror"), _(typeof s.emscripten_stack_init < "u", "missing Wasm export: emscripten_stack_init"), _(typeof s.emscripten_stack_get_free < "u", "missing Wasm export: emscripten_stack_get_free"), _(typeof s._emscripten_stack_restore < "u", "missing Wasm export: _emscripten_stack_restore"), _(typeof s._emscripten_stack_alloc < "u", "missing Wasm export: _emscripten_stack_alloc"), _(typeof s.emscripten_stack_get_current < "u", "missing Wasm export: emscripten_stack_get_current"), _(typeof s.memory < "u", "missing Wasm export: memory"), _(typeof s.__indirect_function_table < "u", "missing Wasm export: __indirect_function_table"), sc = $("__getTypeName", 1), Bo = $("malloc", 1), wr = $("free", 1), $o = $("fflush", 1), Wo = s.emscripten_stack_get_end, s.emscripten_stack_get_base, oc = $("strerror", 1), ac = s.emscripten_stack_init, s.emscripten_stack_get_free, s._emscripten_stack_restore, s._emscripten_stack_alloc, s.emscripten_stack_get_current, Ps = t.wasmMemory = s.memory, zo = s.__indirect_function_table;
     }
-    var ac = {
+    var lc = {
       __assert_fail: Je,
       __cxa_throw: sn,
       __syscall_fcntl64: ar,
@@ -3924,7 +3924,7 @@ ${me}
       __syscall_openat: kn,
       _abort_js: Dr,
       _embind_register_bigint: nr,
-      _embind_register_bool: ze,
+      _embind_register_bool: He,
       _embind_register_class: Af,
       _embind_register_class_constructor: If,
       _embind_register_class_function: Rf,
@@ -3956,31 +3956,31 @@ ${me}
       fd_read: kh,
       fd_seek: Ah,
       fd_write: Mh
-    }, lc;
+    }, cc;
     function Uh() {
-      oc(), D();
+      ac(), C();
     }
     function Ho() {
-      if (Ye > 0) {
-        Xe = Ho;
+      if (Ve > 0) {
+        Ke = Ho;
         return;
       }
-      if (Uh(), Me(), Ye > 0) {
-        Xe = Ho;
+      if (Uh(), We(), Ve > 0) {
+        Ke = Ho;
         return;
       }
       function s() {
         var _a3;
-        x(!lc), lc = true, t.calledRun = true, !L && (Ee(), se == null ? void 0 : se(t), (_a3 = t.onRuntimeInitialized) == null ? void 0 : _a3.call(t), $("onRuntimeInitialized"), x(!t._main, 'compiled without a main, but one is present. if you added it from JS, use Module["onRuntimeInitialized"]'), ve());
+        _(!cc), cc = true, t.calledRun = true, !D && (Fe(), ze == null ? void 0 : ze(t), (_a3 = t.onRuntimeInitialized) == null ? void 0 : _a3.call(t), W("onRuntimeInitialized"), _(!t._main, 'compiled without a main, but one is present. if you added it from JS, use Module["onRuntimeInitialized"]'), z());
       }
       t.setStatus ? (t.setStatus("Running..."), setTimeout(() => {
         setTimeout(() => t.setStatus(""), 1), s();
-      }, 1)) : s(), G();
+      }, 1)) : s(), H();
     }
     function Bh() {
       var _a3;
-      var s = T, l = M, u = false;
-      T = M = (U) => {
+      var s = x, l = O, u = false;
+      x = O = (U) => {
         u = true;
       };
       try {
@@ -3989,38 +3989,38 @@ ${me}
           "stdout",
           "stderr"
         ]) {
-          var w = m.analyzePath("/dev/" + p);
-          if (!w) return;
-          var S = w.object, A = S.rdev, N = Sn.ttys[A];
+          var y = m.analyzePath("/dev/" + p);
+          if (!y) return;
+          var k = y.object, A = k.rdev, N = Sn.ttys[A];
           ((_a3 = N == null ? void 0 : N.output) == null ? void 0 : _a3.length) && (u = true);
         }
       } catch {
       }
-      T = s, M = l, u && Qe("stdio streams had content in them that was not flushed. you should set EXIT_RUNTIME to 1 (see the Emscripten FAQ), or make sure to emit a newline when you printf etc.");
+      x = s, O = l, u && et("stdio streams had content in them that was not flushed. you should set EXIT_RUNTIME to 1 (see the Emscripten FAQ), or make sure to emit a newline when you printf etc.");
     }
     var ri;
-    ri = await te(), Ho(), Te ? e = t : e = new Promise((s, l) => {
-      se = s, ge = l;
+    ri = await ee(), Ho(), De ? e = t : e = new Promise((s, l) => {
+      ze = s, Re = l;
     });
     for (const s of Object.keys(t)) s in n || Object.defineProperty(n, s, {
       configurable: true,
       get() {
-        le(`Access to module property ('${s}') is no longer possible via the module constructor argument; Instead, use the result of the module constructor.`);
+        V(`Access to module property ('${s}') is no longer possible via the module constructor argument; Instead, use the result of the module constructor.`);
       }
     });
     return e;
   }
-  let Cs = null;
+  let Is = null;
   function hp() {
-    return Cs || (Cs = fp({
+    return Is || (Is = fp({
       print: (n) => console.log("micropolisengine:", n),
       printErr: (n) => console.error("micropolisengine: ERROR:", n),
       setStatus: (n) => console.log("micropolisengine: status:", n),
       locateFile: (n) => n.startsWith("/") ? n : `/${n}`,
       onRuntimeInitialized: () => console.log("micropolisengine: runtime initialized")
-    }), Cs);
+    }), Is);
   }
-  function Su(n) {
+  function ku(n) {
     if (!n) return null;
     try {
       const e = n.wasmMemory;
@@ -4034,8 +4034,8 @@ ${me}
     }
     return null;
   }
-  function hc(n, e) {
-    const t = Su(n);
+  function pc(n, e) {
+    const t = ku(n);
     if (!t) return null;
     const r = e.getMapAddress() / 2, i = r + e.getMapSize() / 2, o = t.subarray(r, i), c = e.getMopAddress() / 2, d = c + e.getMopSize() / 2, h = t.subarray(c, d);
     return {
@@ -4131,12 +4131,12 @@ ${me}
       }
       e ? (this.callback = new this.micropolisengine.JSCallback(e), this.micropolis.setCallback(this.callback, this)) : this.callback = null, this.render = t || (() => {
       });
-      const r = hc(this.micropolisengine, this.micropolis);
+      const r = pc(this.micropolisengine, this.micropolis);
       r ? (this.mapData = r.mapData, this.mopData = r.mopData) : console.warn("MicropolisSimulator: HEAPU16 view unavailable; mapData/mopData left null"), this.micropolis.init(), this.isInitialized = true;
     }
     syncMapViews() {
       if (!this.micropolisengine || !this.micropolis) return false;
-      const e = hc(this.micropolisengine, this.micropolis);
+      const e = pc(this.micropolisengine, this.micropolis);
       return e ? (this.mapData = e.mapData, this.mopData = e.mopData, true) : false;
     }
     fillMopTiles(e) {
@@ -4293,7 +4293,7 @@ ${me}
   function rs(n) {
     return n < 0 ? "" : yp[n] ?? `City message #${n}`;
   }
-  const ku = /* @__PURE__ */ new Set([
+  const xu = /* @__PURE__ */ new Set([
     20,
     21,
     22,
@@ -4351,74 +4351,74 @@ ${me}
       id: "motherboard",
       label: "Motherboard"
     }
-  ], xu = "micropolis-tile-set";
+  ], Tu = "micropolis-tile-set";
   function bp() {
     var _a2;
     try {
-      const n = Number((_a2 = globalThis.localStorage) == null ? void 0 : _a2.getItem(xu));
+      const n = Number((_a2 = globalThis.localStorage) == null ? void 0 : _a2.getItem(Tu));
       return Number.isInteger(n) && n >= 0 && n < Jn.length ? n : 0;
     } catch {
       return 0;
     }
   }
-  function Tu(n) {
+  function dl(n) {
     var _a2;
     try {
-      (_a2 = globalThis.localStorage) == null ? void 0 : _a2.setItem(xu, String(n));
+      (_a2 = globalThis.localStorage) == null ? void 0 : _a2.setItem(Tu, String(n));
     } catch {
     }
   }
-  let Dt = q(null);
+  let Ut = K(null);
   function cn() {
     var _a2;
-    const n = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolis;
+    const n = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolis;
     if (!n) throw new Error("micropolisReactive: attach MicropolisSimulator before engine access");
     return n;
   }
-  let Qs = q(0), gi = q(0), vi = q(0), eo = q(""), xa = q(""), Ta = q(0), Ea = q(0), Aa = q(0), to = q(0), no = q(0), ro = q(1), Gi = q(false), Jo = q(Rt(yo)), Pa = q(0), Zo = q(0), io = q(0), yn = q(0), pc = q(0), mc = q(Rt({
+  let eo = K(0), gi = K(0), vi = K(0), to = K(""), xa = K(""), Ta = K(0), Ea = K(0), Aa = K(0), no = K(0), ro = K(0), io = K(1), Gi = K(false), Jo = K(It(yo)), Pa = K(0), Zo = K(0), so = K(0), wn = K(0), mc = K(0), gc = K(It({
     x: 0,
     y: 0,
     w: 0,
     h: 0
-  })), so = q(0), Vs = q(0), Ma = q(0), Ca = q(-1), Ia = q(0), Ra = q(0), La = q(false), Oa = q(false), Vi = q(false), Ys = q(Rt({
+  })), oo = K(0), Ys = K(0), Ma = K(0), Ca = K(-1), Ia = K(0), Ra = K(0), La = K(false), Oa = K(false), Vi = K(false), qs = K(It({
     visible: false
-  })), Fa = q(0), Na = q(0), Da = q(0);
-  function Lt() {
+  })), Fa = K(0), Na = K(0), Da = K(0);
+  function Ft() {
     var _a2, _b2;
-    const n = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolis;
-    n && (O(Qs, n.totalFunds, true), O(gi, n.cityYear, true), O(vi, n.cityMonth, true), O(eo, n.cityName, true), O(xa, n.cityFileName, true), O(to, ((_b2 = n.gameLevel) == null ? void 0 : _b2.value) ?? Number(n.gameLevel), true), O(no, n.simSpeed, true), O(ro, n.simPasses, true), O(Gi, n.simPaused, true), O(io, n.cityTax, true), O(Fa, n.cityPop, true), O(Na, n.cityScore, true), O(Da, n.cityTime, true));
+    const n = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolis;
+    n && (I(eo, n.totalFunds, true), I(gi, n.cityYear, true), I(vi, n.cityMonth, true), I(to, n.cityName, true), I(xa, n.cityFileName, true), I(no, ((_b2 = n.gameLevel) == null ? void 0 : _b2.value) ?? Number(n.gameLevel), true), I(ro, n.simSpeed, true), I(io, n.simPasses, true), I(Gi, n.simPaused, true), I(so, n.cityTax, true), I(Fa, n.cityPop, true), I(Na, n.cityScore, true), I(Da, n.cityTime, true));
   }
-  let Qo = null, oo = q(null), Eu = null, Au = null, Pu = null, Mu = q(Rt({
+  let Qo = null, ao = K(null), Eu = null, Au = null, Pu = null, Mu = K(It({
     strength: 0,
     at: 0
   }));
-  const gc = 2e3;
-  let Hr = Rt([]);
+  const vc = 2e3;
+  let Hr = It([]);
   class _p {
     autoGoto(e, t, r, i, o) {
       var _a2;
-      (_a2 = a(oo)) == null ? void 0 : _a2(r, i, true);
+      (_a2 = a(ao)) == null ? void 0 : _a2(r, i, true);
     }
     didGenerateMap(e, t, r) {
-      Lt(), Ft(yn);
+      Ft(), Dt(wn);
     }
     didLoadCity(e, t, r) {
-      Lt(), Ft(yn);
+      Ft(), Dt(wn);
     }
     didLoadScenario(e, t, r, i) {
-      Lt();
+      Ft();
     }
     didLoseGame(e, t) {
-      Lt();
+      Ft();
     }
     didSaveCity(e, t, r) {
-      Lt();
+      Ft();
     }
     didTool(e, t, r, i, o) {
-      Ft(yn);
+      Dt(wn);
     }
     didWinGame(e, t) {
-      Lt();
+      Ft();
     }
     didntLoadCity(e, t, r) {
     }
@@ -4428,14 +4428,14 @@ ${me}
       Eu == null ? void 0 : Eu(r, i, o, c);
     }
     newGame(e, t) {
-      Lt(), Ft(yn);
+      Ft(), Dt(wn);
     }
     saveCityAs(e, t, r) {
-      Lt();
+      Ft();
     }
     sendMessage(e, t, r, i, o, c, d) {
       var _a2, _b2, _c2;
-      O(Ca, r, true), O(Ia, i, true), O(Ra, o, true), O(La, c, true), O(Oa, d, true);
+      I(Ca, r, true), I(Ia, i, true), I(Ra, o, true), I(La, c, true), I(Oa, d, true);
       const h = Hr[Hr.length - 1];
       r > 0 && !(h && h.index === r && h.year === a(gi) && h.month === a(vi)) && (Hr.push({
         index: r,
@@ -4445,13 +4445,13 @@ ${me}
         important: d,
         year: a(gi),
         month: a(vi)
-      }), i >= 0 && o >= 0 && ku.has(r) && ((_b2 = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolis) == null ? void 0 : _b2.autoGoto) && ((_c2 = a(oo)) == null ? void 0 : _c2(i, o, true)), Hr.length > gc && Hr.splice(0, Hr.length - gc));
+      }), i >= 0 && o >= 0 && xu.has(r) && ((_b2 = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolis) == null ? void 0 : _b2.autoGoto) && ((_c2 = a(ao)) == null ? void 0 : _c2(i, o, true)), Hr.length > vc && Hr.splice(0, Hr.length - vc));
     }
     showBudgetAndWait(e, t) {
-      O(Vi, true), Ft(so), Au == null ? void 0 : Au();
+      I(Vi, true), Dt(oo), Au == null ? void 0 : Au();
     }
     showZoneStatus(e, t, r, i, o, c, d, h, f, b) {
-      O(Ys, {
+      I(qs, {
         visible: true,
         tileCategory: r,
         populationDensity: i,
@@ -4468,58 +4468,58 @@ ${me}
     simulateChurch(e, t, r, i, o) {
     }
     startEarthquake(e, t, r) {
-      Ft(yn), O(Mu, {
+      Dt(wn), I(Mu, {
         strength: r,
         at: performance.now()
       }, true), Pu == null ? void 0 : Pu(r);
     }
     startGame(e, t) {
-      Lt();
+      Ft();
     }
     startScenario(e, t, r) {
-      Lt();
+      Ft();
     }
     updateBudget(e, t) {
-      Ft(so);
+      Dt(oo);
     }
     updateCityName(e, t, r) {
-      O(eo, r, true);
+      I(to, r, true);
     }
     updateDate(e, t, r, i) {
-      O(gi, r, true), O(vi, i, true);
+      I(gi, r, true), I(vi, i, true);
     }
     updateDemand(e, t, r, i, o) {
-      O(Ta, r, true), O(Ea, i, true), O(Aa, o, true);
+      I(Ta, r, true), I(Ea, i, true), I(Aa, o, true);
     }
     updateEvaluation(e, t) {
-      Ft(Vs);
+      Dt(Ys);
     }
     updateFunds(e, t, r) {
-      O(Qs, r, true);
+      I(eo, r, true);
     }
     updateGameLevel(e, t, r) {
-      O(to, r, true);
+      I(no, r, true);
     }
     updateHistory(e, t) {
-      Ft(Ma);
+      Dt(Ma);
     }
     updateMap(e, t) {
-      Ft(yn);
+      Dt(wn);
     }
     updateOptions(e, t) {
-      Ft(Pa), Lt();
+      Dt(Pa), Ft();
     }
     updatePasses(e, t, r) {
-      O(ro, r, true);
+      I(io, r, true);
     }
     updatePaused(e, t, r) {
-      O(Gi, r, true);
+      I(Gi, r, true);
     }
     updateSpeed(e, t, r) {
-      O(no, r, true);
+      I(ro, r, true);
     }
     updateTaxRate(e, t, r) {
-      O(io, r, true);
+      I(so, r, true);
     }
     delete() {
     }
@@ -4527,7 +4527,7 @@ ${me}
   const Sp = new _p();
   function kp() {
     var _a2, _b2, _c2;
-    const n = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolis;
+    const n = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolis;
     return n ? {
       totalFunds: n.totalFunds,
       cityYear: n.cityYear,
@@ -4558,7 +4558,7 @@ ${me}
   }
   function Cu() {
     var _a2;
-    const n = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolisengine;
+    const n = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolisengine;
     return n ? {
       w: n.WORLD_W,
       h: n.WORLD_H
@@ -4568,141 +4568,141 @@ ${me}
     const t = Cu();
     return !t || n < 0 || e < 0 || n >= t.w || e >= t.h ? null : e * t.w + n;
   }
-  const V = {
+  const G = {
     get engineCallback() {
       return Sp;
     },
     attach(n) {
       var _a2;
-      O(Dt, n, true), n.onPausedChange = (e) => {
-        O(Gi, e, true);
+      I(Ut, n, true), n.onPausedChange = (e) => {
+        I(Gi, e, true);
       }, n.onSpeedChange = (e) => {
-        O(Jo, e.id, true);
+        I(Jo, e.id, true);
       }, n.onTileSetChange = (e) => {
-        O(Zo, e, true), Tu(e);
-      }, O(Zo, n.tileSet ?? 0, true), O(Jo, ((_a2 = n.speed) == null ? void 0 : _a2.id) ?? yo, true), Lt();
+        I(Zo, e, true), dl(e);
+      }, I(Zo, n.tileSet ?? 0, true), I(Jo, ((_a2 = n.speed) == null ? void 0 : _a2.id) ?? yo, true), Ft();
     },
     detach() {
-      a(Dt) && (a(Dt).onPausedChange = null, a(Dt).onSpeedChange = null, a(Dt).onTileSetChange = null), O(Dt, null);
+      a(Ut) && (a(Ut).onPausedChange = null, a(Ut).onSpeedChange = null, a(Ut).onTileSetChange = null), I(Ut, null);
     },
-    syncFromEngine: Lt,
+    syncFromEngine: Ft,
     get quake() {
       return a(Mu);
     },
     get simulator() {
-      return a(Dt);
+      return a(Ut);
     },
     get wasmModule() {
       var _a2;
-      return ((_a2 = a(Dt)) == null ? void 0 : _a2.micropolisengine) ?? null;
+      return ((_a2 = a(Ut)) == null ? void 0 : _a2.micropolisengine) ?? null;
     },
     memory: {
       get mapU16() {
         var _a2;
-        return ((_a2 = a(Dt)) == null ? void 0 : _a2.mapData) ?? null;
+        return ((_a2 = a(Ut)) == null ? void 0 : _a2.mapData) ?? null;
       },
       get mopU16() {
         var _a2;
-        return ((_a2 = a(Dt)) == null ? void 0 : _a2.mopData) ?? null;
+        return ((_a2 = a(Ut)) == null ? void 0 : _a2.mopData) ?? null;
       },
       get heapU16() {
         var _a2;
-        const n = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolisengine;
-        return n ? Su(n) : null;
+        const n = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolisengine;
+        return n ? ku(n) : null;
       },
       get mapWordLength() {
         var _a2;
-        const n = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolis;
+        const n = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolis;
         return n ? n.getMapSize() / 2 : 0;
       },
       get mopWordLength() {
         var _a2;
-        const n = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolis;
+        const n = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolis;
         return n ? n.getMopSize() / 2 : 0;
       },
       bounds: Cu,
       tileLinearIndex: ea,
       mapByteAddress() {
         var _a2, _b2;
-        return ((_b2 = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolis) == null ? void 0 : _b2.getMapAddress()) ?? 0;
+        return ((_b2 = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolis) == null ? void 0 : _b2.getMapAddress()) ?? 0;
       },
       mopByteAddress() {
         var _a2, _b2;
-        return ((_b2 = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolis) == null ? void 0 : _b2.getMopAddress()) ?? 0;
+        return ((_b2 = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolis) == null ? void 0 : _b2.getMopAddress()) ?? 0;
       }
     },
     peek: {
       scalars: kp,
       tile(n, e) {
         var _a2;
-        const t = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolis;
+        const t = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolis;
         return !t || ea(n, e) === null ? null : t.getTile(n, e);
       }
     },
     poke: {
       setTile(n, e, t) {
         const r = cn();
-        ea(n, e) !== null && (r.setTile(n, e, t), Ft(yn));
+        ea(n, e) !== null && (r.setTile(n, e, t), Dt(wn));
       },
       setFunds(n) {
-        cn().setFunds(n), Lt();
+        cn().setFunds(n), Ft();
       },
       setCityTax(n) {
-        cn().setCityTax(n), Lt();
+        cn().setCityTax(n), Ft();
       },
       setPasses(n) {
-        cn().setPasses(n), Lt();
+        cn().setPasses(n), Ft();
       },
       setSpeed(n) {
-        cn().setSpeed(n), Lt();
+        cn().setSpeed(n), Ft();
       },
       setGameLevel(n) {
-        cn().setGameLevel(n), Lt();
+        cn().setGameLevel(n), Ft();
       },
       pause() {
-        cn().pause(), Lt();
+        cn().pause(), Ft();
       },
       resume() {
-        cn().resume(), Lt();
+        cn().resume(), Ft();
       },
       doTool(n, e, t) {
         const r = cn().doTool(n, e, t);
-        return Ft(yn), r;
+        return Dt(wn), r;
       },
       loadCity(n) {
         const e = cn().loadCity(n);
-        return Lt(), Ft(yn), e;
+        return Ft(), Dt(wn), e;
       },
       generateSomeRandomCity() {
-        cn().generateSomeRandomCity(), Lt(), Ft(yn);
+        cn().generateSomeRandomCity(), Ft(), Dt(wn);
       },
       clearMap() {
-        cn().clearMap(), Lt(), Ft(yn);
+        cn().clearMap(), Ft(), Dt(wn);
       },
       generateMap(n) {
-        cn().generateMap(n), Lt(), Ft(yn);
+        cn().generateMap(n), Ft(), Dt(wn);
       },
       updateMaps() {
-        cn().updateMaps(), Ft(yn);
+        cn().updateMaps(), Dt(wn);
       },
       updateEvaluation() {
-        cn().updateEvaluation(), Ft(Vs);
+        cn().updateEvaluation(), Dt(Ys);
       },
       updateFundsFromEngine() {
-        cn().updateFunds(), Lt();
+        cn().updateFunds(), Ft();
       },
       doBudget() {
-        cn().doBudget(), Lt(), O(Vi, false);
+        cn().doBudget(), Ft(), I(Vi, false);
       },
       setAutoBudget(n) {
-        cn().setAutoBudget(n), Lt();
+        cn().setAutoBudget(n), Ft();
       },
       bumpMap() {
-        Ft(yn);
+        Dt(wn);
       }
     },
     registerMapPan(n) {
-      O(oo, n, true);
+      I(ao, n, true);
     },
     registerEarthquake(n) {
       Pu = n;
@@ -4724,24 +4724,24 @@ ${me}
     },
     panMapTo(n, e, t = false) {
       var _a2;
-      (_a2 = a(oo)) == null ? void 0 : _a2(n, e, t);
+      (_a2 = a(ao)) == null ? void 0 : _a2(n, e, t);
     },
     registerSound(n) {
       Eu = n;
     },
     clearBudgetModalRequest() {
-      O(Vi, false);
+      I(Vi, false);
     },
     clearZoneStatus() {
-      O(Ys, {
+      I(qs, {
         visible: false
       }, true);
     },
     get attachedSimulator() {
-      return a(Dt);
+      return a(Ut);
     },
     get totalFunds() {
-      return a(Qs);
+      return a(eo);
     },
     get cityYear() {
       return a(gi);
@@ -4750,7 +4750,7 @@ ${me}
       return a(vi);
     },
     get cityName() {
-      return a(eo);
+      return a(to);
     },
     get cityFileName() {
       return a(xa);
@@ -4765,13 +4765,13 @@ ${me}
       return a(Aa);
     },
     get gameLevel() {
-      return a(to);
-    },
-    get simSpeed() {
       return a(no);
     },
-    get simPasses() {
+    get simSpeed() {
       return a(ro);
+    },
+    get simPasses() {
+      return a(io);
     },
     get simPaused() {
       return a(Gi);
@@ -4786,25 +4786,25 @@ ${me}
       return a(Pa);
     },
     bumpOptions() {
-      Ft(Pa);
+      Dt(Pa);
     },
     get cityTax() {
-      return a(io);
+      return a(so);
     },
     get mapRevision() {
-      return a(yn);
+      return a(wn);
     },
     get mapCameraRevision() {
-      return a(pc);
-    },
-    bumpMapCameraRevision() {
-      Ft(pc);
-    },
-    get mapView() {
       return a(mc);
     },
+    bumpMapCameraRevision() {
+      Dt(mc);
+    },
+    get mapView() {
+      return a(gc);
+    },
     setMapView(n, e, t, r) {
-      O(mc, {
+      I(gc, {
         x: n,
         y: e,
         w: t,
@@ -4812,10 +4812,10 @@ ${me}
       }, true);
     },
     get budgetRevision() {
-      return a(so);
+      return a(oo);
     },
     get evaluationRevision() {
-      return a(Vs);
+      return a(Ys);
     },
     get historyRevision() {
       return a(Ma);
@@ -4839,7 +4839,7 @@ ${me}
       return a(Vi);
     },
     get zoneStatus() {
-      return a(Ys);
+      return a(qs);
     },
     get cityPop() {
       return a(Fa);
@@ -4852,31 +4852,31 @@ ${me}
     },
     get worldWidth() {
       var _a2, _b2;
-      return ((_b2 = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolisengine) == null ? void 0 : _b2.WORLD_W) ?? 0;
+      return ((_b2 = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolisengine) == null ? void 0 : _b2.WORLD_W) ?? 0;
     },
     get worldHeight() {
       var _a2, _b2;
-      return ((_b2 = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolisengine) == null ? void 0 : _b2.WORLD_H) ?? 0;
+      return ((_b2 = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolisengine) == null ? void 0 : _b2.WORLD_H) ?? 0;
     },
     getSnapshot() {
       var _a2, _b2, _c2, _d2;
       return {
-        totalFunds: a(Qs),
+        totalFunds: a(eo),
         cityYear: a(gi),
         cityMonth: a(vi),
-        cityName: a(eo),
+        cityName: a(to),
         cityFileName: a(xa),
         demandR: a(Ta),
         demandC: a(Ea),
         demandI: a(Aa),
-        gameLevel: a(to),
-        simSpeed: a(no),
-        simPasses: a(ro),
+        gameLevel: a(no),
+        simSpeed: a(ro),
+        simPasses: a(io),
         simPaused: a(Gi),
-        cityTax: a(io),
-        mapRevision: a(yn),
-        budgetRevision: a(so),
-        evaluationRevision: a(Vs),
+        cityTax: a(so),
+        mapRevision: a(wn),
+        budgetRevision: a(oo),
+        evaluationRevision: a(Ys),
         historyRevision: a(Ma),
         messageIndex: a(Ca),
         messageX: a(Ia),
@@ -4884,12 +4884,12 @@ ${me}
         messagePicture: a(La),
         messageImportant: a(Oa),
         budgetModalRequested: a(Vi),
-        zoneStatus: a(Ys),
+        zoneStatus: a(qs),
         cityPop: a(Fa),
         cityScore: a(Na),
         cityTime: a(Da),
-        worldWidth: ((_b2 = (_a2 = a(Dt)) == null ? void 0 : _a2.micropolisengine) == null ? void 0 : _b2.WORLD_W) ?? 0,
-        worldHeight: ((_d2 = (_c2 = a(Dt)) == null ? void 0 : _c2.micropolisengine) == null ? void 0 : _d2.WORLD_H) ?? 0
+        worldWidth: ((_b2 = (_a2 = a(Ut)) == null ? void 0 : _a2.micropolisengine) == null ? void 0 : _b2.WORLD_W) ?? 0,
+        worldHeight: ((_d2 = (_c2 = a(Ut)) == null ? void 0 : _c2.micropolisengine) == null ? void 0 : _d2.WORLD_H) ?? 0
       };
     }
   }, si = 1e-6;
@@ -5184,7 +5184,7 @@ ${me}
       tint: n.tint
     };
   }
-  class dl {
+  class fl {
     constructor() {
       __publicField(this, "canvas");
       __publicField(this, "context");
@@ -5381,7 +5381,7 @@ ${me}
       this.zoomTo(this.zoom * e);
     }
   }
-  class Op extends dl {
+  class Op extends fl {
     constructor() {
       super(...arguments);
       __publicField(this, "atlases", []);
@@ -5465,19 +5465,19 @@ ${me}
     });
   }
   function Dp(n, e, t) {
-    const r = (n == null ? void 0 : n.strideX) ?? (n == null ? void 0 : n.tileWidth) ?? 16, i = (n == null ? void 0 : n.strideY) ?? (n == null ? void 0 : n.tileHeight) ?? 16, o = (n == null ? void 0 : n.atlasWidth) ?? e - ((n == null ? void 0 : n.atlasX) ?? 0), c = (n == null ? void 0 : n.atlasHeight) ?? t - ((n == null ? void 0 : n.atlasY) ?? 0), d = Math.max(1, Math.floor(o / r)), h = Math.max(1, Math.floor(c / i)), f = d * h, b = (n == null ? void 0 : n.tileCount) ?? f, y = (n == null ? void 0 : n.tilesPerSet) ?? b, g = Math.max(1, Math.ceil(y / d)), k = Math.max(1, Math.floor(c / (g * i)));
+    const r = (n == null ? void 0 : n.strideX) ?? (n == null ? void 0 : n.tileWidth) ?? 16, i = (n == null ? void 0 : n.strideY) ?? (n == null ? void 0 : n.tileHeight) ?? 16, o = (n == null ? void 0 : n.atlasWidth) ?? e - ((n == null ? void 0 : n.atlasX) ?? 0), c = (n == null ? void 0 : n.atlasHeight) ?? t - ((n == null ? void 0 : n.atlasY) ?? 0), d = Math.max(1, Math.floor(o / r)), h = Math.max(1, Math.floor(c / i)), f = d * h, b = (n == null ? void 0 : n.tileCount) ?? f, v = (n == null ? void 0 : n.tilesPerSet) ?? b, g = Math.max(1, Math.ceil(v / d)), S = Math.max(1, Math.floor(c / (g * i)));
     return {
       tilesPerRow: d,
-      tilesPerSet: y,
+      tilesPerSet: v,
       rowsPerSet: g,
-      setsPerTexture: k,
+      setsPerTexture: S,
       tileCount: b
     };
   }
   function Up(n) {
     return n.sampling === "pixel" || n.sampling === "nearest" ? 0 : 1;
   }
-  class Bp extends dl {
+  class Bp extends fl {
     constructor() {
       super();
       __publicField(this, "tilesTextures", null);
@@ -5982,52 +5982,52 @@ fn fs(i: VOut) -> @location(0) vec4<f32> {
       const d = new Float32Array(c.length * Ui), h = [];
       let f = 0;
       for (const g of c) {
-        const k = g.sheetUrl ?? na, _ = this.sheet(k);
-        if (typeof _ == "string") continue;
-        const v = k !== na;
-        let T = v ? g.srcX ?? 0 : 0, M = v ? g.srcY ?? 0 : 0, E = v ? g.srcW ?? _.width : 1, L = v ? g.srcH ?? _.height : 1;
-        g.flipX && ([T, E] = [
-          T + E,
-          -E
-        ]), g.flipY && ([M, L] = [
-          M + L,
-          -L
+        const S = g.sheetUrl ?? na, T = this.sheet(S);
+        if (typeof T == "string") continue;
+        const w = S !== na;
+        let x = w ? g.srcX ?? 0 : 0, O = w ? g.srcY ?? 0 : 0, P = w ? g.srcW ?? T.width : 1, D = w ? g.srcH ?? T.height : 1;
+        g.flipX && ([x, P] = [
+          x + P,
+          -P
+        ]), g.flipY && ([O, D] = [
+          O + D,
+          -D
         ]);
-        const x = g.color ?? $p, C = f * Ui;
+        const _ = g.color ?? $p, M = f * Ui;
         d.set([
           g.x,
           g.y,
           g.w,
           g.h,
-          T,
-          M,
-          E,
-          L
-        ], C), d.set(x, C + 8), d.set(g.color2 ?? x, C + 12), d.set([
+          x,
+          O,
+          P,
+          D
+        ], M), d.set(_, M + 8), d.set(g.color2 ?? _, M + 12), d.set([
           g.dash ?? 0,
           g.axis === "y" ? 1 : 0,
           g.origin ?? 0,
           g.offset ?? 0
-        ], C + 16), d.set([
+        ], M + 16), d.set([
           g.opacity ?? 1,
           g.rotation ?? 0,
           g.pivotX ?? g.x + g.w / 2,
           g.pivotY ?? g.y + g.h / 2
-        ], C + 20);
-        const D = h[h.length - 1];
-        D && D.bindGroup === _.bindGroup ? D.count++ : h.push({
-          bindGroup: _.bindGroup,
+        ], M + 20);
+        const C = h[h.length - 1];
+        C && C.bindGroup === T.bindGroup ? C.count++ : h.push({
+          bindGroup: T.bindGroup,
           first: f,
           count: 1
         }), f++;
       }
       if (!f) return;
       const b = f * Ui * 4;
-      let y = this.buffers[o] ?? null;
-      (!y || y.size < b) && (y == null ? void 0 : y.destroy(), y = this.buffers[o] = this.device.createBuffer({
+      let v = this.buffers[o] ?? null;
+      (!v || v.size < b) && (v == null ? void 0 : v.destroy(), v = this.buffers[o] = this.device.createBuffer({
         size: Math.max(1024, 2 ** Math.ceil(Math.log2(b))),
         usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
-      })), this.device.queue.writeBuffer(y, 0, d, 0, f * Ui), e.setPipeline(this.pipeline), e.setVertexBuffer(0, y);
+      })), this.device.queue.writeBuffer(v, 0, d, 0, f * Ui), e.setPipeline(this.pipeline), e.setVertexBuffer(0, v);
       for (const g of h) e.setBindGroup(0, g.bindGroup), e.draw(6, g.count, 0, g.first);
     }
     upload(e, t, r, i) {
@@ -6318,16 +6318,16 @@ fn fs(i: VOut) -> @location(0) vec4<f32> {
     };
   }
   function Xp(n, e, t) {
-    const r = n.atlasWidth ?? e - n.atlasX, i = n.atlasHeight ?? t - n.atlasY, o = Math.max(1, Math.floor(r / n.strideX)), c = Math.max(1, Math.floor(i / n.strideY)), d = o * c, h = n.tileCount ?? d, f = n.tilesPerSet ?? h, b = Math.max(1, Math.ceil(f / o)), y = Math.max(1, Math.floor(i / (b * n.strideY)));
+    const r = n.atlasWidth ?? e - n.atlasX, i = n.atlasHeight ?? t - n.atlasY, o = Math.max(1, Math.floor(r / n.strideX)), c = Math.max(1, Math.floor(i / n.strideY)), d = o * c, h = n.tileCount ?? d, f = n.tilesPerSet ?? h, b = Math.max(1, Math.ceil(f / o)), v = Math.max(1, Math.floor(i / (b * n.strideY)));
     return {
       tilesPerRow: o,
       tilesPerSet: f,
       rowsPerSet: b,
-      setsPerTexture: y,
+      setsPerTexture: v,
       tileCount: h
     };
   }
-  class kr extends dl {
+  class kr extends fl {
     constructor() {
       super(...arguments);
       __publicField(this, "dither", true);
@@ -6350,9 +6350,9 @@ fn fs(i: VOut) -> @location(0) vec4<f32> {
       await super.initialize(e, t, r, i, o, c, d, h, f), this.zoom = 1;
       const b = navigator.gpu;
       if (!b) throw new Error("WebGPU is not available in this browser.");
-      const y = await b.requestAdapter();
-      if (!y) throw new Error("WebGPU adapter unavailable.");
-      this.device = await y.requestDevice(), this.presentationFormat = b.getPreferredCanvasFormat(), this.context = t, this.context.configure({
+      const v = await b.requestAdapter();
+      if (!v) throw new Error("WebGPU adapter unavailable.");
+      this.device = await v.requestDevice(), this.presentationFormat = b.getPreferredCanvasFormat(), this.context = t, this.context.configure({
         device: this.device,
         format: this.presentationFormat,
         alphaMode: "opaque"
@@ -6442,20 +6442,20 @@ fn fs(i: VOut) -> @location(0) vec4<f32> {
       return this.overlays.show.tileCursors && this.overlays.tileCursors.some((e) => !!e.march || !!e.throb);
     }
     tileCursorLayer(e) {
-      const t = this.overlays, r = fc[t.palette] ?? fc.x11, i = this.cursorUnit(), o = t.cursorStyle, c = 0.5 - 0.5 * Math.cos(2 * Math.PI * e / this.throbPeriod);
+      const t = this.overlays, r = hc[t.palette] ?? hc.x11, i = this.cursorUnit(), o = t.cursorStyle, c = 0.5 - 0.5 * Math.cos(2 * Math.PI * e / this.throbPeriod);
       return t.tileCursors.map((d) => {
-        const [h, f] = this.worldTileToDevice(d.tileX, d.tileY), [b, y] = this.worldTileToDevice(d.tileX + d.tilesW, d.tileY + d.tilesH), g = i + Math.round((d.throb ?? 0) * i * c), k = ip(d, r, o.look ?? "bevel");
+        const [h, f] = this.worldTileToDevice(d.tileX, d.tileY), [b, v] = this.worldTileToDevice(d.tileX + d.tilesW, d.tileY + d.tilesH), g = i + Math.round((d.throb ?? 0) * i * c), S = ip(d, r, o.look ?? "bevel");
         return {
-          l: Ms(h),
-          t: Ms(f),
-          r: Ms(b),
-          b: Ms(y),
+          l: Cs(h),
+          t: Cs(f),
+          r: Cs(b),
+          b: Cs(v),
           inner: (o.inner ?? 1) * g,
           code: (o.color ?? 1) * g,
           outer: (o.outer ?? 1) * g,
-          dash: k.dashed ? (o.dash ?? 4) * i : 0,
+          dash: S.dashed ? (o.dash ?? 4) * i : 0,
           march: (d.march ?? 0) * i,
-          ...k
+          ...S
         };
       });
     }
@@ -6717,12 +6717,12 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     }
     return null;
   }
-  let Lu = q(Rt([])), Ou = q(Rt([]));
+  let Lu = K(It([])), Ou = K(It([]));
   function Zp(n) {
-    O(Ou, n, true);
+    I(Ou, n, true);
   }
   function Qp(n) {
-    O(Lu, n, true);
+    I(Lu, n, true);
   }
   function is() {
     return [
@@ -6834,11 +6834,11 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     maxVelocityPxPerSec: 1200,
     ramp: (n) => n * n
   };
-  function Is(n, e) {
+  function Rs(n, e) {
     return n >= e.edgePx ? 0 : e.ramp(Math.min(1, Math.max(0, (e.edgePx - n) / e.edgePx)));
   }
   function cm(n, e, t, r, i = lm) {
-    const o = (Is(t - n, i) - Is(n, i)) * i.maxVelocityPxPerSec, c = (Is(r - e, i) - Is(e, i)) * i.maxVelocityPxPerSec;
+    const o = (Rs(t - n, i) - Rs(n, i)) * i.maxVelocityPxPerSec, c = (Rs(r - e, i) - Rs(e, i)) * i.maxVelocityPxPerSec;
     return {
       vx: o,
       vy: c
@@ -6879,7 +6879,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       this.cutSource = null;
     }
   }
-  const Ua = "cabinet-voice", vc = [
+  const Ua = "cabinet-voice", yc = [
     "Ava",
     "Samantha",
     "Zoe",
@@ -6892,8 +6892,8 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     "Tessa",
     "Fiona",
     "Victoria"
-  ], yc = [
-    ...vc.map((n) => new RegExp(`^${n} \\((Premium|Enhanced)\\)`)),
+  ], wc = [
+    ...yc.map((n) => new RegExp(`^${n} \\((Premium|Enhanced)\\)`)),
     ...[
       "Ava",
       "Aria",
@@ -6904,12 +6904,12 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     ].map((n) => new RegExp(`^Microsoft ${n} Online \\(Natural\\)`)),
     /^Google US English$/,
     /^Google UK English Female$/,
-    ...vc.map((n) => new RegExp(`^${n}\\b`)),
+    ...yc.map((n) => new RegExp(`^${n}\\b`)),
     /^Microsoft (Zira|Hazel|Susan)\b/
-  ], um = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Junior|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Ralph|Fred|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley)\b/, wc = (n) => {
-    const e = yc.findIndex((r) => r.test(n.name)), t = e < 0 ? yc.length + (um.test(n.name) ? 1 : 0) : e;
+  ], um = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Junior|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Ralph|Fred|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley)\b/, bc = (n) => {
+    const e = wc.findIndex((r) => r.test(n.name)), t = e < 0 ? wc.length + (um.test(n.name) ? 1 : 0) : e;
     return (n.localService === false ? 1e3 : 0) + t;
-  }, bc = [
+  }, _c = [
     ...[
       "Daniel",
       "Alex",
@@ -6969,7 +6969,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       normal: 1,
       key: "cabinet-voice-pitch"
     }
-  }, St = Rt({
+  }, Et = It({
     name: "",
     you: "",
     voices: [],
@@ -6977,71 +6977,71 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     rate: Gr.rate.normal,
     pitch: Gr.pitch.normal
   });
-  let _c = false;
-  function Sc() {
+  let Sc = false;
+  function kc() {
     var _a2;
     const n = ((_a2 = globalThis.speechSynthesis) == null ? void 0 : _a2.getVoices()) ?? [];
-    St.voices = n.filter((e) => /^en\b/i.test(e.lang)).sort((e, t) => wc(e) - wc(t) || e.name.localeCompare(t.name));
+    Et.voices = n.filter((e) => /^en\b/i.test(e.lang)).sort((e, t) => bc(e) - bc(t) || e.name.localeCompare(t.name));
   }
   function Nr() {
-    if (!(_c || typeof window > "u" || !globalThis.speechSynthesis)) {
-      _c = true, St.name = localStorage.getItem(Ua) ?? "", St.you = localStorage.getItem(Ba) ?? "";
+    if (!(Sc || typeof window > "u" || !globalThis.speechSynthesis)) {
+      Sc = true, Et.name = localStorage.getItem(Ua) ?? "", Et.you = localStorage.getItem(Ba) ?? "";
       for (const [n, e] of Object.entries(Gr)) {
         const t = Number(localStorage.getItem(e.key) ?? NaN);
-        St[n] = Number.isFinite(t) ? Math.min(e.max, Math.max(e.min, t)) : e.normal;
+        Et[n] = Number.isFinite(t) ? Math.min(e.max, Math.max(e.min, t)) : e.normal;
       }
-      Sc(), speechSynthesis.addEventListener("voiceschanged", Sc);
+      kc(), speechSynthesis.addEventListener("voiceschanged", kc);
     }
   }
-  function kc(n, e) {
+  function xc(n, e) {
     const t = Gr[n];
-    St[n] = Math.min(t.max, Math.max(t.min, e)), St[n] === t.normal ? localStorage.removeItem(t.key) : localStorage.setItem(t.key, String(St[n]));
+    Et[n] = Math.min(t.max, Math.max(t.min, e)), Et[n] === t.normal ? localStorage.removeItem(t.key) : localStorage.setItem(t.key, String(Et[n]));
   }
   function dm() {
     return Nr(), {
-      volume: St.volume,
-      rate: St.rate,
-      pitch: St.pitch
+      volume: Et.volume,
+      rate: Et.rate,
+      pitch: Et.pitch
     };
   }
   function fm(n) {
-    St.name = n, n ? localStorage.setItem(Ua, n) : localStorage.removeItem(Ua);
+    Et.name = n, n ? localStorage.setItem(Ua, n) : localStorage.removeItem(Ua);
   }
   function $a() {
-    return Nr(), St.voices.find((n) => n.name === St.name) ?? St.voices[0] ?? null;
+    return Nr(), Et.voices.find((n) => n.name === Et.name) ?? Et.voices[0] ?? null;
   }
-  function xc() {
-    return Nr(), St.voices.find((n) => n.localService !== false) ?? null;
+  function Tc() {
+    return Nr(), Et.voices.find((n) => n.localService !== false) ?? null;
   }
   const hm = () => {
     var _a2;
-    return ((_a2 = St.voices[0]) == null ? void 0 : _a2.name) ?? "";
+    return ((_a2 = Et.voices[0]) == null ? void 0 : _a2.name) ?? "";
   }, pm = () => {
     var _a2;
     return ((_a2 = Nu()) == null ? void 0 : _a2.name) ?? "";
   };
   function mm(n) {
-    St.you = n, n ? localStorage.setItem(Ba, n) : localStorage.removeItem(Ba);
+    Et.you = n, n ? localStorage.setItem(Ba, n) : localStorage.removeItem(Ba);
   }
   function Nu() {
     var _a2;
     Nr();
-    const n = (_a2 = $a()) == null ? void 0 : _a2.name, e = St.voices.filter((r) => r.name !== n), t = (r) => {
-      const i = bc.findIndex((o) => o.test(r.name));
-      return i < 0 ? bc.length : i;
+    const n = (_a2 = $a()) == null ? void 0 : _a2.name, e = Et.voices.filter((r) => r.name !== n), t = (r) => {
+      const i = _c.findIndex((o) => o.test(r.name));
+      return i < 0 ? _c.length : i;
     };
     return [
       ...e
     ].sort((r, i) => t(r) - t(i))[0] ?? $a();
   }
   function gm() {
-    return Nr(), St.voices.find((n) => n.name === St.you) ?? Nu();
+    return Nr(), Et.voices.find((n) => n.name === Et.you) ?? Nu();
   }
   function ss(n, e = $a()) {
     const t = new SpeechSynthesisUtterance(n);
     return e && (t.voice = e, t.lang = e.lang), Object.assign(t, dm()), t;
   }
-  const vm = (n) => ss(n, gm()), fl = [
+  const vm = (n) => ss(n, gm()), hl = [
     {
       id: "inspect",
       label: "Query & Clear",
@@ -7193,18 +7193,18 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         }
       ]
     }
-  ], hl = fl.flatMap((n) => n.tools), us = Object.fromEntries(hl.map((n) => [
+  ], pl = hl.flatMap((n) => n.tools), ds = Object.fromEntries(pl.map((n) => [
     n.id,
     n
-  ])), ym = Object.fromEntries(hl.filter((n) => n.shortcut && !n.disabled).map((n) => [
+  ])), ym = Object.fromEntries(pl.filter((n) => n.shortcut && !n.disabled).map((n) => [
     n.shortcut.toLowerCase(),
     n.id
   ]));
-  function pl(n) {
+  function ml(n) {
     return "$" + n.cost.toLocaleString("en-US");
   }
   function Du(n) {
-    return `${n.label} ${pl(n)}`;
+    return `${n.label} ${ml(n)}`;
   }
   function wm(n, e) {
     const t = n.EditingTool;
@@ -7309,7 +7309,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   function _m(n, e, t, r) {
     const i = bm[n];
     if (!i) return false;
-    const o = ao(e, t, n);
+    const o = lo(e, t, n);
     for (let c = o.y; c < o.y + o.h; c++) for (let d = o.x; d < o.x + o.w; d++) {
       const h = r(d, c);
       if (h !== null && h >= i[0] && h <= i[1]) return true;
@@ -7317,7 +7317,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     return false;
   }
   const Sm = (n) => Uu[n] ?? 1;
-  function ao(n, e, t) {
+  function lo(n, e, t) {
     const r = Uu[t];
     return r <= 1 ? {
       x: n,
@@ -7376,7 +7376,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       return n;
     }
   }
-  const Ot = Rt(Tm()), Qn = new Fu((n) => `/sounds/${n}.mp3`), ki = new Fu((n) => `/sounds/${n}.mp3`), Em = {
+  const Nt = It(Tm()), Qn = new Fu((n) => `/sounds/${n}.mp3`), ki = new Fu((n) => `/sounds/${n}.mp3`), Em = {
     res: [
       "o",
       140
@@ -7465,19 +7465,19 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   function Pm(n) {
     return Am[n] ?? null;
   }
-  const ml = (n) => `tools.${n}.label`;
+  const gl = (n) => `tools.${n}.label`;
   function Mm(n) {
-    return typeof n.action == "string" && n.action in us ? ml(n.action) : n.submenu && n.label ? `pies.${n.label.toLowerCase()}.label` : null;
+    return typeof n.action == "string" && n.action in ds ? gl(n.action) : n.submenu && n.label ? `pies.${n.label.toLowerCase()}.label` : null;
   }
-  const ir = Rt({
+  const ir = It({
     last: ""
   });
   function Cm() {
-    if (!Ot.speech) {
+    if (!Nt.speech) {
       ir.last = "Speech is off";
       return;
     }
-    if (Ot.speechSource === "synth" && !globalThis.speechSynthesis) {
+    if (Nt.speechSource === "synth" && !globalThis.speechSynthesis) {
       ir.last = "This browser has no speech synthesizer";
       return;
     }
@@ -7485,7 +7485,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       token: "",
       at: 0,
       heard: false
-    }, gl(ml("road"), "Road"), setTimeout(() => {
+    }, vl(gl("road"), "Road"), setTimeout(() => {
       ir.last === "Trying\u2026" && (ir.last = "Nothing started in two seconds: the synthesizer may be stuck. Reloading the page usually frees it.");
     }, 2e3);
   }
@@ -7495,8 +7495,8 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     heard: false
   };
   const Im = 2e3;
-  function gl(n, e, t = 1) {
-    if (!Ot.speech || !e) return;
+  function vl(n, e, t = 1) {
+    if (!Nt.speech || !e) return;
     ki.stopCut();
     const r = {
       token: n ?? e,
@@ -7504,11 +7504,11 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       heard: false
     };
     mr = r;
-    const i = Ot.speechSource === "custom" && n ? Pm(n) : null;
+    const i = Nt.speechSource === "custom" && n ? Pm(n) : null;
     if (!i) return Wa(e, t, r);
     $u(), ki.play(i, {
       cut: true,
-      volume: St.volume * t
+      volume: Et.volume * t
     }).then((o) => {
       mr === r && (o ? (r.heard = true, ir.last = `Recording said "${e}"`) : Wa(e, t, r));
     });
@@ -7522,13 +7522,13 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     if (!r) return;
     const i = (o = false) => {
       if (mr !== t) return;
-      const c = o ? ss(n, xc() ?? void 0) : ss(n);
+      const c = o ? ss(n, Tc() ?? void 0) : ss(n);
       c.onend = () => {
       }, c.volume *= e, c.onstart = () => {
         t.heard = true, ir.last = `Synthesizer said "${n}"${c.voice ? ` (${c.voice.name})` : ""}`;
       }, c.onerror = (d) => {
         d.error !== "interrupted" && d.error !== "canceled" && (ir.last = `Synthesizer could not say "${n}": ${d.error}`);
-      }, r.paused && r.resume(), r.speak(c), !o && c.voice && c.voice.localService === false && xc() && setTimeout(() => {
+      }, r.paused && r.resume(), r.speak(c), !o && c.voice && c.voice.localService === false && Tc() && setTimeout(() => {
         mr !== t || t.heard || (r.cancel(), setTimeout(() => i(true), 30));
       }, 1e3);
     };
@@ -7536,15 +7536,15 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   }
   function Wu() {
     var _a2;
-    Qn.enabled = Ot.effects, Qn.volume = Ot.volume, ki.enabled = Ot.speech;
+    Qn.enabled = Nt.effects, Qn.volume = Nt.volume, ki.enabled = Nt.speech;
     try {
-      (_a2 = globalThis.localStorage) == null ? void 0 : _a2.setItem(Bu, JSON.stringify(Ot));
+      (_a2 = globalThis.localStorage) == null ? void 0 : _a2.setItem(Bu, JSON.stringify(Nt));
     } catch {
     }
   }
   function Wr(n) {
     var _a2;
-    Object.assign(Ot, n), Wu(), (n.speech === false || n.speechSource) && ((_a2 = globalThis.speechSynthesis) == null ? void 0 : _a2.cancel(), ki.stopCut());
+    Object.assign(Nt, n), Wu(), (n.speech === false || n.speechSource) && ((_a2 = globalThis.speechSynthesis) == null ? void 0 : _a2.cancel(), ki.stopCut());
   }
   function Rm() {
     Wu(), Nr();
@@ -7555,14 +7555,14 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       capture: true
     }), addEventListener("keydown", n, {
       capture: true
-    }), V.registerSound((e, t) => {
+    }), G.registerSound((e, t) => {
       Qn.play(t.replace("-", ""));
     }), () => {
       removeEventListener("pointerdown", n, {
         capture: true
       }), removeEventListener("keydown", n, {
         capture: true
-      }), V.registerSound(null);
+      }), G.registerSound(null);
     };
   }
   function Lm(n) {
@@ -7573,33 +7573,33 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   }
   function Om(n) {
     var _a2;
-    const e = ml(n);
-    mr.token === e && mr.heard && performance.now() - mr.at < Im || gl(e, ((_a2 = us[n]) == null ? void 0 : _a2.label) ?? n);
+    const e = gl(n);
+    mr.token === e && mr.heard && performance.now() - mr.at < Im || vl(e, ((_a2 = ds[n]) == null ? void 0 : _a2.label) ?? n);
   }
-  const Tc = 0.6, Fm = 1.8;
+  const Ec = 0.6, Fm = 1.8;
   function zu() {
-    if (!Ot.sorry) {
+    if (!Nt.sorry) {
       Qn.play("bop", {
         volume: 0.5,
         speed: 0.6
       });
       return;
     }
-    const n = Tc * (Fm / Tc) ** Math.random();
+    const n = Ec * (Fm / Ec) ** Math.random();
     Qn.play("Sorry", {
       speed: n
     });
   }
-  function vl(n) {
+  function yl(n) {
     if (!n) return;
-    if (!Ot.speech) {
+    if (!Nt.speech) {
       Qn.play("woosh", {
         volume: 0.4
       });
       return;
     }
     const e = n.label ?? "";
-    gl(Mm(n), n.submenu && e ? `${e}?` : e, n.disabled ? Ot.disabledVolume : 1);
+    vl(Mm(n), n.submenu && e ? `${e}?` : e, n.disabled ? Nt.disabledVolume : 1);
   }
   function Nm() {
     const n = {
@@ -7615,12 +7615,12 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       speed: 0.7
     });
   }
-  function yl() {
+  function wl() {
     Qn.play("bop", {
       volume: 0.6
     });
   }
-  function wl() {
+  function bl() {
     Qn.play("oop", {
       volume: 0.8
     });
@@ -7630,26 +7630,26 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     if (d === 0 && h === 0) return [];
     const f = [];
     if (t <= 1) {
-      let y = r, g = i;
-      const k = Math.sign(d), _ = Math.sign(h), v = Math.abs(d), T = Math.abs(h);
-      let M = 0, E = 0;
-      for (; M < v || E < T; ) E >= T || M < v && (M + 0.5) / v < (E + 0.5) / T ? (y += k, M++) : (g += _, E++), f.push([
-        y,
+      let v = r, g = i;
+      const S = Math.sign(d), T = Math.sign(h), w = Math.abs(d), x = Math.abs(h);
+      let O = 0, P = 0;
+      for (; O < w || P < x; ) P >= x || O < w && (O + 0.5) / w < (P + 0.5) / x ? (v += S, O++) : (g += T, P++), f.push([
+        v,
         g
       ]);
       return f;
     }
     const b = Math.ceil(Math.max(Math.abs(d), Math.abs(h)) / t);
-    for (let y = 1; y <= b; y++) {
-      const g = y / b, k = [
+    for (let v = 1; v <= b; v++) {
+      const g = v / b, S = [
         Math.round(r + d * g),
         Math.round(i + h * g)
-      ], _ = f[f.length - 1];
-      (!_ || _[0] !== k[0] || _[1] !== k[1]) && f.push(k);
+      ], T = f[f.length - 1];
+      (!T || T[0] !== S[0] || T[1] !== S[1]) && f.push(S);
     }
     return f;
   }
-  const bl = "smoke-puff", Bm = 1, $m = "airplane", Wm = 3, zm = "x11-sprite-plane.png", Hm = 48, Vm = 48, Ym = {
+  const _l = "smoke-puff", Bm = 1, $m = "airplane", Wm = 3, zm = "x11-sprite-plane.png", Hm = 48, Vm = 48, Ym = {
     hotspot: {
       kind: "attachment",
       x: 48,
@@ -8242,28 +8242,28 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     };
   }
   function bo(n, e) {
-    return e === bl ? ov() : Vu(n, e);
+    return e === _l ? ov() : Vu(n, e);
   }
   function uv(n, e) {
     var _a2, _b2;
     const t = bo(e.packId, e.manifestId);
     if (!t) return null;
-    const r = av(n), i = lv(n), o = e.xHot ?? ((_a2 = ia(t, e.frame).hotspot) == null ? void 0 : _a2.x) ?? 0, c = e.yHot ?? ((_b2 = ia(t, e.frame).hotspot) == null ? void 0 : _b2.y) ?? 0, d = e.scale ?? 1, h = t.frameWidth * r * d, f = t.frameHeight * i * d, [b, y] = n.worldPixelToScreen([
+    const r = av(n), i = lv(n), o = e.xHot ?? ((_a2 = ia(t, e.frame).hotspot) == null ? void 0 : _a2.x) ?? 0, c = e.yHot ?? ((_b2 = ia(t, e.frame).hotspot) == null ? void 0 : _b2.y) ?? 0, d = e.scale ?? 1, h = t.frameWidth * r * d, f = t.frameHeight * i * d, [b, v] = n.worldPixelToScreen([
       e.worldX,
       e.worldY
     ]), g = {
       x: b - o * r * d,
-      y: y - c * i * d,
+      y: v - c * i * d,
       w: h,
       h: f
-    }, k = ia(t, e.frame), _ = Object.entries(k).map(([v, T]) => ({
-      id: v,
-      x: g.x + T.x * r * d,
-      y: g.y + T.y * i * d
+    }, S = ia(t, e.frame), T = Object.entries(S).map(([w, x]) => ({
+      id: w,
+      x: g.x + x.x * r * d,
+      y: g.y + x.y * i * d
     }));
     return {
       bounds: g,
-      attachments: _
+      attachments: T
     };
   }
   function dv(n, e) {
@@ -8281,26 +8281,26 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     for (const i of n) {
       const o = bo(i.packId, i.manifestId);
       if (!o) continue;
-      const c = o.frames.find((M) => M.index === i.frame) ?? o.frames[0], d = {
+      const c = o.frames.find((O) => O.index === i.frame) ?? o.frames[0], d = {
         ...o.defaultMeasurements,
         ...c == null ? void 0 : c.measurements
-      }, h = i.xHot ?? ((_a2 = d.hotspot) == null ? void 0 : _a2.x) ?? 0, f = i.yHot ?? ((_b2 = d.hotspot) == null ? void 0 : _b2.y) ?? 0, b = t * (i.scale ?? 1), [y, g] = e.worldPixelToDevice(i.worldX, i.worldY), k = y - h * b, _ = g - f * b, v = o.frameWidth * b, T = o.frameHeight * b;
-      if (i.manifestId === bl) {
+      }, h = i.xHot ?? ((_a2 = d.hotspot) == null ? void 0 : _a2.x) ?? 0, f = i.yHot ?? ((_b2 = d.hotspot) == null ? void 0 : _b2.y) ?? 0, b = t * (i.scale ?? 1), [v, g] = e.worldPixelToDevice(i.worldX, i.worldY), S = v - h * b, T = g - f * b, w = o.frameWidth * b, x = o.frameHeight * b;
+      if (i.manifestId === _l) {
         r.push({
-          x: Math.round(k + v / 4),
-          y: Math.round(_ + T / 4),
-          w: Math.round(v / 2),
-          h: Math.round(T / 2),
+          x: Math.round(S + w / 4),
+          y: Math.round(T + x / 4),
+          w: Math.round(w / 2),
+          h: Math.round(x / 2),
           color: dv(i.tint, i.opacity ?? 0.7)
         });
         continue;
       }
       !o.sheetUrl || !c || r.push({
         sheetUrl: o.sheetUrl,
-        x: Math.round(k),
-        y: Math.round(_),
-        w: Math.round(v),
-        h: Math.round(T),
+        x: Math.round(S),
+        y: Math.round(T),
+        w: Math.round(w),
+        h: Math.round(x),
         srcX: c.atlas.x,
         srcY: c.atlas.y,
         srcW: o.frameWidth,
@@ -8592,7 +8592,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     return n === " " ? "space" : n === "+" ? "plus" : n.split("+").map((e) => e.trim()).filter(Boolean).map((e) => {
       const t = e.toLowerCase();
       return t === "cmd" || t === "command" ? "meta" : t === "ctrl" ? "control" : t === "esc" ? "escape" : t === "space" ? "space" : t === "plus" ? "plus" : e.length === 1 ? e : t;
-    }).sort((e, t) => Ac(e) - Ac(t) || e.localeCompare(t)).join("+");
+    }).sort((e, t) => Pc(e) - Pc(t) || e.localeCompare(t)).join("+");
   }
   function yv(n) {
     return {
@@ -8602,11 +8602,11 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       groupKey: n.groupKey ?? (n.group ? sa(n.id, "group") : void 0)
     };
   }
-  function Ec(n) {
+  function Ac(n) {
     const e = [];
     return n.altKey && e.push("alt"), n.ctrlKey && e.push("control"), n.metaKey && e.push("meta"), n.shiftKey && e.push("shift"), n.key === " " ? e.push("space") : n.key === "+" ? e.push("plus") : e.push(n.key.length === 1 ? n.key : n.key.toLowerCase()), za(e.join("+"));
   }
-  function Ac(n) {
+  function Pc(n) {
     switch (n) {
       case "control":
         return 0;
@@ -8782,14 +8782,15 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       ], t;
     }
   }
-  const Ut = new vv();
+  const Bt = new vv();
   let qu = () => 0;
   function xv(n) {
     qu = n;
   }
-  const Tv = new kv(() => qu(), 1).attach(Ut), lo = [
+  const Tv = new kv(() => qu(), 1).attach(Bt), os = [
     {
       id: "auto-budget",
+      normal: true,
       label: "Auto Budget",
       about: "The city sets its own funding each year",
       get: (n) => n.autoBudget,
@@ -8797,6 +8798,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     },
     {
       id: "auto-bulldoze",
+      normal: true,
       label: "Auto Bulldoze",
       about: "Building clears trees and rubble in the way",
       get: (n) => n.autoBulldoze,
@@ -8804,6 +8806,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     },
     {
       id: "auto-goto",
+      normal: false,
       label: "Auto Goto",
       about: "The map slides to where something happens",
       get: (n) => n.autoGoto,
@@ -8811,6 +8814,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     },
     {
       id: "disasters",
+      normal: true,
       label: "Disasters",
       about: "Disasters happen on their own",
       get: (n) => n.enableDisasters,
@@ -8818,6 +8822,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     },
     {
       id: "sound",
+      normal: false,
       label: "City Sounds",
       about: "The city makes its own sounds: sirens, horns, explosions",
       get: (n) => n.enableSound,
@@ -8825,6 +8830,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     },
     {
       id: "animation",
+      normal: true,
       label: "Animation",
       about: "Tiles animate: traffic, smoke, water",
       get: (n) => n.doAnimation,
@@ -8832,6 +8838,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     },
     {
       id: "messages",
+      normal: true,
       label: "Messages",
       about: "The city tells you what it needs",
       get: (n) => n.doMessages,
@@ -8839,26 +8846,27 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     },
     {
       id: "notices",
+      normal: true,
       label: "Notices",
       about: "Important events are announced",
       get: (n) => n.doNotices,
       set: (n, e) => n.setDoNotices(e)
     }
-  ], ju = Object.fromEntries(lo.map((n) => [
+  ], ju = Object.fromEntries(os.map((n) => [
     n.id,
     n
-  ])), Xu = 1023, Ev = 816, Av = 0, Pv = 2, Mv = 20, Cv = 48, Pc = 4096, Mc = 8192, Iv = 42;
+  ])), Xu = 1023, Ev = 816, Av = 0, Pv = 2, Mv = 20, Cv = 48, Mc = 4096, Cc = 8192, Iv = 42;
   function Rv(n, e, t) {
-    const r = Math.floor(e.length / t), i = (y) => y === Av || (y & (Pc | Mc)) === (Pc | Mc), o = (y, g) => {
-      if (y < 0 || g < 0 || y >= r || g >= t) return false;
-      const k = e[y * t + g] & Xu;
-      return k >= Pv && k <= Mv;
+    const r = Math.floor(e.length / t), i = (v) => v === Av || (v & (Mc | Cc)) === (Mc | Cc), o = (v, g) => {
+      if (v < 0 || g < 0 || v >= r || g >= t) return false;
+      const S = e[v * t + g] & Xu;
+      return S >= Pv && S <= Mv;
     }, c = [], d = [];
-    for (let y = 0; y < r; y++) for (let g = 0; g < t; g++) i(e[y * t + g]) && (d.push([
-      y,
+    for (let v = 0; v < r; v++) for (let g = 0; g < t; g++) i(e[v * t + g]) && (d.push([
+      v,
       g
-    ]), (o(y - 1, g) || o(y + 1, g) || o(y, g - 1) || o(y, g + 1)) && c.push([
-      y,
+    ]), (o(v - 1, g) || o(v + 1, g) || o(v, g - 1) || o(v, g + 1)) && c.push([
+      v,
       g
     ]));
     const h = c.length ? c : d;
@@ -8871,24 +8879,24 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       ok: true
     };
   }
-  const Lv = 5, Ov = 6, Cc = (n, e) => {
+  const Lv = 5, Ov = 6, Ic = (n, e) => {
     try {
       return (n.getActiveSprites() ?? []).some((t) => t.type === e && t.frame !== 0);
     } catch {
       return false;
     }
-  }, Ic = (n) => {
+  }, Rc = (n) => {
     if (!n) return 0;
     let e = 0;
     for (let t = 0; t < n.length; t++) e = e * 31 + n[t] | 0;
     return e;
   };
-  function Rc(n, e, t, r) {
+  function Lc(n, e, t, r) {
     if (!n) return t(), {
       ok: true
     };
-    const i = Ic(n);
-    for (let o = 0; o < e; o++) if (t(), Ic(n) !== i) return {
+    const i = Rc(n);
+    for (let o = 0; o < e; o++) if (t(), Rc(n) !== i) return {
       ok: true
     };
     return {
@@ -8896,28 +8904,28 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       why: r
     };
   }
-  const Rs = {
+  const Ls = {
     ok: true
   }, Gu = [
     {
       id: "monster",
       label: "Monster",
-      make: (n) => Cc(n, Lv) ? {
+      make: (n) => Ic(n, Lv) ? {
         ok: false,
         busy: true,
         why: "The monster is still about"
-      } : (n.makeMonster(), Rs)
+      } : (n.makeMonster(), Ls)
     },
     {
       id: "fire",
       label: "Fire",
-      make: (n, e) => Rc(e, 40, () => n.makeFire(), "Nothing here will burn")
+      make: (n, e) => Lc(e, 40, () => n.makeFire(), "Nothing here will burn")
     },
     {
       id: "flood",
       label: "Flood",
       make: (n, e, t) => {
-        const r = Rc(e, 20, () => n.makeFlood(), "");
+        const r = Lc(e, 20, () => n.makeFlood(), "");
         return r.ok || !e ? r : Rv(n, e, t);
       }
     },
@@ -8927,21 +8935,21 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       make: (n, e) => e && !e.some((t) => (t & Xu) === Ev) ? {
         ok: false,
         why: "There is no nuclear power plant to melt down"
-      } : (n.makeMeltdown(), Rs)
+      } : (n.makeMeltdown(), Ls)
     },
     {
       id: "tornado",
       label: "Tornado",
-      make: (n) => Cc(n, Ov) ? {
+      make: (n) => Ic(n, Ov) ? {
         ok: false,
         busy: true,
         why: "The tornado is still about"
-      } : (n.makeTornado(), Rs)
+      } : (n.makeTornado(), Ls)
     },
     {
       id: "earthquake",
       label: "Earthquake",
-      make: (n) => (n.makeEarthquake(), Rs)
+      make: (n) => (n.makeEarthquake(), Ls)
     }
   ], co = [
     {
@@ -8997,11 +9005,11 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   let oa = false;
   function Nv() {
     if (!oa) {
-      if (Ut.get("sim.toggle-pause")) {
+      if (Bt.get("sim.toggle-pause")) {
         oa = true;
         return;
       }
-      Ut.registerAll(Dv()), oa = true;
+      Bt.registerAll(Dv()), oa = true;
     }
   }
   function Dv() {
@@ -9016,7 +9024,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           {
             name: "tool",
             about: "The tool",
-            oneOf: hl.filter((n) => !n.disabled).map((n) => n.id)
+            oneOf: pl.filter((n) => !n.disabled).map((n) => n.id)
           },
           {
             name: "x",
@@ -9035,7 +9043,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         },
         enabled: zr,
         run: (n) => {
-          const e = n.simulator.micropolis, t = n.simulator.micropolisengine, r = n.args, i = e.getTile(r.x, r.y) & 1023, o = t.WORLD_W, c = t.WORLD_H, d = _m(r.tool, r.x, r.y, (y, g) => y < 0 || g < 0 || y >= o || g >= c ? null : e.getTile(y, g) & 1023), h = e.doTool(wm(t, r.tool), r.x, r.y);
+          const e = n.simulator.micropolis, t = n.simulator.micropolisengine, r = n.args, i = e.getTile(r.x, r.y) & 1023, o = t.WORLD_W, c = t.WORLD_H, d = _m(r.tool, r.x, r.y, (v, g) => v < 0 || g < 0 || v >= o || g >= c ? null : e.getTile(v, g) & 1023), h = e.doTool(wm(t, r.tool), r.x, r.y);
           n.simulator.render();
           const f = xm(t, h, r.tool, i, d);
           return {
@@ -9079,7 +9087,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       ...Zn.map((n) => ({
         id: `sim.speed.${n.id}`,
         label: n.label,
-        description: `Run the city at ${n.label}: about ${Math.round(_u(n))} steps a second`,
+        description: `Run the city at ${n.label}: about ${Math.round(Su(n))} steps a second`,
         group: "Speed",
         icon: "speed",
         context: [
@@ -9147,7 +9155,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           {
             name: "option",
             about: "The option",
-            oneOf: lo.map((n) => n.id)
+            oneOf: os.map((n) => n.id)
           },
           {
             name: "on",
@@ -9378,7 +9386,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           allowLLM: true
         },
         enabled: Xn,
-        run: (n) => Ls(n, -1, 0)
+        run: (n) => Os(n, -1, 0)
       },
       {
         id: "view.pan-right",
@@ -9395,7 +9403,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           allowLLM: true
         },
         enabled: Xn,
-        run: (n) => Ls(n, 1, 0)
+        run: (n) => Os(n, 1, 0)
       },
       {
         id: "view.pan-up",
@@ -9412,7 +9420,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           allowLLM: true
         },
         enabled: Xn,
-        run: (n) => Ls(n, 0, -1)
+        run: (n) => Os(n, 0, -1)
       },
       {
         id: "view.pan-down",
@@ -9429,7 +9437,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           allowLLM: true
         },
         enabled: Xn,
-        run: (n) => Ls(n, 0, 1)
+        run: (n) => Os(n, 0, 1)
       },
       {
         id: "view.zoom-in",
@@ -9446,7 +9454,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           allowLLM: true
         },
         enabled: Xn,
-        run: (n) => Oc(n, Lc(n, 1.025))
+        run: (n) => Fc(n, Oc(n, 1.025))
       },
       {
         id: "view.zoom-out",
@@ -9463,7 +9471,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           allowLLM: true
         },
         enabled: Xn,
-        run: (n) => Oc(n, Lc(n, 0.975))
+        run: (n) => Fc(n, Oc(n, 0.975))
       },
       {
         id: "tax.decrease",
@@ -9548,7 +9556,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   function Xn(n) {
     return !!n.simulator && !!n.tileRenderer;
   }
-  function Ls(n, e, t) {
+  function Os(n, e, t) {
     var _a2;
     const { simulator: r, tileRenderer: i } = n;
     if (!r || !i) return;
@@ -9558,26 +9566,26 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     const c = 48 * Number(((_a2 = n.args) == null ? void 0 : _a2.scale) ?? 1);
     i.panBy(e * c / o, t * c / o), r.render();
   }
-  function Lc(n, e) {
+  function Oc(n, e) {
     var _a2;
     const t = Number((_a2 = n.args) == null ? void 0 : _a2.factor);
     return Number.isFinite(t) && t > 0.5 && t < 2 ? t : e;
   }
-  function Oc(n, e) {
+  function Fc(n, e) {
     const { simulator: t, tileRenderer: r } = n;
     !t || !r || (r.zoomBy(e), t.render());
   }
-  let Os = q("road"), oi = q(null), la = q(null), ca = q(0), Bi = q(0);
-  const It = {
+  let Fs = K("road"), oi = K(null), la = K(null), ca = K(0), Bi = K(0);
+  const Ot = {
     get activeToolId() {
-      return a(Os);
+      return a(Fs);
     },
     get toolRevision() {
       return a(ca);
     },
     setActiveTool(n) {
       var _a2;
-      ((_a2 = us[n]) == null ? void 0 : _a2.disabled) || a(Os) !== n && (a(Os) === "query" && V.clearZoneStatus(), O(Os, n, true), O(la, null), O(ca, a(ca) + 1), Om(n));
+      ((_a2 = ds[n]) == null ? void 0 : _a2.disabled) || a(Fs) !== n && (a(Fs) === "query" && G.clearZoneStatus(), I(Fs, n, true), I(la, null), I(ca, a(ca) + 1), Om(n));
     },
     get hoverTile() {
       return a(oi);
@@ -9588,20 +9596,20 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     setHoverTile(n) {
       var _a2, _b2;
       if (n === null) {
-        a(oi) !== null && (O(oi, null), O(Bi, a(Bi) + 1));
+        a(oi) !== null && (I(oi, null), I(Bi, a(Bi) + 1));
         return;
       }
       const e = Math.floor(n[0]), t = Math.floor(n[1]);
-      ((_a2 = a(oi)) == null ? void 0 : _a2[0]) === e && ((_b2 = a(oi)) == null ? void 0 : _b2[1]) === t || (O(oi, [
+      ((_a2 = a(oi)) == null ? void 0 : _a2[0]) === e && ((_b2 = a(oi)) == null ? void 0 : _b2[1]) === t || (I(oi, [
         e,
         t
-      ], true), O(Bi, a(Bi) + 1));
+      ], true), I(Bi, a(Bi) + 1));
     },
     get lastToolFeedback() {
       return a(la);
     },
     setLastToolFeedback(n) {
-      O(la, n, true);
+      I(la, n, true);
     }
   }, Ku = "" + new URL("../assets/all.BfktESpU.png", import.meta.url).href, uo = 3, Uv = 9, Ju = (n) => Math.max(0.4, Math.min(1.5, n / 600));
   function Zu(n, e, t = 0) {
@@ -9612,7 +9620,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       r * d
     ];
   }
-  function _l(n, e, t = performance.now(), r = 0) {
+  function Sl(n, e, t = performance.now(), r = 0) {
     const i = Ju(e);
     let o = 0;
     const c = () => {
@@ -9630,180 +9638,180 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   function Bv(n, e, t) {
     const r = [
       ...n.querySelectorAll("[data-shake]")
-    ].map((i, o) => _l(i, e, t, o + 1));
+    ].map((i, o) => Sl(i, e, t, o + 1));
     return () => r.forEach((i) => i());
   }
-  var $v = ne('<canvas class="tileview-canvas svelte-1ogsnyu" tabindex="0"></canvas>');
+  var $v = re('<canvas class="tileview-canvas svelte-1ogsnyu" tabindex="0"></canvas>');
   function Wv(n, e) {
-    kt(e, true);
+    At(e, true);
     const t = {
       ...wo
     }, r = [
       Ku
     ], i = 16, o = 16;
-    let c = null, d = null, h = null, f = null, b = false, y = false, g = q(false), k = q(null), _ = null, v = false, T = false, M = q(false), E = true, L = 0, x = null, C = false, D = null;
-    function G(F, he) {
-      if (!C || !D) return [
+    let c = null, d = null, h = null, f = null, b = false, v = false, g = K(false), S = K(null), T = null, w = false, x = false, O = K(false), P = true, D = 0, _ = null, M = false, C = null;
+    function H(F, ue) {
+      if (!M || !C) return [
         F,
-        he
+        ue
       ];
-      const $e = F - D[0], Ze = he - D[1];
-      return Math.abs($e) >= Math.abs(Ze) ? [
+      const $e = F - C[0], rt = ue - C[1];
+      return Math.abs($e) >= Math.abs(rt) ? [
         F,
-        D[1]
+        C[1]
       ] : [
-        D[0],
-        he
+        C[0],
+        ue
       ];
     }
-    function $(F) {
-      if (!C || !H) return F;
-      const he = F[0] - H[0], $e = F[1] - H[1];
-      return Math.abs(he) >= Math.abs($e) ? [
+    function W(F) {
+      if (!M || !we) return F;
+      const ue = F[0] - we[0], $e = F[1] - we[1];
+      return Math.abs(ue) >= Math.abs($e) ? [
         F[0],
-        H[1]
+        we[1]
       ] : [
-        H[0],
+        we[0],
         F[1]
       ];
     }
-    let Z = q(false), fe = [
+    let Z = K(false), le = [
       0,
       0
-    ], ke = [
+    ], _e = [
       0,
       0
-    ], H = [
+    ], we = [
       0,
       0
-    ], Q = false, se = false, ge = false, Te = false, Se = false, Me = false, Ee = 0.05, ve = null, le = 1e3 / 60, W = [], re = null, _e = 0;
-    const xe = {};
-    let K = 4, Le = 100, ue = null, He = null, te = "";
+    ], Se = false, ze = false, Re = false, De = false, ke = false, We = false, Fe = 0.05, z = null, V = 1e3 / 60, $ = [], se = null, pe = 0;
+    const ge = {};
+    let Y = 4, ve = 100, Q = null, Xe = null, ee = "";
     function de(F) {
       if (!c) return [
         0,
         0
       ];
-      const he = c.getBoundingClientRect();
+      const ue = c.getBoundingClientRect();
       return [
-        F.clientX - he.left,
-        F.clientY - he.top
+        F.clientX - ue.left,
+        F.clientY - ue.top
       ];
     }
-    function Oe(F) {
-      !f || !a(g) || !_ || (Tr(f, false), fe = de(F), C = F.ctrlKey, F.shiftKey !== a(Z) && O(Z, F.shiftKey, true), Fv(f, _, $(fe)), Pt(), Je(), Nt());
+    function Me(F) {
+      !f || !a(g) || !T || (Tr(f, false), le = de(F), M = F.ctrlKey, F.shiftKey !== a(Z) && I(Z, F.shiftKey, true), Fv(f, T, W(le)), vt(), Je(), qe());
     }
-    let Be = 0, rt = 0;
-    function je() {
+    let Ie = 0, tt = 0;
+    function Ae() {
       if (!c) return {
         vx: 0,
         vy: 0
       };
       const F = c.getBoundingClientRect();
-      return cm(fe[0], fe[1], F.width, F.height);
+      return cm(le[0], le[1], F.width, F.height);
     }
-    function Nt() {
-      if (Be || !(v || a(g)) || !f) return;
-      const F = je();
-      !F.vx && !F.vy || (rt = performance.now(), Be = requestAnimationFrame(j));
+    function qe() {
+      if (Ie || !(w || a(g)) || !f) return;
+      const F = Ae();
+      !F.vx && !F.vy || (tt = performance.now(), Ie = requestAnimationFrame(j));
     }
     function j(F) {
-      if (Be = 0, !(v || a(g)) || !f) return;
-      const he = je();
-      if (C && a(g) && H && (Math.abs(fe[0] - H[0]) >= Math.abs(fe[1] - H[1]) ? he.vy = 0 : he.vx = 0), !he.vx && !he.vy) return;
-      const $e = Math.min(0.05, Math.max(0, (F - rt) / 1e3));
-      rt = F, Tr(f, false);
-      const Ze = ci(f);
-      if (Ze > 0) {
-        const bt = a(g) ? -1 : 1;
-        f.panBy(bt * he.vx * $e / Ze, bt * he.vy * $e / Ze), a(g) ? _ = f.viewport.screenToWorldTile(fe) : (ke = f.viewport.screenToWorldTile(fe), It.setHoverTile(ke), J(ke[0], ke[1])), Pt(), Je();
+      if (Ie = 0, !(w || a(g)) || !f) return;
+      const ue = Ae();
+      if (M && a(g) && we && (Math.abs(le[0] - we[0]) >= Math.abs(le[1] - we[1]) ? ue.vy = 0 : ue.vx = 0), !ue.vx && !ue.vy) return;
+      const $e = Math.min(0.05, Math.max(0, (F - tt) / 1e3));
+      tt = F, Tr(f, false);
+      const rt = ci(f);
+      if (rt > 0) {
+        const kt = a(g) ? -1 : 1;
+        f.panBy(kt * ue.vx * $e / rt, kt * ue.vy * $e / rt), a(g) ? T = f.viewport.screenToWorldTile(le) : (_e = f.viewport.screenToWorldTile(le), Ot.setHoverTile(_e), te(_e[0], _e[1])), vt(), Je();
       }
-      Be = requestAnimationFrame(j);
+      Ie = requestAnimationFrame(j);
     }
-    function ye(F) {
-      a(g) && (F && a(k) !== null && F.button !== a(k) || (O(g, false), O(k, null), _ = null, window.removeEventListener("mousemove", Oe), window.removeEventListener("mouseup", ye), Je()));
+    function he(F) {
+      a(g) && (F && a(S) !== null && F.button !== a(S) || (I(g, false), I(S, null), T = null, window.removeEventListener("mousemove", Me), window.removeEventListener("mouseup", he), Je()));
     }
-    function X() {
-      window.addEventListener("mousemove", Oe), window.addEventListener("mouseup", ye);
+    function J() {
+      window.addEventListener("mousemove", Me), window.addEventListener("mouseup", he);
     }
-    function We() {
+    function Ge() {
       return {
         source: "keyboard",
-        simulator: ue,
+        simulator: Q,
         tileRenderer: f,
         tileLayersLength: r.length,
-        heatFlowRangeLow: K,
-        heatFlowRangeHigh: Le,
+        heatFlowRangeLow: Y,
+        heatFlowRangeHigh: ve,
         args: {}
       };
     }
-    function Ke() {
-      return Q || se || ge || Te;
-    }
-    function ct(F) {
-      const he = {};
-      return Q && xe.left != null && (he.left = F - xe.left), se && xe.right != null && (he.right = F - xe.right), ge && xe.up != null && (he.up = F - xe.up), Te && xe.down != null && (he.down = F - xe.down), he;
-    }
-    function it(F, he = performance.now()) {
-      if (!f || !ue || F <= 0) return false;
-      const $e = ct(he);
-      if (Object.keys($e).length === 0) return false;
-      Tr(f, false);
-      const Ze = ci(f);
-      if (Ze <= 0) return false;
-      const { screenDx: bt, screenDy: Fe } = om($e, F, t);
-      return bt === 0 && Fe === 0 ? false : (f.panBy(bt / Ze, Fe / Ze), Pt(), Je(), true);
-    }
-    function wt(F) {
-      if (!Ke() || !f || !ue) {
-        re = null, _e = 0;
-        return;
-      }
-      re = requestAnimationFrame(wt);
-      const he = _e;
-      _e = F, !(he <= 0) && it(Math.min((F - he) / 1e3, 0.05), F);
-    }
-    function Y() {
-      typeof window > "u" || re === null && (_e = 0, re = requestAnimationFrame(wt));
-    }
-    function be() {
-      re !== null && typeof window < "u" && (cancelAnimationFrame(re), re = null), _e = 0;
-    }
-    function De(F) {
-      tn();
-      const he = performance.now();
-      xe[F] = he, it(1 / 60, he), Y();
-    }
-    function Ve(F) {
-      delete xe[F], Ke() || be();
+    function je() {
+      return Se || ze || Re || De;
     }
     function Qe(F) {
-      W.indexOf(F) < 0 && W.push(F), ve === null && (ve = setInterval(dt, le));
+      const ue = {};
+      return Se && ge.left != null && (ue.left = F - ge.left), ze && ge.right != null && (ue.right = F - ge.right), Re && ge.up != null && (ue.up = F - ge.up), De && ge.down != null && (ue.down = F - ge.down), ue;
     }
-    function ut(F) {
-      F === null ? W = [] : W.indexOf(F) >= 0 && W.splice(W.indexOf(F), 1), W.length === 0 && ve !== null && (clearInterval(ve), ve = null);
+    function nt(F, ue = performance.now()) {
+      if (!f || !Q || F <= 0) return false;
+      const $e = Qe(ue);
+      if (Object.keys($e).length === 0) return false;
+      Tr(f, false);
+      const rt = ci(f);
+      if (rt <= 0) return false;
+      const { screenDx: kt, screenDy: Oe } = om($e, F, t);
+      return kt === 0 && Oe === 0 ? false : (f.panBy(kt / rt, Oe / rt), vt(), Je(), true);
     }
-    function dt() {
-      if (!f || !ue) return;
-      const F = We();
-      Se && Ut.dispatch("view.zoom-in", F), Me && Ut.dispatch("view.zoom-out", F);
+    function it(F) {
+      if (!je() || !f || !Q) {
+        se = null, pe = 0;
+        return;
+      }
+      se = requestAnimationFrame(it);
+      const ue = pe;
+      pe = F, !(ue <= 0) && nt(Math.min((F - ue) / 1e3, 0.05), F);
     }
-    function Pt() {
+    function X() {
+      typeof window > "u" || se === null && (pe = 0, se = requestAnimationFrame(it));
+    }
+    function be() {
+      se !== null && typeof window < "u" && (cancelAnimationFrame(se), se = null), pe = 0;
+    }
+    function Le(F) {
+      nn();
+      const ue = performance.now();
+      ge[F] = ue, nt(1 / 60, ue), X();
+    }
+    function Be(F) {
+      delete ge[F], je() || be();
+    }
+    function et(F) {
+      $.indexOf(F) < 0 && $.push(F), z === null && (z = setInterval(ut, V));
+    }
+    function st(F) {
+      F === null ? $ = [] : $.indexOf(F) >= 0 && $.splice($.indexOf(F), 1), $.length === 0 && z !== null && (clearInterval(z), z = null);
+    }
+    function ut() {
+      if (!f || !Q) return;
+      const F = Ge();
+      ke && Bt.dispatch("view.zoom-in", F), We && Bt.dispatch("view.zoom-out", F);
+    }
+    function vt() {
       const F = f == null ? void 0 : f.viewport;
       if (!F) return;
-      const he = `${F.panX},${F.panY},${F.zoom},${F.screenWidth},${F.screenHeight},${F.screenZoomFactor}`;
-      if (he === te) return;
-      te = he;
+      const ue = `${F.panX},${F.panY},${F.zoom},${F.screenWidth},${F.screenHeight},${F.screenZoomFactor}`;
+      if (ue === ee) return;
+      ee = ue;
       const $e = f ? ci(f) : 0;
-      $e > 0 && V.setMapView(F.panX, F.panY, F.screenWidth / $e, F.screenHeight / $e), V.bumpMapCameraRevision();
+      $e > 0 && G.setMapView(F.panX, F.panY, F.screenWidth / $e, F.screenHeight / $e), G.bumpMapCameraRevision();
     }
-    Nv(), yt(() => {
-      V.mapRevision, y && f && Je();
+    Nv(), bt(() => {
+      G.mapRevision, v && f && Je();
     });
-    async function Vt(F) {
-      console.log("TileView.svelte: initialize:", "micropolisSimulator:", F), ue = F;
-      const he = F;
-      if (xv(() => he.ticks), !ue || !c) return;
+    async function yt(F) {
+      console.log("TileView.svelte: initialize:", "micropolisSimulator:", F), Q = F;
+      const ue = F;
+      if (xv(() => ue.ticks), !Q || !c) return;
       if (b && f) {
         console.log("TileView.svelte: initialize skipped (already initialized)"), Dn();
         return;
@@ -9812,37 +9820,37 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         console.log("TileView.svelte: initialize: canvasGL is null!");
         return;
       }
-      const $e = new URLSearchParams(location.search).get("renderer"), Ze = $e ? [
+      const $e = new URLSearchParams(location.search).get("renderer"), rt = $e ? [
         $e,
         "canvas"
       ] : [
         "webgpu",
         "canvas"
-      ], bt = new URLSearchParams(location.search), Fe = (ze, Ue) => {
-        if (!bt.has(ze)) return Ue;
-        const at = bt.get(ze);
-        return at !== "0" && at !== "off" && at !== "false";
-      }, pn = Fe("pointer", true), tt = Fe("ghost", false);
-      E = Fe("ants", true);
-      const zt = Ru(c, {
-        prefer: Ze
+      ], kt = new URLSearchParams(location.search), Oe = (He, Ue) => {
+        if (!kt.has(He)) return Ue;
+        const ht = kt.get(He);
+        return ht !== "0" && ht !== "off" && ht !== "false";
+      }, pn = Oe("pointer", true), at = Oe("ghost", false);
+      P = Oe("ants", true);
+      const Ht = Ru(c, {
+        prefer: rt
       });
-      if (zt == null) {
+      if (Ht == null) {
         console.log("TileView.svelte: initialize: no supported renderer backend!");
         return;
       }
-      h = zt.backend, d = zt.webglContext, console.log(`TileView.svelte: using ${h} tile renderer`);
-      const _t = ue.micropolisengine;
-      if (!_t) return;
-      const an = zt.renderer;
-      if (await an.initialize(c, zt.context, ue.mapData, ue.mopData, _t.WORLD_W, _t.WORLD_H, i, o, r), f = an, an.zoomMin = 1 / 64, O(M, pn && an instanceof kr, true), Ut.setDefaultContext({
-        simulator: ue,
+      h = Ht.backend, d = Ht.webglContext, console.log(`TileView.svelte: using ${h} tile renderer`);
+      const xt = Q.micropolisengine;
+      if (!xt) return;
+      const an = Ht.renderer;
+      if (await an.initialize(c, Ht.context, Q.mapData, Q.mopData, xt.WORLD_W, xt.WORLD_H, i, o, r), f = an, an.zoomMin = 1 / 64, I(O, pn && an instanceof kr, true), Bt.setDefaultContext({
+        simulator: Q,
         tileRenderer: an
-      }), an instanceof kr && (an.onNeedsRender = () => Je(), tt)) {
-        const ze = Math.floor(_t.WORLD_W / 2), Ue = Math.floor(_t.WORLD_H / 2);
+      }), an instanceof kr && (an.onNeedsRender = () => Je(), at)) {
+        const He = Math.floor(xt.WORLD_W / 2), Ue = Math.floor(xt.WORLD_H / 2);
         hn = [
           {
-            tileX: ze + 3,
+            tileX: He + 3,
             tileY: Ue - 1,
             tilesW: 3,
             tilesH: 3,
@@ -9856,145 +9864,145 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           }
         ];
       }
-      if (y = true, f.panTo(_t.WORLD_W * 0.5, _t.WORLD_H * 0.5), f.zoomTo(1), f.tileLayer = 0, ue.setTileSet(bp()), V.registerEarthquake((ze) => vn(ze)), V.registerMapCamera({
-        get: Zt,
-        set: Qt
-      }), V.registerMapPan((ze, Ue, at) => {
-        at ? fn(ze, Ue) : (tn(), f == null ? void 0 : f.panTo(ze, Ue), Je());
+      if (v = true, f.panTo(xt.WORLD_W * 0.5, xt.WORLD_H * 0.5), f.zoomTo(1), f.tileLayer = 0, Q.setTileSet(bp()), G.registerEarthquake((He) => yn(He)), G.registerMapCamera({
+        get: Qt,
+        set: en
+      }), G.registerMapPan((He, Ue, ht) => {
+        ht ? fn(He, Ue) : (nn(), f == null ? void 0 : f.panTo(He, Ue), Je());
       }), typeof window < "u" && c.addEventListener("wheel", Un, {
         passive: false
       }), b = true, Dn(), m(), typeof document < "u") {
-        const ze = () => {
+        const He = () => {
           const Ue = document.hidden;
-          ue && ue.setPaused(Ue), Ue || requestAnimationFrame(() => {
+          Q && Q.setPaused(Ue), Ue || requestAnimationFrame(() => {
             Dn(), Je();
           });
         };
-        document.addEventListener("visibilitychange", ze);
+        document.addEventListener("visibilitychange", He);
       }
       const nr = c == null ? void 0 : c.parentElement;
-      nr && typeof ResizeObserver < "u" ? (He = new ResizeObserver((ze) => {
+      nr && typeof ResizeObserver < "u" ? (Xe = new ResizeObserver((He) => {
         requestAnimationFrame(Dn);
-      }), He.observe(nr), console.log("TileView.svelte: ResizeObserver attached to parent."), requestAnimationFrame(Dn)) : (console.warn("TileView.svelte: ResizeObserver not supported or parentElement not found. Falling back to window resize."), typeof window < "u" && window.addEventListener("resize", ar), requestAnimationFrame(Dn));
+      }), Xe.observe(nr), console.log("TileView.svelte: ResizeObserver attached to parent."), requestAnimationFrame(Dn)) : (console.warn("TileView.svelte: ResizeObserver not supported or parentElement not found. Falling back to window resize."), typeof window < "u" && window.addEventListener("resize", ar), requestAnimationFrame(Dn));
     }
     function Je() {
-      if (!(!y || !f || !ue) && ue.syncMapViews()) {
-        f.mapData = ue.mapData, f.mopData = ue.mopData, f instanceof kr && Wt(f);
+      if (!(!v || !f || !Q) && Q.syncMapViews()) {
+        f.mapData = Q.mapData, f.mopData = Q.mopData, f instanceof kr && zt(f);
         try {
           const F = _n();
-          F && (f.panX += F[0], f.panY += F[1]), f.render(), F && (f.panX -= F[0], f.panY -= F[1]), Pt(), f instanceof kr && f.animating() && !L && (L = requestAnimationFrame(() => {
-            L = 0, Je();
+          F && (f.panX += F[0], f.panY += F[1]), f.render(), F && (f.panX -= F[0], f.panY -= F[1]), vt(), f instanceof kr && f.animating() && !D && (D = requestAnimationFrame(() => {
+            D = 0, Je();
           }));
         } catch (F) {
           console.warn("TileView.svelte: render failed:", F);
         }
       }
     }
-    let st = 0, sn = 0, un = 0;
-    function vn(F = 600) {
-      st = performance.now(), sn = Ju(F), un || (un = requestAnimationFrame(et));
+    let dt = 0, sn = 0, un = 0;
+    function yn(F = 600) {
+      dt = performance.now(), sn = Ju(F), un || (un = requestAnimationFrame(ot));
     }
-    function et() {
-      un = 0, Je(), performance.now() - st < uo * 1e3 && (un = requestAnimationFrame(et));
+    function ot() {
+      un = 0, Je(), performance.now() - dt < uo * 1e3 && (un = requestAnimationFrame(ot));
     }
     let dn = 0;
-    function tn() {
+    function nn() {
       dn && cancelAnimationFrame(dn), dn = 0;
     }
-    function fn(F, he) {
+    function fn(F, ue) {
       if (!f) return;
-      tn();
-      const $e = f.panX, Ze = f.panY, bt = ci(f) || 1, Fe = Math.hypot(F - $e, he - Ze) * bt / Math.max(1, Math.min(f.viewport.screenWidth, f.viewport.screenHeight)), pn = Math.max(350, Math.min(1400, 350 + 450 * Math.sqrt(Fe))), tt = performance.now(), zt = () => {
+      nn();
+      const $e = f.panX, rt = f.panY, kt = ci(f) || 1, Oe = Math.hypot(F - $e, ue - rt) * kt / Math.max(1, Math.min(f.viewport.screenWidth, f.viewport.screenHeight)), pn = Math.max(350, Math.min(1400, 350 + 450 * Math.sqrt(Oe))), at = performance.now(), Ht = () => {
         if (!f) return;
-        const _t = Math.min(1, (performance.now() - tt) / pn), an = _t < 0.5 ? 4 * _t * _t * _t : 1 - (-2 * _t + 2) ** 3 / 2;
-        f.panTo($e + (F - $e) * an, Ze + (he - Ze) * an), Je(), dn = _t < 1 ? requestAnimationFrame(zt) : 0;
+        const xt = Math.min(1, (performance.now() - at) / pn), an = xt < 0.5 ? 4 * xt * xt * xt : 1 - (-2 * xt + 2) ** 3 / 2;
+        f.panTo($e + (F - $e) * an, rt + (ue - rt) * an), Je(), dn = xt < 1 ? requestAnimationFrame(Ht) : 0;
       };
-      dn = requestAnimationFrame(zt);
+      dn = requestAnimationFrame(Ht);
     }
     function _n() {
-      if (!st || !f) return null;
-      const F = (performance.now() - st) / 1e3;
-      if (F >= uo) return st = 0, null;
-      const he = ci(f), $e = Zu(F, sn);
-      return he <= 0 || !$e ? null : [
-        $e[0] / he,
-        $e[1] / he
+      if (!dt || !f) return null;
+      const F = (performance.now() - dt) / 1e3;
+      if (F >= uo) return dt = 0, null;
+      const ue = ci(f), $e = Zu(F, sn);
+      return ue <= 0 || !$e ? null : [
+        $e[0] / ue,
+        $e[1] / ue
       ];
     }
     let hn = [], Ln = [];
-    function On(F, he = []) {
-      hn = F, Ln = he, Je();
+    function On(F, ue = []) {
+      hn = F, Ln = ue, Je();
     }
     function yr() {
-      return a(M);
+      return a(O);
     }
     let Sn = false;
-    function gt(F) {
+    function _t(F) {
       Sn = F, Je();
     }
-    function Ae() {
+    function xe() {
       return f instanceof kr;
     }
-    function Wt(F) {
+    function zt(F) {
       var _a2;
-      const he = F.overlays;
-      he.sprites = fv(is(), {
-        worldPixelToDevice: (tt, zt) => F.worldPixelToDevice(tt, zt),
+      const ue = F.overlays;
+      ue.sprites = fv(is(), {
+        worldPixelToDevice: (at, Ht) => F.worldPixelToDevice(at, Ht),
         devicePixelsPerTile: () => F.devicePixelsPerTile(),
         tileWidth: i
       });
-      const $e = hn.map((tt) => ({
+      const $e = hn.map((at) => ({
         march: 8,
-        ...tt
-      })), Ze = It.hoverTile, bt = It.activeToolId;
-      if (Ze && !a(g) && !a(Z)) {
-        const tt = ao(Ze[0], Ze[1], bt), _t = (((_a2 = us[bt]) == null ? void 0 : _a2.cost) ?? 0) > V.totalFunds ? ap : {};
-        he.tileCursors = [
+        ...at
+      })), rt = Ot.hoverTile, kt = Ot.activeToolId;
+      if (rt && !a(g) && !a(Z)) {
+        const at = lo(rt[0], rt[1], kt), xt = (((_a2 = ds[kt]) == null ? void 0 : _a2.cost) ?? 0) > G.totalFunds ? ap : {};
+        ue.tileCursors = [
           ...$e,
           {
-            tileX: tt.x,
-            tileY: tt.y,
-            tilesW: tt.w,
-            tilesH: tt.h,
-            tool: bt,
-            pressed: T,
-            ...T ? {
+            tileX: at.x,
+            tileY: at.y,
+            tilesW: at.w,
+            tilesH: at.h,
+            tool: kt,
+            pressed: x,
+            ...x ? {
               throb: 1
             } : {},
-            ...E ? {
+            ...P ? {
               march: 8
             } : {},
-            ..._t
+            ...xt
           }
         ];
-      } else he.tileCursors = $e;
-      const Fe = F.backingStoreScale(), pn = Ln.map((tt) => ({
-        ...tt,
-        x: tt.x * Fe,
-        y: tt.y * Fe
+      } else ue.tileCursors = $e;
+      const Oe = F.backingStoreScale(), pn = Ln.map((at) => ({
+        ...at,
+        x: at.x * Oe,
+        y: at.y * Oe
       }));
-      he.pointers = a(M) && Ze && !Sn ? [
+      ue.pointers = a(O) && rt && !Sn ? [
         ...pn,
         {
-          x: fe[0] * Fe,
-          y: fe[1] * Fe,
+          x: le[0] * Oe,
+          y: le[1] * Oe,
           shape: a(g) ? "hand" : a(Z) ? "open-hand" : "arrow"
         }
       ] : pn;
     }
-    yt(() => {
+    bt(() => {
       is(), sr(() => {
         f instanceof kr && Je();
       });
     });
-    function Zt() {
+    function Qt() {
       return f ? {
         panX: f.panX,
         panY: f.panY,
         zoom: f.zoom
       } : null;
     }
-    function Qt(F) {
+    function en(F) {
       f && (f.zoomTo(F.zoom), f.panTo(F.panX, F.panY), Je());
     }
     function Oi() {
@@ -10002,198 +10010,198 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     }
     function Dn() {
       if (!c || !f) return;
-      const F = c.getBoundingClientRect(), he = F.width, $e = F.height, Ze = window.devicePixelRatio || 1, bt = Math.round(he * Ze), Fe = Math.round($e * Ze);
-      if (c.width !== bt || c.height !== Fe || bt < 100 || Fe < 100) {
-        const pn = Math.max(bt, 100), tt = Math.max(Fe, 100);
-        if (c.width = pn, c.height = tt, console.log(`TileView.svelte: Resized canvas drawing buffer to ${c.width}x${c.height}`), d && d.viewport(0, 0, c.width, c.height), h === "canvas") {
-          const _t = c.getContext("2d");
-          _t && (f.context = _t);
+      const F = c.getBoundingClientRect(), ue = F.width, $e = F.height, rt = window.devicePixelRatio || 1, kt = Math.round(ue * rt), Oe = Math.round($e * rt);
+      if (c.width !== kt || c.height !== Oe || kt < 100 || Oe < 100) {
+        const pn = Math.max(kt, 100), at = Math.max(Oe, 100);
+        if (c.width = pn, c.height = at, console.log(`TileView.svelte: Resized canvas drawing buffer to ${c.width}x${c.height}`), d && d.viewport(0, 0, c.width, c.height), h === "canvas") {
+          const xt = c.getContext("2d");
+          xt && (f.context = xt);
         }
-        const zt = he > 0 ? c.width / he : Ze;
-        f.setScreenSize(he, $e, zt, true), Je();
+        const Ht = ue > 0 ? c.width / ue : rt;
+        f.setScreenSize(ue, $e, Ht, true), Je();
       } else {
-        const pn = he > 0 ? c.width / he : Ze;
-        f.setScreenSize(he, $e, pn, true), Je();
+        const pn = ue > 0 ? c.width / ue : rt;
+        f.setScreenSize(ue, $e, pn, true), Je();
       }
     }
     function B(F) {
-      fe = de(F), C = F.ctrlKey, F.shiftKey !== a(Z) && O(Z, F.shiftKey, true), f != null && (Tr(f, false), ke = f.viewport.screenToWorldTile(fe), It.setHoverTile(ke));
+      le = de(F), M = F.ctrlKey, F.shiftKey !== a(Z) && I(Z, F.shiftKey, true), f != null && (Tr(f, false), _e = f.viewport.screenToWorldTile(le), Ot.setHoverTile(_e));
     }
-    function J(F, he) {
-      if (!(ue == null ? void 0 : ue.micropolis)) return;
-      x || (D = [
+    function te(F, ue) {
+      if (!(Q == null ? void 0 : Q.micropolis)) return;
+      _ || (C = [
         Math.floor(F),
-        Math.floor(he)
+        Math.floor(ue)
       ]);
-      const [$e, Ze] = G(Math.floor(F), Math.floor(he));
-      if ((x == null ? void 0 : x[0]) === $e && x[1] === Ze) return;
-      const bt = It.activeToolId, Fe = x ? Um(x, [
+      const [$e, rt] = H(Math.floor(F), Math.floor(ue));
+      if ((_ == null ? void 0 : _[0]) === $e && _[1] === rt) return;
+      const kt = Ot.activeToolId, Oe = _ ? Um(_, [
         $e,
-        Ze
-      ], Sm(bt)) : [
+        rt
+      ], Sm(kt)) : [
         [
           $e,
-          Ze
+          rt
         ]
       ];
-      if (x = [
+      if (_ = [
         $e,
-        Ze
-      ], !Fe.length) return;
-      const pn = ue;
+        rt
+      ], !Oe.length) return;
+      const pn = Q;
       (async () => {
-        let tt = false, zt = null;
-        for (const [_t, an] of Fe) {
-          const nr = await Ut.dispatch("tool.apply", {
+        let at = false, Ht = null;
+        for (const [xt, an] of Oe) {
+          const nr = await Bt.dispatch("tool.apply", {
             source: "pointer",
             simulator: pn,
             tileRenderer: f,
             args: {
-              tool: bt,
-              x: _t,
+              tool: kt,
+              x: xt,
               y: an
             }
           });
-          nr.message ? zt = nr.message : nr.handled !== false && (tt = true);
+          nr.message ? Ht = nr.message : nr.handled !== false && (at = true);
         }
-        It.setLastToolFeedback(tt ? null : zt), tt ? Lm(bt) : zt && zu(), V.poke.bumpMap();
+        Ot.setLastToolFeedback(at ? null : Ht), at ? Lm(kt) : Ht && zu(), G.poke.bumpMap();
       })();
     }
-    function Re(F) {
+    function Ce(F) {
       return F === 1 || F === 2 && !e.onpie;
     }
-    function Ye(F) {
-      return a(Z) || Re(F.button) || F.button === 0 && F.shiftKey;
+    function Ve(F) {
+      return a(Z) || Ce(F.button) || F.button === 0 && F.shiftKey;
     }
-    function Xe(F) {
+    function Ke(F) {
       if (f) {
-        if (tn(), B(F), F.button === 2 && e.onpie && !F.shiftKey) {
+        if (nn(), B(F), F.button === 2 && e.onpie && !F.shiftKey) {
           F.preventDefault(), e.onpie(F.clientX, F.clientY);
           return;
         }
-        if (Ye(F)) {
-          F.preventDefault(), Tr(f, false), O(g, true), O(k, F.button, true), H = fe, f.panX, f.panY, _ = f.viewport.screenToWorldTile(fe), X();
+        if (Ve(F)) {
+          F.preventDefault(), Tr(f, false), I(g, true), I(S, F.button, true), we = le, f.panX, f.panY, T = f.viewport.screenToWorldTile(le), J();
           return;
         }
-        F.button === 0 && (x = null, v = true, T = true, J(ke[0], ke[1]), Je());
+        F.button === 0 && (_ = null, w = true, x = true, te(_e[0], _e[1]), Je());
       }
     }
     function Ne(F) {
-      f && (B(F), !a(g) && (v && F.buttons & 1 && (J(ke[0], ke[1]), Nt()), f instanceof kr && Je()));
+      f && (B(F), !a(g) && (w && F.buttons & 1 && (te(_e[0], _e[1]), qe()), f instanceof kr && Je()));
     }
-    function pt(F) {
-      a(g) && ye(F), F.button === 0 && (v = false, T = false, x = null, Je());
+    function wt(F) {
+      a(g) && he(F), F.button === 0 && (w = false, x = false, _ = null, Je());
     }
-    function Mt(F) {
-      if (!ue || !ue.micropolis || !f || !ue) return;
-      const he = F.key;
-      if (he === "Shift" && (O(Z, true), Je()), he === "Control" && (C = true), he.length === 1 && !F.ctrlKey && !F.metaKey && !F.altKey) {
-        const $e = ym[he.toLowerCase()];
+    function Rt(F) {
+      if (!Q || !Q.micropolis || !f || !Q) return;
+      const ue = F.key;
+      if (ue === "Shift" && (I(Z, true), Je()), ue === "Control" && (M = true), ue.length === 1 && !F.ctrlKey && !F.metaKey && !F.altKey) {
+        const $e = ym[ue.toLowerCase()];
         if ($e) {
-          It.setActiveTool($e);
+          Ot.setActiveTool($e);
           return;
         }
       }
-      switch (he) {
+      switch (ue) {
         case " ":
-          F.preventDefault(), Ut.dispatchShortcut(Ec(F), Yt(F));
+          F.preventDefault(), Bt.dispatchShortcut(Ac(F), qt(F));
           break;
         case "ArrowLeft":
-          Q || (Q = true, De("left"));
+          Se || (Se = true, Le("left"));
           break;
         case "ArrowRight":
-          se || (se = true, De("right"));
+          ze || (ze = true, Le("right"));
           break;
         case "ArrowUp":
-          ge || (ge = true, De("up"));
+          Re || (Re = true, Le("up"));
           break;
         case "ArrowDown":
-          Te || (Te = true, De("down"));
+          De || (De = true, Le("down"));
           break;
         case ",":
-          Se || (Se = true, Ut.dispatch("view.zoom-in", We()), Qe(he));
+          ke || (ke = true, Bt.dispatch("view.zoom-in", Ge()), et(ue));
           break;
         case ".":
-          Me || (Me = true, Ut.dispatch("view.zoom-out", We()), Qe(he));
+          We || (We = true, Bt.dispatch("view.zoom-out", Ge()), et(ue));
           break;
         case "+":
-          F.preventDefault(), Ut.dispatch("tile-layer.next", Yt(F));
+          F.preventDefault(), Bt.dispatch("tile-layer.next", qt(F));
           break;
         case "_":
-          F.preventDefault(), Ut.dispatch("tile-layer.previous", Yt(F));
+          F.preventDefault(), Bt.dispatch("tile-layer.previous", qt(F));
           break;
         default:
-          Ut.dispatchShortcut(Ec(F), Yt(F));
+          Bt.dispatchShortcut(Ac(F), qt(F));
           break;
       }
     }
-    function Yt(F, he = {}) {
+    function qt(F, ue = {}) {
       return {
         source: "keyboard",
         event: F,
         target: F.target,
-        simulator: ue,
+        simulator: Q,
         tileRenderer: f,
         tileLayersLength: r.length,
-        heatFlowRangeLow: K,
-        heatFlowRangeHigh: Le,
-        args: he
+        heatFlowRangeLow: Y,
+        heatFlowRangeHigh: ve,
+        args: ue
       };
     }
-    function en(F) {
-      const he = F.key;
-      switch (he === "Shift" && (O(Z, false), Je()), he === "Control" && (C = false), he) {
+    function tn(F) {
+      const ue = F.key;
+      switch (ue === "Shift" && (I(Z, false), Je()), ue === "Control" && (M = false), ue) {
         case "ArrowLeft":
-          Q = false, Ve("left");
+          Se = false, Be("left");
           break;
         case "ArrowRight":
-          se = false, Ve("right");
+          ze = false, Be("right");
           break;
         case "ArrowDown":
-          Te = false, Ve("down");
+          De = false, Be("down");
           break;
         case "ArrowUp":
-          ge = false, Ve("up");
+          Re = false, Be("up");
           break;
         case ",":
-          Se = false, ut(he);
+          ke = false, st(ue);
           break;
         case ".":
-          Me = false, ut(he);
+          We = false, st(ue);
           break;
       }
     }
     function Un(F) {
-      if (!f || !ue) return;
+      if (!f || !Q) return;
       F.preventDefault(), F.stopPropagation();
-      const $e = 1 + (F.deltaY > 0 ? -Ee : Ee);
-      f.zoomBy($e), ue.render();
+      const $e = 1 + (F.deltaY > 0 ? -Fe : Fe);
+      f.zoomBy($e), Q.render();
     }
     function Fn(F) {
-      ue && ue.setTileSet(F);
+      Q && Q.setTileSet(F);
     }
     function on(F) {
-      !f || !ue || (f.tileLayer = F, ue.render());
+      !f || !Q || (f.tileLayer = F, Q.render());
     }
     function m() {
       c && document.activeElement !== c && c.focus();
     }
-    function ot(F) {
+    function ft(F) {
       if (F.rotationRate) {
-        const { alpha: he, beta: $e, gamma: Ze } = F.rotationRate;
-        console.log(`TileView: handleDeviceMotion: event: ${F} alpha: ${he} beta: ${$e} gamma: ${Ze}`);
+        const { alpha: ue, beta: $e, gamma: rt } = F.rotationRate;
+        console.log(`TileView: handleDeviceMotion: event: ${F} alpha: ${ue} beta: ${$e} gamma: ${rt}`);
       }
     }
     Fr(() => {
-      if (console.log("TileView.svelte: onMount"), typeof window < "u" && (window.addEventListener("devicemotion", ot, false), c)) {
+      if (console.log("TileView.svelte: onMount"), typeof window < "u" && (window.addEventListener("devicemotion", ft, false), c)) {
         const F = c;
         F.addEventListener("mouseenter", () => {
           F.focus();
         });
       }
     }), cl(() => {
-      if (console.log("TileView.svelte: onDestroy"), ut(null), be(), typeof window < "u") {
-        if (window.removeEventListener("mousemove", Oe), window.removeEventListener("mouseup", ye), window.removeEventListener("devicemotion", ot), c) {
+      if (console.log("TileView.svelte: onDestroy"), st(null), be(), typeof window < "u") {
+        if (window.removeEventListener("mousemove", Me), window.removeEventListener("mouseup", he), window.removeEventListener("devicemotion", ft), c) {
           const F = c;
           F.removeEventListener("wheel", Un), F.removeEventListener("mouseenter", () => {
             F.focus();
@@ -10201,43 +10209,43 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         }
         window.removeEventListener("resize", ar);
       }
-      b = false, y = false, f = null, He && (He.disconnect(), console.log("TileView.svelte: ResizeObserver disconnected."));
+      b = false, v = false, f = null, Xe && (Xe.disconnect(), console.log("TileView.svelte: ResizeObserver disconnected."));
     });
     function ar() {
       requestAnimationFrame(Dn);
     }
     var Fi = {
-      initialize: Vt,
+      initialize: yt,
       render: Je,
-      shake: vn,
+      shake: yn,
       setRemoteCursors: On,
       drawsPointer: yr,
-      liftPointer: gt,
-      drawsOverlays: Ae,
-      getView: Zt,
-      setView: Qt,
+      liftPointer: _t,
+      drawsOverlays: xe,
+      getView: Qt,
+      setView: en,
       getMapViewport: Oi,
       trackMouse: B,
-      onmousedown: Xe,
+      onmousedown: Ke,
       onmousemove: Ne,
-      onmouseup: pt,
-      onkeydown: Mt,
-      onkeyup: en,
+      onmouseup: wt,
+      onkeydown: Rt,
+      onkeyup: tn,
       onwheel: Un,
       setTileSet: Fn,
       setTileLayer: on,
       refocusCanvas: m
     }, kn = $v();
     let Dr;
-    return rn(kn, (F) => c = F, () => c), ce((F) => Dr = At(kn, "", Dr, F), [
+    return Gt(kn, (F) => c = F, () => c), ce((F) => Dr = Tt(kn, "", Dr, F), [
       () => ({
-        cursor: a(M) ? "none" : km(It.activeToolId, a(g), a(Z))
+        cursor: a(O) ? "none" : km(Ot.activeToolId, a(g), a(Z))
       })
-    ]), ie("mousedown", kn, Xe), ie("mousemove", kn, Ne), ie("mouseup", kn, pt), ie("keydown", kn, Mt), ie("keyup", kn, en), bn("mouseleave", kn, () => {
-      a(g) || (v = false, T = false, x = null, It.setHoverTile(null), Je());
-    }), ie("contextmenu", kn, (F) => F.preventDefault()), z(n, kn), xt(Fi);
+    ]), ie("mousedown", kn, Ke), ie("mousemove", kn, Ne), ie("mouseup", kn, wt), ie("keydown", kn, Rt), ie("keyup", kn, tn), vn("mouseleave", kn, () => {
+      a(g) || (w = false, x = false, _ = null, Ot.setHoverTile(null), Je());
+    }), ie("contextmenu", kn, (F) => F.preventDefault()), q(n, kn), Pt(Fi);
   }
-  Jt([
+  Zt([
     "mousedown",
     "mousemove",
     "mouseup",
@@ -10263,99 +10271,99 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       return null;
     }
   }
-  const qt = Rt({
+  const Yt = It({
     shown: zv(),
     width: Hv()
   });
   function ui(n) {
-    qt.width = n === null ? null : Math.round(Math.max(Er, Math.min(Qu, n)));
+    Yt.width = n === null ? null : Math.round(Math.max(Er, Math.min(Qu, n)));
     try {
-      qt.width === null ? localStorage.removeItem(Va) : localStorage.setItem(Va, String(qt.width));
+      Yt.width === null ? localStorage.removeItem(Va) : localStorage.setItem(Va, String(Yt.width));
     } catch {
     }
   }
-  function qs() {
-    qt.shown = !qt.shown;
+  function js() {
+    Yt.shown = !Yt.shown;
     try {
-      qt.shown ? localStorage.removeItem(Ha) : localStorage.setItem(Ha, "0");
+      Yt.shown ? localStorage.removeItem(Ha) : localStorage.setItem(Ha, "0");
     } catch {
     }
   }
   let ed = null;
-  function Fc(n) {
+  function Nc(n) {
     ed = n;
   }
-  function Nc(n, e) {
+  function Dc(n, e) {
     ed == null ? void 0 : ed(n, e);
   }
-  var Vv = ne('<span class="ghost svelte-1r4g0cb" aria-hidden="true"> </span>'), Yv = ne('<span class="afterimage svelte-1r4g0cb" data-part="afterimage"><!> <span class="now svelte-1r4g0cb"> </span></span>');
+  var Vv = re('<span class="ghost svelte-1r4g0cb" aria-hidden="true"> </span>'), Yv = re('<span class="afterimage svelte-1r4g0cb" data-part="afterimage"><!> <span class="now svelte-1r4g0cb"> </span></span>');
   function Ya(n, e) {
-    kt(e, true);
-    let t = Et(e, "ghosts", 19, () => []), r = Et(e, "linger", 3, 240), i = q(Rt([])), o = q(0), c = null, d = 0;
-    yt(() => {
-      const k = e.value, _ = t();
-      if (c !== null && c !== k) {
-        const v = performance.now(), T = [
+    At(e, true);
+    let t = Ct(e, "ghosts", 19, () => []), r = Ct(e, "linger", 3, 240), i = K(It([])), o = K(0), c = null, d = 0;
+    bt(() => {
+      const S = e.value, T = t();
+      if (c !== null && c !== S) {
+        const w = performance.now(), x = [
           c,
-          ..._
-        ].filter((E) => E !== k), M = sr(() => a(i).filter((E) => v - E.at < r()));
-        O(i, [
-          ...M,
-          ...T.map((E) => ({
-            text: E,
-            at: v,
+          ...T
+        ].filter((P) => P !== S), O = sr(() => a(i).filter((P) => w - P.at < r()));
+        I(i, [
+          ...O,
+          ...x.map((P) => ({
+            text: P,
+            at: w,
             id: d++
           }))
         ], true);
       }
-      c = k;
-    }), yt(() => {
+      c = S;
+    }), bt(() => {
       if (!a(i).length) return;
-      let k = requestAnimationFrame(function _(v) {
-        O(o, v, true), a(i).some((T) => v - T.at < r()) ? k = requestAnimationFrame(_) : O(i, [], true);
+      let S = requestAnimationFrame(function T(w) {
+        I(o, w, true), a(i).some((x) => w - x.at < r()) ? S = requestAnimationFrame(T) : I(i, [], true);
       });
-      return () => cancelAnimationFrame(k);
+      return () => cancelAnimationFrame(S);
     });
-    const h = (k) => Math.max(0, 1 - (a(o) - k.at) / r());
-    var f = Yv(), b = I(f);
-    ht(b, 17, () => a(i), (k) => k.id, (k, _) => {
-      var v = Vv();
-      let T;
-      var M = I(v, true);
-      P(v), ce((E) => {
-        T = At(v, "", T, E), ae(M, a(_).text);
+    const h = (S) => Math.max(0, 1 - (a(o) - S.at) / r());
+    var f = Yv(), b = L(f);
+    gt(b, 17, () => a(i), (S) => S.id, (S, T) => {
+      var w = Vv();
+      let x;
+      var O = L(w, true);
+      E(w), ce((P) => {
+        x = Tt(w, "", x, P), ae(O, a(T).text);
       }, [
         () => ({
-          "--fade": h(a(_))
+          "--fade": h(a(T))
         })
-      ]), z(k, v);
+      ]), q(S, w);
     });
-    var y = R(b, 2), g = I(y, true);
-    P(y), P(f), ce(() => ae(g, e.value)), z(n, f), xt();
+    var v = R(b, 2), g = L(v, true);
+    E(v), E(f), ce(() => ae(g, e.value)), q(n, f), Pt();
   }
-  var qv = ne('<span class="date svelte-12d2vi7" data-part="date"><!> <!></span>');
+  var qv = re('<span class="date svelte-12d2vi7" data-part="date"><!> <!></span>');
   function jv(n, e) {
-    kt(e, true);
-    let t = Et(e, "monthNames", 3, em), r = Et(e, "linger", 3, 240), i = null;
+    At(e, true);
+    let t = Ct(e, "monthNames", 3, em), r = Ct(e, "linger", 3, 240), i = null;
     const o = oe(() => {
       const b = {
         month: e.month,
         year: e.year
-      }, y = i ? tm(i, b) : {
+      }, v = i ? tm(i, b) : {
         months: [],
         years: []
       };
-      return i = b, y;
+      return i = b, v;
     }), c = (b) => t()[(b % 12 + 12) % 12] ?? "";
-    var d = qv(), h = I(d);
+    var d = qv(), h = L(d);
     {
-      let b = oe(() => c(e.month)), y = oe(() => a(o).months.map(c));
+      let b = oe(() => c(e.month)), v = oe(() => a(o).months.map(c));
       Ya(h, {
         get value() {
           return a(b);
         },
         get ghosts() {
-          return a(y);
+          return a(v);
         },
         get linger() {
           return r();
@@ -10364,29 +10372,29 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     }
     var f = R(h, 2);
     {
-      let b = oe(() => String(e.year)), y = oe(() => a(o).years.map(String));
+      let b = oe(() => String(e.year)), v = oe(() => a(o).years.map(String));
       Ya(f, {
         get value() {
           return a(b);
         },
         get ghosts() {
-          return a(y);
+          return a(v);
         },
         get linger() {
           return r();
         }
       });
     }
-    P(d), z(n, d), xt();
+    E(d), q(n, d), Pt();
   }
-  var Xv = ne('<div class="gauge svelte-14mg002" role="meter"><div class="track svelte-14mg002"><div class="bar svelte-14mg002"></div> <div class="zero svelte-14mg002"></div></div> <span class="key svelte-14mg002"> </span></div>'), Gv = ne('<div data-panel-body="demand"></div>');
+  var Xv = re('<div class="gauge svelte-14mg002" role="meter"><div class="track svelte-14mg002"><div class="bar svelte-14mg002"></div> <div class="zero svelte-14mg002"></div></div> <span class="key svelte-14mg002"> </span></div>'), Gv = re('<div data-panel-body="demand"></div>');
   function td(n, e) {
-    kt(e, true);
-    let t = Et(e, "compact", 3, false);
+    At(e, true);
+    let t = Ct(e, "compact", 3, false);
     const r = oe(() => {
       var _a2, _b2;
-      V.demandR, V.demandC, V.demandI, V.cityTime;
-      const d = ((_b2 = (_a2 = V.attachedSimulator) == null ? void 0 : _a2.micropolis) == null ? void 0 : _b2.getDemands()) ?? {
+      G.demandR, G.demandC, G.demandI, G.cityTime;
+      const d = ((_b2 = (_a2 = G.attachedSimulator) == null ? void 0 : _a2.micropolis) == null ? void 0 : _b2.getDemands()) ?? {
         res: 0,
         com: 0,
         ind: 0
@@ -10414,15 +10422,15 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     });
     var i = Gv();
     let o;
-    ht(i, 21, () => a(r), (c) => c.key, (c, d) => {
+    gt(i, 21, () => a(r), (c) => c.key, (c, d) => {
       var h = Xv();
-      pe(h, "aria-valuemin", -100), pe(h, "aria-valuemax", 100);
-      var f = I(h), b = I(f);
-      let y;
-      Cn(2), P(f);
-      var g = R(f, 2), k = I(g, true);
-      P(g), P(h), ce((_, v) => {
-        pe(h, "aria-label", `${a(d).name ?? ""} demand`), pe(h, "aria-valuenow", _), y = At(b, "", y, v), ae(k, a(d).key);
+      fe(h, "aria-valuemin", -100), fe(h, "aria-valuemax", 100);
+      var f = L(h), b = L(f);
+      let v;
+      Cn(2), E(f);
+      var g = R(f, 2), S = L(g, true);
+      E(g), E(h), ce((T, w) => {
+        fe(h, "aria-label", `${a(d).name ?? ""} demand`), fe(h, "aria-valuenow", T), v = Tt(b, "", v, w), ae(S, a(d).key);
       }, [
         () => Math.round(a(d).value * 100),
         () => ({
@@ -10430,35 +10438,35 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           height: `${Math.abs(a(d).value) * 50}%`,
           bottom: a(d).value >= 0 ? "50%" : `${50 - Math.abs(a(d).value) * 50}%`
         })
-      ]), z(c, h);
-    }), P(i), ce(() => o = mt(i, 1, "demand svelte-14mg002", null, o, {
+      ]), q(c, h);
+    }), E(i), ce(() => o = ct(i, 1, "demand svelte-14mg002", null, o, {
       compact: t()
-    })), z(n, i), xt();
+    })), q(n, i), Pt();
   }
-  const fo = Rt({
+  const fo = It({
     open: false
   });
   function nd() {
     fo.open = !fo.open;
   }
-  const wn = Rt({
+  const bn = It({
     text: "",
     x: 0,
     y: 0,
     below: 0
   });
   function $i() {
-    wn.text = "";
+    bn.text = "";
   }
   function xr(n, e) {
     let t = e;
     const r = () => {
       const i = n.getBoundingClientRect();
-      wn.text = t, wn.x = i.left + i.width / 2, wn.y = i.bottom + 6, wn.below = i.top;
+      bn.text = t, bn.x = i.left + i.width / 2, bn.y = i.bottom + 6, bn.below = i.top;
     };
     return n.addEventListener("pointerenter", r), n.addEventListener("pointerleave", $i), n.addEventListener("pointerdown", $i), {
       update(i) {
-        t = i, wn.text && r();
+        t = i, bn.text && r();
       },
       destroy() {
         n.removeEventListener("pointerenter", r), n.removeEventListener("pointerleave", $i), n.removeEventListener("pointerdown", $i), $i();
@@ -10580,79 +10588,79 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       return qa();
     }
   }
-  const lt = Rt(ey()), ho = Rt({
+  const pt = It(ey()), ho = It({
     panel: null,
     at: 0
   });
   function Zr() {
     var _a2;
     try {
-      (_a2 = globalThis.localStorage) == null ? void 0 : _a2.setItem(id, JSON.stringify(lt));
+      (_a2 = globalThis.localStorage) == null ? void 0 : _a2.setItem(id, JSON.stringify(pt));
     } catch {
     }
   }
-  function Sl(n) {
-    return lt.entries.find((e) => e.panel === n);
+  function kl(n) {
+    return pt.entries.find((e) => e.panel === n);
   }
-  function os(n, e) {
-    const t = Sl(n);
+  function as(n, e) {
+    const t = kl(n);
     t && (t.open = e, Zr());
   }
   function ty(n) {
-    const e = Sl(n);
-    e && os(n, !e.open);
+    const e = kl(n);
+    e && as(n, !e.open);
   }
   function ja(n, e) {
-    const t = lt.entries.findIndex((r) => r.panel === n);
+    const t = pt.entries.findIndex((r) => r.panel === n);
     if (t < 0) return -1;
-    for (let r = t + e; r >= 0 && r < lt.entries.length; r += e) if (lt.entries[r].open) return r;
+    for (let r = t + e; r >= 0 && r < pt.entries.length; r += e) if (pt.entries[r].open) return r;
     return -1;
   }
-  function Dc(n, e) {
-    const t = lt.entries.findIndex((o) => o.panel === n), r = ja(n, e);
+  function Uc(n, e) {
+    const t = pt.entries.findIndex((o) => o.panel === n), r = ja(n, e);
     if (t < 0 || r < 0) return;
-    const [i] = lt.entries.splice(t, 1);
-    lt.entries.splice(r, 0, i), Zr();
+    const [i] = pt.entries.splice(t, 1);
+    pt.entries.splice(r, 0, i), Zr();
   }
   function Ki(n, e) {
-    const t = Sl(n);
+    const t = kl(n);
     t && (e === null ? delete t.height : t.height = ad(e), Zr());
   }
-  function Uc(n, e) {
-    const t = lt.entries.findIndex((i) => i.panel === n);
+  function Bc(n, e) {
+    const t = pt.entries.findIndex((i) => i.panel === n);
     if (t < 0) return;
-    const [r] = lt.entries.splice(t, 1);
-    e === "top" ? lt.entries.unshift(r) : lt.entries.push(r), Zr();
+    const [r] = pt.entries.splice(t, 1);
+    e === "top" ? pt.entries.unshift(r) : pt.entries.push(r), Zr();
   }
-  function js(n) {
-    lt.shown = n, Zr();
+  function Xs(n) {
+    pt.shown = n, Zr();
   }
-  function Fs(n) {
-    lt.width = od(n), Zr();
+  function Ns(n) {
+    pt.width = od(n), Zr();
   }
   function xi(n) {
-    lt.shown = true, os(n, true), ho.panel = n, ho.at = Date.now();
+    pt.shown = true, as(n, true), ho.panel = n, ho.at = Date.now();
   }
   let Xa = null;
-  function Bc(n) {
+  function $c(n) {
     Xa = n;
   }
   let Vr = null;
-  const $c = () => JSON.stringify({
-    shown: lt.shown,
-    entries: lt.entries
+  const Wc = () => JSON.stringify({
+    shown: pt.shown,
+    entries: pt.entries
   });
   function ny(n, e) {
-    if (Vr && Vr.key === n && Vr.after === $c()) {
+    if (Vr && Vr.key === n && Vr.after === Wc()) {
       const o = Vr;
-      if (Vr = null, !o.shown) js(false);
-      else if (o.opened.length) for (const c of o.opened) os(c, false);
+      if (Vr = null, !o.shown) Xs(false);
+      else if (o.opened.length) for (const c of o.opened) as(c, false);
       else Xa == null ? void 0 : Xa.set(o.scroll);
       return;
     }
-    const t = lt.shown, r = (Xa == null ? void 0 : Xa.get()) ?? 0, i = e.filter((o) => {
+    const t = pt.shown, r = (Xa == null ? void 0 : Xa.get()) ?? 0, i = e.filter((o) => {
       var _a2;
-      return !((_a2 = lt.entries.find((c) => c.panel === o)) == null ? void 0 : _a2.open);
+      return !((_a2 = pt.entries.find((c) => c.panel === o)) == null ? void 0 : _a2.open);
     });
     for (const o of e) xi(o);
     Vr = {
@@ -10660,16 +10668,16 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       shown: t,
       opened: i,
       scroll: r,
-      after: $c()
+      after: Wc()
     };
   }
   function ry() {
     Vr = null;
   }
-  const iy = () => JSON.stringify(lt, null, 2);
+  const iy = () => JSON.stringify(pt, null, 2);
   function sy(n) {
     const e = sd(JSON.parse(n));
-    Object.assign(lt, e), Zr();
+    Object.assign(pt, e), Zr();
   }
   const ld = [
     "road",
@@ -10684,14 +10692,14 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     police: "Police",
     fire: "Fire"
   };
-  let Kr = null, gr = q(false), ds = q(0);
-  function fs() {
+  let Kr = null, gr = K(false), fs = K(0);
+  function hs() {
     var _a2;
-    return ((_a2 = V.attachedSimulator) == null ? void 0 : _a2.micropolis) ?? null;
+    return ((_a2 = G.attachedSimulator) == null ? void 0 : _a2.micropolis) ?? null;
   }
   function ly() {
-    V.budgetRevision, V.totalFunds, V.cityTax;
-    const n = fs(), e = (h) => {
+    G.budgetRevision, G.totalFunds, G.cityTax;
+    const n = hs(), e = (h) => {
       if (!n) return {
         percent: 1,
         requested: 0,
@@ -10717,32 +10725,32 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       waiting: a(gr)
     };
   }
-  function kl(n) {
-    fs() && (V.poke.setCityTax(Math.max(0, Math.min(20, Math.round(n)))), Ft(ds));
+  function xl(n) {
+    hs() && (G.poke.setCityTax(Math.max(0, Math.min(20, Math.round(n)))), Dt(fs));
   }
   function cd(n, e) {
-    const t = fs();
-    t && (t.setFundingPercent(oy[n], Math.max(0, Math.min(1, e))), Ft(ds));
+    const t = hs();
+    t && (t.setFundingPercent(oy[n], Math.max(0, Math.min(1, e))), Dt(fs));
   }
   function cy(n) {
-    fs() && (V.poke.setAutoBudget(n), Ft(ds));
+    hs() && (G.poke.setAutoBudget(n), Dt(fs));
   }
   function uy() {
-    const n = V.attachedSimulator;
-    n && Kr && !Kr.wasPaused && n.setPaused(false), V.syncFromEngine();
+    const n = G.attachedSimulator;
+    n && Kr && !Kr.wasPaused && n.setPaused(false), G.syncFromEngine();
   }
   function ud() {
-    a(gr) && (O(gr, false), V.clearBudgetModalRequest(), uy(), Kr = null, Ft(ds));
+    a(gr) && (I(gr, false), G.clearBudgetModalRequest(), uy(), Kr = null, Dt(fs));
   }
   function dy() {
     if (!(!a(gr) || !Kr)) {
-      kl(Kr.tax);
+      xl(Kr.tax);
       for (const n of ld) cd(n, Kr.percents[n]);
       ud();
     }
   }
   function fy() {
-    const n = fs(), e = V.attachedSimulator;
+    const n = hs(), e = G.attachedSimulator;
     !n || !e || (a(gr) || (Kr = {
       tax: n.cityTax,
       percents: {
@@ -10751,183 +10759,183 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         fire: n.firePercent
       },
       wasPaused: e.paused
-    }), O(gr, true), queueMicrotask(() => {
-      a(gr) && (e.setPaused(true), V.syncFromEngine());
-    }), Ft(ds));
+    }), I(gr, true), queueMicrotask(() => {
+      a(gr) && (e.setPaused(true), G.syncFromEngine());
+    }), Dt(fs));
   }
   function hy() {
-    return V.registerBudgetWait(fy), () => V.registerBudgetWait(null);
+    return G.registerBudgetWait(fy), () => G.registerBudgetWait(null);
   }
   function py() {
     return a(gr);
   }
-  var my = ne('<div class="scrub svelte-15fxgtu" role="group"><div class="scrub-head svelte-15fxgtu"><span> </span><span class="scrub-value svelte-15fxgtu"> </span></div> <input type="range" step="1" class="svelte-15fxgtu"/> <div class="scrub-ends svelte-15fxgtu"><span> </span><span> </span></div></div>'), gy = ne('<div class="hud-feedback svelte-15fxgtu"> </div>'), vy = ne('<div data-shake="" aria-live="polite"><div class="hud-row hud-row-primary svelte-15fxgtu"><button type="button" class="hot hud-funds svelte-15fxgtu"><!></button> <span class="hud-date svelte-15fxgtu"><button type="button" class="hot svelte-15fxgtu"><!></button> \xB7 <button type="button" class="hot svelte-15fxgtu"> </button></span></div> <div class="hud-row hud-meta svelte-15fxgtu"><button type="button" class="hot hud-rci svelte-15fxgtu"><!></button> <button type="button" class="hot hud-tax svelte-15fxgtu"> </button> <button type="button"> </button> <button type="button" class="hot hud-help svelte-15fxgtu" aria-label="Keys and help">?</button></div> <!> <!></div>');
+  var my = re('<div class="scrub svelte-15fxgtu" role="group"><div class="scrub-head svelte-15fxgtu"><span> </span><span class="scrub-value svelte-15fxgtu"> </span></div> <input type="range" step="1" class="svelte-15fxgtu"/> <div class="scrub-ends svelte-15fxgtu"><span> </span><span> </span></div></div>'), gy = re('<div class="hud-feedback svelte-15fxgtu"> </div>'), vy = re('<div data-shake="" aria-live="polite"><div class="hud-row hud-row-primary svelte-15fxgtu"><button type="button" class="hot hud-funds svelte-15fxgtu"><!></button> <span class="hud-date svelte-15fxgtu"><button type="button" class="hot svelte-15fxgtu"><!></button> \xB7 <button type="button" class="hot svelte-15fxgtu"> </button></span></div> <div class="hud-row hud-meta svelte-15fxgtu"><button type="button" class="hot hud-rci svelte-15fxgtu"><!></button> <button type="button" class="hot hud-tax svelte-15fxgtu"> </button> <button type="button"> </button> <button type="button" class="hot hud-help svelte-15fxgtu" aria-label="Keys and help">?</button></div> <!> <!></div>');
   function yy(n, e) {
-    kt(e, true);
-    const t = oe(() => V.totalFunds), r = oe(() => `${V.cityMonth}/${V.cityYear} \xB7 ${V.cityName || "Micropolis"}`), i = oe(() => V.simPaused ? "Paused" : Pi(V.speedId).label), o = oe(() => `Tax: ${V.cityTax}%`);
-    let c = q(null), d = q(null), h = q(false);
-    const f = (te, de) => {
-      const Oe = de == null ? void 0 : de.getBoundingClientRect();
-      return !!Oe && te.clientX >= Oe.left && te.clientX <= Oe.right && te.clientY >= Oe.top && te.clientY <= Oe.bottom;
+    At(e, true);
+    const t = oe(() => G.totalFunds), r = oe(() => `${G.cityMonth}/${G.cityYear} \xB7 ${G.cityName || "Micropolis"}`), i = oe(() => G.simPaused ? "Paused" : Pi(G.speedId).label), o = oe(() => `Tax: ${G.cityTax}%`);
+    let c = K(null), d = K(null), h = K(false);
+    const f = (ee, de) => {
+      const Me = de == null ? void 0 : de.getBoundingClientRect();
+      return !!Me && ee.clientX >= Me.left && ee.clientX <= Me.right && ee.clientY >= Me.top && ee.clientY <= Me.bottom;
     };
-    yt(() => {
-      const te = (de) => {
-        O(h, f(de, a(c)) || a(g) !== null, true);
+    bt(() => {
+      const ee = (de) => {
+        I(h, f(de, a(c)) || a(g) !== null, true);
       };
-      return addEventListener("pointermove", te, {
+      return addEventListener("pointermove", ee, {
         passive: true
-      }), () => removeEventListener("pointermove", te);
+      }), () => removeEventListener("pointermove", ee);
     });
-    const b = (...te) => ny(`hud-${te.join("+")}`, te), y = 240;
-    let g = q(null);
-    const k = (te) => te === "tax" ? {
+    const b = (...ee) => ny(`hud-${ee.join("+")}`, ee), v = 240;
+    let g = K(null);
+    const S = (ee) => ee === "tax" ? {
       min: 0,
       max: 20
     } : {
       min: 0,
       max: Zn.length - 1
-    }, _ = (te) => te === "tax" ? V.cityTax : Math.max(0, Zn.findIndex((de) => de.id === V.speedId));
-    function v(te, de) {
-      if (te === "tax") de !== V.cityTax && kl(de);
+    }, T = (ee) => ee === "tax" ? G.cityTax : Math.max(0, Zn.findIndex((de) => de.id === G.speedId));
+    function w(ee, de) {
+      if (ee === "tax") de !== G.cityTax && xl(de);
       else {
-        const Oe = Zn[de];
-        Oe && Oe.id !== V.speedId && Ut.dispatch(`sim.speed.${Oe.id}`, {
+        const Me = Zn[de];
+        Me && Me.id !== G.speedId && Bt.dispatch(`sim.speed.${Me.id}`, {
           source: "panel"
         });
       }
     }
-    const T = oe(() => a(g) ? _(a(g).kind) : 0), M = oe(() => {
+    const x = oe(() => a(g) ? T(a(g).kind) : 0), O = oe(() => {
       var _a2;
-      return a(g) ? a(g).kind === "tax" ? `${a(T)}%` : ((_a2 = Zn[a(T)]) == null ? void 0 : _a2.label) ?? "" : "";
+      return a(g) ? a(g).kind === "tax" ? `${a(x)}%` : ((_a2 = Zn[a(x)]) == null ? void 0 : _a2.label) ?? "" : "";
     });
-    function E(te, de) {
-      if (te.button !== 0) return;
-      te.preventDefault();
-      const Oe = te.currentTarget;
-      Oe.setPointerCapture(te.pointerId);
-      const { min: Be, max: rt } = k(de), je = _(de), Nt = Oe.getBoundingClientRect(), j = Math.max(4, Math.min(innerWidth - y - 4, te.clientX - (je - Be) / (rt - Be) * y));
-      O(g, {
+    function P(ee, de) {
+      if (ee.button !== 0) return;
+      ee.preventDefault();
+      const Me = ee.currentTarget;
+      Me.setPointerCapture(ee.pointerId);
+      const { min: Ie, max: tt } = S(de), Ae = T(de), qe = Me.getBoundingClientRect(), j = Math.max(4, Math.min(innerWidth - v - 4, ee.clientX - (Ae - Ie) / (tt - Ie) * v));
+      I(g, {
         kind: de,
         left: j,
-        top: Nt.bottom + 6,
-        startX: te.clientX,
-        start: je,
+        top: qe.bottom + 6,
+        startX: ee.clientX,
+        start: Ae,
         dragging: true,
         moved: false
       }, true);
     }
-    function L(te) {
+    function D(ee) {
       var _a2;
       if (!((_a2 = a(g)) == null ? void 0 : _a2.dragging)) return;
-      const { min: de, max: Oe } = k(a(g).kind);
-      Math.abs(te.clientX - a(g).startX) > 3 && (a(g).moved = true);
-      const Be = Math.max(de, Math.min(Oe, Math.round(a(g).start + (te.clientX - a(g).startX) / y * (Oe - de))));
-      v(a(g).kind, Be);
+      const { min: de, max: Me } = S(a(g).kind);
+      Math.abs(ee.clientX - a(g).startX) > 3 && (a(g).moved = true);
+      const Ie = Math.max(de, Math.min(Me, Math.round(a(g).start + (ee.clientX - a(g).startX) / v * (Me - de))));
+      w(a(g).kind, Ie);
     }
-    function x() {
-      a(g) && (a(g).moved ? O(g, null) : a(g).dragging = false);
+    function _() {
+      a(g) && (a(g).moved ? I(g, null) : a(g).dragging = false);
     }
-    function C(te) {
+    function M(ee) {
       var _a2;
-      !a(g) || a(g).dragging || ((_a2 = te.target) == null ? void 0 : _a2.closest(".scrub, .hud-tax, .hud-speed")) || O(g, null);
+      !a(g) || a(g).dragging || ((_a2 = ee.target) == null ? void 0 : _a2.closest(".scrub, .hud-tax, .hud-speed")) || I(g, null);
     }
-    function D(te) {
+    function C(ee) {
       if (!a(g)) return;
-      if (te.key === "Escape") {
-        O(g, null);
+      if (ee.key === "Escape") {
+        I(g, null);
         return;
       }
-      const de = te.key === "ArrowRight" || te.key === "ArrowUp" ? 1 : te.key === "ArrowLeft" || te.key === "ArrowDown" ? -1 : 0;
+      const de = ee.key === "ArrowRight" || ee.key === "ArrowUp" ? 1 : ee.key === "ArrowLeft" || ee.key === "ArrowDown" ? -1 : 0;
       if (!de) return;
-      te.preventDefault(), te.stopPropagation();
-      const { min: Oe, max: Be } = k(a(g).kind);
-      v(a(g).kind, Math.max(Oe, Math.min(Be, _(a(g).kind) + de)));
+      ee.preventDefault(), ee.stopPropagation();
+      const { min: Me, max: Ie } = S(a(g).kind);
+      w(a(g).kind, Math.max(Me, Math.min(Ie, T(a(g).kind) + de)));
     }
-    var G = vy();
-    bn("pointerdown", Lr, C), bn("keydown", Lr, D, true);
-    let $;
-    var Z = I(G), fe = I(Z), ke = I(fe);
+    var H = vy();
+    vn("pointerdown", Lr, M), vn("keydown", Lr, C, true);
+    let W;
+    var Z = L(H), le = L(Z), _e = L(le);
     {
-      let te = oe(() => `$${a(t).toLocaleString()}`);
-      Ya(ke, {
+      let ee = oe(() => `$${a(t).toLocaleString()}`);
+      Ya(_e, {
         get value() {
-          return a(te);
+          return a(ee);
         }
       });
     }
-    P(fe), Sr(fe, (te, de) => xr == null ? void 0 : xr(te, de), () => "Money: click to see the Budget; click again to put it away");
-    var H = R(fe, 2), Q = I(H), se = I(Q);
-    jv(se, {
+    E(le), Sr(le, (ee, de) => xr == null ? void 0 : xr(ee, de), () => "Money: click to see the Budget; click again to put it away");
+    var we = R(le, 2), Se = L(we), ze = L(Se);
+    jv(ze, {
       get month() {
-        return V.cityMonth;
+        return G.cityMonth;
       },
       get year() {
-        return V.cityYear;
+        return G.cityYear;
       }
-    }), P(Q), Sr(Q, (te, de) => xr == null ? void 0 : xr(te, de), () => "The date: click to see the Graphs; click again to put them away");
-    var ge = R(Q, 2), Te = I(ge, true);
-    P(ge), Sr(ge, (te, de) => xr == null ? void 0 : xr(te, de), () => "The city: click to see it and its Evaluation; click again to put them away"), P(H), P(Z);
-    var Se = R(Z, 2), Me = I(Se), Ee = I(Me);
-    td(Ee, {
+    }), E(Se), Sr(Se, (ee, de) => xr == null ? void 0 : xr(ee, de), () => "The date: click to see the Graphs; click again to put them away");
+    var Re = R(Se, 2), De = L(Re, true);
+    E(Re), Sr(Re, (ee, de) => xr == null ? void 0 : xr(ee, de), () => "The city: click to see it and its Evaluation; click again to put them away"), E(we), E(Z);
+    var ke = R(Z, 2), We = L(ke), Fe = L(We);
+    td(Fe, {
       compact: true
-    }), P(Me), Sr(Me, (te, de) => xr == null ? void 0 : xr(te, de), () => "Demand for residential, commercial and industrial zones: click to see the Demand panel");
-    var ve = R(Me, 2), le = I(ve, true);
-    P(ve), Sr(ve, (te, de) => xr == null ? void 0 : xr(te, de), () => "Tax: press and drag right for higher, left for lower; click to keep the slider up");
-    var W = R(ve, 2);
-    let re;
-    var _e = I(W, true);
-    P(W), Sr(W, (te, de) => xr == null ? void 0 : xr(te, de), () => "Speed: press and drag right for faster, left for slower; click to keep the slider up");
-    var xe = R(W, 2);
-    rn(xe, (te) => O(d, te), () => a(d)), Sr(xe, (te, de) => xr == null ? void 0 : xr(te, de), () => "Keys and help (or press ?)"), P(Se);
-    var K = R(Se, 2);
+    }), E(We), Sr(We, (ee, de) => xr == null ? void 0 : xr(ee, de), () => "Demand for residential, commercial and industrial zones: click to see the Demand panel");
+    var z = R(We, 2), V = L(z, true);
+    E(z), Sr(z, (ee, de) => xr == null ? void 0 : xr(ee, de), () => "Tax: press and drag right for higher, left for lower; click to keep the slider up");
+    var $ = R(z, 2);
+    let se;
+    var pe = L($, true);
+    E($), Sr($, (ee, de) => xr == null ? void 0 : xr(ee, de), () => "Speed: press and drag right for faster, left for slower; click to keep the slider up");
+    var ge = R($, 2);
+    Gt(ge, (ee) => I(d, ee), () => a(d)), Sr(ge, (ee, de) => xr == null ? void 0 : xr(ee, de), () => "Keys and help (or press ?)"), E(ke);
+    var Y = R(ke, 2);
     {
-      var Le = (te) => {
-        const de = oe(() => k(a(g).kind));
-        var Oe = my();
-        let Be;
-        var rt = I(Oe), je = I(rt), Nt = I(je, true);
-        P(je);
-        var j = R(je), ye = I(j, true);
-        P(j), P(rt);
-        var X = R(rt, 2);
-        jt(X);
-        var We = R(X, 2), Ke = I(We), ct = I(Ke, true);
-        P(Ke);
-        var it = R(Ke), wt = I(it, true);
-        P(it), P(We), P(Oe), ce(() => {
-          pe(Oe, "aria-label", a(g).kind === "tax" ? "Tax rate" : "Speed"), Be = At(Oe, "", Be, {
+      var ve = (ee) => {
+        const de = oe(() => S(a(g).kind));
+        var Me = my();
+        let Ie;
+        var tt = L(Me), Ae = L(tt), qe = L(Ae, true);
+        E(Ae);
+        var j = R(Ae), he = L(j, true);
+        E(j), E(tt);
+        var J = R(tt, 2);
+        jt(J);
+        var Ge = R(J, 2), je = L(Ge), Qe = L(je, true);
+        E(je);
+        var nt = R(je), it = L(nt, true);
+        E(nt), E(Ge), E(Me), ce(() => {
+          fe(Me, "aria-label", a(g).kind === "tax" ? "Tax rate" : "Speed"), Ie = Tt(Me, "", Ie, {
             left: `${a(g).left ?? ""}px`,
             top: `${a(g).top ?? ""}px`,
             width: "240px"
-          }), ae(Nt, a(g).kind === "tax" ? "Tax" : "Speed"), ae(ye, a(M)), pe(X, "min", a(de).min), pe(X, "max", a(de).max), Or(X, a(T)), pe(X, "aria-label", a(g).kind === "tax" ? "Tax rate" : "Speed"), ae(ct, a(g).kind === "tax" ? "lower" : "slower"), ae(wt, a(g).kind === "tax" ? "higher" : "faster");
-        }), ie("input", X, (Y) => a(g) && v(a(g).kind, Number(Y.currentTarget.value))), z(te, Oe);
+          }), ae(qe, a(g).kind === "tax" ? "Tax" : "Speed"), ae(he, a(O)), fe(J, "min", a(de).min), fe(J, "max", a(de).max), Or(J, a(x)), fe(J, "aria-label", a(g).kind === "tax" ? "Tax rate" : "Speed"), ae(Qe, a(g).kind === "tax" ? "lower" : "slower"), ae(it, a(g).kind === "tax" ? "higher" : "faster");
+        }), ie("input", J, (X) => a(g) && w(a(g).kind, Number(X.currentTarget.value))), q(ee, Me);
       };
-      Ce(K, (te) => {
-        a(g) && te(Le);
+      Ee(Y, (ee) => {
+        a(g) && ee(ve);
       });
     }
-    var ue = R(K, 2);
+    var Q = R(Y, 2);
     {
-      var He = (te) => {
-        var de = gy(), Oe = I(de, true);
-        P(de), ce(() => ae(Oe, It.lastToolFeedback)), z(te, de);
+      var Xe = (ee) => {
+        var de = gy(), Me = L(de, true);
+        E(de), ce(() => ae(Me, Ot.lastToolFeedback)), q(ee, de);
       };
-      Ce(ue, (te) => {
-        It.lastToolFeedback && te(He);
+      Ee(Q, (ee) => {
+        Ot.lastToolFeedback && ee(Xe);
       });
     }
-    P(G), rn(G, (te) => O(c, te), () => a(c)), ce(() => {
-      $ = mt(G, 1, "game-hud svelte-15fxgtu", null, $, {
-        "beside-toggle": !qt.shown,
+    E(H), Gt(H, (ee) => I(c, ee), () => a(c)), ce(() => {
+      W = ct(H, 1, "game-hud svelte-15fxgtu", null, W, {
+        "beside-toggle": !Yt.shown,
         "see-through": a(h)
-      }), pe(H, "title", a(r)), ae(Te, V.cityName || "Micropolis"), ae(le, a(o)), re = mt(W, 1, "hot hud-speed svelte-15fxgtu", null, re, {
-        paused: V.simPaused
-      }), ae(_e, a(i));
-    }), ie("click", fe, () => b("budget")), ie("click", Q, () => b("graph")), ie("click", ge, () => b("city", "evaluation")), ie("click", Me, () => b("demand")), ie("pointerdown", ve, (te) => E(te, "tax")), ie("pointermove", ve, L), ie("pointerup", ve, x), bn("pointercancel", ve, x), ie("pointerdown", W, (te) => E(te, "speed")), ie("pointermove", W, L), ie("pointerup", W, x), bn("pointercancel", W, x), ie("click", xe, function(...te) {
-      nd == null ? void 0 : nd.apply(this, te);
-    }), z(n, G), xt();
+      }), fe(we, "title", a(r)), ae(De, G.cityName || "Micropolis"), ae(V, a(o)), se = ct($, 1, "hot hud-speed svelte-15fxgtu", null, se, {
+        paused: G.simPaused
+      }), ae(pe, a(i));
+    }), ie("click", le, () => b("budget")), ie("click", Se, () => b("graph")), ie("click", Re, () => b("city", "evaluation")), ie("click", We, () => b("demand")), ie("pointerdown", z, (ee) => P(ee, "tax")), ie("pointermove", z, D), ie("pointerup", z, _), vn("pointercancel", z, _), ie("pointerdown", $, (ee) => P(ee, "speed")), ie("pointermove", $, D), ie("pointerup", $, _), vn("pointercancel", $, _), ie("click", ge, function(...ee) {
+      nd == null ? void 0 : nd.apply(this, ee);
+    }), q(n, H), Pt();
   }
-  Jt([
+  Zt([
     "click",
     "pointerdown",
     "pointermove",
@@ -10937,7 +10945,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   const wy = [
     {
       title: "Tools",
-      rows: fl.flatMap((n) => n.tools.filter((e) => e.shortcut).map((e) => ({
+      rows: hl.flatMap((n) => n.tools.filter((e) => e.shortcut).map((e) => ({
         keys: e.shortcut,
         action: Du(e)
       })))
@@ -11019,9 +11027,9 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       ]
     }
   ];
-  var by = ne('<div class="help-row svelte-11f9ikf"><dt class="svelte-11f9ikf"><kbd class="svelte-11f9ikf"> </kbd></dt> <dd class="svelte-11f9ikf"> </dd></div>'), _y = ne('<section class="help-section svelte-11f9ikf"><h3 class="svelte-11f9ikf"> </h3> <dl class="help-list svelte-11f9ikf"></dl></section>'), Sy = ne('<div class="help-backdrop svelte-11f9ikf" role="presentation"></div> <div class="help-modal svelte-11f9ikf" role="dialog" aria-labelledby="help-title" aria-modal="true"><header class="help-header svelte-11f9ikf"><h2 id="help-title" class="svelte-11f9ikf">Keyboard shortcuts</h2> <button type="button" class="help-close svelte-11f9ikf" aria-label="Close help">\xD7</button></header> <div class="help-body svelte-11f9ikf"></div> <section class="help-section help-more svelte-11f9ikf"><h3 class="svelte-11f9ikf">Read more</h3> <ul class="svelte-11f9ikf"><li><a href="/guide.html" target="_blank" rel="noopener" class="svelte-11f9ikf">Playing Micropolis</a>: this screen, its panels and keys</li> <li><a href="/manual/tutorial.html" target="_blank" rel="noopener" class="svelte-11f9ikf">Tutorial</a>: build a city step by step</li> <li><a href="/manual/reference.html" target="_blank" rel="noopener" class="svelte-11f9ikf">Reference</a>: every tool, window and menu</li> <li><a href="/manual/inside.html" target="_blank" rel="noopener" class="svelte-11f9ikf">Inside the simulator</a>: how the city works</li> <li><a href="/manual/index.html" target="_blank" rel="noopener" class="svelte-11f9ikf">The whole manual</a></li> <li><a href="/about.html" target="_blank" rel="noopener" class="svelte-11f9ikf">About Micropolis</a></li></ul></section> <p class="help-footer svelte-11f9ikf">Micropolis in WebAssembly \u2014 classic SimCity lineage, ported by Don Hopkins. <a href="https://github.com/SimHacker/MicropolisCore" target="_blank" rel="noopener noreferrer" class="svelte-11f9ikf">GitHub</a></p></div>', 1);
+  var by = re('<div class="help-row svelte-11f9ikf"><dt class="svelte-11f9ikf"><kbd class="svelte-11f9ikf"> </kbd></dt> <dd class="svelte-11f9ikf"> </dd></div>'), _y = re('<section class="help-section svelte-11f9ikf"><h3 class="svelte-11f9ikf"> </h3> <dl class="help-list svelte-11f9ikf"></dl></section>'), Sy = re('<div class="help-backdrop svelte-11f9ikf" role="presentation"></div> <div class="help-modal svelte-11f9ikf" role="dialog" aria-labelledby="help-title" aria-modal="true"><header class="help-header svelte-11f9ikf"><h2 id="help-title" class="svelte-11f9ikf">Keyboard shortcuts</h2> <button type="button" class="help-close svelte-11f9ikf" aria-label="Close help">\xD7</button></header> <div class="help-body svelte-11f9ikf"></div> <section class="help-section help-more svelte-11f9ikf"><h3 class="svelte-11f9ikf">Read more</h3> <ul class="svelte-11f9ikf"><li><a href="/guide.html" target="_blank" rel="noopener" class="svelte-11f9ikf">Playing Micropolis</a>: this screen, its panels and keys</li> <li><a href="/manual/tutorial.html" target="_blank" rel="noopener" class="svelte-11f9ikf">Tutorial</a>: build a city step by step</li> <li><a href="/manual/reference.html" target="_blank" rel="noopener" class="svelte-11f9ikf">Reference</a>: every tool, window and menu</li> <li><a href="/manual/inside.html" target="_blank" rel="noopener" class="svelte-11f9ikf">Inside the simulator</a>: how the city works</li> <li><a href="/manual/index.html" target="_blank" rel="noopener" class="svelte-11f9ikf">The whole manual</a></li> <li><a href="/about.html" target="_blank" rel="noopener" class="svelte-11f9ikf">About Micropolis</a></li></ul></section> <p class="help-footer svelte-11f9ikf">Micropolis in WebAssembly \u2014 classic SimCity lineage, ported by Don Hopkins. <a href="https://github.com/SimHacker/MicropolisCore" target="_blank" rel="noopener noreferrer" class="svelte-11f9ikf">GitHub</a></p></div>', 1);
   function ky(n, e) {
-    kt(e, true);
+    At(e, true);
     const t = oe(() => fo.open);
     function r() {
       fo.open = false;
@@ -11046,36 +11054,36 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       };
       return window.addEventListener("keydown", f, true), () => window.removeEventListener("keydown", f, true);
     });
-    var c = Rn(), d = ft(c);
+    var c = Rn(), d = mt(c);
     {
       var h = (f) => {
-        var b = Sy(), y = ft(b), g = R(y, 2), k = I(g), _ = R(I(k), 2);
-        P(k);
-        var v = R(k, 2);
-        ht(v, 21, () => wy, (T) => T.title, (T, M) => {
-          var E = _y(), L = I(E), x = I(L, true);
-          P(L);
-          var C = R(L, 2);
-          ht(C, 21, () => a(M).rows, (D) => D.keys + D.action, (D, G) => {
-            var $ = by(), Z = I($), fe = I(Z), ke = I(fe, true);
-            P(fe), P(Z);
-            var H = R(Z, 2), Q = I(H, true);
-            P(H), P($), ce(() => {
-              ae(ke, a(G).keys), ae(Q, a(G).action);
-            }), z(D, $);
-          }), P(C), P(E), ce(() => ae(x, a(M).title)), z(T, E);
-        }), P(v), Cn(4), P(g), ie("click", y, r), ie("click", _, r), z(f, b);
+        var b = Sy(), v = mt(b), g = R(v, 2), S = L(g), T = R(L(S), 2);
+        E(S);
+        var w = R(S, 2);
+        gt(w, 21, () => wy, (x) => x.title, (x, O) => {
+          var P = _y(), D = L(P), _ = L(D, true);
+          E(D);
+          var M = R(D, 2);
+          gt(M, 21, () => a(O).rows, (C) => C.keys + C.action, (C, H) => {
+            var W = by(), Z = L(W), le = L(Z), _e = L(le, true);
+            E(le), E(Z);
+            var we = R(Z, 2), Se = L(we, true);
+            E(we), E(W), ce(() => {
+              ae(_e, a(H).keys), ae(Se, a(H).action);
+            }), q(C, W);
+          }), E(M), E(P), ce(() => ae(_, a(O).title)), q(x, P);
+        }), E(w), Cn(4), E(g), ie("click", v, r), ie("click", T, r), q(f, b);
       };
-      Ce(d, (f) => {
+      Ee(d, (f) => {
         a(t) && f(h);
       });
     }
-    z(n, c), xt();
+    q(n, c), Pt();
   }
-  Jt([
+  Zt([
     "click"
   ]);
-  const gn = "center", In = (n) => (n % 360 + 360) % 360, xl = (n, e) => In(Math.atan2(n, -e) * 180 / Math.PI), dd = (n) => {
+  const gn = "center", In = (n) => (n % 360 + 360) % 360, Tl = (n, e) => In(Math.atan2(n, -e) * 180 / Math.PI), dd = (n) => {
     const e = n * Math.PI / 180;
     return {
       x: Math.sin(e),
@@ -11088,12 +11096,12 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   function Ty(n, e, t) {
     const r = Math.hypot(e, t);
     if (r < n.center.radius) return n.center.target ? gn : null;
-    const i = xl(e, t);
+    const i = Tl(e, t);
     let o = null;
     for (const c of n.slices) c.enabled === false || !xy(n, c, r) || !fd(c, i) || (!o || qr(i, c.direction) < qr(i, o.direction) - Ga || Math.abs(qr(i, c.direction) - qr(i, o.direction)) <= Ga && (c.ring ?? 0) < (o.ring ?? 0)) && (o = c);
     return (o == null ? void 0 : o.id) ?? null;
   }
-  function Wc(n, e, t) {
+  function zc(n, e, t) {
     for (let r = n.length - 1; r >= 0; r--) {
       const i = n[r];
       if (e >= i.x && e < i.x + i.w && t >= i.y && t < i.y + i.h) return i.id;
@@ -11108,15 +11116,15 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     for (const c of r) (c.ring ?? 0) !== i || !fd(c, e) || (!o || qr(e, c.direction) < qr(e, o.direction)) && (o = c);
     return (o == null ? void 0 : o.id) ?? null;
   }
-  function zc(n, e, t) {
-    const r = hd(n, e), i = e.outer ?? t, o = (y) => +y.toFixed(3);
+  function Hc(n, e, t) {
+    const r = hd(n, e), i = e.outer ?? t, o = (v) => +v.toFixed(3);
     if (e.subtend >= 360) {
-      const y = (g) => `M ${o(g)} 0 A ${o(g)} ${o(g)} 0 1 1 ${o(-g)} 0 A ${o(g)} ${o(g)} 0 1 1 ${o(g)} 0 Z`;
-      return r > 0 ? `${y(i)} ${y(r)}` : y(i);
+      const v = (g) => `M ${o(g)} 0 A ${o(g)} ${o(g)} 0 1 1 ${o(-g)} 0 A ${o(g)} ${o(g)} 0 1 1 ${o(g)} 0 Z`;
+      return r > 0 ? `${v(i)} ${v(r)}` : v(i);
     }
-    const c = e.direction - e.subtend / 2, d = e.direction + e.subtend / 2, h = (y, g) => {
-      const k = dd(y);
-      return `${o(k.x * g)} ${o(k.y * g)}`;
+    const c = e.direction - e.subtend / 2, d = e.direction + e.subtend / 2, h = (v, g) => {
+      const S = dd(v);
+      return `${o(S.x * g)} ${o(S.y * g)}`;
     }, f = e.subtend > 180 ? 1 : 0, b = r > 0 ? `L ${h(d, r)} A ${o(r)} ${o(r)} 0 ${f} 0 ${h(c, r)}` : "L 0 0";
     return `M ${h(c, i)} A ${o(i)} ${o(i)} 0 ${f} 1 ${h(d, i)} ${b} Z`;
   }
@@ -11126,11 +11134,11 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     const h = 360 / e, f = n.prefix ?? (d ? `r${d}s` : "s");
     return Array.from({
       length: e
-    }, (b, y) => {
+    }, (b, v) => {
       var _a2;
       const g = {
-        id: ((_a2 = n.ids) == null ? void 0 : _a2[y]) ?? `${f}${y}`,
-        direction: In(t + (r ? 1 : -1) * y * h),
+        id: ((_a2 = n.ids) == null ? void 0 : _a2[v]) ?? `${f}${v}`,
+        direction: In(t + (r ? 1 : -1) * v * h),
         subtend: Math.max(0, h - i)
       };
       return o !== void 0 && (g.inner = o), c !== void 0 && (g.outer = c), d !== void 0 && (g.ring = d), g;
@@ -11144,25 +11152,25 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       direction: In(o.direction)
     })).sort((o, c) => o.direction - c.direction), r = t.length, i = e.gap ?? 0;
     return t.map((o, c) => {
-      const d = t[(c + r - 1) % r].direction, h = t[(c + 1) % r].direction, f = r === 1 ? 180 : In(o.direction - d) / 2, b = r === 1 ? 180 : In(h - o.direction) / 2, y = {
+      const d = t[(c + r - 1) % r].direction, h = t[(c + 1) % r].direction, f = r === 1 ? 180 : In(o.direction - d) / 2, b = r === 1 ? 180 : In(h - o.direction) / 2, v = {
         id: o.id,
         direction: In(o.direction + (b - f) / 2),
         subtend: Math.max(0, f + b - i)
       };
-      return e.inner !== void 0 && (y.inner = e.inner), e.outer !== void 0 && (y.outer = e.outer), e.ring !== void 0 && (y.ring = e.ring), y;
+      return e.inner !== void 0 && (v.inner = e.inner), e.outer !== void 0 && (v.outer = e.outer), e.ring !== void 0 && (v.ring = e.ring), v;
     });
   }
   const ua = 10;
   function Ay(n, e, t = false, r = {}) {
     const i = In(n), o = dd(i), c = i <= ua || i >= 360 - ua, d = Math.abs(i - 180) <= ua;
     if (t) {
-      const _ = i < 180;
+      const T = i < 180;
       return {
         x: o.x * e,
         y: o.y * e,
-        anchor: _ ? "start" : "end",
+        anchor: T ? "start" : "end",
         baseline: "middle",
-        rotate: _ ? i - 90 : i + 90,
+        rotate: T ? i - 90 : i + 90,
         justify: "first",
         flow: "down"
       };
@@ -11186,13 +11194,13 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       justify: "top",
       flow: "down"
     };
-    const f = i < 180, b = Math.abs(i - 90) <= 22.5 || Math.abs(i - 270) <= 22.5, y = i < 90 || i > 270, g = r.justify === "away" ? b ? "middle" : y ? "bottom" : "top" : "first", k = r.flow === "away" ? f ? "right" : "left" : g === "bottom" ? "up" : "down";
+    const f = i < 180, b = Math.abs(i - 90) <= 22.5 || Math.abs(i - 270) <= 22.5, v = i < 90 || i > 270, g = r.justify === "away" ? b ? "middle" : v ? "bottom" : "top" : "first", S = r.flow === "away" ? f ? "right" : "left" : g === "bottom" ? "up" : "down";
     return {
       ...h,
       anchor: f ? "start" : "end",
       baseline: "middle",
       justify: g,
-      flow: k
+      flow: S
     };
   }
   function Py(n, e, t = {}) {
@@ -11203,53 +11211,53 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     });
     const r = [
       ...n
-    ].map((_) => ({
-      ..._,
-      direction: In(_.direction)
-    })).sort((_, v) => _.direction - v.direction), i = r.map((_, v) => {
-      const T = r[(v + 1) % r.length], M = r.length === 1 ? 360 : In(T.direction - _.direction) || 360;
+    ].map((T) => ({
+      ...T,
+      direction: In(T.direction)
+    })).sort((T, w) => T.direction - w.direction), i = r.map((T, w) => {
+      const x = r[(w + 1) % r.length], O = r.length === 1 ? 360 : In(x.direction - T.direction) || 360;
       return {
-        from: _.direction,
-        size: M,
+        from: T.direction,
+        size: O,
         count: 0,
         share: 0
       };
-    }), o = i.reduce((_, v) => _ + v.size, 0);
-    for (const _ of i) _.share = e.length * _.size / o, _.count = Math.floor(_.share);
-    let c = e.length - i.reduce((_, v) => _ + v.count, 0);
-    for (const _ of [
+    }), o = i.reduce((T, w) => T + w.size, 0);
+    for (const T of i) T.share = e.length * T.size / o, T.count = Math.floor(T.share);
+    let c = e.length - i.reduce((T, w) => T + w.count, 0);
+    for (const T of [
       ...i
-    ].sort((v, T) => T.share - T.count - (v.share - v.count))) {
+    ].sort((w, x) => x.share - x.count - (w.share - w.count))) {
       if (c-- <= 0) break;
-      _.count++;
+      T.count++;
     }
-    const d = r.map((_) => ({
-      ..._,
+    const d = r.map((T) => ({
+      ...T,
       pinned: true
     }));
     let h = 0;
-    for (const _ of i) for (let v = 1; v <= _.count; v++) d.push({
+    for (const T of i) for (let w = 1; w <= T.count; w++) d.push({
       id: e[h++],
-      direction: In(_.from + _.size * v / (_.count + 1)),
+      direction: In(T.from + T.size * w / (T.count + 1)),
       pinned: false
     });
-    d.sort((_, v) => _.direction - v.direction);
+    d.sort((T, w) => T.direction - w.direction);
     const f = d.length;
     if (f === 1) return Ey(d, t);
-    const b = (_) => In(d[(_ + 1) % f].direction - d[_].direction) || 360, y = d.map((_, v) => b(v) / 2), g = d.map((_, v) => b((v + f - 1) % f) / 2);
-    d.forEach((_, v) => {
-      if (!_.pinned) return;
-      const T = Math.min(g[v], y[v]);
-      g[v] = y[v] = T, y[(v + f - 1) % f] = b((v + f - 1) % f) - T, g[(v + 1) % f] = b(v) - T;
+    const b = (T) => In(d[(T + 1) % f].direction - d[T].direction) || 360, v = d.map((T, w) => b(w) / 2), g = d.map((T, w) => b((w + f - 1) % f) / 2);
+    d.forEach((T, w) => {
+      if (!T.pinned) return;
+      const x = Math.min(g[w], v[w]);
+      g[w] = v[w] = x, v[(w + f - 1) % f] = b((w + f - 1) % f) - x, g[(w + 1) % f] = b(w) - x;
     });
-    const k = t.gap ?? 0;
-    return d.map((_, v) => {
-      const T = _.direction - g[v], M = _.direction + y[v], E = {
-        id: _.id,
-        direction: In((T + M) / 2),
-        subtend: Math.max(0, M - T - k)
+    const S = t.gap ?? 0;
+    return d.map((T, w) => {
+      const x = T.direction - g[w], O = T.direction + v[w], P = {
+        id: T.id,
+        direction: In((x + O) / 2),
+        subtend: Math.max(0, O - x - S)
       };
-      return t.inner !== void 0 && (E.inner = t.inner), t.outer !== void 0 && (E.outer = t.outer), t.ring !== void 0 && (E.ring = t.ring), E;
+      return t.inner !== void 0 && (P.inner = t.inner), t.outer !== void 0 && (P.outer = t.outer), t.ring !== void 0 && (P.ring = t.ring), P;
     });
   }
   const My = 12;
@@ -11279,7 +11287,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       } : {}
     };
   }
-  const Hc = (n) => !!n && n.kind !== "linear";
+  const Vc = (n) => !!n && n.kind !== "linear";
   function Pn(n, e) {
     var _a2;
     const t = e.lastIndexOf(".");
@@ -11316,7 +11324,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       items: c
     };
   }
-  const Vc = {
+  const Yc = {
     shadow: "--pie-shadow",
     line: "--pie-edge",
     lit: "--pie-hot",
@@ -11328,8 +11336,8 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     infoBack: "--pie-info-bg",
     infoRule: "--pie-info-rule"
   };
-  function Yc(n) {
-    return n ? Object.keys(Vc).filter((e) => n[e]).map((e) => `${Vc[e]}:${n[e]}`).join(";") : "";
+  function qc(n) {
+    return n ? Object.keys(Yc).filter((e) => n[e]).map((e) => `${Yc[e]}:${n[e]}`).join(";") : "";
   }
   const Iy = {
     selectBy: "angle",
@@ -11358,7 +11366,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       if (e === null || e === gn) return 0;
       const t = (_a2 = Pn(this.pie, e)) == null ? void 0 : _a2.pull;
       if (!t) return 1;
-      const i = (((_b2 = this.pie.shape.slices.find((b) => b.id === e.split(".")[0])) == null ? void 0 : _b2.direction) ?? 0) * Math.PI / 180, o = (b, y) => b * Math.sin(i) - y * Math.cos(i), c = t.most ?? 1 / 0, [d, h] = [
+      const i = (((_b2 = this.pie.shape.slices.find((b) => b.id === e.split(".")[0])) == null ? void 0 : _b2.direction) ?? 0) * Math.PI / 180, o = (b, v) => b * Math.sin(i) - v * Math.cos(i), c = t.most ?? 1 / 0, [d, h] = [
         this.pullFrom(e),
         this.pie.shape.center.radius
       ], f = this.visible && Math.hypot(this.x, this.y) >= h ? o(this.x, this.y) - d : 0;
@@ -11440,8 +11448,8 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       this.clock(e);
     }
     pick() {
-      if (this.pie.linear) return Wc(this.targets, this.x, this.y);
-      const e = this.pie.shape, t = () => Math.hypot(this.sx, this.sy) >= this.policy.minMotion ? Ka(e, xl(this.sx, this.sy)) : this.current;
+      if (this.pie.linear) return zc(this.targets, this.x, this.y);
+      const e = this.pie.shape, t = () => Math.hypot(this.sx, this.sy) >= this.policy.minMotion ? Ka(e, Tl(this.sx, this.sy)) : this.current;
       switch (this.policy.selectBy) {
         case "direction":
           return t();
@@ -11452,7 +11460,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       }
     }
     byAngle() {
-      return Wc(this.targets, this.x, this.y) ?? Ty(this.pie.shape, this.x, this.y);
+      return zc(this.targets, this.x, this.y) ?? Ty(this.pie.shape, this.x, this.y);
     }
     choosable(e) {
       if (e === null) return false;
@@ -11489,84 +11497,84 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       this.phase = "closed", this.current = null, this.visible = false;
     }
   }
-  var Ly = ne('<span class="state svelte-aa7qmt" aria-hidden="true"> </span>'), Oy = ne('<span class="mark svelte-aa7qmt" aria-hidden="true"> </span>'), Fy = ne('<span tabindex="-1"><!> <!></span>'), Ny = er('<circle class="shadow svelte-aa7qmt"></circle>'), Dy = er("<path></path>"), Uy = er('<path class="lit svelte-aa7qmt"></path>'), By = er('<line class="edge svelte-aa7qmt"></line>'), $y = er("<line></line>"), Wy = er('<line class="notch passed svelte-aa7qmt"></line>'), zy = ne("<div><!> <!></div>"), Hy = ne('<span class="title svelte-aa7qmt"> </span>'), Vy = ne("<span> </span>"), Yy = ne('<div role="menu"><svg width="2" height="2" viewBox="-1 -1 2 2" overflow="visible" aria-hidden="true" class="svelte-aa7qmt"><defs><radialGradient gradientUnits="userSpaceOnUse" cx="0" cy="0"><stop offset="0"></stop><stop></stop><stop></stop><stop offset="1" stop-opacity="0"></stop></radialGradient></defs><!><!><!><!><!><!><circle></circle></svg> <!> <!> <!> <span class="spoken svelte-aa7qmt" aria-live="assertive"> </span> <span class="spoken svelte-aa7qmt" aria-live="polite"> </span></div>'), qy = er('<svg class="virtual-pointer svelte-aa7qmt" width="13" height="20" viewBox="0 0 13 20" aria-hidden="true"><path d="M1 1 L1 16 L5 12 L8 19 L10 18 L7 11 L12 11 Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"></path></svg>'), jy = ne("<!>  <!>", 1);
-  function Tl(n, e) {
-    kt(e, true);
-    const t = (B, J = Vo, Re = Vo, Ye = Vo) => {
-      const Xe = oe(() => J().radio ? "menuitemradio" : J().checked !== void 0 ? "menuitemcheckbox" : "menuitem");
-      var Ne = Fy(), pt = I(Ne);
+  var Ly = re('<span class="state svelte-aa7qmt" aria-hidden="true"> </span>'), Oy = re('<span class="mark svelte-aa7qmt" aria-hidden="true"> </span>'), Fy = re('<span tabindex="-1"><!> <!></span>'), Ny = er('<circle class="shadow svelte-aa7qmt"></circle>'), Dy = er("<path></path>"), Uy = er('<path class="lit svelte-aa7qmt"></path>'), By = er('<line class="edge svelte-aa7qmt"></line>'), $y = er("<line></line>"), Wy = er('<line class="notch passed svelte-aa7qmt"></line>'), zy = re("<div><!> <!></div>"), Hy = re('<span class="title svelte-aa7qmt"> </span>'), Vy = re("<span> </span>"), Yy = re('<div role="menu"><svg width="2" height="2" viewBox="-1 -1 2 2" overflow="visible" aria-hidden="true" class="svelte-aa7qmt"><defs><radialGradient gradientUnits="userSpaceOnUse" cx="0" cy="0"><stop offset="0"></stop><stop></stop><stop></stop><stop offset="1" stop-opacity="0"></stop></radialGradient></defs><!><!><!><!><!><!><circle></circle></svg> <!> <!> <!> <span class="spoken svelte-aa7qmt" aria-live="assertive"> </span> <span class="spoken svelte-aa7qmt" aria-live="polite"> </span></div>'), qy = er('<svg class="virtual-pointer svelte-aa7qmt" width="13" height="20" viewBox="0 0 13 20" aria-hidden="true"><path d="M1 1 L1 16 L5 12 L8 19 L10 18 L7 11 L12 11 Z" fill="#000" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"></path></svg>'), jy = re("<!>  <!>", 1);
+  function El(n, e) {
+    At(e, true);
+    const t = (B, te = Vo, Ce = Vo, Ve = Vo) => {
+      const Ke = oe(() => te().radio ? "menuitemradio" : te().checked !== void 0 ? "menuitemcheckbox" : "menuitem");
+      var Ne = Fy(), wt = L(Ne);
       {
-        var Mt = (on) => {
-          var m = Ly(), ot = I(m, true);
-          P(m), ce(() => ae(ot, J().radio ? J().checked ? "\u25C9" : "\u25CB" : J().checked ? "\u2611" : "\u2610")), z(on, m);
+        var Rt = (on) => {
+          var m = Ly(), ft = L(m, true);
+          E(m), ce(() => ae(ft, te().radio ? te().checked ? "\u25C9" : "\u25CB" : te().checked ? "\u2611" : "\u2610")), q(on, m);
         };
-        Ce(pt, (on) => {
-          a(Xe) !== "menuitem" && on(Mt);
+        Ee(wt, (on) => {
+          a(Ke) !== "menuitem" && on(Rt);
         });
       }
-      var Yt = R(pt, 1, true), en = R(Yt);
+      var qt = R(wt, 1, true), tn = R(qt);
       {
         var Un = (on) => {
-          var m = Oy(), ot = I(m, true);
-          P(m), ce((ar) => ae(ot, ar), [
-            () => T(J())
-          ]), z(on, m);
-        }, Fn = oe(() => T(J()));
-        Ce(en, (on) => {
+          var m = Oy(), ft = L(m, true);
+          E(m), ce((ar) => ae(ft, ar), [
+            () => x(te())
+          ]), q(on, m);
+        }, Fn = oe(() => x(te()));
+        Ee(tn, (on) => {
           a(Fn) && on(Un);
         });
       }
-      P(Ne), ce((on, m) => {
-        mt(Ne, 1, $r([
+      E(Ne), ce((on, m) => {
+        ct(Ne, 1, $r([
           "label",
           {
-            entry: Ye(),
-            current: a(C) === Re(),
-            off: J().disabled,
-            readout: J().readout,
-            info: J().info || J().readout,
-            wrap: J().wrap
+            entry: Ve(),
+            current: a(M) === Ce(),
+            off: te().disabled,
+            readout: te().readout,
+            info: te().info || te().readout,
+            wrap: te().wrap
           }
-        ]), "svelte-aa7qmt"), pe(Ne, "role", a(Xe)), pe(Ne, "aria-checked", a(Xe) === "menuitem" ? void 0 : !!J().checked), At(Ne, on), pe(Ne, "aria-disabled", J().disabled || void 0), pe(Ne, "aria-haspopup", J().submenu ? "menu" : void 0), pe(Ne, "aria-roledescription", J().info || J().readout ? "information" : void 0), pe(Ne, "title", J().about), pe(Ne, "data-target", Re()), ae(Yt, m);
+        ]), "svelte-aa7qmt"), fe(Ne, "role", a(Ke)), fe(Ne, "aria-checked", a(Ke) === "menuitem" ? void 0 : !!te().checked), Tt(Ne, on), fe(Ne, "aria-disabled", te().disabled || void 0), fe(Ne, "aria-haspopup", te().submenu ? "menu" : void 0), fe(Ne, "aria-roledescription", te().info || te().readout ? "information" : void 0), fe(Ne, "title", te().about), fe(Ne, "data-target", Ce()), ae(qt, m);
       }, [
-        () => Yc(J().colors),
-        () => vn(J(), Re())
-      ]), ie("click", Ne, () => Ln(Re())), z(B, Ne);
+        () => qc(te().colors),
+        () => yn(te(), Ce())
+      ]), ie("click", Ne, () => Ln(Ce())), q(B, Ne);
     }, r = {
       pie: "\u{1F967}",
       menu: "\u2630",
       command: ""
     };
-    let i = Et(e, "pressed", 3, true), o = Et(e, "pinned", 3, false), c = Et(e, "policy", 19, () => ({})), d = Et(e, "shadow", 19, () => ({})), h = Et(e, "lock", 3, false), f = Et(e, "backSlice", 3, false), b = Et(e, "title", 3, true), y = Et(e, "describe", 3, true), g = Et(e, "edgeSlide", 3, false), k = Et(e, "marks", 3, r), _ = Et(e, "layout", 19, () => ({})), v = null;
-    const T = (B) => {
-      if (!k()) return "";
-      const J = {
+    let i = Ct(e, "pressed", 3, true), o = Ct(e, "pinned", 3, false), c = Ct(e, "policy", 19, () => ({})), d = Ct(e, "shadow", 19, () => ({})), h = Ct(e, "lock", 3, false), f = Ct(e, "backSlice", 3, false), b = Ct(e, "title", 3, true), v = Ct(e, "describe", 3, true), g = Ct(e, "edgeSlide", 3, false), S = Ct(e, "marks", 3, r), T = Ct(e, "layout", 19, () => ({})), w = null;
+    const x = (B) => {
+      if (!S()) return "";
+      const te = {
         ...r,
-        ...k()
+        ...S()
       };
-      return B.submenu ? Hc(B.submenu) ? J.pie : J.menu : B.info || B.readout || B.disabled ? "" : J.command;
+      return B.submenu ? Vc(B.submenu) ? te.pie : te.menu : B.info || B.readout || B.disabled ? "" : te.command;
     };
-    let M = q(Rt([]));
-    const E = oe(() => a(M).length ? a(M)[a(M).length - 1].pie : e.pie), L = oe(() => a(M).length ? a(M)[a(M).length - 1].at : e.at);
-    let x = {
+    let O = K(It([]));
+    const P = oe(() => a(O).length ? a(O)[a(O).length - 1].pie : e.pie), D = oe(() => a(O).length ? a(O)[a(O).length - 1].at : e.at);
+    let _ = {
       x: 0,
       y: 0
-    }, C = q(null), D = q(false), G = q(0), $ = q(0), Z = 0, fe = q(void 0);
-    const ke = oe(() => {
+    }, M = K(null), C = K(false), H = K(0), W = K(0), Z = 0, le = K(void 0);
+    const _e = oe(() => {
       var _a2;
-      return ((_a2 = a(E).labels) == null ? void 0 : _a2.radius) ?? 60;
-    }), H = oe(() => e.radius ?? a(ke) + 44), Q = oe(() => a(E).shape.center.radius), se = oe(() => e.edge ?? a(Q) + Math.max(12, (a(ke) - a(Q)) * 0.55)), ge = oe(() => d().radius ?? a(ke) + 64), Te = oe(() => a(ge) + 96), Se = oe(() => d().opacity ?? 0.72), Me = oe(() => a(Se) * 0.55), Ee = oe(() => a(E).linear ? 4 : 10), ve = oe(() => !!a(E).linear), le = 96;
-    let W = q(Rt({
-      top: -(a(ke) + 24),
-      bottom: a(ke) + 24
+      return ((_a2 = a(P).labels) == null ? void 0 : _a2.radius) ?? 60;
+    }), we = oe(() => e.radius ?? a(_e) + 44), Se = oe(() => a(P).shape.center.radius), ze = oe(() => e.edge ?? a(Se) + Math.max(12, (a(_e) - a(Se)) * 0.55)), Re = oe(() => d().radius ?? a(_e) + 64), De = oe(() => a(Re) + 96), ke = oe(() => d().opacity ?? 0.72), We = oe(() => a(ke) * 0.55), Fe = oe(() => a(P).linear ? 4 : 10), z = oe(() => !!a(P).linear), V = 96;
+    let $ = K(It({
+      top: -(a(_e) + 24),
+      bottom: a(_e) + 24
     }));
-    const re = (B, J) => {
-      const Re = B * Math.PI / 180;
+    const se = (B, te) => {
+      const Ce = B * Math.PI / 180;
       return {
-        x: +(Math.sin(Re) * J).toFixed(3),
-        y: +(-Math.cos(Re) * J).toFixed(3)
+        x: +(Math.sin(Ce) * te).toFixed(3),
+        y: +(-Math.cos(Ce) * te).toFixed(3)
       };
-    }, _e = oe(() => a(E).shape.slices.length < 2 ? [] : a(E).shape.slices.map((B) => B.direction - B.subtend / 2)), xe = oe(() => a(C) && a(C) !== gn ? a(E).shape.slices.find((B) => (B.id === a(C) || a(C).startsWith(`${B.id}.`)) && !!a(E).items[B.id]) : void 0), K = `pie-shadow-${Math.random().toString(36).slice(2, 9)}`, Le = {
+    }, pe = oe(() => a(P).shape.slices.length < 2 ? [] : a(P).shape.slices.map((B) => B.direction - B.subtend / 2)), ge = oe(() => a(M) && a(M) !== gn ? a(P).shape.slices.find((B) => (B.id === a(M) || a(M).startsWith(`${B.id}.`)) && !!a(P).items[B.id]) : void 0), Y = `pie-shadow-${Math.random().toString(36).slice(2, 9)}`, ve = {
       Numpad8: 0,
       Numpad9: 45,
       Numpad6: 90,
@@ -11577,138 +11585,138 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       Numpad7: 315,
       Numpad5: "center"
     };
-    let ue = null;
-    function He(B, J) {
-      ue && ue.item !== B && te(), !(!(B == null ? void 0 : B.preview) || B.disabled || (ue == null ? void 0 : ue.n) === J) && (ue = {
+    let Q = null;
+    function Xe(B, te) {
+      Q && Q.item !== B && ee(), !(!(B == null ? void 0 : B.preview) || B.disabled || (Q == null ? void 0 : Q.n) === te) && (Q = {
         item: B,
-        n: J
-      }, B.preview(J));
+        n: te
+      }, B.preview(te));
     }
-    function te() {
+    function ee() {
       var _a2, _b2;
-      const B = ue;
-      ue = null, (_b2 = B == null ? void 0 : (_a2 = B.item).preview) == null ? void 0 : _b2.call(_a2, null);
+      const B = Q;
+      Q = null, (_b2 = B == null ? void 0 : (_a2 = B.item).preview) == null ? void 0 : _b2.call(_a2, null);
     }
     function de() {
       var _a2;
-      if (v) {
-        if (O(G, v.pulled, true), v.open) {
-          const B = v.current && v.current !== gn ? Pn(a(E), v.current) : void 0;
-          (B == null ? void 0 : B.pull) && O($, v.pullFrom(v.current), true), He(B, a(G));
+      if (w) {
+        if (I(H, w.pulled, true), w.open) {
+          const B = w.current && w.current !== gn ? Pn(a(P), w.current) : void 0;
+          (B == null ? void 0 : B.pull) && I(W, w.pullFrom(w.current), true), Xe(B, a(H));
         }
-        v.current !== a(C) && (O(C, v.current, true), (_a2 = e.onhighlight) == null ? void 0 : _a2.call(e, a(C), a(C) ? Pn(a(E), a(C)) : void 0)), O(D, o() || v.visible, true);
+        w.current !== a(M) && (I(M, w.current, true), (_a2 = e.onhighlight) == null ? void 0 : _a2.call(e, a(M), a(M) ? Pn(a(P), a(M)) : void 0)), I(C, o() || w.visible, true);
       }
     }
-    function Oe(B, J = false) {
+    function Me(B, te = false) {
       var _a2, _b2;
       if (de(), !!B) {
         if ("read" in B) {
-          Ae(B.read);
+          xe(B.read);
           return;
         }
-        if ("cancelled" in B && !J && a(M).length && (B = {
+        if ("cancelled" in B && !te && a(O).length && (B = {
           chosen: Zi
         }), "chosen" in B) {
-          const Re = B.chosen, Ye = Re === gn ? void 0 : Pn(a(E), Re);
-          if ((Ye == null ? void 0 : Ye.preview) && ((ue == null ? void 0 : ue.item) !== Ye && He(Ye, 1), ue = null), Re === Zi && a(M).length) {
-            O(M, a(M).slice(0, -1).map((Xe, Ne, pt) => Ne === pt.length - 1 ? {
-              ...Xe,
+          const Ce = B.chosen, Ve = Ce === gn ? void 0 : Pn(a(P), Ce);
+          if ((Ve == null ? void 0 : Ve.preview) && ((Q == null ? void 0 : Q.item) !== Ve && Xe(Ve, 1), Q = null), Ce === Zi && a(O).length) {
+            I(O, a(O).slice(0, -1).map((Ke, Ne, wt) => Ne === wt.length - 1 ? {
+              ...Ke,
               at: {
-                ...x
+                ..._
               }
-            } : Xe), true), a(M).length || O(Be, {
-              ...x
+            } : Ke), true), a(O).length || I(Ie, {
+              ..._
             }, true), Je(false);
             return;
           }
-          if (Ye && Hc(Ye.submenu)) {
-            const Xe = a(E).shape.slices.find((Ne) => Ne.id === Re.split(".")[0]);
-            O(M, [
-              ...a(M),
+          if (Ve && Vc(Ve.submenu)) {
+            const Ke = a(P).shape.slices.find((Ne) => Ne.id === Ce.split(".")[0]);
+            I(O, [
+              ...a(O),
               {
-                pie: f() ? Cy(Ye.submenu, (Xe == null ? void 0 : Xe.direction) ?? 0) : Ye.submenu,
+                pie: f() ? Cy(Ve.submenu, (Ke == null ? void 0 : Ke.direction) ?? 0) : Ve.submenu,
                 at: {
-                  ...x
+                  ..._
                 }
               }
             ], true), Je(false);
             return;
           }
-          st(), O(M, [], true), ct(), (_a2 = e.onchoose) == null ? void 0 : _a2.call(e, Re, Ye);
+          dt(), I(O, [], true), Qe(), (_a2 = e.onchoose) == null ? void 0 : _a2.call(e, Ce, Ve);
           return;
         }
-        st(), O(M, [], true), ct(), (_b2 = e.oncancel) == null ? void 0 : _b2.call(e);
+        dt(), I(O, [], true), Qe(), (_b2 = e.oncancel) == null ? void 0 : _b2.call(e);
       }
     }
-    let Be = q(null);
-    const rt = oe(() => a(Be) ?? e.at);
-    let je = q(Rt({
+    let Ie = K(null);
+    const tt = oe(() => a(Ie) ?? e.at);
+    let Ae = K(It({
       x: 0,
       y: 0
     }));
-    const Nt = oe(() => {
-      const B = (a(M).length ? a(L) : a(rt)) ?? e.at;
+    const qe = oe(() => {
+      const B = (a(O).length ? a(D) : a(tt)) ?? e.at;
       return B ? {
-        x: B.x + a(je).x,
-        y: B.y + a(je).y
+        x: B.x + a(Ae).x,
+        y: B.y + a(Ae).y
       } : null;
     });
-    let j = q(null), ye = false, X = false;
-    const We = () => typeof document < "u" && !!document.pointerLockElement;
-    function Ke() {
+    let j = K(null), he = false, J = false;
+    const Ge = () => typeof document < "u" && !!document.pointerLockElement;
+    function je() {
       var _a2, _b2;
-      if (We() || typeof document > "u") return;
+      if (Ge() || typeof document > "u") return;
       const B = document.documentElement;
       try {
-        const J = (_a2 = B.requestPointerLock) == null ? void 0 : _a2.call(B);
-        X = true, (_b2 = J == null ? void 0 : J.catch) == null ? void 0 : _b2.call(J, () => X = false);
+        const te = (_a2 = B.requestPointerLock) == null ? void 0 : _a2.call(B);
+        J = true, (_b2 = te == null ? void 0 : te.catch) == null ? void 0 : _b2.call(te, () => J = false);
       } catch {
-        X = false;
+        J = false;
       }
     }
-    function ct() {
-      X && (X = false, typeof document < "u" && document.pointerLockElement === document.documentElement && document.exitPointerLock());
+    function Qe() {
+      J && (J = false, typeof document < "u" && document.pointerLockElement === document.documentElement && document.exitPointerLock());
     }
-    function it() {
-      const B = a(Nt);
-      v && B && We() && O(j, {
-        x: B.x + v.x,
-        y: B.y + v.y
+    function nt() {
+      const B = a(qe);
+      w && B && Ge() && I(j, {
+        x: B.x + w.x,
+        y: B.y + w.y
       }, true);
     }
-    yt(() => (a(Nt), sr(it), document.addEventListener("pointerlockchange", it), () => document.removeEventListener("pointerlockchange", it)));
-    function wt(B) {
-      x = {
+    bt(() => (a(qe), sr(nt), document.addEventListener("pointerlockchange", nt), () => document.removeEventListener("pointerlockchange", nt)));
+    function it(B) {
+      _ = {
         x: B.clientX,
         y: B.clientY
       };
-      const J = a(Nt);
-      if (B.clientX, B.clientY, !v || !J) return;
-      const Re = !!document.pointerLockElement;
-      Re ? v.motion(B.movementX, B.movementY, B.timeStamp) : v.pointer(B.clientX - J.x, B.clientY - J.y, B.timeStamp), O(j, Re ? {
-        x: J.x + v.x,
-        y: J.y + v.y
+      const te = a(qe);
+      if (B.clientX, B.clientY, !w || !te) return;
+      const Ce = !!document.pointerLockElement;
+      Ce ? w.motion(B.movementX, B.movementY, B.timeStamp) : w.pointer(B.clientX - te.x, B.clientY - te.y, B.timeStamp), I(j, Ce ? {
+        x: te.x + w.x,
+        y: te.y + w.y
       } : null, true), de();
     }
-    function Y(B) {
-      !v || o() || (B.preventDefault(), B.stopPropagation());
+    function X(B) {
+      !w || o() || (B.preventDefault(), B.stopPropagation());
     }
     function be() {
-      const B = (Ye) => {
-        Ye.preventDefault(), Ye.stopPropagation(), J();
-      }, J = () => {
-        window.removeEventListener("click", B, true), clearTimeout(Re);
+      const B = (Ve) => {
+        Ve.preventDefault(), Ve.stopPropagation(), te();
+      }, te = () => {
+        window.removeEventListener("click", B, true), clearTimeout(Ce);
       };
       window.addEventListener("click", B, true);
-      const Re = setTimeout(J, 400);
+      const Ce = setTimeout(te, 400);
     }
-    function De(B) {
-      !v || o() || (B.preventDefault(), B.stopPropagation(), v.press(B.timeStamp), de());
+    function Le(B) {
+      !w || o() || (B.preventDefault(), B.stopPropagation(), w.press(B.timeStamp), de());
     }
-    function Ve(B) {
-      !v || o() || (B.preventDefault(), B.stopPropagation(), ye = false, We() || O(j, null), Oe(v.release(B.timeStamp)), v || be());
+    function Be(B) {
+      !w || o() || (B.preventDefault(), B.stopPropagation(), he = false, Ge() || I(j, null), Me(w.release(B.timeStamp)), w || be());
     }
-    const Qe = /* @__PURE__ */ new Set(), ut = {
+    const et = /* @__PURE__ */ new Set(), st = {
       ArrowUp: [
         0,
         -1
@@ -11726,223 +11734,223 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         0
       ]
     };
-    function dt(B) {
-      Qe.delete(B.key);
+    function ut(B) {
+      et.delete(B.key);
     }
-    function Pt(B) {
+    function vt(B) {
       var _a2, _b2;
-      if (!v) return;
+      if (!w) return;
       if (B.key === "Escape") {
-        B.preventDefault(), Oe(v.cancel(), true);
+        B.preventDefault(), Me(w.cancel(), true);
         return;
       }
-      if (ut[B.key] && a(ve)) {
-        B.preventDefault(), B.stopPropagation(), v.step(B.key === "ArrowDown" || B.key === "ArrowRight" ? 1 : -1, B.timeStamp), de();
+      if (st[B.key] && a(z)) {
+        B.preventDefault(), B.stopPropagation(), w.step(B.key === "ArrowDown" || B.key === "ArrowRight" ? 1 : -1, B.timeStamp), de();
         return;
       }
-      if (ut[B.key]) {
-        B.preventDefault(), B.stopPropagation(), Qe.add(B.key);
-        let Ye = 0, Xe = 0;
-        for (const Ne of Qe) Ye += ut[Ne][0], Xe += ut[Ne][1];
-        (Ye || Xe) && v.aim(xl(Ye, Xe), B.timeStamp), de();
+      if (st[B.key]) {
+        B.preventDefault(), B.stopPropagation(), et.add(B.key);
+        let Ve = 0, Ke = 0;
+        for (const Ne of et) Ve += st[Ne][0], Ke += st[Ne][1];
+        (Ve || Ke) && w.aim(Tl(Ve, Ke), B.timeStamp), de();
         return;
       }
       if (B.key === "Tab") {
-        B.preventDefault(), B.stopPropagation(), v.step(B.shiftKey ? -1 : 1, B.timeStamp), de();
+        B.preventDefault(), B.stopPropagation(), w.step(B.shiftKey ? -1 : 1, B.timeStamp), de();
         return;
       }
       if (B.key === "Enter" || B.key === " ") {
-        B.preventDefault(), B.stopPropagation(), Oe(v.choose(B.timeStamp), true);
+        B.preventDefault(), B.stopPropagation(), Me(w.choose(B.timeStamp), true);
         return;
       }
-      if ((B.key === "+" || B.key === "=" || B.key === "-") && a(C) && ((_a2 = Pn(a(E), a(C))) == null ? void 0 : _a2.pull)) {
-        B.preventDefault(), B.stopPropagation(), v.nudge(B.key === "-" ? -1 : 1), de();
+      if ((B.key === "+" || B.key === "=" || B.key === "-") && a(M) && ((_a2 = Pn(a(P), a(M))) == null ? void 0 : _a2.pull)) {
+        B.preventDefault(), B.stopPropagation(), w.nudge(B.key === "-" ? -1 : 1), de();
         return;
       }
-      const J = Le[B.code];
-      if (J === void 0) return;
+      const te = ve[B.code];
+      if (te === void 0) return;
       B.preventDefault();
-      const Re = J === "center" ? a(E).shape.center.target ? gn : null : Ka(a(E).shape, J);
-      Re && (Re === gn || a(E).items[Re] && !((_b2 = a(E).items[Re]) == null ? void 0 : _b2.disabled)) && Oe({
-        chosen: Re
+      const Ce = te === "center" ? a(P).shape.center.target ? gn : null : Ka(a(P).shape, te);
+      Ce && (Ce === gn || a(P).items[Ce] && !((_b2 = a(P).items[Ce]) == null ? void 0 : _b2.disabled)) && Me({
+        chosen: Ce
       });
     }
-    function Vt() {
-      v && (v.tick(performance.now()), de(), a(D) || (Z = requestAnimationFrame(Vt)));
+    function yt() {
+      w && (w.tick(performance.now()), de(), a(C) || (Z = requestAnimationFrame(yt)));
     }
     function Je(B = i()) {
-      if (st(), !e.at) return;
-      O(je, {
+      if (dt(), !e.at) return;
+      I(Ae, {
         x: 0,
         y: 0
-      }, true), O(j, null), a(M).length || a(Be) ? {
-        ...x
+      }, true), I(j, null), a(O).length || a(Ie) ? {
+        ..._
       } : {
         ...e.at
-      }, v = new Ry(a(E), c());
-      const J = performance.now();
-      ye = B && !o(), ye && !a(M).length && !a(Be) && ({
+      }, w = new Ry(a(P), c());
+      const te = performance.now();
+      he = B && !o(), he && !a(O).length && !a(Ie) && ({
         ...e.at
-      }, h() && Ke()), B && !o() ? v.press(J) : v.openClicked(J), de(), it(), window.addEventListener("pointermove", wt, true), window.addEventListener("pointerdown", De, true), window.addEventListener("pointerup", Ve, true), window.addEventListener("keydown", Pt, true), window.addEventListener("keyup", dt, true);
-      for (const Re of [
+      }, h() && je()), B && !o() ? w.press(te) : w.openClicked(te), de(), nt(), window.addEventListener("pointermove", it, true), window.addEventListener("pointerdown", Le, true), window.addEventListener("pointerup", Be, true), window.addEventListener("keydown", vt, true), window.addEventListener("keyup", ut, true);
+      for (const Ce of [
         "mousedown",
         "mouseup",
         "click",
         "auxclick",
         "contextmenu"
-      ]) window.addEventListener(Re, Y, true);
-      a(D) || (Z = requestAnimationFrame(Vt));
+      ]) window.addEventListener(Ce, X, true);
+      a(C) || (Z = requestAnimationFrame(yt));
     }
-    function st() {
-      if (te(), v = null, O(C, null), O(G, 0), O(D, false), !(typeof window > "u")) {
-        cancelAnimationFrame(Z), window.removeEventListener("pointermove", wt, true), window.removeEventListener("pointerdown", De, true), window.removeEventListener("pointerup", Ve, true), window.removeEventListener("keydown", Pt, true), window.removeEventListener("keyup", dt, true);
+    function dt() {
+      if (ee(), w = null, I(M, null), I(H, 0), I(C, false), !(typeof window > "u")) {
+        cancelAnimationFrame(Z), window.removeEventListener("pointermove", it, true), window.removeEventListener("pointerdown", Le, true), window.removeEventListener("pointerup", Be, true), window.removeEventListener("keydown", vt, true), window.removeEventListener("keyup", ut, true);
         for (const B of [
           "mousedown",
           "mouseup",
           "click",
           "auxclick",
           "contextmenu"
-        ]) window.removeEventListener(B, Y, true);
-        Qe.clear();
+        ]) window.removeEventListener(B, X, true);
+        et.clear();
       }
     }
-    yt(() => (e.at, e.pie, o(), sr(() => {
-      O(M, [], true), O(Be, null), Je();
-    }), () => sr(st))), cl(() => {
-      st(), ct();
-    }), yt(() => {
-      if (!a(D) || !a(fe) || !e.at) return;
-      const B = a(fe), J = a(Nt) ?? e.at, Re = requestAnimationFrame(() => {
+    bt(() => (e.at, e.pie, o(), sr(() => {
+      I(O, [], true), I(Ie, null), Je();
+    }), () => sr(dt))), cl(() => {
+      dt(), Qe();
+    }), bt(() => {
+      if (!a(C) || !a(le) || !e.at) return;
+      const B = a(le), te = a(qe) ?? e.at, Ce = requestAnimationFrame(() => {
         var _a2;
-        if (!v) return;
-        const Ye = [
+        if (!w) return;
+        const Ve = [
           ...B.querySelectorAll(".group")
-        ].map((Xe) => Xe.getBoundingClientRect());
-        if (Ye.length) {
-          const Xe = a(ve) ? -1 / 0 : a(se), Ne = Math.round(Math.min(-Xe, ...Ye.map((Mt) => Mt.top - J.y))), pt = Math.round(Math.max(Xe, ...Ye.map((Mt) => Mt.bottom - J.y)));
-          (Ne !== a(W).top || pt !== a(W).bottom) && O(W, {
+        ].map((Ke) => Ke.getBoundingClientRect());
+        if (Ve.length) {
+          const Ke = a(z) ? -1 / 0 : a(ze), Ne = Math.round(Math.min(-Ke, ...Ve.map((Rt) => Rt.top - te.y))), wt = Math.round(Math.max(Ke, ...Ve.map((Rt) => Rt.bottom - te.y)));
+          (Ne !== a($).top || wt !== a($).bottom) && I($, {
             top: Ne,
-            bottom: pt
+            bottom: wt
           }, true);
         }
-        if (Ye.length && !a(je).x && !a(je).y && !sn && typeof innerWidth == "number") {
-          const Ne = (_a2 = B.querySelector(".title")) == null ? void 0 : _a2.getBoundingClientRect(), Mt = y() && (!!a(E).note || Object.values(a(E).items).some((ot) => ot == null ? void 0 : ot.about)) ? [
-            ...Ye,
+        if (Ve.length && !a(Ae).x && !a(Ae).y && !sn && typeof innerWidth == "number") {
+          const Ne = (_a2 = B.querySelector(".title")) == null ? void 0 : _a2.getBoundingClientRect(), Rt = v() && (!!a(P).note || Object.values(a(P).items).some((ft) => ft == null ? void 0 : ft.about)) ? [
+            ...Ve,
             {
-              left: J.x,
-              right: J.x,
-              top: J.y + a(W).bottom + a(Ee),
-              bottom: J.y + a(W).bottom + a(Ee) + le
+              left: te.x,
+              right: te.x,
+              top: te.y + a($).bottom + a(Fe),
+              bottom: te.y + a($).bottom + a(Fe) + V
             }
           ] : [
-            ...Ye
+            ...Ve
           ];
-          Ne && Mt.push({
-            left: J.x - Ne.width / 2,
-            right: J.x + Ne.width / 2,
-            top: J.y + a(W).top - a(Ee) - Ne.height,
-            bottom: J.y + a(W).top - a(Ee)
+          Ne && Rt.push({
+            left: te.x - Ne.width / 2,
+            right: te.x + Ne.width / 2,
+            top: te.y + a($).top - a(Fe) - Ne.height,
+            bottom: te.y + a($).top - a(Fe)
           });
-          const Yt = Math.min(...Mt.map((ot) => ot.left)), en = Math.max(...Mt.map((ot) => ot.right)), Un = Math.min(...Mt.map((ot) => ot.top)), Fn = Math.max(...Mt.map((ot) => ot.bottom)), on = Yt < 4 ? 4 - Yt : en > innerWidth - 4 ? innerWidth - 4 - en : 0, m = Un < 4 ? 4 - Un : Fn > innerHeight - 4 ? innerHeight - 4 - Fn : 0;
+          const qt = Math.min(...Rt.map((ft) => ft.left)), tn = Math.max(...Rt.map((ft) => ft.right)), Un = Math.min(...Rt.map((ft) => ft.top)), Fn = Math.max(...Rt.map((ft) => ft.bottom)), on = qt < 4 ? 4 - qt : tn > innerWidth - 4 ? innerWidth - 4 - tn : 0, m = Un < 4 ? 4 - Un : Fn > innerHeight - 4 ? innerHeight - 4 - Fn : 0;
           if (on || m) {
-            const ot = {
+            const ft = {
               x: Math.round(on),
               y: Math.round(m)
             };
-            g() ? un(ot) : O(je, ot, true);
+            g() ? un(ft) : I(Ae, ft, true);
             return;
           }
         }
-        v.targets = [
+        w.targets = [
           ...B.querySelectorAll("[data-target]")
-        ].map((Xe) => {
-          const Ne = Xe.getBoundingClientRect();
+        ].map((Ke) => {
+          const Ne = Ke.getBoundingClientRect();
           return {
-            id: Xe.dataset.target ?? "",
-            x: Ne.left - J.x,
-            y: Ne.top - J.y,
+            id: Ke.dataset.target ?? "",
+            x: Ne.left - te.x,
+            y: Ne.top - te.y,
             w: Ne.width,
             h: Ne.height
           };
         });
       });
-      return () => cancelAnimationFrame(Re);
+      return () => cancelAnimationFrame(Ce);
     });
     let sn = false;
     function un(B) {
       sn = true;
-      const J = performance.now(), Re = 180, Ye = (Xe) => {
-        const Ne = Math.min(1, (Xe - J) / Re), pt = 1 - (1 - Ne) ** 3;
-        O(je, {
-          x: Math.round(B.x * pt),
-          y: Math.round(B.y * pt)
+      const te = performance.now(), Ce = 180, Ve = (Ke) => {
+        const Ne = Math.min(1, (Ke - te) / Ce), wt = 1 - (1 - Ne) ** 3;
+        I(Ae, {
+          x: Math.round(B.x * wt),
+          y: Math.round(B.y * wt)
         }, true);
-        const Mt = a(Nt);
-        v && Mt && We() && O(j, {
-          x: Mt.x + v.x,
-          y: Mt.y + v.y
-        }, true), Ne < 1 && v ? requestAnimationFrame(Ye) : sn = false;
+        const Rt = a(qe);
+        w && Rt && Ge() && I(j, {
+          x: Rt.x + w.x,
+          y: Rt.y + w.y
+        }, true), Ne < 1 && w ? requestAnimationFrame(Ve) : sn = false;
       };
-      requestAnimationFrame(Ye);
+      requestAnimationFrame(Ve);
     }
-    const vn = (B, J) => {
+    const yn = (B, te) => {
       var _a2;
-      return ((_a2 = B == null ? void 0 : B.pull) == null ? void 0 : _a2.text) && a(C) === J && a(G) ? B.pull.text(a(G)) : B == null ? void 0 : B.label;
-    }, et = oe(() => {
-      const B = a(C) && a(C) !== gn ? Pn(a(E), a(C)) : void 0, J = (B == null ? void 0 : B.pull) && a(E).shape.slices.find((Xe) => {
+      return ((_a2 = B == null ? void 0 : B.pull) == null ? void 0 : _a2.text) && a(M) === te && a(H) ? B.pull.text(a(H)) : B == null ? void 0 : B.label;
+    }, ot = oe(() => {
+      const B = a(M) && a(M) !== gn ? Pn(a(P), a(M)) : void 0, te = (B == null ? void 0 : B.pull) && a(P).shape.slices.find((Ke) => {
         var _a2;
-        return Xe.id === ((_a2 = a(C)) == null ? void 0 : _a2.split(".")[0]);
+        return Ke.id === ((_a2 = a(M)) == null ? void 0 : _a2.split(".")[0]);
       });
-      if (!(B == null ? void 0 : B.pull) || !J) return [];
-      const { step: Re, most: Ye = 1 / 0 } = B.pull;
+      if (!(B == null ? void 0 : B.pull) || !te) return [];
+      const { step: Ce, most: Ve = 1 / 0 } = B.pull;
       return Array.from({
-        length: Math.max(0, Math.min(Ye, Math.floor(a(G)) + Math.ceil(120 / Re), 400) - 1)
-      }, (Xe, Ne) => {
-        const pt = re(J.direction, a($) + (Ne + 1) * Re), [Mt, Yt] = [
-          re(J.direction + 90, 1).x,
-          re(J.direction + 90, 1).y
-        ], en = (Ne + 2) % 10 && Re < 10 ? 4 : 9;
+        length: Math.max(0, Math.min(Ve, Math.floor(a(H)) + Math.ceil(120 / Ce), 400) - 1)
+      }, (Ke, Ne) => {
+        const wt = se(te.direction, a(W) + (Ne + 1) * Ce), [Rt, qt] = [
+          se(te.direction + 90, 1).x,
+          se(te.direction + 90, 1).y
+        ], tn = (Ne + 2) % 10 && Ce < 10 ? 4 : 9;
         return {
-          x1: pt.x - Mt * en,
-          y1: pt.y - Yt * en,
-          x2: pt.x + Mt * en,
-          y2: pt.y + Yt * en,
-          passed: Ne + 2 <= a(G)
+          x1: wt.x - Rt * tn,
+          y1: wt.y - qt * tn,
+          x2: wt.x + Rt * tn,
+          y2: wt.y + qt * tn,
+          passed: Ne + 2 <= a(H)
         };
       });
     }), dn = oe(() => {
       var _a2;
-      const B = a(C) && a(C) !== gn ? Pn(a(E), a(C)) : void 0, J = ((_a2 = B == null ? void 0 : B.pull) == null ? void 0 : _a2.smooth) && a(E).shape.slices.find((Re) => {
+      const B = a(M) && a(M) !== gn ? Pn(a(P), a(M)) : void 0, te = ((_a2 = B == null ? void 0 : B.pull) == null ? void 0 : _a2.smooth) && a(P).shape.slices.find((Ce) => {
         var _a3;
-        return Re.id === ((_a3 = a(C)) == null ? void 0 : _a3.split(".")[0]);
+        return Ce.id === ((_a3 = a(M)) == null ? void 0 : _a3.split(".")[0]);
       });
-      return !(B == null ? void 0 : B.pull) || !J ? null : {
-        a: re(J.direction, a(Q)),
-        b: re(J.direction, a(G) <= 1 ? a(Q) + (a($) - a(Q)) * a(G) : a($) + (a(G) - 1) * B.pull.step)
+      return !(B == null ? void 0 : B.pull) || !te ? null : {
+        a: se(te.direction, a(Se)),
+        b: se(te.direction, a(H) <= 1 ? a(Se) + (a(W) - a(Se)) * a(H) : a(W) + (a(H) - 1) * B.pull.step)
       };
     });
-    let tn = q(null), fn = q(0);
-    yt(() => {
-      a(hn), a(Nt), a(je);
-      const B = a(tn);
+    let nn = K(null), fn = K(0);
+    bt(() => {
+      a(hn), a(qe), a(Ae);
+      const B = a(nn);
       if (!B || typeof innerWidth != "number") return;
-      const J = requestAnimationFrame(() => {
-        const Re = B.getBoundingClientRect(), Ye = 4, Xe = Re.left - a(fn), Ne = Re.right - a(fn);
-        O(fn, Xe < Ye ? Ye - Xe : Ne > innerWidth - Ye ? innerWidth - Ye - Ne : 0, true);
+      const te = requestAnimationFrame(() => {
+        const Ce = B.getBoundingClientRect(), Ve = 4, Ke = Ce.left - a(fn), Ne = Ce.right - a(fn);
+        I(fn, Ke < Ve ? Ve - Ke : Ne > innerWidth - Ve ? innerWidth - Ve - Ne : 0, true);
       });
-      return () => cancelAnimationFrame(J);
+      return () => cancelAnimationFrame(te);
     });
     const _n = oe(() => {
       var _a2;
-      return a(C) && a(C) !== gn ? ((_a2 = Pn(a(E), a(C))) == null ? void 0 : _a2.about) ?? "" : "";
-    }), hn = oe(() => a(_n) || (a(C) ? "" : a(E).note ?? ""));
+      return a(M) && a(M) !== gn ? ((_a2 = Pn(a(P), a(M))) == null ? void 0 : _a2.about) ?? "" : "";
+    }), hn = oe(() => a(_n) || (a(M) ? "" : a(P).note ?? ""));
     function Ln(B) {
       var _a2;
-      const J = Pn(a(E), B);
-      !o() || !J || J.disabled || ((J.info || J.readout) && !J.submenu ? Ae(B) : (_a2 = e.onchoose) == null ? void 0 : _a2.call(e, B, J));
+      const te = Pn(a(P), B);
+      !o() || !te || te.disabled || ((te.info || te.readout) && !te.submenu ? xe(B) : (_a2 = e.onchoose) == null ? void 0 : _a2.call(e, B, te));
     }
     function On(B) {
-      const J = {
+      const te = {
         start: [
           "0",
           "0"
@@ -11955,7 +11963,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           "-100%",
           "100%"
         ]
-      }[B.anchor], Re = {
+      }[B.anchor], Ce = {
         first: [
           "-0.7em",
           "0.7em"
@@ -11972,7 +11980,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
           "-100%",
           "100%"
         ]
-      }[B.justify], Xe = B.flow === "up" || B.flow === "down" ? {
+      }[B.justify], Ke = B.flow === "up" || B.flow === "down" ? {
         start: "flex-start",
         middle: "center",
         end: "flex-end"
@@ -11983,316 +11991,316 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         bottom: "flex-end"
       }[B.justify];
       return {
-        translate: `${J[0]} ${Re[0]}`,
-        origin: `${J[1]} ${Re[1]}`,
-        align: Xe
+        translate: `${te[0]} ${Ce[0]}`,
+        origin: `${te[1]} ${Ce[1]}`,
+        align: Ke
       };
     }
     const yr = (B) => (B ?? "").replace(/\s*\n\s*/g, " "), Sn = (B) => B ? B.submenu ? ", submenu" : B.info || B.readout ? ", information" : B.disabled ? ", unavailable" : B.radio || B.checked !== void 0 ? B.checked ? ", checked" : ", not checked" : "" : "";
-    let gt = q("");
-    function Ae(B) {
+    let _t = K("");
+    function xe(B) {
       var _a2;
-      const J = Pn(a(E), B), Re = [
-        yr(J == null ? void 0 : J.label),
-        J == null ? void 0 : J.about
+      const te = Pn(a(P), B), Ce = [
+        yr(te == null ? void 0 : te.label),
+        te == null ? void 0 : te.about
       ].filter(Boolean).join(". ");
-      O(gt, a(gt) === Re ? `${Re} ` : Re, true), (_a2 = e.onread) == null ? void 0 : _a2.call(e, B, J);
+      I(_t, a(_t) === Ce ? `${Ce} ` : Ce, true), (_a2 = e.onread) == null ? void 0 : _a2.call(e, B, te);
     }
-    var Wt = jy(), Zt = ft(Wt);
+    var zt = jy(), Qt = mt(zt);
     {
-      var Qt = (B) => {
-        const J = oe(() => a(Nt) ?? e.at);
-        var Re = Yy();
-        let Ye;
-        var Xe = I(Re), Ne = I(Xe), pt = I(Ne), Mt = I(pt);
-        At(Mt, "", {}, {
+      var en = (B) => {
+        const te = oe(() => a(qe) ?? e.at);
+        var Ce = Yy();
+        let Ve;
+        var Ke = L(Ce), Ne = L(Ke), wt = L(Ne), Rt = L(wt);
+        Tt(Rt, "", {}, {
           "stop-color": "var(--pie-shadow)"
         });
-        var Yt = R(Mt);
-        At(Yt, "", {}, {
+        var qt = R(Rt);
+        Tt(qt, "", {}, {
           "stop-color": "var(--pie-shadow)"
         });
-        var en = R(Yt);
-        At(en, "", {}, {
+        var tn = R(qt);
+        Tt(tn, "", {}, {
           "stop-color": "var(--pie-shadow)"
         });
-        var Un = R(en);
-        At(Un, "", {}, {
+        var Un = R(tn);
+        Tt(Un, "", {}, {
           "stop-color": "var(--pie-shadow)"
-        }), P(pt), P(Ne);
+        }), E(wt), E(Ne);
         var Fn = R(Ne);
         {
-          var on = (ze) => {
+          var on = (He) => {
             var Ue = Ny();
             ce(() => {
-              pe(Ue, "r", a(Te)), pe(Ue, "fill", `url(#${K})`);
-            }), z(ze, Ue);
+              fe(Ue, "r", a(De)), fe(Ue, "fill", `url(#${Y})`);
+            }), q(He, Ue);
           };
-          Ce(Fn, (ze) => {
-            a(ve) || ze(on);
+          Ee(Fn, (He) => {
+            a(z) || He(on);
           });
         }
         var m = R(Fn);
         {
-          var ot = (ze) => {
-            var Ue = Rn(), at = ft(Ue);
-            ht(at, 17, () => a(E).shape.slices, (mn) => mn.id, (mn, ln) => {
-              const Qr = oe(() => a(E).items[a(ln).id]);
+          var ft = (He) => {
+            var Ue = Rn(), ht = mt(Ue);
+            gt(ht, 17, () => a(P).shape.slices, (mn) => mn.id, (mn, ln) => {
+              const Qr = oe(() => a(P).items[a(ln).id]);
               var Bn = Dy();
               ce((Yn) => {
                 var _a2;
-                pe(Bn, "d", Yn), pe(Bn, "data-slot", a(ln).id), mt(Bn, 0, $r([
+                fe(Bn, "d", Yn), fe(Bn, "data-slot", a(ln).id), ct(Bn, 0, $r([
                   "hit",
                   {
                     off: !a(Qr) || a(ln).enabled === false || ((_a2 = a(Qr)) == null ? void 0 : _a2.disabled)
                   }
                 ]), "svelte-aa7qmt");
               }, [
-                () => zc(a(E).shape, a(ln), a(H))
-              ]), ie("click", Bn, () => Ln(a(ln).id)), z(mn, Bn);
-            }), z(ze, Ue);
+                () => Hc(a(P).shape, a(ln), a(we))
+              ]), ie("click", Bn, () => Ln(a(ln).id)), q(mn, Bn);
+            }), q(He, Ue);
           };
-          Ce(m, (ze) => {
-            o() && !a(ve) && ze(ot);
+          Ee(m, (He) => {
+            o() && !a(z) && He(ft);
           });
         }
         var ar = R(m);
         {
-          var Fi = (ze) => {
+          var Fi = (He) => {
             var Ue = Uy();
-            ce((at) => pe(Ue, "d", at), [
-              () => zc(a(E).shape, a(xe), a(se))
-            ]), z(ze, Ue);
+            ce((ht) => fe(Ue, "d", ht), [
+              () => Hc(a(P).shape, a(ge), a(ze))
+            ]), q(He, Ue);
           };
-          Ce(ar, (ze) => {
-            a(xe) && !a(ve) && ze(Fi);
+          Ee(ar, (He) => {
+            a(ge) && !a(z) && He(Fi);
           });
         }
         var kn = R(ar);
-        ht(kn, 17, () => a(ve) ? [] : a(_e), Hs, (ze, Ue) => {
-          const at = oe(() => re(a(Ue), a(Q))), mn = oe(() => re(a(Ue), a(se)));
+        gt(kn, 17, () => a(z) ? [] : a(pe), Vs, (He, Ue) => {
+          const ht = oe(() => se(a(Ue), a(Se))), mn = oe(() => se(a(Ue), a(ze)));
           var ln = By();
           ce(() => {
-            pe(ln, "x1", a(at).x), pe(ln, "y1", a(at).y), pe(ln, "x2", a(mn).x), pe(ln, "y2", a(mn).y);
-          }), z(ze, ln);
+            fe(ln, "x1", a(ht).x), fe(ln, "y1", a(ht).y), fe(ln, "x2", a(mn).x), fe(ln, "y2", a(mn).y);
+          }), q(He, ln);
         });
         var Dr = R(kn);
-        ht(Dr, 17, () => a(et), Hs, (ze, Ue) => {
-          var at = $y();
+        gt(Dr, 17, () => a(ot), Vs, (He, Ue) => {
+          var ht = $y();
           ce(() => {
-            pe(at, "x1", a(Ue).x1), pe(at, "y1", a(Ue).y1), pe(at, "x2", a(Ue).x2), pe(at, "y2", a(Ue).y2), mt(at, 0, $r([
+            fe(ht, "x1", a(Ue).x1), fe(ht, "y1", a(Ue).y1), fe(ht, "x2", a(Ue).x2), fe(ht, "y2", a(Ue).y2), ct(ht, 0, $r([
               "notch",
               {
                 passed: a(Ue).passed
               }
             ]), "svelte-aa7qmt");
-          }), z(ze, at);
+          }), q(He, ht);
         });
         var F = R(Dr);
         {
-          var he = (ze) => {
+          var ue = (He) => {
             var Ue = Wy();
             ce(() => {
-              pe(Ue, "x1", a(dn).a.x), pe(Ue, "y1", a(dn).a.y), pe(Ue, "x2", a(dn).b.x), pe(Ue, "y2", a(dn).b.y);
-            }), z(ze, Ue);
+              fe(Ue, "x1", a(dn).a.x), fe(Ue, "y1", a(dn).a.y), fe(Ue, "x2", a(dn).b.x), fe(Ue, "y2", a(dn).b.y);
+            }), q(He, Ue);
           };
-          Ce(F, (ze) => {
-            a(dn) && ze(he);
+          Ee(F, (He) => {
+            a(dn) && He(ue);
           });
         }
         var $e = R(F);
-        P(Xe);
-        var Ze = R(Xe, 2);
-        ht(Ze, 17, () => a(E).shape.slices, (ze) => ze.id, (ze, Ue) => {
-          const at = oe(() => a(E).items[a(Ue).id]);
-          var mn = Rn(), ln = ft(mn);
+        E(Ke);
+        var rt = R(Ke, 2);
+        gt(rt, 17, () => a(P).shape.slices, (He) => He.id, (He, Ue) => {
+          const ht = oe(() => a(P).items[a(Ue).id]);
+          var mn = Rn(), ln = mt(mn);
           {
             var Qr = (Bn) => {
               const Yn = oe(() => {
                 var _a2;
-                return Ay(a(Ue).direction, a(ke), (_a2 = a(E).labels) == null ? void 0 : _a2.rotate, {
-                  ..._(),
-                  ...a(E).labels,
-                  ...a(at).layout
+                return Ay(a(Ue).direction, a(_e), (_a2 = a(P).labels) == null ? void 0 : _a2.rotate, {
+                  ...T(),
+                  ...a(P).labels,
+                  ...a(ht).layout
                 });
               }), ei = oe(() => On(a(Yn)));
               var Ur = zy();
-              let ws;
-              var bs = I(Ur);
+              let bs;
+              var _s = L(Ur);
               {
                 var Ro = (rr) => {
-                  t(rr, () => a(at), () => a(Ue).id, () => false);
+                  t(rr, () => a(ht), () => a(Ue).id, () => false);
                 };
-                Ce(bs, (rr) => {
-                  a(at).label && rr(Ro);
+                Ee(_s, (rr) => {
+                  a(ht).label && rr(Ro);
                 });
               }
-              var ti = R(bs, 2);
-              ht(ti, 17, () => a(at).list ?? [], Hs, (rr, _s, Br) => {
-                t(rr, () => a(_s), () => `${a(Ue).id}.${Br}`, () => true);
-              }), P(Ur), ce(() => {
-                mt(Ur, 1, $r([
+              var ti = R(_s, 2);
+              gt(ti, 17, () => a(ht).list ?? [], Vs, (rr, Ss, Br) => {
+                t(rr, () => a(Ss), () => `${a(Ue).id}.${Br}`, () => true);
+              }), E(Ur), ce(() => {
+                ct(Ur, 1, $r([
                   "group",
                   `flow-${a(Yn).flow}`
-                ]), "svelte-aa7qmt"), ws = At(Ur, "", ws, {
+                ]), "svelte-aa7qmt"), bs = Tt(Ur, "", bs, {
                   left: `${a(Yn).x ?? ""}px`,
                   top: `${a(Yn).y ?? ""}px`,
                   translate: a(ei).translate,
                   "transform-origin": a(ei).origin,
-                  "align-items": a(ve) ? "stretch" : a(ei).align,
+                  "align-items": a(z) ? "stretch" : a(ei).align,
                   transform: a(Yn).rotate ? `rotate(${a(Yn).rotate}deg)` : void 0
                 });
-              }), z(Bn, Ur);
+              }), q(Bn, Ur);
             };
-            Ce(ln, (Bn) => {
+            Ee(ln, (Bn) => {
               var _a2;
-              a(at) && (a(at).label || ((_a2 = a(at).list) == null ? void 0 : _a2.length)) && Bn(Qr);
+              a(ht) && (a(ht).label || ((_a2 = a(ht).list) == null ? void 0 : _a2.length)) && Bn(Qr);
             });
           }
-          z(ze, mn);
+          q(He, mn);
         });
-        var bt = R(Ze, 2);
+        var kt = R(rt, 2);
         {
-          var Fe = (ze) => {
+          var Oe = (He) => {
             var Ue = Hy();
-            let at;
-            var mn = I(Ue, true);
-            P(Ue), ce(() => {
-              at = At(Ue, "", at, {
-                "--t": `${a(W).top - a(Ee)}px`
-              }), ae(mn, a(E).label);
-            }), z(ze, Ue);
+            let ht;
+            var mn = L(Ue, true);
+            E(Ue), ce(() => {
+              ht = Tt(Ue, "", ht, {
+                "--t": `${a($).top - a(Fe)}px`
+              }), ae(mn, a(P).label);
+            }), q(He, Ue);
           };
-          Ce(bt, (ze) => {
-            b() && a(E).label && ze(Fe);
+          Ee(kt, (He) => {
+            b() && a(P).label && He(Oe);
           });
         }
-        var pn = R(bt, 2);
+        var pn = R(kt, 2);
         {
-          var tt = (ze) => {
+          var at = (He) => {
             var Ue = Vy();
-            let at;
-            var mn = I(Ue, true);
-            P(Ue), rn(Ue, (ln) => O(tn, ln), () => a(tn)), ce(() => {
-              mt(Ue, 1, $r([
+            let ht;
+            var mn = L(Ue, true);
+            E(Ue), Gt(Ue, (ln) => I(nn, ln), () => a(nn)), ce(() => {
+              ct(Ue, 1, $r([
                 "about",
                 {
                   note: !a(_n)
                 }
-              ]), "svelte-aa7qmt"), at = At(Ue, "", at, {
-                "--d": `${a(W).bottom + a(Ee)}px`,
+              ]), "svelte-aa7qmt"), ht = Tt(Ue, "", ht, {
+                "--d": `${a($).bottom + a(Fe)}px`,
                 "--dw": "416px",
                 "--dh": "96px",
                 "--ds": `${a(fn) ?? ""}px`
               }), ae(mn, a(hn));
-            }), z(ze, Ue);
+            }), q(He, Ue);
           };
-          Ce(pn, (ze) => {
-            y() && a(hn) && ze(tt);
+          Ee(pn, (He) => {
+            v() && a(hn) && He(at);
           });
         }
-        var zt = R(pn, 2), _t = I(zt, true);
-        P(zt);
-        var an = R(zt, 2), nr = I(an, true);
-        P(an), P(Re), rn(Re, (ze) => O(fe, ze), () => a(fe)), ce((ze, Ue) => {
-          mt(Re, 1, $r([
+        var Ht = R(pn, 2), xt = L(Ht, true);
+        E(Ht);
+        var an = R(Ht, 2), nr = L(an, true);
+        E(an), E(Ce), Gt(Ce, (He) => I(le, He), () => a(le)), ce((He, Ue) => {
+          ct(Ce, 1, $r([
             "pie",
             {
               pinned: o(),
-              linear: a(ve)
+              linear: a(z)
             }
-          ]), "svelte-aa7qmt"), Ye = At(Re, ze, Ye, {
-            left: `${a(J).x ?? ""}px`,
-            top: `${a(J).y ?? ""}px`
-          }), pe(Re, "aria-label", a(E).label ?? "Pie menu"), pe(pt, "id", K), pe(pt, "r", a(Te)), pe(Mt, "stop-opacity", a(Me)), pe(Yt, "offset", 0.55 * a(ke) / a(Te)), pe(Yt, "stop-opacity", a(Me)), pe(en, "offset", a(ge) / a(Te)), pe(en, "stop-opacity", a(Se)), pe($e, "r", a(ve) ? 0 : a(Q)), mt($e, 0, $r([
+          ]), "svelte-aa7qmt"), Ve = Tt(Ce, He, Ve, {
+            left: `${a(te).x ?? ""}px`,
+            top: `${a(te).y ?? ""}px`
+          }), fe(Ce, "aria-label", a(P).label ?? "Pie menu"), fe(wt, "id", Y), fe(wt, "r", a(De)), fe(Rt, "stop-opacity", a(We)), fe(qt, "offset", 0.55 * a(_e) / a(De)), fe(qt, "stop-opacity", a(We)), fe(tn, "offset", a(Re) / a(De)), fe(tn, "stop-opacity", a(ke)), fe($e, "r", a(z) ? 0 : a(Se)), ct($e, 0, $r([
             "center",
             {
-              current: a(C) === gn,
-              target: a(E).shape.center.target
+              current: a(M) === gn,
+              target: a(P).shape.center.target
             }
-          ]), "svelte-aa7qmt"), ae(_t, Ue), ae(nr, a(gt));
+          ]), "svelte-aa7qmt"), ae(xt, Ue), ae(nr, a(_t));
         }, [
-          () => Yc({
+          () => qc({
             ...e.colors,
-            ...a(E).colors
+            ...a(P).colors
           }),
-          () => a(C) === gn ? "Centre" : a(C) ? `${yr(vn(Pn(a(E), a(C)), a(C)))}${Sn(Pn(a(E), a(C)))}${a(_n) ? `. ${a(_n)}` : ""}` : ""
-        ]), z(B, Re);
+          () => a(M) === gn ? "Centre" : a(M) ? `${yr(yn(Pn(a(P), a(M)), a(M)))}${Sn(Pn(a(P), a(M)))}${a(_n) ? `. ${a(_n)}` : ""}` : ""
+        ]), q(B, Ce);
       };
-      Ce(Zt, (B) => {
-        e.at && a(D) && B(Qt);
+      Ee(Qt, (B) => {
+        e.at && a(C) && B(en);
       });
     }
-    var Oi = R(Zt, 2);
+    var Oi = R(Qt, 2);
     {
       var Dn = (B) => {
-        var J = qy();
-        let Re;
-        ce(() => Re = At(J, "", Re, {
+        var te = qy();
+        let Ce;
+        ce(() => Ce = Tt(te, "", Ce, {
           left: `${a(j).x ?? ""}px`,
           top: `${a(j).y ?? ""}px`
-        })), z(B, J);
+        })), q(B, te);
       };
-      Ce(Oi, (B) => {
+      Ee(Oi, (B) => {
         a(j) && B(Dn);
       });
     }
-    z(n, Wt), xt();
+    q(n, zt), Pt();
   }
-  Jt([
+  Zt([
     "click"
   ]);
   var Xy = er('<rect height="1"></rect>'), Gy = er('<svg class="svg-pointer svelte-psqoir" data-part="pointer" aria-hidden="true" shape-rendering="crispEdges"></svg>');
   function Ky(n, e) {
-    kt(e, true);
-    let t = Et(e, "hotX", 3, 0), r = Et(e, "hotY", 3, 0), i = Et(e, "at", 19, () => ({
+    At(e, true);
+    let t = Ct(e, "hotX", 3, 0), r = Ct(e, "hotY", 3, 0), i = Ct(e, "at", 19, () => ({
       x: 0,
       y: 0
-    })), o = Et(e, "scale", 3, 1), c = Et(e, "dark", 3, "#000"), d = Et(e, "light", 3, "#fff"), h = q(Rt(i().x)), f = q(Rt(i().y));
+    })), o = Ct(e, "scale", 3, 1), c = Ct(e, "dark", 3, "#000"), d = Ct(e, "light", 3, "#fff"), h = K(It(i().x)), f = K(It(i().y));
     const b = oe(() => {
-      const v = [];
-      return e.rows.forEach((T, M) => {
-        let E = 0;
-        for (; E < T.length; ) {
-          const L = T[E];
-          if (L !== "X" && L !== ".") {
-            E++;
+      const w = [];
+      return e.rows.forEach((x, O) => {
+        let P = 0;
+        for (; P < x.length; ) {
+          const D = x[P];
+          if (D !== "X" && D !== ".") {
+            P++;
             continue;
           }
-          let x = E;
-          for (; x < T.length && T[x] === L; ) x++;
-          v.push({
-            x: E,
-            y: M,
-            w: x - E,
-            dark: L === "X"
-          }), E = x;
+          let _ = P;
+          for (; _ < x.length && x[_] === D; ) _++;
+          w.push({
+            x: P,
+            y: O,
+            w: _ - P,
+            dark: D === "X"
+          }), P = _;
         }
-      }), v;
-    }), y = oe(() => Math.max(...e.rows.map((v) => v.length)));
-    function g(v) {
-      O(h, v.clientX, true), O(f, v.clientY, true);
+      }), w;
+    }), v = oe(() => Math.max(...e.rows.map((w) => w.length)));
+    function g(w) {
+      I(h, w.clientX, true), I(f, w.clientY, true);
     }
-    var k = Gy();
-    bn("pointermove", Lr, g), bn("pointerdown", Lr, g);
-    let _;
-    ht(k, 21, () => a(b), Hs, (v, T) => {
-      var M = Xy();
+    var S = Gy();
+    vn("pointermove", Lr, g), vn("pointerdown", Lr, g);
+    let T;
+    gt(S, 21, () => a(b), Vs, (w, x) => {
+      var O = Xy();
       ce(() => {
-        pe(M, "x", a(T).x), pe(M, "y", a(T).y), pe(M, "width", a(T).w), pe(M, "fill", a(T).dark ? c() : d());
-      }), z(v, M);
-    }), P(k), ce(() => {
-      pe(k, "width", a(y) * o()), pe(k, "height", e.rows.length * o()), pe(k, "viewBox", `0 0 ${a(y) ?? ""} ${e.rows.length ?? ""}`), _ = At(k, "", _, {
+        fe(O, "x", a(x).x), fe(O, "y", a(x).y), fe(O, "width", a(x).w), fe(O, "fill", a(x).dark ? c() : d());
+      }), q(w, O);
+    }), E(S), ce(() => {
+      fe(S, "width", a(v) * o()), fe(S, "height", e.rows.length * o()), fe(S, "viewBox", `0 0 ${a(v) ?? ""} ${e.rows.length ?? ""}`), T = Tt(S, "", T, {
         left: `${a(h) - t() * o()}px`,
         top: `${a(f) - r() * o()}px`
       });
-    }), z(n, k), xt();
+    }), q(n, S), Pt();
   }
   function br(n) {
-    const e = us[n];
+    const e = ds[n];
     return {
       label: e.label,
-      about: e.disabled ? `${e.label}: not yet` : `${e.label}, ${pl(e)}`,
+      about: e.disabled ? `${e.label}: not yet` : `${e.label}, ${ml(e)}`,
       action: n,
       ...e.disabled ? {
         disabled: true
@@ -12353,35 +12361,35 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       br("eraser")
     ]);
   }
-  var Zy = ne('<div class="instant-tip svelte-g597px" role="tooltip"> </div>');
+  var Zy = re('<div class="instant-tip svelte-g597px" role="tooltip"> </div>');
   function Qy(n, e) {
-    kt(e, true);
-    let t = q(null), r = q(0), i = q(0);
-    yt(() => {
-      if (wn.text, wn.x, wn.y, !a(t) || !wn.text) return;
+    At(e, true);
+    let t = K(null), r = K(0), i = K(0);
+    bt(() => {
+      if (bn.text, bn.x, bn.y, !a(t) || !bn.text) return;
       const h = a(t).getBoundingClientRect();
-      O(r, Math.max(6, Math.min(innerWidth - h.width - 6, wn.x - h.width / 2)), true), O(i, wn.y + h.height > innerHeight - 6 ? Math.max(6, wn.below - h.height - 6) : wn.y, true);
+      I(r, Math.max(6, Math.min(innerWidth - h.width - 6, bn.x - h.width / 2)), true), I(i, bn.y + h.height > innerHeight - 6 ? Math.max(6, bn.below - h.height - 6) : bn.y, true);
     });
-    var o = Rn(), c = ft(o);
+    var o = Rn(), c = mt(o);
     {
       var d = (h) => {
         var f = Zy();
         let b;
-        var y = I(f, true);
-        P(f), rn(f, (g) => O(t, g), () => a(t)), ce(() => {
-          b = At(f, "", b, {
+        var v = L(f, true);
+        E(f), Gt(f, (g) => I(t, g), () => a(t)), ce(() => {
+          b = Tt(f, "", b, {
             left: `${a(r) ?? ""}px`,
             top: `${a(i) ?? ""}px`
-          }), ae(y, wn.text);
-        }), z(h, f);
+          }), ae(v, bn.text);
+        }), q(h, f);
       };
-      Ce(c, (h) => {
-        wn.text && h(d);
+      Ee(c, (h) => {
+        bn.text && h(d);
       });
     }
-    z(n, o), xt();
+    q(n, o), Pt();
   }
-  const Ir = Rt({
+  const Ir = It({
     open: 0,
     x: 0,
     y: 0
@@ -12398,16 +12406,16 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       passive: true
     });
   }
-  function El() {
+  function Al() {
     return sr(() => Ir.open++), () => {
       sr(() => Ir.open = Math.max(0, Ir.open - 1));
     };
   }
-  const Al = typeof location > "u" ? false : new URLSearchParams(location.search).get("lock") === "1", e0 = new Intl.NumberFormat("en-US", {
+  const Pl = typeof location > "u" ? false : new URLSearchParams(location.search).get("lock") === "1", e0 = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 0
   }), md = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 0
-  }), Ar = (n) => (n < 0 ? "-$" : "$") + e0.format(Math.abs(n)), Qi = (n) => md.format(n), qc = (n) => (n > 0 ? "+" : "") + md.format(n), t0 = [
+  }), Ar = (n) => (n < 0 ? "-$" : "$") + e0.format(Math.abs(n)), Qi = (n) => md.format(n), jc = (n) => (n > 0 ? "+" : "") + md.format(n), t0 = [
     "Jan",
     "Feb",
     "Mar",
@@ -12420,89 +12428,89 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     "Oct",
     "Nov",
     "Dec"
-  ], Pl = (n, e) => `${t0[n] ?? ""} ${e}`;
-  var n0 = ne('<p class="waiting svelte-16u5g1o" role="status">The year is waiting for its budget.</p>'), r0 = ne('<div class="service indent svelte-16u5g1o"><label class="slider svelte-16u5g1o"><span class="name svelte-16u5g1o"> </span> <input type="range" min="0" max="100" step="1" class="svelte-16u5g1o"/> <span class="num svelte-16u5g1o"> </span></label> <div class="detail svelte-16u5g1o"> </div></div>'), i0 = ne('<button type="button" class="svelte-16u5g1o">Cancel</button>'), s0 = ne('<div data-panel-body="budget"><!> <section class="group"><h3 class="group-title">Taxes</h3> <label class="slider indent svelte-16u5g1o"><span class="name svelte-16u5g1o">Tax rate:</span> <input type="range" min="0" max="20" step="1" class="svelte-16u5g1o"/> <span class="num svelte-16u5g1o"> </span></label></section> <section class="group"><h3 class="group-title">Funding</h3> <!></section> <section class="group"><h3 class="group-title">This year</h3> <dl class="rows"><dt>Taxes collected</dt> <dd> </dd> <dt>Cash flow</dt> <dd> </dd> <dt>Previous funds</dt> <dd> </dd> <dt>Current funds</dt> <dd> </dd></dl></section> <div class="controls svelte-16u5g1o"><label class="check svelte-16u5g1o"><input type="checkbox"/> Auto-budget</label> <label class="check svelte-16u5g1o"><input type="checkbox"/> Pause</label></div> <div class="actions svelte-16u5g1o"><!> <button type="button" class="continue svelte-16u5g1o"> </button></div></div>');
+  ], Ml = (n, e) => `${t0[n] ?? ""} ${e}`;
+  var n0 = re('<p class="waiting svelte-16u5g1o" role="status">The year is waiting for its budget.</p>'), r0 = re('<div class="service indent svelte-16u5g1o"><label class="slider svelte-16u5g1o"><span class="name svelte-16u5g1o"> </span> <input type="range" min="0" max="100" step="1" class="svelte-16u5g1o"/> <span class="num svelte-16u5g1o"> </span></label> <div class="detail svelte-16u5g1o"> </div></div>'), i0 = re('<button type="button" class="svelte-16u5g1o">Cancel</button>'), s0 = re('<div data-panel-body="budget"><!> <section class="group"><h3 class="group-title">Taxes</h3> <label class="slider indent svelte-16u5g1o"><span class="name svelte-16u5g1o">Tax rate:</span> <input type="range" min="0" max="20" step="1" class="svelte-16u5g1o"/> <span class="num svelte-16u5g1o"> </span></label></section> <section class="group"><h3 class="group-title">Funding</h3> <!></section> <section class="group"><h3 class="group-title">This year</h3> <dl class="rows"><dt>Taxes collected</dt> <dd> </dd> <dt>Cash flow</dt> <dd> </dd> <dt>Previous funds</dt> <dd> </dd> <dt>Current funds</dt> <dd> </dd></dl></section> <div class="controls svelte-16u5g1o"><label class="check svelte-16u5g1o"><input type="checkbox"/> Auto-budget</label> <label class="check svelte-16u5g1o"><input type="checkbox"/> Pause</label></div> <div class="actions svelte-16u5g1o"><!> <button type="button" class="continue svelte-16u5g1o"> </button></div></div>');
   function o0(n, e) {
-    kt(e, true);
-    const t = oe(ly), r = oe(() => V.simPaused), i = () => void Ut.dispatch("sim.toggle-pause", {
+    At(e, true);
+    const t = oe(ly), r = oe(() => G.simPaused), i = () => void Bt.dispatch("sim.toggle-pause", {
       source: "panel"
     });
     function o() {
-      a(t).waiting && ud(), V.simPaused && i();
+      a(t).waiting && ud(), G.simPaused && i();
     }
-    var c = s0(), d = I(c);
+    var c = s0(), d = L(c);
     {
-      var h = (le) => {
-        var W = n0();
-        z(le, W);
+      var h = (V) => {
+        var $ = n0();
+        q(V, $);
       };
-      Ce(d, (le) => {
-        a(t).waiting && le(h);
+      Ee(d, (V) => {
+        a(t).waiting && V(h);
       });
     }
-    var f = R(d, 2), b = R(I(f), 2), y = R(I(b), 2);
-    jt(y);
-    var g = R(y, 2), k = I(g);
-    P(g), P(b), P(f);
-    var _ = R(f, 2), v = R(I(_), 2);
-    ht(v, 16, () => ld, (le) => le, (le, W) => {
-      const re = oe(() => a(t)[W]);
-      var _e = r0(), xe = I(_e), K = I(xe), Le = I(K);
-      P(K);
-      var ue = R(K, 2);
-      jt(ue);
-      var He = R(ue, 2), te = I(He);
-      P(He), P(xe);
-      var de = R(xe, 2), Oe = I(de);
-      P(de), P(_e), ce((Be, rt, je, Nt) => {
-        ae(Le, `${ay[W] ?? ""}:`), Or(ue, Be), ae(te, `${rt ?? ""}%`), ae(Oe, `${je ?? ""} of ${Nt ?? ""} requested`);
+    var f = R(d, 2), b = R(L(f), 2), v = R(L(b), 2);
+    jt(v);
+    var g = R(v, 2), S = L(g);
+    E(g), E(b), E(f);
+    var T = R(f, 2), w = R(L(T), 2);
+    gt(w, 16, () => ld, (V) => V, (V, $) => {
+      const se = oe(() => a(t)[$]);
+      var pe = r0(), ge = L(pe), Y = L(ge), ve = L(Y);
+      E(Y);
+      var Q = R(Y, 2);
+      jt(Q);
+      var Xe = R(Q, 2), ee = L(Xe);
+      E(Xe), E(ge);
+      var de = R(ge, 2), Me = L(de);
+      E(de), E(pe), ce((Ie, tt, Ae, qe) => {
+        ae(ve, `${ay[$] ?? ""}:`), Or(Q, Ie), ae(ee, `${tt ?? ""}%`), ae(Me, `${Ae ?? ""} of ${qe ?? ""} requested`);
       }, [
-        () => Math.round(a(re).percent * 100),
-        () => Math.round(a(re).percent * 100),
-        () => Ar(a(re).granted),
-        () => Ar(a(re).requested)
-      ]), ie("input", ue, (Be) => cd(W, Number(Be.currentTarget.value) / 100)), z(le, _e);
-    }), P(_);
-    var T = R(_, 2), M = R(I(T), 2), E = R(I(M), 2), L = I(E, true);
-    P(E);
-    var x = R(E, 4);
-    let C;
-    var D = I(x, true);
-    P(x);
-    var G = R(x, 4), $ = I(G, true);
-    P(G);
-    var Z = R(G, 4), fe = I(Z, true);
-    P(Z), P(M), P(T);
-    var ke = R(T, 2), H = I(ke), Q = I(H);
-    jt(Q), Cn(), P(H);
-    var se = R(H, 2), ge = I(se);
-    jt(ge), Cn(), P(se), P(ke);
-    var Te = R(ke, 2), Se = I(Te);
+        () => Math.round(a(se).percent * 100),
+        () => Math.round(a(se).percent * 100),
+        () => Ar(a(se).granted),
+        () => Ar(a(se).requested)
+      ]), ie("input", Q, (Ie) => cd($, Number(Ie.currentTarget.value) / 100)), q(V, pe);
+    }), E(T);
+    var x = R(T, 2), O = R(L(x), 2), P = R(L(O), 2), D = L(P, true);
+    E(P);
+    var _ = R(P, 4);
+    let M;
+    var C = L(_, true);
+    E(_);
+    var H = R(_, 4), W = L(H, true);
+    E(H);
+    var Z = R(H, 4), le = L(Z, true);
+    E(Z), E(O), E(x);
+    var _e = R(x, 2), we = L(_e), Se = L(we);
+    jt(Se), Cn(), E(we);
+    var ze = R(we, 2), Re = L(ze);
+    jt(Re), Cn(), E(ze), E(_e);
+    var De = R(_e, 2), ke = L(De);
     {
-      var Me = (le) => {
-        var W = i0();
-        ie("click", W, function(...re) {
-          dy == null ? void 0 : dy.apply(this, re);
-        }), z(le, W);
+      var We = (V) => {
+        var $ = i0();
+        ie("click", $, function(...se) {
+          dy == null ? void 0 : dy.apply(this, se);
+        }), q(V, $);
       };
-      Ce(Se, (le) => {
-        a(t).waiting && le(Me);
+      Ee(ke, (V) => {
+        a(t).waiting && V(We);
       });
     }
-    var Ee = R(Se, 2), ve = I(Ee, true);
-    P(Ee), P(Te), P(c), ce((le, W, re, _e) => {
-      Or(y, a(t).tax), ae(k, `${a(t).tax ?? ""}%`), ae(L, le), C = mt(x, 1, "", null, C, {
+    var Fe = R(ke, 2), z = L(Fe, true);
+    E(Fe), E(De), E(c), ce((V, $, se, pe) => {
+      Or(v, a(t).tax), ae(S, `${a(t).tax ?? ""}%`), ae(D, V), M = ct(_, 1, "", null, M, {
         negative: a(t).cashFlow < 0,
         positive: a(t).cashFlow > 0
-      }), ae(D, W), ae($, re), ae(fe, _e), Nn(Q, a(t).auto), Nn(ge, a(r)), Ee.disabled = !a(r) && !a(t).waiting, ae(ve, a(t).waiting ? "Accept and continue" : "Continue");
+      }), ae(C, $), ae(W, se), ae(le, pe), Nn(Se, a(t).auto), Nn(Re, a(r)), Fe.disabled = !a(r) && !a(t).waiting, ae(z, a(t).waiting ? "Accept and continue" : "Continue");
     }, [
       () => Ar(a(t).collected),
       () => Ar(a(t).cashFlow),
       () => Ar(a(t).previous),
       () => Ar(a(t).current)
-    ]), ie("input", y, (le) => kl(Number(le.currentTarget.value))), ie("change", Q, (le) => cy(le.currentTarget.checked)), ie("change", ge, i), ie("click", Ee, o), z(n, c), xt();
+    ]), ie("input", v, (V) => xl(Number(V.currentTarget.value))), ie("change", Se, (V) => cy(V.currentTarget.checked)), ie("change", Re, i), ie("click", Fe, o), q(n, c), Pt();
   }
-  Jt([
+  Zt([
     "input",
     "change",
     "click"
@@ -12517,7 +12525,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     }
     return e;
   }
-  function Xs(n, e) {
+  function Gs(n, e) {
     const t = gd(n);
     if (!e.saveFile(yi)) throw new Error("the engine could not save the city");
     const r = t.readFile(yi).slice();
@@ -12570,7 +12578,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   async function d0(n) {
     await So("readwrite", (e) => e.delete(n));
   }
-  function Ns(n, e) {
+  function Ds(n, e) {
     const t = URL.createObjectURL(new Blob([
       n
     ], {
@@ -12578,7 +12586,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     })), r = document.createElement("a");
     r.href = t, r.download = e, r.click(), setTimeout(() => URL.revokeObjectURL(t), 1e3);
   }
-  const f0 = (n) => `${n.trim().replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "city"}.cty`, Ml = Symbol.for("yaml.alias"), Za = Symbol.for("yaml.document"), Rr = Symbol.for("yaml.map"), vd = Symbol.for("yaml.pair"), or = Symbol.for("yaml.scalar"), Mi = Symbol.for("yaml.seq"), Vn = Symbol.for("yaml.node.type"), Ci = (n) => !!n && typeof n == "object" && n[Vn] === Ml, hs = (n) => !!n && typeof n == "object" && n[Vn] === Za, ps = (n) => !!n && typeof n == "object" && n[Vn] === Rr, Kt = (n) => !!n && typeof n == "object" && n[Vn] === vd, Bt = (n) => !!n && typeof n == "object" && n[Vn] === or, ms = (n) => !!n && typeof n == "object" && n[Vn] === Mi;
+  const f0 = (n) => `${n.trim().replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "city"}.cty`, Cl = Symbol.for("yaml.alias"), Za = Symbol.for("yaml.document"), Rr = Symbol.for("yaml.map"), vd = Symbol.for("yaml.pair"), or = Symbol.for("yaml.scalar"), Mi = Symbol.for("yaml.seq"), Vn = Symbol.for("yaml.node.type"), Ci = (n) => !!n && typeof n == "object" && n[Vn] === Cl, ps = (n) => !!n && typeof n == "object" && n[Vn] === Za, ms = (n) => !!n && typeof n == "object" && n[Vn] === Rr, Jt = (n) => !!n && typeof n == "object" && n[Vn] === vd, $t = (n) => !!n && typeof n == "object" && n[Vn] === or, gs = (n) => !!n && typeof n == "object" && n[Vn] === Mi;
   function Xt(n) {
     if (n && typeof n == "object") switch (n[Vn]) {
       case Rr:
@@ -12587,9 +12595,9 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     }
     return false;
   }
-  function Gt(n) {
+  function Kt(n) {
     if (n && typeof n == "object") switch (n[Vn]) {
-      case Ml:
+      case Cl:
       case Rr:
       case or:
       case Mi:
@@ -12597,10 +12605,10 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     }
     return false;
   }
-  const yd = (n) => (Bt(n) || Xt(n)) && !!n.anchor, Yr = Symbol("break visit"), h0 = Symbol("skip children"), es = Symbol("remove node");
+  const yd = (n) => ($t(n) || Xt(n)) && !!n.anchor, Yr = Symbol("break visit"), h0 = Symbol("skip children"), es = Symbol("remove node");
   function Ii(n, e) {
     const t = p0(e);
-    hs(n) ? fi(null, n.contents, t, Object.freeze([
+    ps(n) ? fi(null, n.contents, t, Object.freeze([
       n
     ])) === es && (n.contents = null) : fi(null, n, t, Object.freeze([]));
   }
@@ -12609,7 +12617,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   Ii.REMOVE = es;
   function fi(n, e, t, r) {
     const i = m0(n, e, t, r);
-    if (Gt(i) || Kt(i)) return g0(n, r, i), fi(n, i, t, r);
+    if (Kt(i) || Jt(i)) return g0(n, r, i), fi(n, i, t, r);
     if (typeof i != "symbol") {
       if (Xt(e)) {
         r = Object.freeze(r.concat(e));
@@ -12621,7 +12629,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
             c === es && (e.items.splice(o, 1), o -= 1);
           }
         }
-      } else if (Kt(e)) {
+      } else if (Jt(e)) {
         r = Object.freeze(r.concat(e));
         const o = fi("key", e.key, t, r);
         if (o === Yr) return Yr;
@@ -12651,17 +12659,17 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   function m0(n, e, t, r) {
     var _a2, _b2, _c2, _d2, _e;
     if (typeof t == "function") return t(n, e, r);
-    if (ps(e)) return (_a2 = t.Map) == null ? void 0 : _a2.call(t, n, e, r);
-    if (ms(e)) return (_b2 = t.Seq) == null ? void 0 : _b2.call(t, n, e, r);
-    if (Kt(e)) return (_c2 = t.Pair) == null ? void 0 : _c2.call(t, n, e, r);
-    if (Bt(e)) return (_d2 = t.Scalar) == null ? void 0 : _d2.call(t, n, e, r);
+    if (ms(e)) return (_a2 = t.Map) == null ? void 0 : _a2.call(t, n, e, r);
+    if (gs(e)) return (_b2 = t.Seq) == null ? void 0 : _b2.call(t, n, e, r);
+    if (Jt(e)) return (_c2 = t.Pair) == null ? void 0 : _c2.call(t, n, e, r);
+    if ($t(e)) return (_d2 = t.Scalar) == null ? void 0 : _d2.call(t, n, e, r);
     if (Ci(e)) return (_e = t.Alias) == null ? void 0 : _e.call(t, n, e, r);
   }
   function g0(n, e, t) {
     const r = e[e.length - 1];
     if (Xt(r)) r.items[n] = t;
-    else if (Kt(r)) n === "key" ? r.key = t : r.value = t;
-    else if (hs(r)) r.contents = t;
+    else if (Jt(r)) n === "key" ? r.key = t : r.value = t;
+    else if (ps(r)) r.contents = t;
     else {
       const i = Ci(r) ? "alias" : "scalar";
       throw new Error(`Cannot replace node with ${i} parent`);
@@ -12749,10 +12757,10 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         `%YAML ${this.yaml.version || "1.2"}`
       ] : [], r = Object.entries(this.tags);
       let i;
-      if (e && r.length > 0 && Gt(e.contents)) {
+      if (e && r.length > 0 && Kt(e.contents)) {
         const o = {};
         Ii(e.contents, (c, d) => {
-          Gt(d) && d.tag && (o[d.tag] = true);
+          Kt(d) && d.tag && (o[d.tag] = true);
         }), i = Object.keys(o);
       } else i = [];
       for (const [o, c] of r) o === "!!" && c === "tag:yaml.org,2002:" || (!e || i.some((d) => d.startsWith(c))) && t.push(`%TAG ${o} ${c}`);
@@ -12800,7 +12808,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       setAnchors: () => {
         for (const o of t) {
           const c = r.get(o);
-          if (typeof c == "object" && c.anchor && (Bt(c.node) || Xt(c.node))) c.node.anchor = c.anchor;
+          if (typeof c == "object" && c.anchor && ($t(c.node) || Xt(c.node))) c.node.anchor = c.anchor;
           else {
             const d = new Error("Failed to resolve repeated object (this should not happen)");
             throw d.source = o, d;
@@ -12846,7 +12854,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     }
     return typeof n == "bigint" && !(t == null ? void 0 : t.keep) ? Number(n) : n;
   }
-  class Cl {
+  class Il {
     constructor(e) {
       Object.defineProperty(this, Vn, {
         value: e
@@ -12857,7 +12865,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       return this.range && (e.range = this.range.slice()), e;
     }
     toJS(e, { mapAsMap: t, maxAliasCount: r, onAnchor: i, reviver: o } = {}) {
-      if (!hs(e)) throw new TypeError("A document argument is required");
+      if (!ps(e)) throw new TypeError("A document argument is required");
       const c = {
         anchors: /* @__PURE__ */ new Map(),
         doc: e,
@@ -12872,9 +12880,9 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       }, "", d) : d;
     }
   }
-  class Il extends Cl {
+  class Rl extends Il {
     constructor(e) {
-      super(Ml), this.source = e, Object.defineProperty(this, "tag", {
+      super(Cl), this.source = e, Object.defineProperty(this, "tag", {
         set() {
           throw new Error("Alias nodes cannot have tags");
         }
@@ -12909,7 +12917,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         const h = "This should not happen: Alias anchor was not resolved?";
         throw new ReferenceError(h);
       }
-      if (o >= 0 && (d.count += 1, d.aliasCount === 0 && (d.aliasCount = Gs(i, c, r)), d.count * d.aliasCount > o)) {
+      if (o >= 0 && (d.count += 1, d.aliasCount === 0 && (d.aliasCount = Ks(i, c, r)), d.count * d.aliasCount > o)) {
         const h = "Excessive alias count indicates a resource exhaustion attack";
         throw new ReferenceError(h);
       }
@@ -12927,25 +12935,25 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       return i;
     }
   }
-  function Gs(n, e, t) {
+  function Ks(n, e, t) {
     if (Ci(e)) {
       const r = e.resolve(n), i = t && r && t.get(r);
       return i ? i.count * i.aliasCount : 0;
     } else if (Xt(e)) {
       let r = 0;
       for (const i of e.items) {
-        const o = Gs(n, i, t);
+        const o = Ks(n, i, t);
         o > r && (r = o);
       }
       return r;
-    } else if (Kt(e)) {
-      const r = Gs(n, e.key, t), i = Gs(n, e.value, t);
+    } else if (Jt(e)) {
+      const r = Ks(n, e.key, t), i = Ks(n, e.value, t);
       return Math.max(r, i);
     }
     return 1;
   }
   const Sd = (n) => !n || typeof n != "function" && typeof n != "object";
-  class Ge extends Cl {
+  class Ze extends Il {
     constructor(e) {
       super(or), this.value = e;
     }
@@ -12956,11 +12964,11 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       return String(this.value);
     }
   }
-  Ge.BLOCK_FOLDED = "BLOCK_FOLDED";
-  Ge.BLOCK_LITERAL = "BLOCK_LITERAL";
-  Ge.PLAIN = "PLAIN";
-  Ge.QUOTE_DOUBLE = "QUOTE_DOUBLE";
-  Ge.QUOTE_SINGLE = "QUOTE_SINGLE";
+  Ze.BLOCK_FOLDED = "BLOCK_FOLDED";
+  Ze.BLOCK_LITERAL = "BLOCK_LITERAL";
+  Ze.PLAIN = "PLAIN";
+  Ze.QUOTE_DOUBLE = "QUOTE_DOUBLE";
+  Ze.QUOTE_SINGLE = "QUOTE_SINGLE";
   const b0 = "tag:yaml.org,2002:";
   function _0(n, e, t) {
     if (e) {
@@ -12973,18 +12981,18 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       return ((_a2 = r.identify) == null ? void 0 : _a2.call(r, n)) && !r.format;
     });
   }
-  function as(n, e, t) {
+  function ls(n, e, t) {
     var _a2, _b2, _c2;
-    if (hs(n) && (n = n.contents), Gt(n)) return n;
-    if (Kt(n)) {
-      const y = (_b2 = (_a2 = t.schema[Rr]).createNode) == null ? void 0 : _b2.call(_a2, t.schema, null, t);
-      return y.items.push(n), y;
+    if (ps(n) && (n = n.contents), Kt(n)) return n;
+    if (Jt(n)) {
+      const v = (_b2 = (_a2 = t.schema[Rr]).createNode) == null ? void 0 : _b2.call(_a2, t.schema, null, t);
+      return v.items.push(n), v;
     }
     (n instanceof String || n instanceof Number || n instanceof Boolean || typeof BigInt < "u" && n instanceof BigInt) && (n = n.valueOf());
     const { aliasDuplicateObjects: r, onAnchor: i, onTagObj: o, schema: c, sourceObjects: d } = t;
     let h;
     if (r && n && typeof n == "object") {
-      if (h = d.get(n), h) return h.anchor ?? (h.anchor = i(n)), new Il(h.anchor);
+      if (h = d.get(n), h) return h.anchor ?? (h.anchor = i(n)), new Rl(h.anchor);
       h = {
         anchor: null,
         node: null
@@ -12994,13 +13002,13 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     let f = _0(n, e, c.tags);
     if (!f) {
       if (n && typeof n.toJSON == "function" && (n = n.toJSON()), !n || typeof n != "object") {
-        const y = new Ge(n);
-        return h && (h.node = y), y;
+        const v = new Ze(n);
+        return h && (h.node = v), v;
       }
       f = n instanceof Map ? c[Rr] : Symbol.iterator in Object(n) ? c[Mi] : c[Rr];
     }
     o && (o(f), delete t.onTagObj);
-    const b = (f == null ? void 0 : f.createNode) ? f.createNode(t.schema, n, t) : typeof ((_c2 = f == null ? void 0 : f.nodeClass) == null ? void 0 : _c2.from) == "function" ? f.nodeClass.from(t.schema, n, t) : new Ge(n);
+    const b = (f == null ? void 0 : f.createNode) ? f.createNode(t.schema, n, t) : typeof ((_c2 = f == null ? void 0 : f.nodeClass) == null ? void 0 : _c2.from) == "function" ? f.nodeClass.from(t.schema, n, t) : new Ze(n);
     return e ? b.tag = e : f.default || (b.tag = f.tag), h && (h.node = b), b;
   }
   function mo(n, e, t) {
@@ -13017,7 +13025,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
         ]
       ]);
     }
-    return as(r, void 0, {
+    return ls(r, void 0, {
       aliasDuplicateObjects: false,
       keepUndefined: false,
       onAnchor: () => {
@@ -13028,7 +13036,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     });
   }
   const Yi = (n) => n == null || typeof n == "object" && !!n[Symbol.iterator]().next().done;
-  class kd extends Cl {
+  class kd extends Il {
     constructor(e, t) {
       super(e), Object.defineProperty(this, "schema", {
         value: t,
@@ -13039,7 +13047,7 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     }
     clone(e) {
       const t = Object.create(Object.getPrototypeOf(this), Object.getOwnPropertyDescriptors(this));
-      return e && (t.schema = e), t.items = t.items.map((r) => Gt(r) || Kt(r) ? r.clone(e) : r), this.range && (t.range = this.range.slice()), t;
+      return e && (t.schema = e), t.items = t.items.map((r) => Kt(r) || Jt(r) ? r.clone(e) : r), this.range && (t.range = this.range.slice()), t;
     }
     addIn(e, t) {
       if (Yi(e)) this.add(t);
@@ -13059,13 +13067,13 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
     }
     getIn(e, t) {
       const [r, ...i] = e, o = this.get(r, true);
-      return i.length === 0 ? !t && Bt(o) ? o.value : o : Xt(o) ? o.getIn(i, t) : void 0;
+      return i.length === 0 ? !t && $t(o) ? o.value : o : Xt(o) ? o.getIn(i, t) : void 0;
     }
     hasAllNullValues(e) {
       return this.items.every((t) => {
-        if (!Kt(t)) return false;
+        if (!Jt(t)) return false;
         const r = t.value;
-        return r == null || e && Bt(r) && r.value == null && !r.commentBefore && !r.comment && !r.tag;
+        return r == null || e && $t(r) && r.value == null && !r.commentBefore && !r.comment && !r.tag;
       });
     }
     hasIn(e) {
@@ -13092,65 +13100,65 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
   const jr = (n, e, t) => n.endsWith(`
 `) ? dr(t, e) : t.includes(`
 `) ? `
-` + dr(t, e) : (n.endsWith(" ") ? "" : " ") + t, xd = "flow", Qa = "block", Ks = "quoted";
+` + dr(t, e) : (n.endsWith(" ") ? "" : " ") + t, xd = "flow", Qa = "block", Js = "quoted";
   function ko(n, e, t = "flow", { indentAtStart: r, lineWidth: i = 80, minContentWidth: o = 20, onFold: c, onOverflow: d } = {}) {
     if (!i || i < 0) return n;
     i < o && (o = 0);
     const h = Math.max(1 + o, 1 + i - e.length);
     if (n.length <= h) return n;
     const f = [], b = {};
-    let y = i - e.length;
-    typeof r == "number" && (r > i - Math.max(2, o) ? f.push(0) : y = i - r);
-    let g, k, _ = false, v = -1, T = -1, M = -1;
-    t === Qa && (v = jc(n, v, e.length), v !== -1 && (y = v + h));
-    for (let L; L = n[v += 1]; ) {
-      if (t === Ks && L === "\\") {
-        switch (T = v, n[v + 1]) {
+    let v = i - e.length;
+    typeof r == "number" && (r > i - Math.max(2, o) ? f.push(0) : v = i - r);
+    let g, S, T = false, w = -1, x = -1, O = -1;
+    t === Qa && (w = Xc(n, w, e.length), w !== -1 && (v = w + h));
+    for (let D; D = n[w += 1]; ) {
+      if (t === Js && D === "\\") {
+        switch (x = w, n[w + 1]) {
           case "x":
-            v += 3;
+            w += 3;
             break;
           case "u":
-            v += 5;
+            w += 5;
             break;
           case "U":
-            v += 9;
+            w += 9;
             break;
           default:
-            v += 1;
+            w += 1;
         }
-        M = v;
+        O = w;
       }
-      if (L === `
-`) t === Qa && (v = jc(n, v, e.length)), y = v + e.length + h, g = void 0;
+      if (D === `
+`) t === Qa && (w = Xc(n, w, e.length)), v = w + e.length + h, g = void 0;
       else {
-        if (L === " " && k && k !== " " && k !== `
-` && k !== "	") {
-          const x = n[v + 1];
-          x && x !== " " && x !== `
-` && x !== "	" && (g = v);
+        if (D === " " && S && S !== " " && S !== `
+` && S !== "	") {
+          const _ = n[w + 1];
+          _ && _ !== " " && _ !== `
+` && _ !== "	" && (g = w);
         }
-        if (v >= y) if (g) f.push(g), y = g + h, g = void 0;
-        else if (t === Ks) {
-          for (; k === " " || k === "	"; ) k = L, L = n[v += 1], _ = true;
-          const x = v > M + 1 ? v - 2 : T - 1;
-          if (b[x]) return n;
-          f.push(x), b[x] = true, y = x + h, g = void 0;
-        } else _ = true;
+        if (w >= v) if (g) f.push(g), v = g + h, g = void 0;
+        else if (t === Js) {
+          for (; S === " " || S === "	"; ) S = D, D = n[w += 1], T = true;
+          const _ = w > O + 1 ? w - 2 : x - 1;
+          if (b[_]) return n;
+          f.push(_), b[_] = true, v = _ + h, g = void 0;
+        } else T = true;
       }
-      k = L;
+      S = D;
     }
-    if (_ && d && d(), f.length === 0) return n;
+    if (T && d && d(), f.length === 0) return n;
     c && c();
-    let E = n.slice(0, f[0]);
-    for (let L = 0; L < f.length; ++L) {
-      const x = f[L], C = f[L + 1] || n.length;
-      x === 0 ? E = `
-${e}${n.slice(0, C)}` : (t === Ks && b[x] && (E += `${n[x]}\\`), E += `
-${e}${n.slice(x + 1, C)}`);
+    let P = n.slice(0, f[0]);
+    for (let D = 0; D < f.length; ++D) {
+      const _ = f[D], M = f[D + 1] || n.length;
+      _ === 0 ? P = `
+${e}${n.slice(0, M)}` : (t === Js && b[_] && (P += `${n[_]}\\`), P += `
+${e}${n.slice(_ + 1, M)}`);
     }
-    return E;
+    return P;
   }
-  function jc(n, e, t) {
+  function Xc(n, e, t) {
     let r = e, i = e + 1, o = n[i];
     for (; o === " " || o === "	"; ) if (e < i + t) o = n[++e];
     else {
@@ -13232,7 +13240,7 @@ ${e}${n.slice(x + 1, C)}`);
       default:
         h += 1;
     }
-    return c = d ? c + t.slice(d) : t, r ? c : ko(c, o, Ks, xo(e, false));
+    return c = d ? c + t.slice(d) : t, r ? c : ko(c, o, Js, xo(e, false));
   }
   function el(n, e) {
     if (e.options.singleQuote === false || e.implicitKey && n.includes(`
@@ -13260,89 +13268,89 @@ ${t}`) + "'";
   } catch {
     tl = /\n+(?!\n|$)/g;
   }
-  function Js({ comment: n, type: e, value: t }, r, i, o) {
+  function Zs({ comment: n, type: e, value: t }, r, i, o) {
     const { blockQuote: c, commentString: d, lineWidth: h } = r.options;
     if (!c || /\n[\t ]+$/.test(t)) return pi(t, r);
-    const f = r.indent || (r.forceBlockIndent || To(t) ? "  " : ""), b = c === "literal" ? true : c === "folded" || e === Ge.BLOCK_FOLDED ? false : e === Ge.BLOCK_LITERAL ? true : !k0(t, h, f.length);
+    const f = r.indent || (r.forceBlockIndent || To(t) ? "  " : ""), b = c === "literal" ? true : c === "folded" || e === Ze.BLOCK_FOLDED ? false : e === Ze.BLOCK_LITERAL ? true : !k0(t, h, f.length);
     if (!t) return b ? `|
 ` : `>
 `;
-    let y, g;
+    let v, g;
     for (g = t.length; g > 0; --g) {
-      const C = t[g - 1];
-      if (C !== `
-` && C !== "	" && C !== " ") break;
+      const M = t[g - 1];
+      if (M !== `
+` && M !== "	" && M !== " ") break;
     }
-    let k = t.substring(g);
-    const _ = k.indexOf(`
+    let S = t.substring(g);
+    const T = S.indexOf(`
 `);
-    _ === -1 ? y = "-" : t === k || _ !== k.length - 1 ? (y = "+", o && o()) : y = "", k && (t = t.slice(0, -k.length), k[k.length - 1] === `
-` && (k = k.slice(0, -1)), k = k.replace(tl, `$&${f}`));
-    let v = false, T, M = -1;
-    for (T = 0; T < t.length; ++T) {
-      const C = t[T];
-      if (C === " ") v = true;
-      else if (C === `
-`) M = T;
+    T === -1 ? v = "-" : t === S || T !== S.length - 1 ? (v = "+", o && o()) : v = "", S && (t = t.slice(0, -S.length), S[S.length - 1] === `
+` && (S = S.slice(0, -1)), S = S.replace(tl, `$&${f}`));
+    let w = false, x, O = -1;
+    for (x = 0; x < t.length; ++x) {
+      const M = t[x];
+      if (M === " ") w = true;
+      else if (M === `
+`) O = x;
       else break;
     }
-    let E = t.substring(0, M < T ? M + 1 : T);
-    E && (t = t.substring(E.length), E = E.replace(/\n+/g, `$&${f}`));
-    let x = (v ? f ? "2" : "1" : "") + y;
-    if (n && (x += " " + d(n.replace(/ ?[\r\n]+/g, " ")), i && i()), !b) {
-      const C = t.replace(/\n+/g, `
+    let P = t.substring(0, O < x ? O + 1 : x);
+    P && (t = t.substring(P.length), P = P.replace(/\n+/g, `$&${f}`));
+    let _ = (w ? f ? "2" : "1" : "") + v;
+    if (n && (_ += " " + d(n.replace(/ ?[\r\n]+/g, " ")), i && i()), !b) {
+      const M = t.replace(/\n+/g, `
 $&`).replace(/(?:^|\n)([\t ].*)(?:([\n\t ]*)\n(?![\n\t ]))?/g, "$1$2").replace(/\n+/g, `$&${f}`);
-      let D = false;
-      const G = xo(r, true);
-      c !== "folded" && e !== Ge.BLOCK_FOLDED && (G.onOverflow = () => {
-        D = true;
+      let C = false;
+      const H = xo(r, true);
+      c !== "folded" && e !== Ze.BLOCK_FOLDED && (H.onOverflow = () => {
+        C = true;
       });
-      const $ = ko(`${E}${C}${k}`, f, Qa, G);
-      if (!D) return `>${x}
-${f}${$}`;
+      const W = ko(`${P}${M}${S}`, f, Qa, H);
+      if (!C) return `>${_}
+${f}${W}`;
     }
-    return t = t.replace(/\n+/g, `$&${f}`), `|${x}
-${f}${E}${t}${k}`;
+    return t = t.replace(/\n+/g, `$&${f}`), `|${_}
+${f}${P}${t}${S}`;
   }
   function x0(n, e, t, r) {
     const { type: i, value: o } = n, { actualString: c, implicitKey: d, indent: h, indentStep: f, inFlow: b } = e;
     if (d && o.includes(`
 `) || b && /[[\]{},]/.test(o)) return pi(o, e);
     if (/^[\n\t ,[\]{}#&*!|>'"%@`]|^[?-]$|^[?-][ \t]|[\n:][ \t]|[ \t]\n|[\n\t ]#|[\n\t :]$/.test(o)) return d || b || !o.includes(`
-`) ? pi(o, e) : Js(n, e, t, r);
-    if (!d && !b && i !== Ge.PLAIN && o.includes(`
-`)) return Js(n, e, t, r);
+`) ? pi(o, e) : Zs(n, e, t, r);
+    if (!d && !b && i !== Ze.PLAIN && o.includes(`
+`)) return Zs(n, e, t, r);
     if (To(o)) {
-      if (h === "") return e.forceBlockIndent = true, Js(n, e, t, r);
+      if (h === "") return e.forceBlockIndent = true, Zs(n, e, t, r);
       if (d && h === f) return pi(o, e);
     }
-    const y = o.replace(/\n+/g, `$&
+    const v = o.replace(/\n+/g, `$&
 ${h}`);
     if (c) {
-      const g = (v) => {
+      const g = (w) => {
         var _a2;
-        return v.default && v.tag !== "tag:yaml.org,2002:str" && ((_a2 = v.test) == null ? void 0 : _a2.test(y));
-      }, { compat: k, tags: _ } = e.doc.schema;
-      if (_.some(g) || (k == null ? void 0 : k.some(g))) return pi(o, e);
+        return w.default && w.tag !== "tag:yaml.org,2002:str" && ((_a2 = w.test) == null ? void 0 : _a2.test(v));
+      }, { compat: S, tags: T } = e.doc.schema;
+      if (T.some(g) || (S == null ? void 0 : S.some(g))) return pi(o, e);
     }
-    return d ? y : ko(y, h, xd, xo(e, false));
+    return d ? v : ko(v, h, xd, xo(e, false));
   }
-  function Rl(n, e, t, r) {
+  function Ll(n, e, t, r) {
     const { implicitKey: i, inFlow: o } = e, c = typeof n.value == "string" ? n : Object.assign({}, n, {
       value: String(n.value)
     });
     let { type: d } = n;
-    d !== Ge.QUOTE_DOUBLE && /[\x00-\x08\x0b-\x1f\x7f-\x9f\u{D800}-\u{DFFF}]/u.test(c.value) && (d = Ge.QUOTE_DOUBLE);
+    d !== Ze.QUOTE_DOUBLE && /[\x00-\x08\x0b-\x1f\x7f-\x9f\u{D800}-\u{DFFF}]/u.test(c.value) && (d = Ze.QUOTE_DOUBLE);
     const h = (b) => {
       switch (b) {
-        case Ge.BLOCK_FOLDED:
-        case Ge.BLOCK_LITERAL:
-          return i || o ? pi(c.value, e) : Js(c, e, t, r);
-        case Ge.QUOTE_DOUBLE:
+        case Ze.BLOCK_FOLDED:
+        case Ze.BLOCK_LITERAL:
+          return i || o ? pi(c.value, e) : Zs(c, e, t, r);
+        case Ze.QUOTE_DOUBLE:
           return ts(c.value, e);
-        case Ge.QUOTE_SINGLE:
+        case Ze.QUOTE_SINGLE:
           return el(c.value, e);
-        case Ge.PLAIN:
+        case Ze.PLAIN:
           return x0(c, e, t, r);
         default:
           return null;
@@ -13350,7 +13358,7 @@ ${h}`);
     };
     let f = h(d);
     if (f === null) {
-      const { defaultKeyType: b, defaultStringType: y } = e.options, g = i && b || y;
+      const { defaultKeyType: b, defaultStringType: v } = e.options, g = i && b || v;
       if (f = h(g), f === null) throw new Error(`Unsupported default string type ${g}`);
     }
     return f;
@@ -13404,7 +13412,7 @@ ${h}`);
       if (i.length > 0) return i.find((o) => o.format === e.format) ?? i[0];
     }
     let t, r;
-    if (Bt(e)) {
+    if ($t(e)) {
       r = e.value;
       let i = n.filter((o) => {
         var _a3;
@@ -13424,14 +13432,14 @@ ${h}`);
   }
   function E0(n, e, { anchors: t, doc: r }) {
     if (!r.directives) return "";
-    const i = [], o = (Bt(n) || Xt(n)) && n.anchor;
+    const i = [], o = ($t(n) || Xt(n)) && n.anchor;
     o && wd(o) && (t.add(o), i.push(`&${o}`));
     const c = n.tag ?? (e.default ? null : e.tag);
     return c && i.push(r.directives.tagString(c)), i.join(" ");
   }
   function Ti(n, e, t, r) {
     var _a2;
-    if (Kt(n)) return n.toString(e, t, r);
+    if (Jt(n)) return n.toString(e, t, r);
     if (Ci(n)) {
       if (e.doc.directives) return n.toString(e);
       if ((_a2 = e.resolvedAliases) == null ? void 0 : _a2.has(n)) throw new TypeError("Cannot stringify circular structure without alias nodes");
@@ -13440,97 +13448,97 @@ ${h}`);
       ]), n = n.resolve(e.doc);
     }
     let i;
-    const o = Gt(n) ? n : e.doc.createNode(n, {
+    const o = Kt(n) ? n : e.doc.createNode(n, {
       onTagObj: (h) => i = h
     });
     i ?? (i = T0(e.doc.schema.tags, o));
     const c = E0(o, i, e);
     c.length > 0 && (e.indentAtStart = (e.indentAtStart ?? 0) + c.length + 1);
-    const d = typeof i.stringify == "function" ? i.stringify(o, e, t, r) : Bt(o) ? Rl(o, e, t, r) : o.toString(e, t, r);
-    return c ? Bt(o) || d[0] === "{" || d[0] === "[" ? `${c} ${d}` : `${c}
+    const d = typeof i.stringify == "function" ? i.stringify(o, e, t, r) : $t(o) ? Ll(o, e, t, r) : o.toString(e, t, r);
+    return c ? $t(o) || d[0] === "{" || d[0] === "[" ? `${c} ${d}` : `${c}
 ${e.indent}${d}` : d;
   }
   function A0({ key: n, value: e }, t, r, i) {
-    const { allNullValues: o, doc: c, indent: d, indentStep: h, options: { commentString: f, indentSeq: b, simpleKeys: y } } = t;
-    let g = Gt(n) && n.comment || null;
-    if (y) {
+    const { allNullValues: o, doc: c, indent: d, indentStep: h, options: { commentString: f, indentSeq: b, simpleKeys: v } } = t;
+    let g = Kt(n) && n.comment || null;
+    if (v) {
       if (g) throw new Error("With simple keys, key nodes cannot have comments");
-      if (Xt(n) || !Gt(n) && typeof n == "object") {
-        const G = "With simple keys, collection cannot be used as a key value";
-        throw new Error(G);
+      if (Xt(n) || !Kt(n) && typeof n == "object") {
+        const H = "With simple keys, collection cannot be used as a key value";
+        throw new Error(H);
       }
     }
-    let k = !y && (!n || g && e == null && !t.inFlow || Xt(n) || (Bt(n) ? n.type === Ge.BLOCK_FOLDED || n.type === Ge.BLOCK_LITERAL : typeof n == "object"));
+    let S = !v && (!n || g && e == null && !t.inFlow || Xt(n) || ($t(n) ? n.type === Ze.BLOCK_FOLDED || n.type === Ze.BLOCK_LITERAL : typeof n == "object"));
     t = Object.assign({}, t, {
       allNullValues: false,
-      implicitKey: !k && (y || !o),
+      implicitKey: !S && (v || !o),
       indent: d + h
     });
-    let _ = false, v = false, T = Ti(n, t, () => _ = true, () => v = true);
-    if (!k && !t.inFlow && T.length > 1024) {
-      if (y) throw new Error("With simple keys, single line scalar must not span more than 1024 characters");
-      k = true;
+    let T = false, w = false, x = Ti(n, t, () => T = true, () => w = true);
+    if (!S && !t.inFlow && x.length > 1024) {
+      if (v) throw new Error("With simple keys, single line scalar must not span more than 1024 characters");
+      S = true;
     }
     if (t.inFlow) {
-      if (o || e == null) return _ && r && r(), T === "" ? "?" : k ? `? ${T}` : T;
-    } else if (o && !y || e == null && k) return T = `? ${T}`, g && !_ ? T += jr(T, t.indent, f(g)) : v && i && i(), T;
-    _ && (g = null), k ? (g && (T += jr(T, t.indent, f(g))), T = `? ${T}
-${d}:`) : (T = `${T}:`, g && (T += jr(T, t.indent, f(g))));
-    let M, E, L;
-    Gt(e) ? (M = !!e.spaceBefore, E = e.commentBefore, L = e.comment) : (M = false, E = null, L = null, e && typeof e == "object" && (e = c.createNode(e))), t.implicitKey = false, !k && !g && Bt(e) && (t.indentAtStart = T.length + 1), v = false, !b && h.length >= 2 && !t.inFlow && !k && ms(e) && !e.flow && !e.tag && !e.anchor && (t.indent = t.indent.substring(2));
-    let x = false;
-    const C = Ti(e, t, () => x = true, () => v = true);
-    let D = " ";
-    if (g || M || E) {
-      if (D = M ? `
-` : "", E) {
-        const G = f(E);
-        D += `
-${dr(G, t.indent)}`;
+      if (o || e == null) return T && r && r(), x === "" ? "?" : S ? `? ${x}` : x;
+    } else if (o && !v || e == null && S) return x = `? ${x}`, g && !T ? x += jr(x, t.indent, f(g)) : w && i && i(), x;
+    T && (g = null), S ? (g && (x += jr(x, t.indent, f(g))), x = `? ${x}
+${d}:`) : (x = `${x}:`, g && (x += jr(x, t.indent, f(g))));
+    let O, P, D;
+    Kt(e) ? (O = !!e.spaceBefore, P = e.commentBefore, D = e.comment) : (O = false, P = null, D = null, e && typeof e == "object" && (e = c.createNode(e))), t.implicitKey = false, !S && !g && $t(e) && (t.indentAtStart = x.length + 1), w = false, !b && h.length >= 2 && !t.inFlow && !S && gs(e) && !e.flow && !e.tag && !e.anchor && (t.indent = t.indent.substring(2));
+    let _ = false;
+    const M = Ti(e, t, () => _ = true, () => w = true);
+    let C = " ";
+    if (g || O || P) {
+      if (C = O ? `
+` : "", P) {
+        const H = f(P);
+        C += `
+${dr(H, t.indent)}`;
       }
-      C === "" && !t.inFlow ? D === `
-` && L && (D = `
+      M === "" && !t.inFlow ? C === `
+` && D && (C = `
 
-`) : D += `
+`) : C += `
 ${t.indent}`;
-    } else if (!k && Xt(e)) {
-      const G = C[0], $ = C.indexOf(`
-`), Z = $ !== -1, fe = t.inFlow ?? e.flow ?? e.items.length === 0;
-      if (Z || !fe) {
-        let ke = false;
-        if (Z && (G === "&" || G === "!")) {
-          let H = C.indexOf(" ");
-          G === "&" && H !== -1 && H < $ && C[H + 1] === "!" && (H = C.indexOf(" ", H + 1)), (H === -1 || $ < H) && (ke = true);
+    } else if (!S && Xt(e)) {
+      const H = M[0], W = M.indexOf(`
+`), Z = W !== -1, le = t.inFlow ?? e.flow ?? e.items.length === 0;
+      if (Z || !le) {
+        let _e = false;
+        if (Z && (H === "&" || H === "!")) {
+          let we = M.indexOf(" ");
+          H === "&" && we !== -1 && we < W && M[we + 1] === "!" && (we = M.indexOf(" ", we + 1)), (we === -1 || W < we) && (_e = true);
         }
-        ke || (D = `
+        _e || (C = `
 ${t.indent}`);
       }
-    } else (C === "" || C[0] === `
-`) && (D = "");
-    return T += D + C, t.inFlow ? x && r && r() : L && !x ? T += jr(T, t.indent, f(L)) : v && i && i(), T;
+    } else (M === "" || M[0] === `
+`) && (C = "");
+    return x += C + M, t.inFlow ? _ && r && r() : D && !_ ? x += jr(x, t.indent, f(D)) : w && i && i(), x;
   }
   function Ed(n, e) {
     (n === "debug" || n === "warn") && console.warn(e);
   }
-  const Ds = "<<", vr = {
-    identify: (n) => n === Ds || typeof n == "symbol" && n.description === Ds,
+  const Us = "<<", vr = {
+    identify: (n) => n === Us || typeof n == "symbol" && n.description === Us,
     default: "key",
     tag: "tag:yaml.org,2002:merge",
     test: /^<<$/,
-    resolve: () => Object.assign(new Ge(Symbol(Ds)), {
+    resolve: () => Object.assign(new Ze(Symbol(Us)), {
       addToJSMap: Ad
     }),
-    stringify: () => Ds
-  }, P0 = (n, e) => (vr.identify(e) || Bt(e) && (!e.type || e.type === Ge.PLAIN) && vr.identify(e.value)) && (n == null ? void 0 : n.doc.schema.tags.some((t) => t.tag === vr.tag && t.default));
+    stringify: () => Us
+  }, P0 = (n, e) => (vr.identify(e) || $t(e) && (!e.type || e.type === Ze.PLAIN) && vr.identify(e.value)) && (n == null ? void 0 : n.doc.schema.tags.some((t) => t.tag === vr.tag && t.default));
   function Ad(n, e, t) {
     const r = Pd(n, t);
-    if (ms(r)) for (const i of r.items) ha(n, e, i);
+    if (gs(r)) for (const i of r.items) ha(n, e, i);
     else if (Array.isArray(r)) for (const i of r) ha(n, e, i);
     else ha(n, e, r);
   }
   function ha(n, e, t) {
     const r = Pd(n, t);
-    if (!ps(r)) throw new Error("Merge sources must be maps or map aliases");
+    if (!ms(r)) throw new Error("Merge sources must be maps or map aliases");
     const i = r.toJSON(null, n, Map);
     for (const [o, c] of i) e instanceof Map ? e.has(o) || e.set(o, c) : e instanceof Set ? e.add(o) : Object.prototype.hasOwnProperty.call(e, o) || Object.defineProperty(e, o, {
       value: c,
@@ -13544,7 +13552,7 @@ ${t.indent}`);
     return n && Ci(e) ? e.resolve(n.doc, n) : e;
   }
   function Md(n, e, { key: t, value: r }) {
-    if (Gt(t) && t.addToJSMap) t.addToJSMap(n, e, r);
+    if (Kt(t) && t.addToJSMap) t.addToJSMap(n, e, r);
     else if (P0(n, t)) Ad(n, e, r);
     else {
       const i = Hn(t, "", n);
@@ -13565,7 +13573,7 @@ ${t.indent}`);
   function M0(n, e, t) {
     if (e === null) return "";
     if (typeof e != "object") return String(e);
-    if (Gt(n) && (t == null ? void 0 : t.doc)) {
+    if (Kt(n) && (t == null ? void 0 : t.doc)) {
       const r = Td(t.doc, {});
       r.anchors = /* @__PURE__ */ new Set();
       for (const o of t.anchors.keys()) r.anchors.add(o.anchor);
@@ -13579,8 +13587,8 @@ ${t.indent}`);
     }
     return JSON.stringify(e);
   }
-  function Ll(n, e, t) {
-    const r = as(n, void 0, t), i = as(e, void 0, t);
+  function Ol(n, e, t) {
+    const r = ls(n, void 0, t), i = ls(e, void 0, t);
     return new Tn(r, i);
   }
   class Tn {
@@ -13591,7 +13599,7 @@ ${t.indent}`);
     }
     clone(e) {
       let { key: t, value: r } = this;
-      return Gt(t) && (t = t.clone(e)), Gt(r) && (r = r.clone(e)), new Tn(t, r);
+      return Kt(t) && (t = t.clone(e)), Kt(r) && (r = r.clone(e)), new Tn(t, r);
     }
     toJSON(e, t) {
       const r = (t == null ? void 0 : t.mapAsMap) ? /* @__PURE__ */ new Map() : {};
@@ -13609,33 +13617,33 @@ ${t.indent}`);
       indent: o,
       type: null
     });
-    let y = false;
+    let v = false;
     const g = [];
-    for (let _ = 0; _ < e.length; ++_) {
-      const v = e[_];
-      let T = null;
-      if (Gt(v)) !y && v.spaceBefore && g.push(""), go(t, g, v.commentBefore, y), v.comment && (T = v.comment);
-      else if (Kt(v)) {
-        const E = Gt(v.key) ? v.key : null;
-        E && (!y && E.spaceBefore && g.push(""), go(t, g, E.commentBefore, y));
+    for (let T = 0; T < e.length; ++T) {
+      const w = e[T];
+      let x = null;
+      if (Kt(w)) !v && w.spaceBefore && g.push(""), go(t, g, w.commentBefore, v), w.comment && (x = w.comment);
+      else if (Jt(w)) {
+        const P = Kt(w.key) ? w.key : null;
+        P && (!v && P.spaceBefore && g.push(""), go(t, g, P.commentBefore, v));
       }
-      y = false;
-      let M = Ti(v, b, () => T = null, () => y = true);
-      T && (M += jr(M, o, f(T))), y && T && (y = false), g.push(r + M);
+      v = false;
+      let O = Ti(w, b, () => x = null, () => v = true);
+      x && (O += jr(O, o, f(x))), v && x && (v = false), g.push(r + O);
     }
-    let k;
-    if (g.length === 0) k = i.start + i.end;
+    let S;
+    if (g.length === 0) S = i.start + i.end;
     else {
-      k = g[0];
-      for (let _ = 1; _ < g.length; ++_) {
-        const v = g[_];
-        k += v ? `
-${h}${v}` : `
+      S = g[0];
+      for (let T = 1; T < g.length; ++T) {
+        const w = g[T];
+        S += w ? `
+${h}${w}` : `
 `;
       }
     }
-    return n ? (k += `
-` + dr(f(n), h), d && d()) : y && c && c(), k;
+    return n ? (S += `
+` + dr(f(n), h), d && d()) : v && c && c(), S;
   }
   function I0({ items: n }, e, { flowChars: t, itemIndent: r }) {
     const { indent: i, indentStep: o, flowCollectionPadding: c, options: { commentString: d } } = e;
@@ -13646,36 +13654,36 @@ ${h}${v}` : `
       type: null
     });
     let f = false, b = 0;
-    const y = [];
-    for (let _ = 0; _ < n.length; ++_) {
-      const v = n[_];
-      let T = null;
-      if (Gt(v)) v.spaceBefore && y.push(""), go(e, y, v.commentBefore, false), v.comment && (T = v.comment);
-      else if (Kt(v)) {
-        const E = Gt(v.key) ? v.key : null;
-        E && (E.spaceBefore && y.push(""), go(e, y, E.commentBefore, false), E.comment && (f = true));
-        const L = Gt(v.value) ? v.value : null;
-        L ? (L.comment && (T = L.comment), L.commentBefore && (f = true)) : v.value == null && (E == null ? void 0 : E.comment) && (T = E.comment);
+    const v = [];
+    for (let T = 0; T < n.length; ++T) {
+      const w = n[T];
+      let x = null;
+      if (Kt(w)) w.spaceBefore && v.push(""), go(e, v, w.commentBefore, false), w.comment && (x = w.comment);
+      else if (Jt(w)) {
+        const P = Kt(w.key) ? w.key : null;
+        P && (P.spaceBefore && v.push(""), go(e, v, P.commentBefore, false), P.comment && (f = true));
+        const D = Kt(w.value) ? w.value : null;
+        D ? (D.comment && (x = D.comment), D.commentBefore && (f = true)) : w.value == null && (P == null ? void 0 : P.comment) && (x = P.comment);
       }
-      T && (f = true);
-      let M = Ti(v, h, () => T = null);
-      f || (f = y.length > b || M.includes(`
-`)), _ < n.length - 1 ? M += "," : e.options.trailingComma && (e.options.lineWidth > 0 && (f || (f = y.reduce((E, L) => E + L.length + 2, 2) + (M.length + 2) > e.options.lineWidth)), f && (M += ",")), T && (M += jr(M, r, d(T))), y.push(M), b = y.length;
+      x && (f = true);
+      let O = Ti(w, h, () => x = null);
+      f || (f = v.length > b || O.includes(`
+`)), T < n.length - 1 ? O += "," : e.options.trailingComma && (e.options.lineWidth > 0 && (f || (f = v.reduce((P, D) => P + D.length + 2, 2) + (O.length + 2) > e.options.lineWidth)), f && (O += ",")), x && (O += jr(O, r, d(x))), v.push(O), b = v.length;
     }
-    const { start: g, end: k } = t;
-    if (y.length === 0) return g + k;
+    const { start: g, end: S } = t;
+    if (v.length === 0) return g + S;
     if (!f) {
-      const _ = y.reduce((v, T) => v + T.length + 2, 2);
-      f = e.options.lineWidth > 0 && _ > e.options.lineWidth;
+      const T = v.reduce((w, x) => w + x.length + 2, 2);
+      f = e.options.lineWidth > 0 && T > e.options.lineWidth;
     }
     if (f) {
-      let _ = g;
-      for (const v of y) _ += v ? `
-${o}${i}${v}` : `
+      let T = g;
+      for (const w of v) T += w ? `
+${o}${i}${w}` : `
 `;
-      return `${_}
-${i}${k}`;
-    } else return `${g}${c}${y.join(" ")}${c}${k}`;
+      return `${T}
+${i}${S}`;
+    } else return `${g}${c}${v.join(" ")}${c}${S}`;
   }
   function go({ indent: n, options: { commentString: e } }, t, r, i) {
     if (r && i && (r = r.replace(/^\n+/, "")), r) {
@@ -13684,8 +13692,8 @@ ${i}${k}`;
     }
   }
   function Xr(n, e) {
-    const t = Bt(e) ? e.value : e;
-    for (const r of n) if (Kt(r) && (r.key === e || r.key === t || Bt(r.key) && r.key.value === t)) return r;
+    const t = $t(e) ? e.value : e;
+    for (const r of n) if (Jt(r) && (r.key === e || r.key === t || $t(r.key) && r.key.value === t)) return r;
   }
   class zn extends kd {
     static get tagName() {
@@ -13698,7 +13706,7 @@ ${i}${k}`;
       const { keepUndefined: i, replacer: o } = r, c = new this(e), d = (h, f) => {
         if (typeof o == "function") f = o.call(t, h, f);
         else if (Array.isArray(o) && !o.includes(h)) return;
-        (f !== void 0 || i) && c.items.push(Ll(h, f, r));
+        (f !== void 0 || i) && c.items.push(Ol(h, f, r));
       };
       if (t instanceof Map) for (const [h, f] of t) d(h, f);
       else if (t && typeof t == "object") for (const h of Object.keys(t)) d(h, t[h]);
@@ -13707,11 +13715,11 @@ ${i}${k}`;
     add(e, t) {
       var _a2;
       let r;
-      Kt(e) ? r = e : !e || typeof e != "object" || !("key" in e) ? r = new Tn(e, e == null ? void 0 : e.value) : r = new Tn(e.key, e.value);
+      Jt(e) ? r = e : !e || typeof e != "object" || !("key" in e) ? r = new Tn(e, e == null ? void 0 : e.value) : r = new Tn(e.key, e.value);
       const i = Xr(this.items, r.key), o = (_a2 = this.schema) == null ? void 0 : _a2.sortMapEntries;
       if (i) {
         if (!t) throw new Error(`Key ${r.key} already set`);
-        Bt(i.value) && Sd(r.value) ? i.value.value = r.value : i.value = r.value;
+        $t(i.value) && Sd(r.value) ? i.value.value = r.value : i.value = r.value;
       } else if (o) {
         const c = this.items.findIndex((d) => o(r, d) < 0);
         c === -1 ? this.items.push(r) : this.items.splice(c, 0, r);
@@ -13724,7 +13732,7 @@ ${i}${k}`;
     get(e, t) {
       var _a2;
       const i = (_a2 = Xr(this.items, e)) == null ? void 0 : _a2.value;
-      return (!t && Bt(i) ? i.value : i) ?? void 0;
+      return (!t && $t(i) ? i.value : i) ?? void 0;
     }
     has(e) {
       return !!Xr(this.items, e);
@@ -13740,7 +13748,7 @@ ${i}${k}`;
     }
     toString(e, t, r) {
       if (!e) return JSON.stringify(this);
-      for (const i of this.items) if (!Kt(i)) throw new Error(`Map items must all be pairs; found ${JSON.stringify(i)} instead`);
+      for (const i of this.items) if (!Jt(i)) throw new Error(`Map items must all be pairs; found ${JSON.stringify(i)} instead`);
       return !e.allNullValues && this.hasAllNullValues(false) && (e = Object.assign({}, e, {
         allNullValues: true
       })), Cd(this, e, {
@@ -13761,7 +13769,7 @@ ${i}${k}`;
     nodeClass: zn,
     tag: "tag:yaml.org,2002:map",
     resolve(n, e) {
-      return ps(n) || e("Expected a mapping for this tag"), n;
+      return ms(n) || e("Expected a mapping for this tag"), n;
     },
     createNode: (n, e, t) => zn.from(n, e, t)
   };
@@ -13776,24 +13784,24 @@ ${i}${k}`;
       this.items.push(e);
     }
     delete(e) {
-      const t = Us(e);
+      const t = Bs(e);
       return typeof t != "number" ? false : this.items.splice(t, 1).length > 0;
     }
     get(e, t) {
-      const r = Us(e);
+      const r = Bs(e);
       if (typeof r != "number") return;
       const i = this.items[r];
-      return !t && Bt(i) ? i.value : i;
+      return !t && $t(i) ? i.value : i;
     }
     has(e) {
-      const t = Us(e);
+      const t = Bs(e);
       return typeof t == "number" && t < this.items.length;
     }
     set(e, t) {
-      const r = Us(e);
+      const r = Bs(e);
       if (typeof r != "number") throw new Error(`Expected a valid index, not ${e}.`);
       const i = this.items[r];
-      Bt(i) && Sd(t) ? i.value = t : this.items[r] = t;
+      $t(i) && Sd(t) ? i.value = t : this.items[r] = t;
     }
     toJSON(e, t) {
       const r = [];
@@ -13823,14 +13831,14 @@ ${i}${k}`;
             const h = t instanceof Set ? d : String(c++);
             d = i.call(t, h, d);
           }
-          o.items.push(as(d, void 0, r));
+          o.items.push(ls(d, void 0, r));
         }
       }
       return o;
     }
   }
-  function Us(n) {
-    let e = Bt(n) ? n.value : n;
+  function Bs(n) {
+    let e = $t(n) ? n.value : n;
     return e && typeof e == "string" && (e = Number(e)), typeof e == "number" && Number.isInteger(e) && e >= 0 ? e : null;
   }
   const Li = {
@@ -13839,7 +13847,7 @@ ${i}${k}`;
     nodeClass: Jr,
     tag: "tag:yaml.org,2002:seq",
     resolve(n, e) {
-      return ms(n) || e("Expected a sequence for this tag"), n;
+      return gs(n) || e("Expected a sequence for this tag"), n;
     },
     createNode: (n, e, t) => Jr.from(n, e, t)
   }, Eo = {
@@ -13850,24 +13858,24 @@ ${i}${k}`;
     stringify(n, e, t, r) {
       return e = Object.assign({
         actualString: true
-      }, e), Rl(n, e, t, r);
+      }, e), Ll(n, e, t, r);
     }
   }, Ao = {
     identify: (n) => n == null,
-    createNode: () => new Ge(null),
+    createNode: () => new Ze(null),
     default: true,
     tag: "tag:yaml.org,2002:null",
     test: /^(?:~|[Nn]ull|NULL)?$/,
-    resolve: () => new Ge(null),
+    resolve: () => new Ze(null),
     stringify: ({ source: n }, e) => typeof n == "string" && Ao.test.test(n) ? n : e.options.nullStr
-  }, Ol = {
+  }, Fl = {
     identify: (n) => typeof n == "boolean",
     default: true,
     tag: "tag:yaml.org,2002:bool",
     test: /^(?:[Tt]rue|TRUE|[Ff]alse|FALSE)$/,
-    resolve: (n) => new Ge(n[0] === "t" || n[0] === "T"),
+    resolve: (n) => new Ze(n[0] === "t" || n[0] === "T"),
     stringify({ source: n, value: e }, t) {
-      if (n && Ol.test.test(n)) {
+      if (n && Fl.test.test(n)) {
         const r = n[0] === "t" || n[0] === "T";
         if (e === r) return n;
       }
@@ -13911,11 +13919,11 @@ ${i}${k}`;
     tag: "tag:yaml.org,2002:float",
     test: /^[-+]?(?:\.[0-9]+|[0-9]+\.[0-9]*)$/,
     resolve(n) {
-      const e = new Ge(parseFloat(n)), t = n.indexOf(".");
+      const e = new Ze(parseFloat(n)), t = n.indexOf(".");
       return t !== -1 && n[n.length - 1] === "0" && (e.minFractionDigits = n.length - t - 1), e;
     },
     stringify: tr
-  }, Po = (n) => typeof n == "bigint" || Number.isInteger(n), Fl = (n, e, t, { intAsBigInt: r }) => r ? BigInt(n) : parseInt(n.substring(e), t);
+  }, Po = (n) => typeof n == "bigint" || Number.isInteger(n), Nl = (n, e, t, { intAsBigInt: r }) => r ? BigInt(n) : parseInt(n.substring(e), t);
   function Od(n, e, t) {
     const { value: r } = n;
     return Po(r) && r >= 0 ? t + r.toString(e) : tr(n);
@@ -13926,14 +13934,14 @@ ${i}${k}`;
     tag: "tag:yaml.org,2002:int",
     format: "OCT",
     test: /^0o[0-7]+$/,
-    resolve: (n, e, t) => Fl(n, 2, 8, t),
+    resolve: (n, e, t) => Nl(n, 2, 8, t),
     stringify: (n) => Od(n, 8, "0o")
   }, Nd = {
     identify: Po,
     default: true,
     tag: "tag:yaml.org,2002:int",
     test: /^[-+]?[0-9]+$/,
-    resolve: (n, e, t) => Fl(n, 0, 10, t),
+    resolve: (n, e, t) => Nl(n, 0, 10, t),
     stringify: tr
   }, Dd = {
     identify: (n) => Po(n) && n >= 0,
@@ -13941,14 +13949,14 @@ ${i}${k}`;
     tag: "tag:yaml.org,2002:int",
     format: "HEX",
     test: /^0x[0-9a-fA-F]+$/,
-    resolve: (n, e, t) => Fl(n, 2, 16, t),
+    resolve: (n, e, t) => Nl(n, 2, 16, t),
     stringify: (n) => Od(n, 16, "0x")
   }, R0 = [
     Ri,
     Li,
     Eo,
     Ao,
-    Ol,
+    Fl,
     Fd,
     Nd,
     Dd,
@@ -13956,25 +13964,25 @@ ${i}${k}`;
     Rd,
     Ld
   ];
-  function Xc(n) {
+  function Gc(n) {
     return typeof n == "bigint" || Number.isInteger(n);
   }
-  const Bs = ({ value: n }) => JSON.stringify(n), L0 = [
+  const $s = ({ value: n }) => JSON.stringify(n), L0 = [
     {
       identify: (n) => typeof n == "string",
       default: true,
       tag: "tag:yaml.org,2002:str",
       resolve: (n) => n,
-      stringify: Bs
+      stringify: $s
     },
     {
       identify: (n) => n == null,
-      createNode: () => new Ge(null),
+      createNode: () => new Ze(null),
       default: true,
       tag: "tag:yaml.org,2002:null",
       test: /^null$/,
       resolve: () => null,
-      stringify: Bs
+      stringify: $s
     },
     {
       identify: (n) => typeof n == "boolean",
@@ -13982,15 +13990,15 @@ ${i}${k}`;
       tag: "tag:yaml.org,2002:bool",
       test: /^true$|^false$/,
       resolve: (n) => n === "true",
-      stringify: Bs
+      stringify: $s
     },
     {
-      identify: Xc,
+      identify: Gc,
       default: true,
       tag: "tag:yaml.org,2002:int",
       test: /^-?(?:0|[1-9][0-9]*)$/,
       resolve: (n, e, { intAsBigInt: t }) => t ? BigInt(n) : parseInt(n, 10),
-      stringify: ({ value: n }) => Xc(n) ? n.toString() : JSON.stringify(n)
+      stringify: ({ value: n }) => Gc(n) ? n.toString() : JSON.stringify(n)
     },
     {
       identify: (n) => typeof n == "number",
@@ -13998,7 +14006,7 @@ ${i}${k}`;
       tag: "tag:yaml.org,2002:float",
       test: /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?$/,
       resolve: (n) => parseFloat(n),
-      stringify: Bs
+      stringify: $s
     }
   ], O0 = {
     default: true,
@@ -14010,7 +14018,7 @@ ${i}${k}`;
   }, F0 = [
     Ri,
     Li
-  ].concat(L0, O0), Nl = {
+  ].concat(L0, O0), Dl = {
     identify: (n) => n instanceof Uint8Array,
     default: false,
     tag: "tag:yaml.org,2002:binary",
@@ -14030,13 +14038,13 @@ ${i}${k}`;
         for (let f = 0; f < c.length; ++f) h += String.fromCharCode(c[f]);
         d = btoa(h);
       } else throw new Error("This environment does not support writing binary tags; either Buffer or btoa is required");
-      if (e ?? (e = Ge.BLOCK_LITERAL), e !== Ge.QUOTE_DOUBLE) {
+      if (e ?? (e = Ze.BLOCK_LITERAL), e !== Ze.QUOTE_DOUBLE) {
         const h = Math.max(r.options.lineWidth - r.indent.length, r.options.minContentWidth), f = Math.ceil(d.length / h), b = new Array(f);
-        for (let y = 0, g = 0; y < f; ++y, g += h) b[y] = d.substr(g, h);
-        d = b.join(e === Ge.BLOCK_LITERAL ? `
+        for (let v = 0, g = 0; v < f; ++v, g += h) b[v] = d.substr(g, h);
+        d = b.join(e === Ze.BLOCK_LITERAL ? `
 ` : " ");
       }
-      return Rl({
+      return Ll({
         comment: n,
         type: e,
         value: d
@@ -14044,12 +14052,12 @@ ${i}${k}`;
     }
   };
   function Ud(n, e) {
-    if (ms(n)) for (let t = 0; t < n.items.length; ++t) {
+    if (gs(n)) for (let t = 0; t < n.items.length; ++t) {
       let r = n.items[t];
-      if (!Kt(r)) {
-        if (ps(r)) {
+      if (!Jt(r)) {
+        if (ms(r)) {
           r.items.length > 1 && e("Each pair must have its own sequence indicator");
-          const i = r.items[0] || new Tn(new Ge(null));
+          const i = r.items[0] || new Tn(new Ze(null));
           if (r.commentBefore && (i.key.commentBefore = i.key.commentBefore ? `${r.commentBefore}
 ${i.key.commentBefore}` : r.commentBefore), r.comment) {
             const o = i.value ?? i.key;
@@ -14058,7 +14066,7 @@ ${o.comment}` : r.comment;
           }
           r = i;
         }
-        n.items[t] = Kt(r) ? r : new Tn(r);
+        n.items[t] = Jt(r) ? r : new Tn(r);
       }
     }
     else e("Expected a sequence for this tag");
@@ -14078,11 +14086,11 @@ ${o.comment}` : r.comment;
         if (f.length === 1) d = f[0], h = c[d];
         else throw new TypeError(`Expected tuple with one key, not ${f.length} keys`);
       } else d = c;
-      i.items.push(Ll(d, h, t));
+      i.items.push(Ol(d, h, t));
     }
     return i;
   }
-  const Dl = {
+  const Ul = {
     collection: "seq",
     default: false,
     tag: "tag:yaml.org,2002:pairs",
@@ -14099,7 +14107,7 @@ ${o.comment}` : r.comment;
       (t == null ? void 0 : t.onCreate) && t.onCreate(r);
       for (const i of this.items) {
         let o, c;
-        if (Kt(i) ? (o = Hn(i.key, "", t), c = Hn(i.value, o, t)) : o = Hn(i, "", t), r.has(o)) throw new Error("Ordered maps must not include duplicate keys");
+        if (Jt(i) ? (o = Hn(i.key, "", t), c = Hn(i.value, o, t)) : o = Hn(i, "", t), r.has(o)) throw new Error("Ordered maps must not include duplicate keys");
         r.set(o, c);
       }
       return r;
@@ -14110,7 +14118,7 @@ ${o.comment}` : r.comment;
     }
   }
   wi.tag = "tag:yaml.org,2002:omap";
-  const Ul = {
+  const Bl = {
     collection: "seq",
     identify: (n) => n instanceof Map,
     nodeClass: wi,
@@ -14118,7 +14126,7 @@ ${o.comment}` : r.comment;
     tag: "tag:yaml.org,2002:omap",
     resolve(n, e) {
       const t = Ud(n, e), r = [];
-      for (const { key: i } of t.items) Bt(i) && (r.includes(i.value) ? e(`Ordered maps must not include duplicate keys: ${i.value}`) : r.push(i.value));
+      for (const { key: i } of t.items) $t(i) && (r.includes(i.value) ? e(`Ordered maps must not include duplicate keys: ${i.value}`) : r.push(i.value));
       return Object.assign(new wi(), t);
     },
     createNode: (n, e, t) => wi.from(n, e, t)
@@ -14131,14 +14139,14 @@ ${o.comment}` : r.comment;
     default: true,
     tag: "tag:yaml.org,2002:bool",
     test: /^(?:Y|y|[Yy]es|YES|[Tt]rue|TRUE|[Oo]n|ON)$/,
-    resolve: () => new Ge(true),
+    resolve: () => new Ze(true),
     stringify: $d
   }, zd = {
     identify: (n) => n === false,
     default: true,
     tag: "tag:yaml.org,2002:bool",
     test: /^(?:N|n|[Nn]o|NO|[Ff]alse|FALSE|[Oo]ff|OFF)$/,
-    resolve: () => new Ge(false),
+    resolve: () => new Ze(false),
     stringify: $d
   }, N0 = {
     identify: (n) => typeof n == "number",
@@ -14164,7 +14172,7 @@ ${o.comment}` : r.comment;
     tag: "tag:yaml.org,2002:float",
     test: /^[-+]?(?:[0-9][0-9_]*)?\.[0-9_]*$/,
     resolve(n) {
-      const e = new Ge(parseFloat(n.replace(/_/g, ""))), t = n.indexOf(".");
+      const e = new Ze(parseFloat(n.replace(/_/g, ""))), t = n.indexOf(".");
       if (t !== -1) {
         const r = n.substring(t + 1).replace(/_/g, "");
         r[r.length - 1] === "0" && (e.minFractionDigits = r.length);
@@ -14172,7 +14180,7 @@ ${o.comment}` : r.comment;
       return e;
     },
     stringify: tr
-  }, gs = (n) => typeof n == "bigint" || Number.isInteger(n);
+  }, vs = (n) => typeof n == "bigint" || Number.isInteger(n);
   function Mo(n, e, t, { intAsBigInt: r }) {
     const i = n[0];
     if ((i === "-" || i === "+") && (e += 1), n = n.substring(e).replace(/_/g, ""), r) {
@@ -14193,45 +14201,45 @@ ${o.comment}` : r.comment;
     const o = parseInt(n, t);
     return i === "-" ? -1 * o : o;
   }
-  function Bl(n, e, t) {
+  function $l(n, e, t) {
     const { value: r } = n;
-    if (gs(r)) {
+    if (vs(r)) {
       const i = r.toString(e);
       return r < 0 ? "-" + t + i.substr(1) : t + i;
     }
     return tr(n);
   }
   const B0 = {
-    identify: gs,
+    identify: vs,
     default: true,
     tag: "tag:yaml.org,2002:int",
     format: "BIN",
     test: /^[-+]?0b[0-1_]+$/,
     resolve: (n, e, t) => Mo(n, 2, 2, t),
-    stringify: (n) => Bl(n, 2, "0b")
+    stringify: (n) => $l(n, 2, "0b")
   }, $0 = {
-    identify: gs,
+    identify: vs,
     default: true,
     tag: "tag:yaml.org,2002:int",
     format: "OCT",
     test: /^[-+]?0[0-7_]+$/,
     resolve: (n, e, t) => Mo(n, 1, 8, t),
-    stringify: (n) => Bl(n, 8, "0")
+    stringify: (n) => $l(n, 8, "0")
   }, W0 = {
-    identify: gs,
+    identify: vs,
     default: true,
     tag: "tag:yaml.org,2002:int",
     test: /^[-+]?[0-9][0-9_]*$/,
     resolve: (n, e, t) => Mo(n, 0, 10, t),
     stringify: tr
   }, z0 = {
-    identify: gs,
+    identify: vs,
     default: true,
     tag: "tag:yaml.org,2002:int",
     format: "HEX",
     test: /^[-+]?0x[0-9a-fA-F_]+$/,
     resolve: (n, e, t) => Mo(n, 2, 16, t),
-    stringify: (n) => Bl(n, 16, "0x")
+    stringify: (n) => $l(n, 16, "0x")
   };
   class bi extends zn {
     constructor(e) {
@@ -14239,11 +14247,11 @@ ${o.comment}` : r.comment;
     }
     add(e) {
       let t;
-      Kt(e) ? t = e : e && typeof e == "object" && "key" in e && "value" in e && e.value === null ? t = new Tn(e.key, null) : t = new Tn(e, null), Xr(this.items, t.key) || this.items.push(t);
+      Jt(e) ? t = e : e && typeof e == "object" && "key" in e && "value" in e && e.value === null ? t = new Tn(e.key, null) : t = new Tn(e, null), Xr(this.items, t.key) || this.items.push(t);
     }
     get(e, t) {
       const r = Xr(this.items, e);
-      return !t && Kt(r) ? Bt(r.key) ? r.key.value : r.key : r;
+      return !t && Jt(r) ? $t(r.key) ? r.key.value : r.key : r;
     }
     set(e, t) {
       if (typeof t != "boolean") throw new Error(`Expected boolean value for set(key, value) in a YAML set, not ${typeof t}`);
@@ -14262,12 +14270,12 @@ ${o.comment}` : r.comment;
     }
     static from(e, t, r) {
       const { replacer: i } = r, o = new this(e);
-      if (t && Symbol.iterator in Object(t)) for (let c of t) typeof i == "function" && (c = i.call(t, c, c)), o.items.push(Ll(c, null, r));
+      if (t && Symbol.iterator in Object(t)) for (let c of t) typeof i == "function" && (c = i.call(t, c, c)), o.items.push(Ol(c, null, r));
       return o;
     }
   }
   bi.tag = "tag:yaml.org,2002:set";
-  const $l = {
+  const Wl = {
     collection: "map",
     identify: (n) => n instanceof Set,
     nodeClass: bi,
@@ -14275,14 +14283,14 @@ ${o.comment}` : r.comment;
     tag: "tag:yaml.org,2002:set",
     createNode: (n, e, t) => bi.from(n, e, t),
     resolve(n, e) {
-      if (ps(n)) {
+      if (ms(n)) {
         if (n.hasAllNullValues(true)) return Object.assign(new bi(), n);
         e("Set items must all have null values");
       } else e("Expected a mapping for this tag");
       return n;
     }
   };
-  function Wl(n, e) {
+  function zl(n, e) {
     const t = n[0], r = t === "-" || t === "+" ? n.substring(1) : n, i = (c) => e ? BigInt(c) : Number(c), o = r.replace(/_/g, "").split(":").reduce((c, d) => c * i(60) + i(d), i(0));
     return t === "-" ? i(-1) * o : o;
   }
@@ -14303,7 +14311,7 @@ ${o.comment}` : r.comment;
     tag: "tag:yaml.org,2002:int",
     format: "TIME",
     test: /^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+$/,
-    resolve: (n, e, { intAsBigInt: t }) => Wl(n, t),
+    resolve: (n, e, { intAsBigInt: t }) => zl(n, t),
     stringify: Hd
   }, Yd = {
     identify: (n) => typeof n == "number",
@@ -14311,7 +14319,7 @@ ${o.comment}` : r.comment;
     tag: "tag:yaml.org,2002:float",
     format: "TIME",
     test: /^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*$/,
-    resolve: (n) => Wl(n, false),
+    resolve: (n) => zl(n, false),
     stringify: Hd
   }, Co = {
     identify: (n) => n instanceof Date,
@@ -14325,13 +14333,13 @@ ${o.comment}` : r.comment;
       let f = Date.UTC(t, r - 1, i, o || 0, c || 0, d || 0, h);
       const b = e[8];
       if (b && b !== "Z") {
-        let y = Wl(b, false);
-        Math.abs(y) < 30 && (y *= 60), f -= 6e4 * y;
+        let v = zl(b, false);
+        Math.abs(v) < 30 && (v *= 60), f -= 6e4 * v;
       }
       return new Date(f);
     },
     stringify: ({ value: n }) => (n == null ? void 0 : n.toISOString().replace(/(T00:00:00)?\.000Z$/, "")) ?? ""
-  }, Gc = [
+  }, Kc = [
     Ri,
     Li,
     Eo,
@@ -14345,15 +14353,15 @@ ${o.comment}` : r.comment;
     N0,
     D0,
     U0,
-    Nl,
-    vr,
-    Ul,
     Dl,
-    $l,
+    vr,
+    Bl,
+    Ul,
+    Wl,
     Vd,
     Yd,
     Co
-  ], Kc = /* @__PURE__ */ new Map([
+  ], Jc = /* @__PURE__ */ new Map([
     [
       "core",
       R0
@@ -14372,15 +14380,15 @@ ${o.comment}` : r.comment;
     ],
     [
       "yaml11",
-      Gc
+      Kc
     ],
     [
       "yaml-1.1",
-      Gc
+      Kc
     ]
-  ]), Jc = {
-    binary: Nl,
-    bool: Ol,
+  ]), Zc = {
+    binary: Dl,
+    bool: Fl,
     float: Ld,
     floatExp: Rd,
     floatNaN: Id,
@@ -14392,41 +14400,41 @@ ${o.comment}` : r.comment;
     map: Ri,
     merge: vr,
     null: Ao,
-    omap: Ul,
-    pairs: Dl,
+    omap: Bl,
+    pairs: Ul,
     seq: Li,
-    set: $l,
+    set: Wl,
     timestamp: Co
   }, H0 = {
-    "tag:yaml.org,2002:binary": Nl,
+    "tag:yaml.org,2002:binary": Dl,
     "tag:yaml.org,2002:merge": vr,
-    "tag:yaml.org,2002:omap": Ul,
-    "tag:yaml.org,2002:pairs": Dl,
-    "tag:yaml.org,2002:set": $l,
+    "tag:yaml.org,2002:omap": Bl,
+    "tag:yaml.org,2002:pairs": Ul,
+    "tag:yaml.org,2002:set": Wl,
     "tag:yaml.org,2002:timestamp": Co
   };
   function pa(n, e, t) {
-    const r = Kc.get(e);
+    const r = Jc.get(e);
     if (r && !n) return t && !r.includes(vr) ? r.concat(vr) : r.slice();
     let i = r;
     if (!i) if (Array.isArray(n)) i = [];
     else {
-      const o = Array.from(Kc.keys()).filter((c) => c !== "yaml11").map((c) => JSON.stringify(c)).join(", ");
+      const o = Array.from(Jc.keys()).filter((c) => c !== "yaml11").map((c) => JSON.stringify(c)).join(", ");
       throw new Error(`Unknown schema "${e}"; use one of ${o} or define customTags array`);
     }
     if (Array.isArray(n)) for (const o of n) i = i.concat(o);
     else typeof n == "function" && (i = n(i.slice()));
     return t && (i = i.concat(vr)), i.reduce((o, c) => {
-      const d = typeof c == "string" ? Jc[c] : c;
+      const d = typeof c == "string" ? Zc[c] : c;
       if (!d) {
-        const h = JSON.stringify(c), f = Object.keys(Jc).map((b) => JSON.stringify(b)).join(", ");
+        const h = JSON.stringify(c), f = Object.keys(Zc).map((b) => JSON.stringify(b)).join(", ");
         throw new Error(`Unknown custom tag ${h}; use one of ${f}`);
       }
       return o.includes(d) || o.push(d), o;
     }, []);
   }
   const V0 = (n, e) => n.key < e.key ? -1 : n.key > e.key ? 1 : 0;
-  class zl {
+  class Hl {
     constructor({ compat: e, customTags: t, merge: r, resolveKnownTags: i, schema: o, sortMapEntries: c, toStringDefaults: d }) {
       this.compat = Array.isArray(e) ? pa(e, "compat") : e ? pa(null, e) : null, this.name = typeof o == "string" && o || "core", this.knownTags = i ? H0 : {}, this.tags = pa(t, this.name, r), this.toStringOptions = d ?? null, Object.defineProperty(this, Rr, {
         value: Ri
@@ -14437,7 +14445,7 @@ ${o.comment}` : r.comment;
       }), this.sortMapEntries = typeof c == "function" ? c : c === true ? V0 : null;
     }
     clone() {
-      const e = Object.create(zl.prototype, Object.getOwnPropertyDescriptors(this));
+      const e = Object.create(Hl.prototype, Object.getOwnPropertyDescriptors(this));
       return e.tags = this.tags.slice(), e;
     }
   }
@@ -14458,7 +14466,7 @@ ${o.comment}` : r.comment;
     }
     let c = false, d = null;
     if (n.contents) {
-      if (Gt(n.contents)) {
+      if (Kt(n.contents)) {
         if (n.contents.spaceBefore && r && t.push(""), n.contents.commentBefore) {
           const b = o(n.contents.commentBefore);
           t.push(dr(b, ""));
@@ -14482,7 +14490,7 @@ ${o.comment}` : r.comment;
 `) + `
 `;
   }
-  class vs {
+  class ys {
     constructor(e, t, r) {
       this.commentBefore = null, this.comment = null, this.errors = [], this.warnings = [], Object.defineProperty(this, Vn, {
         value: Za
@@ -14506,12 +14514,12 @@ ${o.comment}` : r.comment;
       }), this.setSchema(c, r), this.contents = e === void 0 ? null : this.createNode(e, i, r);
     }
     clone() {
-      const e = Object.create(vs.prototype, {
+      const e = Object.create(ys.prototype, {
         [Vn]: {
           value: Za
         }
       });
-      return e.commentBefore = this.commentBefore, e.comment = this.comment, e.errors = this.errors.slice(), e.warnings = this.warnings.slice(), e.options = Object.assign({}, this.options), this.directives && (e.directives = this.directives.clone()), e.schema = this.schema.clone(), e.contents = Gt(this.contents) ? this.contents.clone(e.schema) : this.contents, this.range && (e.range = this.range.slice()), e;
+      return e.commentBefore = this.commentBefore, e.comment = this.comment, e.errors = this.errors.slice(), e.warnings = this.warnings.slice(), e.options = Object.assign({}, this.options), this.directives && (e.directives = this.directives.clone()), e.schema = this.schema.clone(), e.contents = Kt(this.contents) ? this.contents.clone(e.schema) : this.contents, this.range && (e.range = this.range.slice()), e;
     }
     add(e) {
       ai(this.contents) && this.contents.add(e);
@@ -14524,7 +14532,7 @@ ${o.comment}` : r.comment;
         const r = bd(this);
         e.anchor = !t || r.has(t) ? _d(t || "a", r) : t;
       }
-      return new Il(e.anchor);
+      return new Rl(e.anchor);
     }
     createNode(e, t, r) {
       let i;
@@ -14532,19 +14540,19 @@ ${o.comment}` : r.comment;
         "": e
       }, "", e), i = t;
       else if (Array.isArray(t)) {
-        const T = (E) => typeof E == "number" || E instanceof String || E instanceof Number, M = t.filter(T).map(String);
-        M.length > 0 && (t = t.concat(M)), i = t;
+        const x = (P) => typeof P == "number" || P instanceof String || P instanceof Number, O = t.filter(x).map(String);
+        O.length > 0 && (t = t.concat(O)), i = t;
       } else r === void 0 && t && (r = t, t = void 0);
-      const { aliasDuplicateObjects: o, anchorPrefix: c, flow: d, keepUndefined: h, onTagObj: f, tag: b } = r ?? {}, { onAnchor: y, setAnchors: g, sourceObjects: k } = w0(this, c || "a"), _ = {
+      const { aliasDuplicateObjects: o, anchorPrefix: c, flow: d, keepUndefined: h, onTagObj: f, tag: b } = r ?? {}, { onAnchor: v, setAnchors: g, sourceObjects: S } = w0(this, c || "a"), T = {
         aliasDuplicateObjects: o ?? true,
         keepUndefined: h ?? false,
-        onAnchor: y,
+        onAnchor: v,
         onTagObj: f,
         replacer: i,
         schema: this.schema,
-        sourceObjects: k
-      }, v = as(e, b, _);
-      return d && Xt(v) && (v.flow = true), g(), v;
+        sourceObjects: S
+      }, w = ls(e, b, T);
+      return d && Xt(w) && (w.flow = true), g(), w;
     }
     createPair(e, t, r = {}) {
       const i = this.createNode(e, null, r), o = this.createNode(t, null, r);
@@ -14560,7 +14568,7 @@ ${o.comment}` : r.comment;
       return Xt(this.contents) ? this.contents.get(e, t) : void 0;
     }
     getIn(e, t) {
-      return Yi(e) ? !t && Bt(this.contents) ? this.contents.value : this.contents : Xt(this.contents) ? this.contents.getIn(e, t) : void 0;
+      return Yi(e) ? !t && $t(this.contents) ? this.contents.value : this.contents : Xt(this.contents) ? this.contents.getIn(e, t) : void 0;
     }
     has(e) {
       return Xt(this.contents) ? this.contents.has(e) : false;
@@ -14606,7 +14614,7 @@ ${o.comment}` : r.comment;
         }
       }
       if (t.schema instanceof Object) this.schema = t.schema;
-      else if (r) this.schema = new zl(Object.assign(r, t));
+      else if (r) this.schema = new Hl(Object.assign(r, t));
       else throw new Error("With a null YAML version, the { schema: Schema } option is required");
     }
     toJS({ json: e, jsonArg: t, mapAsMap: r, maxAliasCount: i, onAnchor: o, reviver: c } = {}) {
@@ -14659,7 +14667,7 @@ ${o.comment}` : r.comment;
       super("YAMLWarning", e, t, r);
     }
   }
-  const Zc = (n, e) => (t) => {
+  const Qc = (n, e) => (t) => {
     if (t.pos[0] === -1) return;
     t.linePos = t.pos.map((d) => e.linePos(d));
     const { line: r, col: i } = t.linePos[0];
@@ -14687,53 +14695,53 @@ ${f}
     }
   };
   function Ei(n, { flow: e, indicator: t, next: r, offset: i, onError: o, parentIndent: c, startOnNewline: d }) {
-    let h = false, f = d, b = d, y = "", g = "", k = false, _ = false, v = null, T = null, M = null, E = null, L = null, x = null, C = null;
-    for (const $ of n) switch (_ && ($.type !== "space" && $.type !== "newline" && $.type !== "comma" && o($.offset, "MISSING_CHAR", "Tags and anchors must be separated from the next token by white space"), _ = false), v && (f && $.type !== "comment" && $.type !== "newline" && o(v, "TAB_AS_INDENT", "Tabs are not allowed as indentation"), v = null), $.type) {
+    let h = false, f = d, b = d, v = "", g = "", S = false, T = false, w = null, x = null, O = null, P = null, D = null, _ = null, M = null;
+    for (const W of n) switch (T && (W.type !== "space" && W.type !== "newline" && W.type !== "comma" && o(W.offset, "MISSING_CHAR", "Tags and anchors must be separated from the next token by white space"), T = false), w && (f && W.type !== "comment" && W.type !== "newline" && o(w, "TAB_AS_INDENT", "Tabs are not allowed as indentation"), w = null), W.type) {
       case "space":
-        !e && (t !== "doc-start" || (r == null ? void 0 : r.type) !== "flow-collection") && $.source.includes("	") && (v = $), b = true;
+        !e && (t !== "doc-start" || (r == null ? void 0 : r.type) !== "flow-collection") && W.source.includes("	") && (w = W), b = true;
         break;
       case "comment": {
-        b || o($, "MISSING_CHAR", "Comments must be separated from other tokens by white space characters");
-        const Z = $.source.substring(1) || " ";
-        y ? y += g + Z : y = Z, g = "", f = false;
+        b || o(W, "MISSING_CHAR", "Comments must be separated from other tokens by white space characters");
+        const Z = W.source.substring(1) || " ";
+        v ? v += g + Z : v = Z, g = "", f = false;
         break;
       }
       case "newline":
-        f ? y ? y += $.source : (!x || t !== "seq-item-ind") && (h = true) : g += $.source, f = true, k = true, (T || M) && (E = $), b = true;
+        f ? v ? v += W.source : (!_ || t !== "seq-item-ind") && (h = true) : g += W.source, f = true, S = true, (x || O) && (P = W), b = true;
         break;
       case "anchor":
-        T && o($, "MULTIPLE_ANCHORS", "A node can have at most one anchor"), $.source.endsWith(":") && o($.offset + $.source.length - 1, "BAD_ALIAS", "Anchor ending in : is ambiguous", true), T = $, C ?? (C = $.offset), f = false, b = false, _ = true;
+        x && o(W, "MULTIPLE_ANCHORS", "A node can have at most one anchor"), W.source.endsWith(":") && o(W.offset + W.source.length - 1, "BAD_ALIAS", "Anchor ending in : is ambiguous", true), x = W, M ?? (M = W.offset), f = false, b = false, T = true;
         break;
       case "tag": {
-        M && o($, "MULTIPLE_TAGS", "A node can have at most one tag"), M = $, C ?? (C = $.offset), f = false, b = false, _ = true;
+        O && o(W, "MULTIPLE_TAGS", "A node can have at most one tag"), O = W, M ?? (M = W.offset), f = false, b = false, T = true;
         break;
       }
       case t:
-        (T || M) && o($, "BAD_PROP_ORDER", `Anchors and tags must be after the ${$.source} indicator`), x && o($, "UNEXPECTED_TOKEN", `Unexpected ${$.source} in ${e ?? "collection"}`), x = $, f = t === "seq-item-ind" || t === "explicit-key-ind", b = false;
+        (x || O) && o(W, "BAD_PROP_ORDER", `Anchors and tags must be after the ${W.source} indicator`), _ && o(W, "UNEXPECTED_TOKEN", `Unexpected ${W.source} in ${e ?? "collection"}`), _ = W, f = t === "seq-item-ind" || t === "explicit-key-ind", b = false;
         break;
       case "comma":
         if (e) {
-          L && o($, "UNEXPECTED_TOKEN", `Unexpected , in ${e}`), L = $, f = false, b = false;
+          D && o(W, "UNEXPECTED_TOKEN", `Unexpected , in ${e}`), D = W, f = false, b = false;
           break;
         }
       default:
-        o($, "UNEXPECTED_TOKEN", `Unexpected ${$.type} token`), f = false, b = false;
+        o(W, "UNEXPECTED_TOKEN", `Unexpected ${W.type} token`), f = false, b = false;
     }
-    const D = n[n.length - 1], G = D ? D.offset + D.source.length : i;
-    return _ && r && r.type !== "space" && r.type !== "newline" && r.type !== "comma" && (r.type !== "scalar" || r.source !== "") && o(r.offset, "MISSING_CHAR", "Tags and anchors must be separated from the next token by white space"), v && (f && v.indent <= c || (r == null ? void 0 : r.type) === "block-map" || (r == null ? void 0 : r.type) === "block-seq") && o(v, "TAB_AS_INDENT", "Tabs are not allowed as indentation"), {
-      comma: L,
-      found: x,
+    const C = n[n.length - 1], H = C ? C.offset + C.source.length : i;
+    return T && r && r.type !== "space" && r.type !== "newline" && r.type !== "comma" && (r.type !== "scalar" || r.source !== "") && o(r.offset, "MISSING_CHAR", "Tags and anchors must be separated from the next token by white space"), w && (f && w.indent <= c || (r == null ? void 0 : r.type) === "block-map" || (r == null ? void 0 : r.type) === "block-seq") && o(w, "TAB_AS_INDENT", "Tabs are not allowed as indentation"), {
+      comma: D,
+      found: _,
       spaceBefore: h,
-      comment: y,
-      hasNewline: k,
-      anchor: T,
-      tag: M,
-      newlineAfterProp: E,
-      end: G,
-      start: C ?? G
+      comment: v,
+      hasNewline: S,
+      anchor: x,
+      tag: O,
+      newlineAfterProp: P,
+      end: H,
+      start: M ?? H
     };
   }
-  function ls(n) {
+  function cs(n) {
     if (!n) return null;
     switch (n.type) {
       case "alias":
@@ -14752,7 +14760,7 @@ ${f}
           if (e.sep) {
             for (const t of e.sep) if (t.type === "newline") return true;
           }
-          if (ls(e.key) || ls(e.value)) return true;
+          if (cs(e.key) || cs(e.value)) return true;
         }
         return false;
       default:
@@ -14762,60 +14770,60 @@ ${f}
   function nl(n, e, t) {
     if ((e == null ? void 0 : e.type) === "flow-collection") {
       const r = e.end[0];
-      r.indent === n && (r.source === "]" || r.source === "}") && ls(e) && t(r, "BAD_INDENT", "Flow end indicator should be more indented than parent", true);
+      r.indent === n && (r.source === "]" || r.source === "}") && cs(e) && t(r, "BAD_INDENT", "Flow end indicator should be more indented than parent", true);
     }
   }
   function jd(n, e, t) {
     const { uniqueKeys: r } = n.options;
     if (r === false) return false;
-    const i = typeof r == "function" ? r : (o, c) => o === c || Bt(o) && Bt(c) && o.value === c.value;
+    const i = typeof r == "function" ? r : (o, c) => o === c || $t(o) && $t(c) && o.value === c.value;
     return e.some((o) => i(o.key, t));
   }
-  const Qc = "All mapping items must start at the same column";
+  const eu = "All mapping items must start at the same column";
   function j0({ composeNode: n, composeEmptyNode: e }, t, r, i, o) {
     var _a2;
     const c = (o == null ? void 0 : o.nodeClass) ?? zn, d = new c(t.schema);
     t.atRoot && (t.atRoot = false);
     let h = r.offset, f = null;
     for (const b of r.items) {
-      const { start: y, key: g, sep: k, value: _ } = b, v = Ei(y, {
+      const { start: v, key: g, sep: S, value: T } = b, w = Ei(v, {
         indicator: "explicit-key-ind",
-        next: g ?? (k == null ? void 0 : k[0]),
+        next: g ?? (S == null ? void 0 : S[0]),
         offset: h,
         onError: i,
         parentIndent: r.indent,
         startOnNewline: true
-      }), T = !v.found;
-      if (T) {
-        if (g && (g.type === "block-seq" ? i(h, "BLOCK_AS_IMPLICIT_KEY", "A block sequence may not be used as an implicit map key") : "indent" in g && g.indent !== r.indent && i(h, "BAD_INDENT", Qc)), !v.anchor && !v.tag && !k) {
-          f = v.end, v.comment && (d.comment ? d.comment += `
-` + v.comment : d.comment = v.comment);
+      }), x = !w.found;
+      if (x) {
+        if (g && (g.type === "block-seq" ? i(h, "BLOCK_AS_IMPLICIT_KEY", "A block sequence may not be used as an implicit map key") : "indent" in g && g.indent !== r.indent && i(h, "BAD_INDENT", eu)), !w.anchor && !w.tag && !S) {
+          f = w.end, w.comment && (d.comment ? d.comment += `
+` + w.comment : d.comment = w.comment);
           continue;
         }
-        (v.newlineAfterProp || ls(g)) && i(g ?? y[y.length - 1], "MULTILINE_IMPLICIT_KEY", "Implicit keys need to be on a single line");
-      } else ((_a2 = v.found) == null ? void 0 : _a2.indent) !== r.indent && i(h, "BAD_INDENT", Qc);
+        (w.newlineAfterProp || cs(g)) && i(g ?? v[v.length - 1], "MULTILINE_IMPLICIT_KEY", "Implicit keys need to be on a single line");
+      } else ((_a2 = w.found) == null ? void 0 : _a2.indent) !== r.indent && i(h, "BAD_INDENT", eu);
       t.atKey = true;
-      const M = v.end, E = g ? n(t, g, v, i) : e(t, M, y, null, v, i);
-      t.schema.compat && nl(r.indent, g, i), t.atKey = false, jd(t, d.items, E) && i(M, "DUPLICATE_KEY", "Map keys must be unique");
-      const L = Ei(k ?? [], {
+      const O = w.end, P = g ? n(t, g, w, i) : e(t, O, v, null, w, i);
+      t.schema.compat && nl(r.indent, g, i), t.atKey = false, jd(t, d.items, P) && i(O, "DUPLICATE_KEY", "Map keys must be unique");
+      const D = Ei(S ?? [], {
         indicator: "map-value-ind",
-        next: _,
-        offset: E.range[2],
+        next: T,
+        offset: P.range[2],
         onError: i,
         parentIndent: r.indent,
         startOnNewline: !g || g.type === "block-scalar"
       });
-      if (h = L.end, L.found) {
-        T && ((_ == null ? void 0 : _.type) === "block-map" && !L.hasNewline && i(h, "BLOCK_AS_IMPLICIT_KEY", "Nested mappings are not allowed in compact mappings"), t.options.strict && v.start < L.found.offset - 1024 && i(E.range, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit block mapping key"));
-        const x = _ ? n(t, _, L, i) : e(t, h, k, null, L, i);
-        t.schema.compat && nl(r.indent, _, i), h = x.range[2];
-        const C = new Tn(E, x);
-        t.options.keepSourceTokens && (C.srcToken = b), d.items.push(C);
+      if (h = D.end, D.found) {
+        x && ((T == null ? void 0 : T.type) === "block-map" && !D.hasNewline && i(h, "BLOCK_AS_IMPLICIT_KEY", "Nested mappings are not allowed in compact mappings"), t.options.strict && w.start < D.found.offset - 1024 && i(P.range, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit block mapping key"));
+        const _ = T ? n(t, T, D, i) : e(t, h, S, null, D, i);
+        t.schema.compat && nl(r.indent, T, i), h = _.range[2];
+        const M = new Tn(P, _);
+        t.options.keepSourceTokens && (M.srcToken = b), d.items.push(M);
       } else {
-        T && i(E.range, "MISSING_CHAR", "Implicit map keys need to be followed by map values"), L.comment && (E.comment ? E.comment += `
-` + L.comment : E.comment = L.comment);
-        const x = new Tn(E);
-        t.options.keepSourceTokens && (x.srcToken = b), d.items.push(x);
+        x && i(P.range, "MISSING_CHAR", "Implicit map keys need to be followed by map values"), D.comment && (P.comment ? P.comment += `
+` + D.comment : P.comment = D.comment);
+        const _ = new Tn(P);
+        t.options.keepSourceTokens && (_.srcToken = b), d.items.push(_);
       }
     }
     return f && f < h && i(f, "IMPOSSIBLE", "Map comment with trailing content"), d.range = [
@@ -14828,22 +14836,22 @@ ${f}
     const c = (o == null ? void 0 : o.nodeClass) ?? Jr, d = new c(t.schema);
     t.atRoot && (t.atRoot = false), t.atKey && (t.atKey = false);
     let h = r.offset, f = null;
-    for (const { start: b, value: y } of r.items) {
+    for (const { start: b, value: v } of r.items) {
       const g = Ei(b, {
         indicator: "seq-item-ind",
-        next: y,
+        next: v,
         offset: h,
         onError: i,
         parentIndent: r.indent,
         startOnNewline: true
       });
-      if (!g.found) if (g.anchor || g.tag || y) (y == null ? void 0 : y.type) === "block-seq" ? i(g.end, "BAD_INDENT", "All sequence items must start at the same column") : i(h, "MISSING_CHAR", "Sequence item without - indicator");
+      if (!g.found) if (g.anchor || g.tag || v) (v == null ? void 0 : v.type) === "block-seq" ? i(g.end, "BAD_INDENT", "All sequence items must start at the same column") : i(h, "MISSING_CHAR", "Sequence item without - indicator");
       else {
         f = g.end, g.comment && (d.comment = g.comment);
         continue;
       }
-      const k = y ? n(t, y, g, i) : e(t, g.end, b, null, g, i);
-      t.schema.compat && nl(r.indent, y, i), h = k.range[2], d.items.push(k);
+      const S = v ? n(t, v, g, i) : e(t, g.end, b, null, g, i);
+      t.schema.compat && nl(r.indent, v, i), h = S.range[2], d.items.push(S);
     }
     return d.range = [
       r.offset,
@@ -14851,7 +14859,7 @@ ${f}
       f ?? h
     ], d;
   }
-  function ys(n, e, t, r) {
+  function ws(n, e, t, r) {
     let i = "";
     if (n) {
       let o = false, c = "";
@@ -14888,111 +14896,111 @@ ${f}
     f.flow = true;
     const b = t.atRoot;
     b && (t.atRoot = false), t.atKey && (t.atKey = false);
-    let y = r.offset + r.start.source.length;
-    for (let T = 0; T < r.items.length; ++T) {
-      const M = r.items[T], { start: E, key: L, sep: x, value: C } = M, D = Ei(E, {
+    let v = r.offset + r.start.source.length;
+    for (let x = 0; x < r.items.length; ++x) {
+      const O = r.items[x], { start: P, key: D, sep: _, value: M } = O, C = Ei(P, {
         flow: d,
         indicator: "explicit-key-ind",
-        next: L ?? (x == null ? void 0 : x[0]),
-        offset: y,
+        next: D ?? (_ == null ? void 0 : _[0]),
+        offset: v,
         onError: i,
         parentIndent: r.indent,
         startOnNewline: false
       });
-      if (!D.found) {
-        if (!D.anchor && !D.tag && !x && !C) {
-          T === 0 && D.comma ? i(D.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${d}`) : T < r.items.length - 1 && i(D.start, "UNEXPECTED_TOKEN", `Unexpected empty item in ${d}`), D.comment && (f.comment ? f.comment += `
-` + D.comment : f.comment = D.comment), y = D.end;
+      if (!C.found) {
+        if (!C.anchor && !C.tag && !_ && !M) {
+          x === 0 && C.comma ? i(C.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${d}`) : x < r.items.length - 1 && i(C.start, "UNEXPECTED_TOKEN", `Unexpected empty item in ${d}`), C.comment && (f.comment ? f.comment += `
+` + C.comment : f.comment = C.comment), v = C.end;
           continue;
         }
-        !c && t.options.strict && ls(L) && i(L, "MULTILINE_IMPLICIT_KEY", "Implicit keys of flow sequence pairs need to be on a single line");
+        !c && t.options.strict && cs(D) && i(D, "MULTILINE_IMPLICIT_KEY", "Implicit keys of flow sequence pairs need to be on a single line");
       }
-      if (T === 0) D.comma && i(D.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${d}`);
-      else if (D.comma || i(D.start, "MISSING_CHAR", `Missing , between ${d} items`), D.comment) {
-        let G = "";
-        e: for (const $ of E) switch ($.type) {
+      if (x === 0) C.comma && i(C.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${d}`);
+      else if (C.comma || i(C.start, "MISSING_CHAR", `Missing , between ${d} items`), C.comment) {
+        let H = "";
+        e: for (const W of P) switch (W.type) {
           case "comma":
           case "space":
             break;
           case "comment":
-            G = $.source.substring(1);
+            H = W.source.substring(1);
             break e;
           default:
             break e;
         }
-        if (G) {
-          let $ = f.items[f.items.length - 1];
-          Kt($) && ($ = $.value ?? $.key), $.comment ? $.comment += `
-` + G : $.comment = G, D.comment = D.comment.substring(G.length + 1);
+        if (H) {
+          let W = f.items[f.items.length - 1];
+          Jt(W) && (W = W.value ?? W.key), W.comment ? W.comment += `
+` + H : W.comment = H, C.comment = C.comment.substring(H.length + 1);
         }
       }
-      if (!c && !x && !D.found) {
-        const G = C ? n(t, C, D, i) : e(t, D.end, x, null, D, i);
-        f.items.push(G), y = G.range[2], ga(C) && i(G.range, "BLOCK_IN_FLOW", ma);
+      if (!c && !_ && !C.found) {
+        const H = M ? n(t, M, C, i) : e(t, C.end, _, null, C, i);
+        f.items.push(H), v = H.range[2], ga(M) && i(H.range, "BLOCK_IN_FLOW", ma);
       } else {
         t.atKey = true;
-        const G = D.end, $ = L ? n(t, L, D, i) : e(t, G, E, null, D, i);
-        ga(L) && i($.range, "BLOCK_IN_FLOW", ma), t.atKey = false;
-        const Z = Ei(x ?? [], {
+        const H = C.end, W = D ? n(t, D, C, i) : e(t, H, P, null, C, i);
+        ga(D) && i(W.range, "BLOCK_IN_FLOW", ma), t.atKey = false;
+        const Z = Ei(_ ?? [], {
           flow: d,
           indicator: "map-value-ind",
-          next: C,
-          offset: $.range[2],
+          next: M,
+          offset: W.range[2],
           onError: i,
           parentIndent: r.indent,
           startOnNewline: false
         });
         if (Z.found) {
-          if (!c && !D.found && t.options.strict) {
-            if (x) for (const H of x) {
-              if (H === Z.found) break;
-              if (H.type === "newline") {
-                i(H, "MULTILINE_IMPLICIT_KEY", "Implicit keys of flow sequence pairs need to be on a single line");
+          if (!c && !C.found && t.options.strict) {
+            if (_) for (const we of _) {
+              if (we === Z.found) break;
+              if (we.type === "newline") {
+                i(we, "MULTILINE_IMPLICIT_KEY", "Implicit keys of flow sequence pairs need to be on a single line");
                 break;
               }
             }
-            D.start < Z.found.offset - 1024 && i(Z.found, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit flow sequence key");
+            C.start < Z.found.offset - 1024 && i(Z.found, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit flow sequence key");
           }
-        } else C && ("source" in C && ((_a2 = C.source) == null ? void 0 : _a2[0]) === ":" ? i(C, "MISSING_CHAR", `Missing space after : in ${d}`) : i(Z.start, "MISSING_CHAR", `Missing , or : between ${d} items`));
-        const fe = C ? n(t, C, Z, i) : Z.found ? e(t, Z.end, x, null, Z, i) : null;
-        fe ? ga(C) && i(fe.range, "BLOCK_IN_FLOW", ma) : Z.comment && ($.comment ? $.comment += `
-` + Z.comment : $.comment = Z.comment);
-        const ke = new Tn($, fe);
-        if (t.options.keepSourceTokens && (ke.srcToken = M), c) {
-          const H = f;
-          jd(t, H.items, $) && i(G, "DUPLICATE_KEY", "Map keys must be unique"), H.items.push(ke);
+        } else M && ("source" in M && ((_a2 = M.source) == null ? void 0 : _a2[0]) === ":" ? i(M, "MISSING_CHAR", `Missing space after : in ${d}`) : i(Z.start, "MISSING_CHAR", `Missing , or : between ${d} items`));
+        const le = M ? n(t, M, Z, i) : Z.found ? e(t, Z.end, _, null, Z, i) : null;
+        le ? ga(M) && i(le.range, "BLOCK_IN_FLOW", ma) : Z.comment && (W.comment ? W.comment += `
+` + Z.comment : W.comment = Z.comment);
+        const _e = new Tn(W, le);
+        if (t.options.keepSourceTokens && (_e.srcToken = O), c) {
+          const we = f;
+          jd(t, we.items, W) && i(H, "DUPLICATE_KEY", "Map keys must be unique"), we.items.push(_e);
         } else {
-          const H = new zn(t.schema);
-          H.flow = true, H.items.push(ke);
-          const Q = (fe ?? $).range;
-          H.range = [
-            $.range[0],
-            Q[1],
-            Q[2]
-          ], f.items.push(H);
+          const we = new zn(t.schema);
+          we.flow = true, we.items.push(_e);
+          const Se = (le ?? W).range;
+          we.range = [
+            W.range[0],
+            Se[1],
+            Se[2]
+          ], f.items.push(we);
         }
-        y = fe ? fe.range[2] : Z.end;
+        v = le ? le.range[2] : Z.end;
       }
     }
-    const g = c ? "}" : "]", [k, ..._] = r.end;
-    let v = y;
-    if ((k == null ? void 0 : k.source) === g) v = k.offset + k.source.length;
+    const g = c ? "}" : "]", [S, ...T] = r.end;
+    let w = v;
+    if ((S == null ? void 0 : S.source) === g) w = S.offset + S.source.length;
     else {
-      const T = d[0].toUpperCase() + d.substring(1), M = b ? `${T} must end with a ${g}` : `${T} in block collection must be sufficiently indented and end with a ${g}`;
-      i(y, b ? "MISSING_CHAR" : "BAD_INDENT", M), k && k.source.length !== 1 && _.unshift(k);
+      const x = d[0].toUpperCase() + d.substring(1), O = b ? `${x} must end with a ${g}` : `${x} in block collection must be sufficiently indented and end with a ${g}`;
+      i(v, b ? "MISSING_CHAR" : "BAD_INDENT", O), S && S.source.length !== 1 && T.unshift(S);
     }
-    if (_.length > 0) {
-      const T = ys(_, v, t.options.strict, i);
-      T.comment && (f.comment ? f.comment += `
-` + T.comment : f.comment = T.comment), f.range = [
+    if (T.length > 0) {
+      const x = ws(T, w, t.options.strict, i);
+      x.comment && (f.comment ? f.comment += `
+` + x.comment : f.comment = x.comment), f.range = [
         r.offset,
-        v,
-        T.offset
+        w,
+        x.offset
       ];
     } else f.range = [
       r.offset,
-      v,
-      v
+      w,
+      w
     ];
     return f;
   }
@@ -15004,8 +15012,8 @@ ${f}
     var _a2;
     const o = r.tag, c = o ? e.directives.tagName(o.source, (g) => i(o, "TAG_RESOLVE_FAILED", g)) : null;
     if (t.type === "block-seq") {
-      const { anchor: g, newlineAfterProp: k } = r, _ = g && o ? g.offset > o.offset ? g : o : g ?? o;
-      _ && (!k || k.offset < _.offset) && i(_, "MISSING_CHAR", "Missing newline after block sequence props");
+      const { anchor: g, newlineAfterProp: S } = r, T = g && o ? g.offset > o.offset ? g : o : g ?? o;
+      T && (!S || S.offset < T.offset) && i(T, "MISSING_CHAR", "Missing newline after block sequence props");
     }
     const d = t.type === "block-map" ? "map" : t.type === "block-seq" ? "seq" : t.start.source === "{" ? "map" : "seq";
     if (!o || !c || c === "!" || c === zn.tagName && d === "map" || c === Jr.tagName && d === "seq") return va(n, e, t, i, c);
@@ -15017,8 +15025,8 @@ ${f}
       })), h = g;
       else return g ? i(o, "BAD_COLLECTION_TYPE", `${g.tag} used for ${d} collection, but expects ${g.collection ?? "scalar"}`, true) : i(o, "TAG_RESOLVE_FAILED", `Unresolved tag: ${c}`, true), va(n, e, t, i, c);
     }
-    const f = va(n, e, t, i, c, h), b = ((_a2 = h.resolve) == null ? void 0 : _a2.call(h, f, (g) => i(o, "TAG_RESOLVE_FAILED", g), e.options)) ?? f, y = Gt(b) ? b : new Ge(b);
-    return y.range = f.range, y.tag = c, (h == null ? void 0 : h.format) && (y.format = h.format), y;
+    const f = va(n, e, t, i, c, h), b = ((_a2 = h.resolve) == null ? void 0 : _a2.call(h, f, (g) => i(o, "TAG_RESOLVE_FAILED", g), e.options)) ?? f, v = Kt(b) ? b : new Ze(b);
+    return v.range = f.range, v.tag = c, (h == null ? void 0 : h.format) && (v.format = h.format), v;
   }
   function J0(n, e, t) {
     const r = e.offset, i = Z0(e, n.options.strict, t);
@@ -15032,84 +15040,84 @@ ${f}
         r
       ]
     };
-    const o = i.mode === ">" ? Ge.BLOCK_FOLDED : Ge.BLOCK_LITERAL, c = e.source ? Q0(e.source) : [];
+    const o = i.mode === ">" ? Ze.BLOCK_FOLDED : Ze.BLOCK_LITERAL, c = e.source ? Q0(e.source) : [];
     let d = c.length;
-    for (let v = c.length - 1; v >= 0; --v) {
-      const T = c[v][1];
-      if (T === "" || T === "\r") d = v;
+    for (let w = c.length - 1; w >= 0; --w) {
+      const x = c[w][1];
+      if (x === "" || x === "\r") d = w;
       else break;
     }
     if (d === 0) {
-      const v = i.chomp === "+" && c.length > 0 ? `
+      const w = i.chomp === "+" && c.length > 0 ? `
 `.repeat(Math.max(1, c.length - 1)) : "";
-      let T = r + i.length;
-      return e.source && (T += e.source.length), {
-        value: v,
+      let x = r + i.length;
+      return e.source && (x += e.source.length), {
+        value: w,
         type: o,
         comment: i.comment,
         range: [
           r,
-          T,
-          T
+          x,
+          x
         ]
       };
     }
     let h = e.indent + i.indent, f = e.offset + i.length, b = 0;
-    for (let v = 0; v < d; ++v) {
-      const [T, M] = c[v];
-      if (M === "" || M === "\r") i.indent === 0 && T.length > h && (h = T.length);
+    for (let w = 0; w < d; ++w) {
+      const [x, O] = c[w];
+      if (O === "" || O === "\r") i.indent === 0 && x.length > h && (h = x.length);
       else {
-        T.length < h && t(f + T.length, "MISSING_CHAR", "Block scalars with more-indented leading empty lines must use an explicit indentation indicator"), i.indent === 0 && (h = T.length), b = v, h === 0 && !n.atRoot && t(f, "BAD_INDENT", "Block scalar values in collections must be indented");
+        x.length < h && t(f + x.length, "MISSING_CHAR", "Block scalars with more-indented leading empty lines must use an explicit indentation indicator"), i.indent === 0 && (h = x.length), b = w, h === 0 && !n.atRoot && t(f, "BAD_INDENT", "Block scalar values in collections must be indented");
         break;
       }
-      f += T.length + M.length + 1;
+      f += x.length + O.length + 1;
     }
-    for (let v = c.length - 1; v >= d; --v) c[v][0].length > h && (d = v + 1);
-    let y = "", g = "", k = false;
-    for (let v = 0; v < b; ++v) y += c[v][0].slice(h) + `
+    for (let w = c.length - 1; w >= d; --w) c[w][0].length > h && (d = w + 1);
+    let v = "", g = "", S = false;
+    for (let w = 0; w < b; ++w) v += c[w][0].slice(h) + `
 `;
-    for (let v = b; v < d; ++v) {
-      let [T, M] = c[v];
-      f += T.length + M.length + 1;
-      const E = M[M.length - 1] === "\r";
-      if (E && (M = M.slice(0, -1)), M && T.length < h) {
-        const x = `Block scalar lines must not be less indented than their ${i.indent ? "explicit indentation indicator" : "first line"}`;
-        t(f - M.length - (E ? 2 : 1), "BAD_INDENT", x), T = "";
+    for (let w = b; w < d; ++w) {
+      let [x, O] = c[w];
+      f += x.length + O.length + 1;
+      const P = O[O.length - 1] === "\r";
+      if (P && (O = O.slice(0, -1)), O && x.length < h) {
+        const _ = `Block scalar lines must not be less indented than their ${i.indent ? "explicit indentation indicator" : "first line"}`;
+        t(f - O.length - (P ? 2 : 1), "BAD_INDENT", _), x = "";
       }
-      o === Ge.BLOCK_LITERAL ? (y += g + T.slice(h) + M, g = `
-`) : T.length > h || M[0] === "	" ? (g === " " ? g = `
-` : !k && g === `
+      o === Ze.BLOCK_LITERAL ? (v += g + x.slice(h) + O, g = `
+`) : x.length > h || O[0] === "	" ? (g === " " ? g = `
+` : !S && g === `
 ` && (g = `
 
-`), y += g + T.slice(h) + M, g = `
-`, k = true) : M === "" ? g === `
-` ? y += `
+`), v += g + x.slice(h) + O, g = `
+`, S = true) : O === "" ? g === `
+` ? v += `
 ` : g = `
-` : (y += g + M, g = " ", k = false);
+` : (v += g + O, g = " ", S = false);
     }
     switch (i.chomp) {
       case "-":
         break;
       case "+":
-        for (let v = d; v < c.length; ++v) y += `
-` + c[v][0].slice(h);
-        y[y.length - 1] !== `
-` && (y += `
+        for (let w = d; w < c.length; ++w) v += `
+` + c[w][0].slice(h);
+        v[v.length - 1] !== `
+` && (v += `
 `);
         break;
       default:
-        y += `
+        v += `
 `;
     }
-    const _ = r + i.length + e.source.length;
+    const T = r + i.length + e.source.length;
     return {
-      value: y,
+      value: v,
       type: o,
       comment: i.comment,
       range: [
         r,
-        _,
-        _
+        T,
+        T
       ]
     };
   }
@@ -15118,34 +15126,34 @@ ${f}
     const { source: i } = e[0], o = i[0];
     let c = 0, d = "", h = -1;
     for (let g = 1; g < i.length; ++g) {
-      const k = i[g];
-      if (!d && (k === "-" || k === "+")) d = k;
+      const S = i[g];
+      if (!d && (S === "-" || S === "+")) d = S;
       else {
-        const _ = Number(k);
-        !c && _ ? c = _ : h === -1 && (h = n + g);
+        const T = Number(S);
+        !c && T ? c = T : h === -1 && (h = n + g);
       }
     }
     h !== -1 && r(h, "UNEXPECTED_TOKEN", `Block scalar header includes extra characters: ${i}`);
-    let f = false, b = "", y = i.length;
+    let f = false, b = "", v = i.length;
     for (let g = 1; g < e.length; ++g) {
-      const k = e[g];
-      switch (k.type) {
+      const S = e[g];
+      switch (S.type) {
         case "space":
           f = true;
         case "newline":
-          y += k.source.length;
+          v += S.source.length;
           break;
         case "comment":
-          t && !f && r(k, "MISSING_CHAR", "Comments must be separated from other tokens by white space characters"), y += k.source.length, b = k.source.substring(1);
+          t && !f && r(S, "MISSING_CHAR", "Comments must be separated from other tokens by white space characters"), v += S.source.length, b = S.source.substring(1);
           break;
         case "error":
-          r(k, "UNEXPECTED_TOKEN", k.message), y += k.source.length;
+          r(S, "UNEXPECTED_TOKEN", S.message), v += S.source.length;
           break;
         default: {
-          const _ = `Unexpected token in block scalar header: ${k.type}`;
-          r(k, "UNEXPECTED_TOKEN", _);
-          const v = k.source;
-          v && typeof v == "string" && (y += v.length);
+          const T = `Unexpected token in block scalar header: ${S.type}`;
+          r(S, "UNEXPECTED_TOKEN", T);
+          const w = S.source;
+          w && typeof w == "string" && (v += w.length);
         }
       }
     }
@@ -15154,7 +15162,7 @@ ${f}
       indent: c,
       chomp: d,
       comment: b,
-      length: y
+      length: v
     };
   }
   function Q0(n) {
@@ -15176,16 +15184,16 @@ ${f}
   function ew(n, e, t) {
     const { offset: r, type: i, source: o, end: c } = n;
     let d, h;
-    const f = (g, k, _) => t(r + g, k, _);
+    const f = (g, S, T) => t(r + g, S, T);
     switch (i) {
       case "scalar":
-        d = Ge.PLAIN, h = tw(o, f);
+        d = Ze.PLAIN, h = tw(o, f);
         break;
       case "single-quoted-scalar":
-        d = Ge.QUOTE_SINGLE, h = nw(o, f);
+        d = Ze.QUOTE_SINGLE, h = nw(o, f);
         break;
       case "double-quoted-scalar":
-        d = Ge.QUOTE_DOUBLE, h = rw(o, f);
+        d = Ze.QUOTE_DOUBLE, h = rw(o, f);
         break;
       default:
         return t(n, "UNEXPECTED_TOKEN", `Expected a flow scalar value, but found: ${i}`), {
@@ -15199,15 +15207,15 @@ ${f}
           ]
         };
     }
-    const b = r + o.length, y = ys(c, b, e, t);
+    const b = r + o.length, v = ws(c, b, e, t);
     return {
       value: h,
       type: d,
-      comment: y.comment,
+      comment: v.comment,
       range: [
         r,
         b,
-        y.offset
+        v.offset
       ]
     };
   }
@@ -15335,16 +15343,16 @@ ${f}
     }
   }
   function Gd(n, e, t, r) {
-    const { value: i, type: o, comment: c, range: d } = e.type === "block-scalar" ? J0(n, e, r) : ew(e, n.options.strict, r), h = t ? n.directives.tagName(t.source, (y) => r(t, "TAG_RESOLVE_FAILED", y)) : null;
+    const { value: i, type: o, comment: c, range: d } = e.type === "block-scalar" ? J0(n, e, r) : ew(e, n.options.strict, r), h = t ? n.directives.tagName(t.source, (v) => r(t, "TAG_RESOLVE_FAILED", v)) : null;
     let f;
     n.options.stringKeys && n.atKey ? f = n.schema[or] : h ? f = aw(n.schema, i, h, t, r) : e.type === "scalar" ? f = lw(n, i, e, r) : f = n.schema[or];
     let b;
     try {
-      const y = f.resolve(i, (g) => r(t ?? e, "TAG_RESOLVE_FAILED", g), n.options);
-      b = Bt(y) ? y : new Ge(y);
-    } catch (y) {
-      const g = y instanceof Error ? y.message : String(y);
-      r(t ?? e, "TAG_RESOLVE_FAILED", g), b = new Ge(i);
+      const v = f.resolve(i, (g) => r(t ?? e, "TAG_RESOLVE_FAILED", g), n.options);
+      b = $t(v) ? v : new Ze(v);
+    } catch (v) {
+      const g = v instanceof Error ? v.message : String(v);
+      r(t ?? e, "TAG_RESOLVE_FAILED", g), b = new Ze(i);
     }
     return b.range = d, b.source = i, o && (b.type = o), h && (b.tag = h), f.format && (b.format = f.format), c && (b.comment = c), b;
   }
@@ -15398,7 +15406,7 @@ ${f}
   }
   const uw = {
     composeNode: Kd,
-    composeEmptyNode: Hl
+    composeEmptyNode: Vl
   };
   function Kd(n, e, t, r) {
     const i = n.atKey, { spaceBefore: o, comment: c, anchor: d, tag: h } = t;
@@ -15418,31 +15426,31 @@ ${f}
       case "flow-collection":
         try {
           f = K0(uw, n, e, t, r), d && (f.anchor = d.source.substring(1));
-        } catch (y) {
-          const g = y instanceof Error ? y.message : String(y);
+        } catch (v) {
+          const g = v instanceof Error ? v.message : String(v);
           r(e, "RESOURCE_EXHAUSTION", g);
         }
         break;
       default: {
-        const y = e.type === "error" ? e.message : `Unsupported token (type: ${e.type})`;
-        r(e, "UNEXPECTED_TOKEN", y), b = false;
+        const v = e.type === "error" ? e.message : `Unsupported token (type: ${e.type})`;
+        r(e, "UNEXPECTED_TOKEN", v), b = false;
       }
     }
-    return f ?? (f = Hl(n, e.offset, void 0, null, t, r)), d && f.anchor === "" && r(d, "BAD_ALIAS", "Anchor cannot be an empty string"), i && n.options.stringKeys && (!Bt(f) || typeof f.value != "string" || f.tag && f.tag !== "tag:yaml.org,2002:str") && r(h ?? e, "NON_STRING_KEY", "With stringKeys, all keys must be strings"), o && (f.spaceBefore = true), c && (e.type === "scalar" && e.source === "" ? f.comment = c : f.commentBefore = c), n.options.keepSourceTokens && b && (f.srcToken = e), f;
+    return f ?? (f = Vl(n, e.offset, void 0, null, t, r)), d && f.anchor === "" && r(d, "BAD_ALIAS", "Anchor cannot be an empty string"), i && n.options.stringKeys && (!$t(f) || typeof f.value != "string" || f.tag && f.tag !== "tag:yaml.org,2002:str") && r(h ?? e, "NON_STRING_KEY", "With stringKeys, all keys must be strings"), o && (f.spaceBefore = true), c && (e.type === "scalar" && e.source === "" ? f.comment = c : f.commentBefore = c), n.options.keepSourceTokens && b && (f.srcToken = e), f;
   }
-  function Hl(n, e, t, r, { spaceBefore: i, comment: o, anchor: c, tag: d, end: h }, f) {
+  function Vl(n, e, t, r, { spaceBefore: i, comment: o, anchor: c, tag: d, end: h }, f) {
     const b = {
       type: "scalar",
       offset: cw(e, t, r),
       indent: -1,
       source: ""
-    }, y = Gd(n, b, d, f);
-    return c && (y.anchor = c.source.substring(1), y.anchor === "" && f(c, "BAD_ALIAS", "Anchor cannot be an empty string")), i && (y.spaceBefore = true), o && (y.comment = o, y.range[2] = h), y;
+    }, v = Gd(n, b, d, f);
+    return c && (v.anchor = c.source.substring(1), v.anchor === "" && f(c, "BAD_ALIAS", "Anchor cannot be an empty string")), i && (v.spaceBefore = true), o && (v.comment = o, v.range[2] = h), v;
   }
   function dw({ options: n }, { offset: e, source: t, end: r }, i) {
-    const o = new Il(t.substring(1));
+    const o = new Rl(t.substring(1));
     o.source === "" && i(e, "BAD_ALIAS", "Alias cannot be an empty string"), o.source.endsWith(":") && i(e + t.length - 1, "BAD_ALIAS", "Alias ending in : is ambiguous", true);
-    const c = e + t.length, d = ys(r, c, n.strict, i);
+    const c = e + t.length, d = ws(r, c, n.strict, i);
     return o.range = [
       e,
       c,
@@ -15452,7 +15460,7 @@ ${f}
   function fw(n, e, { offset: t, start: r, value: i, end: o }, c) {
     const d = Object.assign({
       _directives: e
-    }, n), h = new vs(void 0, d), f = {
+    }, n), h = new ys(void 0, d), f = {
       atKey: false,
       atRoot: true,
       directives: h.directives,
@@ -15466,11 +15474,11 @@ ${f}
       parentIndent: 0,
       startOnNewline: true
     });
-    b.found && (h.directives.docStart = true, i && (i.type === "block-map" || i.type === "block-seq") && !b.hasNewline && c(b.end, "MISSING_CHAR", "Block collection cannot start on same line with directives-end marker")), h.contents = i ? Kd(f, i, b, c) : Hl(f, b.end, r, null, b, c);
-    const y = h.contents.range[2], g = ys(o, y, false, c);
+    b.found && (h.directives.docStart = true, i && (i.type === "block-map" || i.type === "block-seq") && !b.hasNewline && c(b.end, "MISSING_CHAR", "Block collection cannot start on same line with directives-end marker")), h.contents = i ? Kd(f, i, b, c) : Vl(f, b.end, r, null, b, c);
+    const v = h.contents.range[2], g = ws(o, v, false, c);
     return g.comment && (h.comment = g.comment), h.range = [
       t,
-      y,
+      v,
       g.offset
     ], h;
   }
@@ -15489,7 +15497,7 @@ ${f}
       e + (typeof t == "string" ? t.length : 1)
     ];
   }
-  function eu(n) {
+  function tu(n) {
     var _a2;
     let e = "", t = false, r = false;
     for (let i = 0; i < n.length; ++i) {
@@ -15523,7 +15531,7 @@ ${f}
       }), this.options = e;
     }
     decorate(e, t) {
-      const { comment: r, afterEmptyLine: i } = eu(this.prelude);
+      const { comment: r, afterEmptyLine: i } = tu(this.prelude);
       if (r) {
         const o = e.contents;
         if (t) e.comment = e.comment ? `${e.comment}
@@ -15531,7 +15539,7 @@ ${r}` : r;
         else if (i || e.directives.docStart || !o) e.commentBefore = r;
         else if (Xt(o) && !o.flow && o.items.length > 0) {
           let c = o.items[0];
-          Kt(c) && (c = c.key);
+          Jt(c) && (c = c.key);
           const d = c.commentBefore;
           c.commentBefore = d ? `${r}
 ${d}` : r;
@@ -15545,7 +15553,7 @@ ${c}` : r;
     }
     streamInfo() {
       return {
-        comment: eu(this.prelude).comment,
+        comment: tu(this.prelude).comment,
         directives: this.directives,
         errors: this.errors,
         warnings: this.warnings
@@ -15587,7 +15595,7 @@ ${c}` : r;
             break;
           }
           this.doc.directives.docEnd = true;
-          const t = ys(e.end, e.offset + e.source.length, this.doc.options.strict, this.onError);
+          const t = ws(e.end, e.offset + e.source.length, this.doc.options.strict, this.onError);
           if (this.decorate(this.doc, true), t.comment) {
             const r = this.doc.comment;
             this.doc.comment = r ? `${r}
@@ -15605,7 +15613,7 @@ ${t.comment}` : t.comment;
       else if (e) {
         const r = Object.assign({
           _directives: this.directives
-        }, this.options), i = new vs(void 0, r);
+        }, this.options), i = new ys(void 0, r);
         this.atDirectives && this.onError(t, "MISSING_CHAR", "Missing directives-end indicator line"), i.range = [
           0,
           t,
@@ -15689,7 +15697,7 @@ ${t.comment}` : t.comment;
         return false;
     }
   }
-  const tu = new Set("0123456789ABCDEFabcdef"), mw = new Set("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-#;/?:@&=+$_.!~*'()"), $s = new Set(",[]{}"), gw = new Set(` ,[]{}
+  const nu = new Set("0123456789ABCDEFabcdef"), mw = new Set("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-#;/?:@&=+$_.!~*'()"), Ws = new Set(",[]{}"), gw = new Set(` ,[]{}
 \r	`), ya = (n) => !n || gw.has(n);
   class vw {
     constructor() {
@@ -15968,13 +15976,13 @@ ${t.comment}` : t.comment;
       let t = this.pos - 1, r = this.pos - 1, i;
       for (; i = this.buffer[++r]; ) if (i === ":") {
         const o = this.buffer[r + 1];
-        if (Gn(o) || e && $s.has(o)) break;
+        if (Gn(o) || e && Ws.has(o)) break;
         t = r;
       } else if (Gn(i)) {
         let o = this.buffer[r + 1];
         if (i === "\r" && (o === `
 ` ? (r += 1, i = `
-`, o = this.buffer[r + 1]) : t = r), o === "#" || e && $s.has(o)) break;
+`, o = this.buffer[r + 1]) : t = r), o === "#" || e && Ws.has(o)) break;
         if (i === `
 `) {
           const c = this.continueScalar(r + 1);
@@ -15982,7 +15990,7 @@ ${t.comment}` : t.comment;
           r = Math.max(r, c - 2);
         }
       } else {
-        if (e && $s.has(i)) break;
+        if (e && Ws.has(i)) break;
         t = r;
       }
       return !i && !this.atEnd ? this.setNext("plain-scalar") : (yield rl, yield* this.pushToIndex(t + 1, true), e ? "flow" : "doc");
@@ -16004,7 +16012,7 @@ ${t.comment}` : t.comment;
         case "?":
         case ":": {
           const e = this.flowLevel > 0, t = this.charAt(1);
-          if (Gn(t) || e && $s.has(t)) return e ? this.flowKey && (this.flowKey = false) : this.indentNext = this.indentValue + 1, (yield* this.pushCount(1)) + (yield* this.pushSpaces(true)) + (yield* this.pushIndicators());
+          if (Gn(t) || e && Ws.has(t)) return e ? this.flowKey && (this.flowKey = false) : this.indentNext = this.indentValue + 1, (yield* this.pushCount(1)) + (yield* this.pushSpaces(true)) + (yield* this.pushIndicators());
         }
       }
       return 0;
@@ -16017,7 +16025,7 @@ ${t.comment}` : t.comment;
       } else {
         let e = this.pos + 1, t = this.buffer[e];
         for (; t; ) if (mw.has(t)) t = this.buffer[++e];
-        else if (t === "%" && tu.has(this.buffer[e + 1]) && tu.has(this.buffer[e + 2])) t = this.buffer[e += 3];
+        else if (t === "%" && nu.has(this.buffer[e + 1]) && nu.has(this.buffer[e + 2])) t = this.buffer[e += 3];
         else break;
         return yield* this.pushToIndex(e, false);
       }
@@ -16070,7 +16078,7 @@ ${t.comment}` : t.comment;
     for (let t = 0; t < n.length; ++t) if (n[t].type === e) return true;
     return false;
   }
-  function nu(n) {
+  function ru(n) {
     for (let e = 0; e < n.length; ++e) switch (n[e].type) {
       case "space":
       case "comment":
@@ -16093,7 +16101,7 @@ ${t.comment}` : t.comment;
         return false;
     }
   }
-  function Ws(n) {
+  function zs(n) {
     switch (n.type) {
       case "document":
         return n.start;
@@ -16122,7 +16130,7 @@ ${t.comment}` : t.comment;
     for (; ((_a2 = n[++e]) == null ? void 0 : _a2.type) === "space"; ) ;
     return n.splice(e, n.length);
   }
-  function ru(n) {
+  function iu(n) {
     if (n.start.type === "flow-seq-start") for (const e of n.items) e.sep && !e.value && !Pr(e.start, "explicit-key-ind") && !Pr(e.sep, "map-value-ind") && (e.key && (e.value = e.key), delete e.key, ef(e.value) ? e.value.end ? Array.prototype.push.apply(e.value.end, e.sep) : e.value.end = e.sep : Array.prototype.push.apply(e.start, e.sep), delete e.sep);
   }
   class ww {
@@ -16230,7 +16238,7 @@ ${t.comment}` : t.comment;
       else if (this.stack.length === 0) yield t;
       else {
         const r = this.peek(1);
-        switch (t.type === "block-scalar" ? t.indent = "indent" in r ? r.indent : 0 : t.type === "flow-collection" && r.type === "document" && (t.indent = 0), t.type === "flow-collection" && ru(t), r.type) {
+        switch (t.type === "block-scalar" ? t.indent = "indent" in r ? r.indent : 0 : t.type === "flow-collection" && r.type === "document" && (t.indent = 0), t.type === "flow-collection" && iu(t), r.type) {
           case "document":
             r.value = t;
             break;
@@ -16281,7 +16289,7 @@ ${t.comment}` : t.comment;
         }
         if ((r.type === "document" || r.type === "block-map" || r.type === "block-seq") && (t.type === "block-map" || t.type === "block-seq")) {
           const i = t.items[t.items.length - 1];
-          i && !i.sep && !i.value && i.start.length > 0 && nu(i.start) === -1 && (t.indent === 0 || i.start.every((o) => o.type !== "comment" || o.indent < t.indent)) && (r.type === "document" ? r.end = i.start : r.items.push({
+          i && !i.sep && !i.value && i.start.length > 0 && ru(i.start) === -1 && (t.indent === 0 || i.start.every((o) => o.type !== "comment" || o.indent < t.indent)) && (r.type === "document" ? r.end = i.start : r.items.push({
             start: i.start
           }), t.items.splice(-1, 1));
         }
@@ -16324,7 +16332,7 @@ ${t.comment}` : t.comment;
       if (e.value) return yield* this.lineEnd(e);
       switch (this.type) {
         case "doc-start": {
-          nu(e.start) !== -1 ? (yield* this.pop(), yield* this.step()) : e.start.push(this.sourceToken);
+          ru(e.start) !== -1 ? (yield* this.pop(), yield* this.step()) : e.start.push(this.sourceToken);
           return;
         }
         case "anchor":
@@ -16345,7 +16353,7 @@ ${t.comment}` : t.comment;
     }
     *scalar(e) {
       if (this.type === "map-value-ind") {
-        const t = Ws(this.peek(2)), r = li(t);
+        const t = zs(this.peek(2)), r = li(t);
         let i;
         e.end ? (i = e.end, i.push(this.sourceToken), delete e.end) : i = [
           this.sourceToken
@@ -16715,8 +16723,8 @@ ${t.comment}` : t.comment;
         const r = this.peek(2);
         if (r.type === "block-map" && (this.type === "map-value-ind" && r.indent === e.indent || this.type === "newline" && !r.items[r.items.length - 1].sep)) yield* this.pop(), yield* this.step();
         else if (this.type === "map-value-ind" && r.type !== "flow-collection") {
-          const i = Ws(r), o = li(i);
-          ru(e);
+          const i = zs(r), o = li(i);
+          iu(e);
           const c = e.end.splice(1, e.end.length);
           c.push(this.sourceToken);
           const d = {
@@ -16791,7 +16799,7 @@ ${t.comment}` : t.comment;
           };
         case "explicit-key-ind": {
           this.onKeyLine = true;
-          const t = Ws(e), r = li(t);
+          const t = zs(e), r = li(t);
           return r.push(this.sourceToken), {
             type: "block-map",
             offset: this.offset,
@@ -16806,7 +16814,7 @@ ${t.comment}` : t.comment;
         }
         case "map-value-ind": {
           this.onKeyLine = true;
-          const t = Ws(e), r = li(t);
+          const t = zs(e), r = li(t);
           return {
             type: "block-map",
             offset: this.offset,
@@ -16869,7 +16877,7 @@ ${t.comment}` : t.comment;
       c.errors.push(new qi(d.range.slice(0, 2), "MULTIPLE_DOCS", "Source contains multiple documents; please use YAML.parseAllDocuments()"));
       break;
     }
-    return r && t && (c.errors.forEach(Zc(n, t)), c.warnings.forEach(Zc(n, t))), c;
+    return r && t && (c.errors.forEach(Qc(n, t)), c.warnings.forEach(Qc(n, t))), c;
   }
   function _i(n, e, t) {
     let r;
@@ -16897,7 +16905,7 @@ ${t.comment}` : t.comment;
       const { keepUndefined: i } = t ?? e ?? {};
       if (!i) return;
     }
-    return hs(n) && !r ? n.toString(t) : new vs(n, r, t).toString(t);
+    return ps(n) && !r ? n.toString(t) : new ys(n, r, t).toString(t);
   }
   const Sw = (() => {
     const n = new Uint32Array(256);
@@ -16923,22 +16931,22 @@ ${t.comment}` : t.comment;
   function Tw(n, e = /* @__PURE__ */ new Date()) {
     const t = new TextEncoder(), [r, i] = xw(e), o = [], c = [];
     let d = 0;
-    for (const [k, _] of n) {
-      const v = t.encode(k), T = kw(_), M = new Uint8Array(30 + v.length), E = new DataView(M.buffer);
-      E.setUint32(0, 67324752, true), E.setUint16(4, 20, true), E.setUint16(6, 2048, true), E.setUint16(8, 0, true), E.setUint16(10, r, true), E.setUint16(12, i, true), E.setUint32(14, T, true), E.setUint32(18, _.length, true), E.setUint32(22, _.length, true), E.setUint16(26, v.length, true), M.set(v, 30);
-      const L = new Uint8Array(46 + v.length), x = new DataView(L.buffer);
-      x.setUint32(0, 33639248, true), x.setUint16(4, 20, true), x.setUint16(6, 20, true), x.setUint16(8, 2048, true), x.setUint16(10, 0, true), x.setUint16(12, r, true), x.setUint16(14, i, true), x.setUint32(16, T, true), x.setUint32(20, _.length, true), x.setUint32(24, _.length, true), x.setUint16(28, v.length, true), x.setUint32(42, d, true), L.set(v, 46), o.push(M, _), c.push(L), d += M.length + _.length;
+    for (const [S, T] of n) {
+      const w = t.encode(S), x = kw(T), O = new Uint8Array(30 + w.length), P = new DataView(O.buffer);
+      P.setUint32(0, 67324752, true), P.setUint16(4, 20, true), P.setUint16(6, 2048, true), P.setUint16(8, 0, true), P.setUint16(10, r, true), P.setUint16(12, i, true), P.setUint32(14, x, true), P.setUint32(18, T.length, true), P.setUint32(22, T.length, true), P.setUint16(26, w.length, true), O.set(w, 30);
+      const D = new Uint8Array(46 + w.length), _ = new DataView(D.buffer);
+      _.setUint32(0, 33639248, true), _.setUint16(4, 20, true), _.setUint16(6, 20, true), _.setUint16(8, 2048, true), _.setUint16(10, 0, true), _.setUint16(12, r, true), _.setUint16(14, i, true), _.setUint32(16, x, true), _.setUint32(20, T.length, true), _.setUint32(24, T.length, true), _.setUint16(28, w.length, true), _.setUint32(42, d, true), D.set(w, 46), o.push(O, T), c.push(D), d += O.length + T.length;
     }
-    const h = c.reduce((k, _) => k + _.length, 0), f = new Uint8Array(22), b = new DataView(f.buffer);
+    const h = c.reduce((S, T) => S + T.length, 0), f = new Uint8Array(22), b = new DataView(f.buffer);
     b.setUint32(0, 101010256, true), b.setUint16(8, n.length, true), b.setUint16(10, n.length, true), b.setUint32(12, h, true), b.setUint32(16, d, true);
-    const y = new Uint8Array(d + h + f.length);
+    const v = new Uint8Array(d + h + f.length);
     let g = 0;
-    for (const k of [
+    for (const S of [
       ...o,
       ...c,
       f
-    ]) y.set(k, g), g += k.length;
-    return y;
+    ]) v.set(S, g), g += S.length;
+    return v;
   }
   const tf = (n) => n.length > 4 && n[0] === 80 && n[1] === 75 && n[2] === 3 && n[3] === 4;
   async function Ew(n) {
@@ -16959,8 +16967,8 @@ ${t.comment}` : t.comment;
     let i = e.getUint32(t + 16, true);
     const o = new TextDecoder(), c = /* @__PURE__ */ new Map();
     for (let d = 0; d < r && e.getUint32(i, true) === 33639248; d++) {
-      const h = e.getUint16(i + 10, true), f = e.getUint32(i + 20, true), b = e.getUint16(i + 28, true), y = e.getUint16(i + 30, true), g = e.getUint16(i + 32, true), k = e.getUint32(i + 42, true), _ = o.decode(n.subarray(i + 46, i + 46 + b)), v = k + 30 + e.getUint16(k + 26, true) + e.getUint16(k + 28, true), T = n.subarray(v, v + f);
-      _.endsWith("/") || (h === 0 ? c.set(_, T.slice()) : h === 8 && c.set(_, await Ew(T))), i += 46 + b + y + g;
+      const h = e.getUint16(i + 10, true), f = e.getUint32(i + 20, true), b = e.getUint16(i + 28, true), v = e.getUint16(i + 30, true), g = e.getUint16(i + 32, true), S = e.getUint32(i + 42, true), T = o.decode(n.subarray(i + 46, i + 46 + b)), w = S + 30 + e.getUint16(S + 26, true) + e.getUint16(S + 28, true), x = n.subarray(w, w + f);
+      T.endsWith("/") || (h === 0 ? c.set(T, x.slice()) : h === 8 && c.set(T, await Ew(x))), i += 46 + b + v + g;
     }
     return c;
   }
@@ -17004,7 +17012,7 @@ ${t.comment}` : t.comment;
       files: e
     };
   }
-  const _a = (n) => `${n.trim().replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "city"}.micropolis.zip`, Zs = [
+  const _a = (n) => `${n.trim().replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "city"}.micropolis.zip`, Qs = [
     {
       id: "population",
       label: "Population density",
@@ -17076,7 +17084,7 @@ ${t.comment}` : t.comment;
       range: "max",
       floor: 100
     }
-  ], Io = (n) => Zs.find((e) => e.id === n) ?? null;
+  ], Io = (n) => Qs.find((e) => e.id === n) ?? null;
   function Iw(n, e) {
     const t = e.width * e.height, r = new Float32Array(t);
     let i = typeof n.range == "number" ? n.range : 0;
@@ -17091,7 +17099,7 @@ ${t.comment}` : t.comment;
     return r;
   }
   const Rw = 0.5;
-  function iu(n) {
+  function su(n) {
     const e = parseInt(n.slice(1), 16), t = e >> 16 & 255, r = e >> 8 & 255, i = e & 255;
     return (255 << 24 | i << 16 | r << 8 | t) >>> 0;
   }
@@ -17104,7 +17112,7 @@ ${t.comment}` : t.comment;
       return "";
     }
   }
-  const Kn = Rt({
+  const Kn = It({
     id: Lw()
   });
   function ji(n) {
@@ -17116,9 +17124,9 @@ ${t.comment}` : t.comment;
     }
   }
   const Ow = "Micropolis City - Don Hopkins' Web Edition";
-  function su(n, e = crypto.randomUUID(), t) {
+  function ou(n, e = crypto.randomUUID(), t) {
     var _a2;
-    const r = V, i = (_a2 = r.simulator) == null ? void 0 : _a2.micropolis, o = r.mapCamera, c = {
+    const r = G, i = (_a2 = r.simulator) == null ? void 0 : _a2.micropolis, o = r.mapCamera, c = {
       ...o ? {
         view: {
           panX: Sa(o.panX),
@@ -17126,15 +17134,15 @@ ${t.comment}` : t.comment;
           zoom: Sa(o.zoom, 4)
         }
       } : {},
-      tool: It.activeToolId,
+      tool: Ot.activeToolId,
       speed: r.speedId,
       paused: r.simPaused,
       tile_set: r.tileSet,
       overlay: Kn.id || void 0,
       panels: JSON.parse(iy()),
       tool_palette: {
-        shown: qt.shown,
-        width: qt.width
+        shown: Yt.shown,
+        width: Yt.width
       }
     }, d = r.messageLog.slice(-500).map((h) => ({
       year: h.year,
@@ -17180,335 +17188,335 @@ ${t.comment}` : t.comment;
   }
   const Sa = (n, e = 2) => Math.round(n * 10 ** e) / 10 ** e;
   function Fw(n) {
-    const e = n.ui ?? {}, t = V.simulator;
+    const e = n.ui ?? {}, t = G.simulator;
     if (e.panels) try {
       sy(JSON.stringify(e.panels));
     } catch {
     }
-    e.tool_palette && (e.tool_palette.shown !== qt.shown && qs(), ui(e.tool_palette.width ?? null)), typeof e.tile_set == "number" && t && (t.setTileSet(e.tile_set), Tu(e.tile_set)), e.overlay !== void 0 && ji(e.overlay ?? ""), e.tool && It.setActiveTool(e.tool), e.speed && Pi(e.speed).id === e.speed && Ut.dispatch(`sim.speed.${e.speed}`, {
+    e.tool_palette && (e.tool_palette.shown !== Yt.shown && js(), ui(e.tool_palette.width ?? null)), typeof e.tile_set == "number" && t && (t.setTileSet(e.tile_set), dl(e.tile_set)), e.overlay !== void 0 && ji(e.overlay ?? ""), e.tool && Ot.setActiveTool(e.tool), e.speed && Pi(e.speed).id === e.speed && Bt.dispatch(`sim.speed.${e.speed}`, {
       source: "panel"
-    }), typeof e.paused == "boolean" && t && t.setPaused(e.paused), e.view && V.setMapCamera(e.view);
+    }), typeof e.paused == "boolean" && t && t.setPaused(e.paused), e.view && G.setMapCamera(e.view);
   }
-  var Nw = ne('<li class="svelte-1m9rd6u"><button type="button" role="option" title="Click to see it; double-click to load it"><span class="city-name svelte-1m9rd6u"> </span> <span class="facts svelte-1m9rd6u"> </span></button></li>'), Dw = ne("<dt>Score</dt><dd> </dd>", 1), Uw = ne("<dt>Level</dt><dd> </dd>", 1), Bw = ne("<dt>Speed</dt><dd> </dd>", 1), $w = ne("<dt>Tile set</dt><dd> </dd>", 1), Ww = ne("<dt>Overlay</dt><dd> </dd>", 1), zw = ne("<dt>Messages</dt><dd> </dd>", 1), Hw = ne("<!> <!> <!> <!> <!> <!>", 1), Vw = ne('<div class="detail svelte-1m9rd6u"><dl class="rows"><dt>Saved</dt> <dd> </dd> <!></dl> <div class="buttons svelte-1m9rd6u"><button type="button" class="primary svelte-1m9rd6u">Load</button> <button type="button" class="svelte-1m9rd6u">Overwrite</button> <button type="button" class="svelte-1m9rd6u">Download</button> <button type="button" class="danger svelte-1m9rd6u">Delete</button></div></div>'), Yw = ne('<ul class="saved svelte-1m9rd6u" role="listbox" aria-label="Saved games"></ul> <!>', 1), qw = ne('<p class="none">No games saved yet.</p>'), jw = ne("<option> </option>"), Xw = ne("<option> </option>"), Gw = ne('<option>Load scenario or city\u2026</option><optgroup label="Scenarios"></optgroup><hr/><optgroup label="Cities"></optgroup>', 1), Kw = ne('<p class="note svelte-1m9rd6u" role="status"> </p>'), Jw = ne('<div data-panel-body="city"><section class="group"><h3 class="group-title">This city</h3> <div class="indent stack svelte-1m9rd6u"><label class="name-row svelte-1m9rd6u"><span>Name:</span> <input type="text" class="svelte-1m9rd6u"/></label> <div class="buttons svelte-1m9rd6u"><button type="button" class="primary svelte-1m9rd6u" title="Save the game in this browser, as a new saved game">Save in browser</button> <button type="button" title="The city as a standard .cty file, which any SimCity plays" class="svelte-1m9rd6u">Download City</button> <button type="button" title="The whole game as a zip: the city, the panels, the view and the rest, as you have it now" class="svelte-1m9rd6u">Download Game</button> <button type="button" class="svelte-1m9rd6u">Open file\u2026</button></div> <input type="file" accept=".cty,.mop,.zip,application/zip,application/octet-stream" hidden=""/></div></section> <section class="group"><h3 class="group-title">Saved in this browser</h3> <!></section> <section class="group"><h3 class="group-title">Start over</h3> <div class="indent stack svelte-1m9rd6u"><select aria-label="Load scenario or city" class="svelte-1m9rd6u"><!></select> <button type="button" class="svelte-1m9rd6u">New random city</button></div></section> <!></div>');
+  var Nw = re('<li class="svelte-1m9rd6u"><button type="button" role="option" title="Click to see it; double-click to load it"><span class="city-name svelte-1m9rd6u"> </span> <span class="facts svelte-1m9rd6u"> </span></button></li>'), Dw = re("<dt>Score</dt><dd> </dd>", 1), Uw = re("<dt>Level</dt><dd> </dd>", 1), Bw = re("<dt>Speed</dt><dd> </dd>", 1), $w = re("<dt>Tile set</dt><dd> </dd>", 1), Ww = re("<dt>Overlay</dt><dd> </dd>", 1), zw = re("<dt>Messages</dt><dd> </dd>", 1), Hw = re("<!> <!> <!> <!> <!> <!>", 1), Vw = re('<div class="detail svelte-1m9rd6u"><dl class="rows"><dt>Saved</dt> <dd> </dd> <!></dl> <div class="buttons svelte-1m9rd6u"><button type="button" class="primary svelte-1m9rd6u">Load</button> <button type="button" class="svelte-1m9rd6u">Overwrite</button> <button type="button" class="svelte-1m9rd6u">Download</button> <button type="button" class="danger svelte-1m9rd6u">Delete</button></div></div>'), Yw = re('<ul class="saved svelte-1m9rd6u" role="listbox" aria-label="Saved games"></ul> <!>', 1), qw = re('<p class="none">No games saved yet.</p>'), jw = re("<option> </option>"), Xw = re("<option> </option>"), Gw = re('<option>Load scenario or city\u2026</option><optgroup label="Scenarios"></optgroup><hr/><optgroup label="Cities"></optgroup>', 1), Kw = re('<p class="note svelte-1m9rd6u" role="status"> </p>'), Jw = re('<div data-panel-body="city"><section class="group"><h3 class="group-title">This city</h3> <div class="indent stack svelte-1m9rd6u"><label class="name-row svelte-1m9rd6u"><span>Name:</span> <input type="text" class="svelte-1m9rd6u"/></label> <div class="buttons svelte-1m9rd6u"><button type="button" class="primary svelte-1m9rd6u" title="Save the game in this browser, as a new saved game">Save in browser</button> <button type="button" title="The city as a standard .cty file, which any SimCity plays" class="svelte-1m9rd6u">Download City</button> <button type="button" title="The whole game as a zip: the city, the panels, the view and the rest, as you have it now" class="svelte-1m9rd6u">Download Game</button> <button type="button" class="svelte-1m9rd6u">Open file\u2026</button></div> <input type="file" accept=".cty,.mop,.zip,application/zip,application/octet-stream" hidden=""/></div></section> <section class="group"><h3 class="group-title">Saved in this browser</h3> <!></section> <section class="group"><h3 class="group-title">Start over</h3> <div class="indent stack svelte-1m9rd6u"><select aria-label="Load scenario or city" class="svelte-1m9rd6u"><!></select> <button type="button" class="svelte-1m9rd6u">New random city</button></div></section> <!></div>');
   function Zw(n, e) {
-    kt(e, true);
-    let t = q(Rt([])), r = q(""), i = q(null), o = q(null), c = q("");
-    const d = () => V.attachedSimulator, h = oe(() => {
+    At(e, true);
+    let t = K(It([])), r = K(""), i = K(null), o = K(null), c = K("");
+    const d = () => G.attachedSimulator, h = oe(() => {
       var _a2;
       return (((_a2 = d()) == null ? void 0 : _a2.cityFileNames) ?? []).map((j) => {
-        const ye = j.split("/").pop().replace(/\.cty$/, ""), X = ye.startsWith("scenario_"), We = ye.replace(/^scenario_/, "").replace(/_/g, " ").replace(/\b\w/g, (Ke) => Ke.toUpperCase());
+        const he = j.split("/").pop().replace(/\.cty$/, ""), J = he.startsWith("scenario_"), Ge = he.replace(/^scenario_/, "").replace(/_/g, " ").replace(/\b\w/g, (je) => je.toUpperCase());
         return {
           path: j,
-          name: We,
-          scenario: X
+          name: Ge,
+          scenario: J
         };
-      }).sort((j, ye) => Number(ye.scenario) - Number(j.scenario) || j.name.localeCompare(ye.name));
+      }).sort((j, he) => Number(he.scenario) - Number(j.scenario) || j.name.localeCompare(he.name));
     }), f = oe(() => a(h).filter((j) => j.scenario)), b = oe(() => a(h).filter((j) => !j.scenario));
-    async function y() {
+    async function v() {
       try {
-        O(t, await c0(), true);
+        I(t, await c0(), true);
       } catch {
-        O(i, "This browser will not keep cities.");
+        I(i, "This browser will not keep cities.");
       }
     }
     Fr(() => {
-      y(), O(r, V.cityName || "", true);
+      v(), I(r, G.cityName || "", true);
     });
-    function g(j, ye) {
-      const X = d();
-      X && (ye && X.micropolis && X.micropolis.setCityName(ye), X.syncMapViews(), X.render(), V.syncFromEngine(), V.poke.bumpMap(), O(r, V.cityName || a(r), true), O(i, `Loaded ${j}.`));
+    function g(j, he) {
+      const J = d();
+      J && (he && J.micropolis && J.micropolis.setCityName(he), J.syncMapViews(), J.render(), G.syncFromEngine(), G.poke.bumpMap(), I(r, G.cityName || a(r), true), I(i, `Loaded ${j}.`));
     }
-    let k = null;
-    const _ = () => a(r).trim() || V.cityName || "My City";
-    function v() {
-      const j = _(), ye = su(j, k == null ? void 0 : k.id, k);
-      return k = ye, ye;
+    let S = null;
+    const T = () => a(r).trim() || G.cityName || "My City";
+    function w() {
+      const j = T(), he = ou(j, S == null ? void 0 : S.id, S);
+      return S = he, he;
     }
-    function T(j, ye) {
-      const X = new Set(a(t).filter((ct) => ct.id !== ye).map((ct) => ct.name.toLowerCase()));
-      if (!X.has(j.toLowerCase())) return j;
-      const We = j.replace(/\s+\d+$/, "");
-      let Ke = 2;
-      for (; X.has(`${We} ${Ke}`.toLowerCase()); ) Ke++;
-      return `${We} ${Ke}`;
+    function x(j, he) {
+      const J = new Set(a(t).filter((Qe) => Qe.id !== he).map((Qe) => Qe.name.toLowerCase()));
+      if (!J.has(j.toLowerCase())) return j;
+      const Ge = j.replace(/\s+\d+$/, "");
+      let je = 2;
+      for (; J.has(`${Ge} ${je}`.toLowerCase()); ) je++;
+      return `${Ge} ${je}`;
     }
-    async function M(j) {
-      const ye = d();
-      if (!(ye == null ? void 0 : ye.micropolis) || !ye.micropolisengine) return;
-      const X = ye.micropolis, We = j ? j.name : T(_()), Ke = {
-        ...v(),
-        name: We
-      }, ct = await u0({
+    async function O(j) {
+      const he = d();
+      if (!(he == null ? void 0 : he.micropolis) || !he.micropolisengine) return;
+      const J = he.micropolis, Ge = j ? j.name : x(T()), je = {
+        ...w(),
+        name: Ge
+      }, Qe = await u0({
         ...j ? {
           id: j.id
         } : {},
-        name: We,
-        year: V.cityYear,
-        month: V.cityMonth,
-        population: Number(X.cityPop),
-        funds: Number(X.totalFunds),
-        bytes: wa(Ke, Xs(ye.micropolisengine, X))
+        name: Ge,
+        year: G.cityYear,
+        month: G.cityMonth,
+        population: Number(J.cityPop),
+        funds: Number(J.totalFunds),
+        bytes: wa(je, Gs(he.micropolisengine, J))
       });
-      O(i, j ? `Saved over ${We}.` : `Saved ${We} in this browser.`, true), await y(), await D(ct.id);
+      I(i, j ? `Saved over ${Ge}.` : `Saved ${Ge} in this browser.`, true), await v(), await C(Qe.id);
     }
-    const E = () => M();
-    let L = q(null), x = q(null);
-    const C = oe(() => a(t).find((j) => j.id === a(L)) ?? null);
-    async function D(j) {
-      O(L, j, true), O(x, null);
-      const ye = await fa(j);
-      !ye || a(L) !== j || O(x, ye.game ? _i(ye.game) : (await ba(ye.bytes)).game, true);
+    const P = () => O();
+    let D = K(null), _ = K(null);
+    const M = oe(() => a(t).find((j) => j.id === a(D)) ?? null);
+    async function C(j) {
+      I(D, j, true), I(_, null);
+      const he = await fa(j);
+      !he || a(D) !== j || I(_, he.game ? _i(he.game) : (await ba(he.bytes)).game, true);
     }
-    async function G() {
+    async function H() {
       var _a2;
-      if (!a(L)) return;
-      const j = (_a2 = a(C)) == null ? void 0 : _a2.name;
-      await d0(a(L)), O(L, null), O(x, null), await y(), O(i, `Deleted ${j}.`);
+      if (!a(D)) return;
+      const j = (_a2 = a(M)) == null ? void 0 : _a2.name;
+      await d0(a(D)), I(D, null), I(_, null), await v(), I(i, `Deleted ${j}.`);
     }
-    async function $(j) {
-      const ye = d(), X = await fa(j);
-      if (!(ye == null ? void 0 : ye.micropolis) || !ye.micropolisengine || !X) return;
-      const We = await ba(X.bytes), Ke = We.game ?? (X.game ? _i(X.game) : null);
-      if (!We.city || !Ja(ye.micropolisengine, ye.micropolis, We.city)) {
-        O(i, `Could not load ${X.name}.`);
+    async function W(j) {
+      const he = d(), J = await fa(j);
+      if (!(he == null ? void 0 : he.micropolis) || !he.micropolisengine || !J) return;
+      const Ge = await ba(J.bytes), je = Ge.game ?? (J.game ? _i(J.game) : null);
+      if (!Ge.city || !Ja(he.micropolisengine, he.micropolis, Ge.city)) {
+        I(i, `Could not load ${J.name}.`);
         return;
       }
-      g(X.name, X.name), Z(Ke);
+      g(J.name, J.name), Z(je);
     }
     function Z(j) {
-      k = j, j && Fw(j);
+      S = j, j && Fw(j);
     }
-    async function fe(j) {
-      const ye = await fa(j);
-      ye && (tf(ye.bytes) ? Ns(ye.bytes, _a(ye.name)) : Ns(wa(ye.game ? _i(ye.game) : su(ye.name), ye.bytes), _a(ye.name)));
+    async function le(j) {
+      const he = await fa(j);
+      he && (tf(he.bytes) ? Ds(he.bytes, _a(he.name)) : Ds(wa(he.game ? _i(he.game) : ou(he.name), he.bytes), _a(he.name)));
     }
-    function ke() {
+    function _e() {
       const j = d();
-      !(j == null ? void 0 : j.micropolis) || !j.micropolisengine || Ns(Xs(j.micropolisengine, j.micropolis).slice(0, of), f0(_()));
+      !(j == null ? void 0 : j.micropolis) || !j.micropolisengine || Ds(Gs(j.micropolisengine, j.micropolis).slice(0, of), f0(T()));
     }
-    function H() {
+    function we() {
       const j = d();
-      !(j == null ? void 0 : j.micropolis) || !j.micropolisengine || Ns(wa(v(), Xs(j.micropolisengine, j.micropolis)), _a(_()));
+      !(j == null ? void 0 : j.micropolis) || !j.micropolisengine || Ds(wa(w(), Gs(j.micropolisengine, j.micropolis)), _a(T()));
     }
-    async function Q(j) {
+    async function Se(j) {
       var _a2;
-      const ye = d();
-      if (!j || !(ye == null ? void 0 : ye.micropolis) || !ye.micropolisengine) return;
-      let X;
+      const he = d();
+      if (!j || !(he == null ? void 0 : he.micropolis) || !he.micropolisengine) return;
+      let J;
       try {
-        X = await ba(new Uint8Array(await j.arrayBuffer()));
+        J = await ba(new Uint8Array(await j.arrayBuffer()));
       } catch {
-        O(i, `${j.name} is not a city or a game.`);
+        I(i, `${j.name} is not a city or a game.`);
         return;
       }
-      const We = ((_a2 = X.game) == null ? void 0 : _a2.name) ?? j.name.replace(/(\.micropolis)?\.(zip|cty|mop)$/i, "").replace(/[_-]+/g, " ");
-      if (!X.city || !Ja(ye.micropolisengine, ye.micropolis, X.city)) {
-        O(i, `${j.name} is not a city or a game.`);
+      const Ge = ((_a2 = J.game) == null ? void 0 : _a2.name) ?? j.name.replace(/(\.micropolis)?\.(zip|cty|mop)$/i, "").replace(/[_-]+/g, " ");
+      if (!J.city || !Ja(he.micropolisengine, he.micropolis, J.city)) {
+        I(i, `${j.name} is not a city or a game.`);
         return;
       }
-      g(j.name, We), Z(X.game);
+      g(j.name, Ge), Z(J.game);
     }
-    function se(j) {
-      const ye = d();
-      if (!(ye == null ? void 0 : ye.micropolis) || !j) return;
-      const X = a(h).find((Ke) => Ke.path === j), We = X ? X.scenario ? `the ${X.name} scenario` : X.name : j;
-      k = null, ye.micropolis.loadCity(j) ? g(We, X == null ? void 0 : X.name) : O(i, `Could not load ${j}.`), O(c, "");
+    function ze(j) {
+      const he = d();
+      if (!(he == null ? void 0 : he.micropolis) || !j) return;
+      const J = a(h).find((je) => je.path === j), Ge = J ? J.scenario ? `the ${J.name} scenario` : J.name : j;
+      S = null, he.micropolis.loadCity(j) ? g(Ge, J == null ? void 0 : J.name) : I(i, `Could not load ${j}.`), I(c, "");
     }
-    async function ge() {
-      k = null, await Ut.dispatch("city.generate-random", {
+    async function Re() {
+      S = null, await Bt.dispatch("city.generate-random", {
         source: "panel"
       }), g("a new random city");
     }
-    var Te = Jw(), Se = I(Te), Me = R(I(Se), 2), Ee = I(Me), ve = R(I(Ee), 2);
-    jt(ve), P(Ee);
-    var le = R(Ee, 2), W = I(le), re = R(W, 2), _e = R(re, 2), xe = R(_e, 2);
-    P(le);
-    var K = R(le, 2);
-    rn(K, (j) => O(o, j), () => a(o)), P(Me), P(Se);
-    var Le = R(Se, 2), ue = R(I(Le), 2);
+    var De = Jw(), ke = L(De), We = R(L(ke), 2), Fe = L(We), z = R(L(Fe), 2);
+    jt(z), E(Fe);
+    var V = R(Fe, 2), $ = L(V), se = R($, 2), pe = R(se, 2), ge = R(pe, 2);
+    E(V);
+    var Y = R(V, 2);
+    Gt(Y, (j) => I(o, j), () => a(o)), E(We), E(ke);
+    var ve = R(ke, 2), Q = R(L(ve), 2);
     {
-      var He = (j) => {
-        var ye = Yw(), X = ft(ye);
-        ht(X, 21, () => a(t), (ct) => ct.id, (ct, it) => {
-          var wt = Nw(), Y = I(wt);
+      var Xe = (j) => {
+        var he = Yw(), J = mt(he);
+        gt(J, 21, () => a(t), (Qe) => Qe.id, (Qe, nt) => {
+          var it = Nw(), X = L(it);
           let be;
-          var De = I(Y), Ve = I(De, true);
-          P(De);
-          var Qe = R(De, 2), ut = I(Qe);
-          P(Qe), P(Y), P(wt), ce((dt, Pt, Vt) => {
-            be = mt(Y, 1, "open svelte-1m9rd6u", null, be, {
-              selected: a(L) === a(it).id
-            }), pe(Y, "aria-selected", a(L) === a(it).id), ae(Ve, a(it).name), ae(ut, `${dt ?? ""} \xB7 pop. ${Pt ?? ""} \xB7 ${Vt ?? ""}`);
+          var Le = L(X), Be = L(Le, true);
+          E(Le);
+          var et = R(Le, 2), st = L(et);
+          E(et), E(X), E(it), ce((ut, vt, yt) => {
+            be = ct(X, 1, "open svelte-1m9rd6u", null, be, {
+              selected: a(D) === a(nt).id
+            }), fe(X, "aria-selected", a(D) === a(nt).id), ae(Be, a(nt).name), ae(st, `${ut ?? ""} \xB7 pop. ${vt ?? ""} \xB7 ${yt ?? ""}`);
           }, [
-            () => Pl(a(it).month, a(it).year),
-            () => Qi(a(it).population),
-            () => Ar(a(it).funds)
-          ]), ie("click", Y, () => D(a(it).id)), ie("dblclick", Y, () => $(a(it).id)), z(ct, wt);
-        }), P(X);
-        var We = R(X, 2);
+            () => Ml(a(nt).month, a(nt).year),
+            () => Qi(a(nt).population),
+            () => Ar(a(nt).funds)
+          ]), ie("click", X, () => C(a(nt).id)), ie("dblclick", X, () => W(a(nt).id)), q(Qe, it);
+        }), E(J);
+        var Ge = R(J, 2);
         {
-          var Ke = (ct) => {
-            var it = Vw(), wt = I(it), Y = R(I(wt), 2), be = I(Y, true);
-            P(Y);
-            var De = R(Y, 2);
+          var je = (Qe) => {
+            var nt = Vw(), it = L(nt), X = R(L(it), 2), be = L(X, true);
+            E(X);
+            var Le = R(X, 2);
             {
-              var Ve = (Je) => {
-                const st = oe(() => a(x));
-                var sn = Hw(), un = ft(sn);
+              var Be = (Je) => {
+                const dt = oe(() => a(_));
+                var sn = Hw(), un = mt(sn);
                 {
-                  var vn = (gt) => {
-                    var Ae = Dw(), Wt = R(ft(Ae)), Zt = I(Wt, true);
-                    P(Wt), ce((Qt) => ae(Zt, Qt), [
-                      () => Qi(a(st).city.score)
-                    ]), z(gt, Ae);
+                  var yn = (_t) => {
+                    var xe = Dw(), zt = R(mt(xe)), Qt = L(zt, true);
+                    E(zt), ce((en) => ae(Qt, en), [
+                      () => Qi(a(dt).city.score)
+                    ]), q(_t, xe);
                   };
-                  Ce(un, (gt) => {
-                    a(st).city.score !== void 0 && gt(vn);
+                  Ee(un, (_t) => {
+                    a(dt).city.score !== void 0 && _t(yn);
                   });
                 }
-                var et = R(un, 2);
+                var ot = R(un, 2);
                 {
-                  var dn = (gt) => {
-                    var Ae = Uw(), Wt = R(ft(Ae)), Zt = I(Wt, true);
-                    P(Wt), ce((Qt) => ae(Zt, Qt), [
+                  var dn = (_t) => {
+                    var xe = Uw(), zt = R(mt(xe)), Qt = L(zt, true);
+                    E(zt), ce((en) => ae(Qt, en), [
                       () => {
                         var _a2;
-                        return ((_a2 = co.find((Qt) => Qt.value === a(st).city.level)) == null ? void 0 : _a2.label) ?? a(st).city.level;
+                        return ((_a2 = co.find((en) => en.value === a(dt).city.level)) == null ? void 0 : _a2.label) ?? a(dt).city.level;
                       }
-                    ]), z(gt, Ae);
+                    ]), q(_t, xe);
                   };
-                  Ce(et, (gt) => {
-                    a(st).city.level !== void 0 && gt(dn);
+                  Ee(ot, (_t) => {
+                    a(dt).city.level !== void 0 && _t(dn);
                   });
                 }
-                var tn = R(et, 2);
+                var nn = R(ot, 2);
                 {
-                  var fn = (gt) => {
-                    var Ae = Bw(), Wt = R(ft(Ae)), Zt = I(Wt);
-                    P(Wt), ce((Qt) => ae(Zt, `${Qt ?? ""}${a(st).ui.paused ? ", paused" : ""}`), [
-                      () => Pi(a(st).ui.speed).label
-                    ]), z(gt, Ae);
+                  var fn = (_t) => {
+                    var xe = Bw(), zt = R(mt(xe)), Qt = L(zt);
+                    E(zt), ce((en) => ae(Qt, `${en ?? ""}${a(dt).ui.paused ? ", paused" : ""}`), [
+                      () => Pi(a(dt).ui.speed).label
+                    ]), q(_t, xe);
                   };
-                  Ce(tn, (gt) => {
+                  Ee(nn, (_t) => {
                     var _a2;
-                    ((_a2 = a(st).ui) == null ? void 0 : _a2.speed) && gt(fn);
+                    ((_a2 = a(dt).ui) == null ? void 0 : _a2.speed) && _t(fn);
                   });
                 }
-                var _n = R(tn, 2);
+                var _n = R(nn, 2);
                 {
-                  var hn = (gt) => {
-                    var Ae = $w(), Wt = R(ft(Ae)), Zt = I(Wt, true);
-                    P(Wt), ce(() => {
+                  var hn = (_t) => {
+                    var xe = $w(), zt = R(mt(xe)), Qt = L(zt, true);
+                    E(zt), ce(() => {
                       var _a2;
-                      return ae(Zt, ((_a2 = Jn[a(st).ui.tile_set]) == null ? void 0 : _a2.label) ?? a(st).ui.tile_set);
-                    }), z(gt, Ae);
+                      return ae(Qt, ((_a2 = Jn[a(dt).ui.tile_set]) == null ? void 0 : _a2.label) ?? a(dt).ui.tile_set);
+                    }), q(_t, xe);
                   };
-                  Ce(_n, (gt) => {
+                  Ee(_n, (_t) => {
                     var _a2;
-                    ((_a2 = a(st).ui) == null ? void 0 : _a2.tile_set) !== void 0 && gt(hn);
+                    ((_a2 = a(dt).ui) == null ? void 0 : _a2.tile_set) !== void 0 && _t(hn);
                   });
                 }
                 var Ln = R(_n, 2);
                 {
-                  var On = (gt) => {
-                    var Ae = Ww(), Wt = R(ft(Ae)), Zt = I(Wt, true);
-                    P(Wt), ce((Qt) => ae(Zt, Qt), [
+                  var On = (_t) => {
+                    var xe = Ww(), zt = R(mt(xe)), Qt = L(zt, true);
+                    E(zt), ce((en) => ae(Qt, en), [
                       () => {
                         var _a2;
-                        return ((_a2 = Io(a(st).ui.overlay)) == null ? void 0 : _a2.label) ?? a(st).ui.overlay;
+                        return ((_a2 = Io(a(dt).ui.overlay)) == null ? void 0 : _a2.label) ?? a(dt).ui.overlay;
                       }
-                    ]), z(gt, Ae);
+                    ]), q(_t, xe);
                   };
-                  Ce(Ln, (gt) => {
+                  Ee(Ln, (_t) => {
                     var _a2;
-                    ((_a2 = a(st).ui) == null ? void 0 : _a2.overlay) && gt(On);
+                    ((_a2 = a(dt).ui) == null ? void 0 : _a2.overlay) && _t(On);
                   });
                 }
                 var yr = R(Ln, 2);
                 {
-                  var Sn = (gt) => {
-                    var Ae = zw(), Wt = R(ft(Ae)), Zt = I(Wt, true);
-                    P(Wt), ce((Qt) => ae(Zt, Qt), [
-                      () => Qi(a(st).messages.length)
-                    ]), z(gt, Ae);
+                  var Sn = (_t) => {
+                    var xe = zw(), zt = R(mt(xe)), Qt = L(zt, true);
+                    E(zt), ce((en) => ae(Qt, en), [
+                      () => Qi(a(dt).messages.length)
+                    ]), q(_t, xe);
                   };
-                  Ce(yr, (gt) => {
+                  Ee(yr, (_t) => {
                     var _a2;
-                    ((_a2 = a(st).messages) == null ? void 0 : _a2.length) && gt(Sn);
+                    ((_a2 = a(dt).messages) == null ? void 0 : _a2.length) && _t(Sn);
                   });
                 }
-                z(Je, sn);
+                q(Je, sn);
               };
-              Ce(De, (Je) => {
-                a(x) && Je(Ve);
+              Ee(Le, (Je) => {
+                a(_) && Je(Be);
               });
             }
-            P(wt);
-            var Qe = R(wt, 2), ut = I(Qe), dt = R(ut, 2), Pt = R(dt, 2), Vt = R(Pt, 2);
-            P(Qe), P(it), ce((Je) => {
-              ae(be, Je), pe(dt, "title", `Save the game as it is now over ${a(C).name ?? ""}`);
+            E(it);
+            var et = R(it, 2), st = L(et), ut = R(st, 2), vt = R(ut, 2), yt = R(vt, 2);
+            E(et), E(nt), ce((Je) => {
+              ae(be, Je), fe(ut, "title", `Save the game as it is now over ${a(M).name ?? ""}`);
             }, [
-              () => new Date(a(C).savedAt).toLocaleString()
-            ]), ie("click", ut, () => $(a(C).id)), ie("click", dt, () => M(a(C))), ie("click", Pt, () => fe(a(C).id)), ie("click", Vt, G), z(ct, it);
+              () => new Date(a(M).savedAt).toLocaleString()
+            ]), ie("click", st, () => W(a(M).id)), ie("click", ut, () => O(a(M))), ie("click", vt, () => le(a(M).id)), ie("click", yt, H), q(Qe, nt);
           };
-          Ce(We, (ct) => {
-            a(C) && ct(Ke);
+          Ee(Ge, (Qe) => {
+            a(M) && Qe(je);
           });
         }
-        z(j, ye);
-      }, te = (j) => {
-        var ye = qw();
-        z(j, ye);
+        q(j, he);
+      }, ee = (j) => {
+        var he = qw();
+        q(j, he);
       };
-      Ce(ue, (j) => {
-        a(t).length ? j(He) : j(te, -1);
+      Ee(Q, (j) => {
+        a(t).length ? j(Xe) : j(ee, -1);
       });
     }
-    P(Le);
-    var de = R(Le, 2), Oe = R(I(de), 2), Be = I(Oe);
-    up(Be, () => {
-      var j = I(Be), ye = Gw(), X = ft(ye);
-      X.value = X.__value = "";
-      var We = R(X);
-      ht(We, 21, () => a(f), (ct) => ct.path, (ct, it) => {
-        var wt = jw(), Y = I(wt, true);
-        P(wt);
+    E(ve);
+    var de = R(ve, 2), Me = R(L(de), 2), Ie = L(Me);
+    up(Ie, () => {
+      var j = L(Ie), he = Gw(), J = mt(he);
+      J.value = J.__value = "";
+      var Ge = R(J);
+      gt(Ge, 21, () => a(f), (Qe) => Qe.path, (Qe, nt) => {
+        var it = jw(), X = L(it, true);
+        E(it);
         var be = {};
         ce(() => {
-          ae(Y, a(it).name), be !== (be = a(it).path) && (wt.value = (wt.__value = a(it).path) ?? "");
-        }), z(ct, wt);
-      }), P(We);
-      var Ke = R(We, 2);
-      ht(Ke, 21, () => a(b), (ct) => ct.path, (ct, it) => {
-        var wt = Xw(), Y = I(wt, true);
-        P(wt);
+          ae(X, a(nt).name), be !== (be = a(nt).path) && (it.value = (it.__value = a(nt).path) ?? "");
+        }), q(Qe, it);
+      }), E(Ge);
+      var je = R(Ge, 2);
+      gt(je, 21, () => a(b), (Qe) => Qe.path, (Qe, nt) => {
+        var it = Xw(), X = L(it, true);
+        E(it);
         var be = {};
         ce(() => {
-          ae(Y, a(it).name), be !== (be = a(it).path) && (wt.value = (wt.__value = a(it).path) ?? "");
-        }), z(ct, wt);
-      }), P(Ke), z(j, ye);
+          ae(X, a(nt).name), be !== (be = a(nt).path) && (it.value = (it.__value = a(nt).path) ?? "");
+        }), q(Qe, it);
+      }), E(je), q(j, he);
     });
-    var rt = R(Be, 2);
-    P(Oe), P(de);
-    var je = R(de, 2);
+    var tt = R(Ie, 2);
+    E(Me), E(de);
+    var Ae = R(de, 2);
     {
-      var Nt = (j) => {
-        var ye = Kw(), X = I(ye, true);
-        P(ye), ce(() => ae(X, a(i))), z(j, ye);
+      var qe = (j) => {
+        var he = Kw(), J = L(he, true);
+        E(he), ce(() => ae(J, a(i))), q(j, he);
       };
-      Ce(je, (j) => {
-        a(i) && j(Nt);
+      Ee(Ae, (j) => {
+        a(i) && j(qe);
       });
     }
-    P(Te), ce(() => pe(ve, "placeholder", V.cityName || "My City")), dp(ve, () => a(r), (j) => O(r, j)), ie("click", W, E), ie("click", re, ke), ie("click", _e, H), ie("click", xe, () => {
+    E(De), ce(() => fe(z, "placeholder", G.cityName || "My City")), dp(z, () => a(r), (j) => I(r, j)), ie("click", $, P), ie("click", se, _e), ie("click", pe, we), ie("click", ge, () => {
       var _a2;
       return (_a2 = a(o)) == null ? void 0 : _a2.click();
-    }), ie("change", K, (j) => {
+    }), ie("change", Y, (j) => {
       var _a2;
-      return Q((_a2 = j.currentTarget.files) == null ? void 0 : _a2[0]);
-    }), ie("change", Be, () => se(a(c))), lp(Be, () => a(c), (j) => O(c, j)), ie("click", rt, ge), z(n, Te), xt();
+      return Se((_a2 = j.currentTarget.files) == null ? void 0 : _a2[0]);
+    }), ie("change", Ie, () => ze(a(c))), lp(Ie, () => a(c), (j) => I(c, j)), ie("click", tt, Re), q(n, De), Pt();
   }
-  Jt([
+  Zt([
     "click",
     "change",
     "dblclick"
@@ -17521,7 +17529,7 @@ ${t.comment}` : t.comment;
     21: Si.monster,
     22: Si.tornado,
     41: Si.helicopter
-  }, eb = (n) => Qw[n.index] ?? null, af = (n) => n.important || wp.has(n.index), tb = (n) => ku.has(n.index), zi = () => V.messageLog.filter(af), _r = Rt({
+  }, eb = (n) => Qw[n.index] ?? null, af = (n) => n.important || wp.has(n.index), tb = (n) => xu.has(n.index), zi = () => G.messageLog.filter(af), _r = It({
     at: null
   }), Wn = {
     get list() {
@@ -17557,170 +17565,204 @@ ${t.comment}` : t.comment;
       return false;
     }
   };
-  var nb = ne('<button type="button" class="svelte-1dqtq2z"> </button>'), rb = ne('<div data-panel-body="disasters"><section class="group"><h3 class="group-title">Do not click!</h3> <div class="indent buttons svelte-1dqtq2z"></div></section> <label class="check svelte-1dqtq2z"><input type="checkbox"/> Disasters also happen on their own</label></div>');
+  var nb = re('<button type="button" class="svelte-1dqtq2z"> </button>'), rb = re('<div data-panel-body="disasters"><section class="group"><h3 class="group-title">Do not click!</h3> <div class="indent buttons svelte-1dqtq2z"></div></section> <label class="check svelte-1dqtq2z"><input type="checkbox"/> Disasters also happen on their own</label></div>');
   function ib(n, e) {
-    kt(e, true);
+    At(e, true);
     const t = oe(() => {
       var _a2;
-      V.optionsRevision;
-      const y = (_a2 = V.attachedSimulator) == null ? void 0 : _a2.micropolis;
-      return y ? ju.disasters.get(y) : false;
+      G.optionsRevision;
+      const v = (_a2 = G.attachedSimulator) == null ? void 0 : _a2.micropolis;
+      return v ? ju.disasters.get(v) : false;
     }), r = {
       monster: 21,
       tornado: 22
     };
-    async function i(y) {
+    async function i(v) {
       var _a2;
-      const g = await Ut.dispatch(`disaster.${y}`, {
+      const g = await Bt.dispatch(`disaster.${v}`, {
         source: "panel"
       });
       if (g.handled !== false) {
-        const k = V.messageX, _ = V.messageY;
-        k >= 0 && _ >= 0 && V.panMapTo(k, _, true), xi("notice");
+        const S = G.messageX, T = G.messageY;
+        S >= 0 && T >= 0 && G.panMapTo(S, T, true), xi("notice");
         return;
       }
       if ((_a2 = g.data) == null ? void 0 : _a2.busy) {
-        Dm(), r[y] !== void 0 && Wn.show(r[y]) && xi("notice"), It.setLastToolFeedback(g.message ?? null);
+        Dm(), r[v] !== void 0 && Wn.show(r[v]) && xi("notice"), Ot.setLastToolFeedback(g.message ?? null);
         return;
       }
-      g.message && (zu(), It.setLastToolFeedback(g.message));
+      g.message && (zu(), Ot.setLastToolFeedback(g.message));
     }
-    async function o(y) {
-      await Ut.dispatch("options.set", {
+    async function o(v) {
+      await Bt.dispatch("options.set", {
         source: "panel",
         args: {
           option: "disasters",
-          on: y
+          on: v
         }
-      }), V.bumpOptions();
+      }), G.bumpOptions();
     }
-    var c = rb(), d = I(c), h = R(I(d), 2);
-    ht(h, 21, () => Gu, (y) => y.id, (y, g) => {
-      var k = nb(), _ = I(k, true);
-      P(k), ce(() => ae(_, a(g).label)), ie("click", k, () => i(a(g).id)), z(y, k);
-    }), P(h), P(d);
-    var f = R(d, 2), b = I(f);
-    jt(b), Cn(), P(f), P(c), ce(() => Nn(b, a(t))), ie("change", b, (y) => o(y.currentTarget.checked)), z(n, c), xt();
+    var c = rb(), d = L(c), h = R(L(d), 2);
+    gt(h, 21, () => Gu, (v) => v.id, (v, g) => {
+      var S = nb(), T = L(S, true);
+      E(S), ce(() => ae(T, a(g).label)), ie("click", S, () => i(a(g).id)), q(v, S);
+    }), E(h), E(d);
+    var f = R(d, 2), b = L(f);
+    jt(b), Cn(), E(f), E(c), ce(() => Nn(b, a(t))), ie("change", b, (v) => o(v.currentTarget.checked)), q(n, c), Pt();
   }
-  Jt([
+  Zt([
     "click",
     "change"
   ]);
-  var sb = ne('<label class="check svelte-1kbrrw1"><input type="checkbox"/> <span> </span></label>'), ob = ne("<option> </option>"), ab = ne('<label class="check svelte-1kbrrw1"><input type="radio" name="game-level"/> </label>'), lb = ne('<div data-panel-body="options"><section class="group"><h3 class="group-title">Options</h3> <div class="indent list svelte-1kbrrw1"></div></section> <section class="group"><h3 class="group-title">Tile set</h3> <div class="indent"><select aria-label="Tile set" class="svelte-1kbrrw1"></select> <span class="keys svelte-1kbrrw1"><kbd class="svelte-1kbrrw1">-</kbd> <kbd class="svelte-1kbrrw1">=</kbd></span></div></section> <section class="group"><h3 class="group-title">Game level</h3> <div class="indent levels svelte-1kbrrw1" role="radiogroup" aria-label="Game level"></div></section></div>');
-  function cb(n, e) {
-    kt(e, true);
-    const t = oe(() => {
+  const sb = [
+    "micropolis-sound",
+    "micropolis-stack",
+    "micropolis-tools-shown",
+    "micropolis-tools-width",
+    "micropolis-map-overlay",
+    "micropolis-tile-set",
+    "micropolis-strip-height",
+    "cabinet-voice",
+    "cabinet-voice-you",
+    "cabinet-voice-volume",
+    "cabinet-voice-rate",
+    "cabinet-voice-pitch"
+  ];
+  function ob() {
+    try {
+      for (const n of sb) localStorage.removeItem(n);
+    } catch {
+    }
+    location.reload();
+  }
+  function ab(n) {
+    for (const e of os) e.set(n, e.normal);
+  }
+  var lb = re('<label class="check svelte-1kbrrw1"><input type="checkbox"/> <span> </span></label>'), cb = re("<option> </option>"), ub = re('<label class="check svelte-1kbrrw1"><input type="radio" name="game-level"/> </label>'), db = re('<div data-panel-body="options"><section class="group"><h3 class="group-title">Options</h3> <div class="indent list svelte-1kbrrw1"></div></section> <section class="group"><h3 class="group-title">Tile set</h3> <div class="indent"><select aria-label="Tile set" class="svelte-1kbrrw1"></select> <span class="keys svelte-1kbrrw1"><kbd class="svelte-1kbrrw1">-</kbd> <kbd class="svelte-1kbrrw1">=</kbd></span></div></section> <section class="group"><h3 class="group-title">Game level</h3> <div class="indent levels svelte-1kbrrw1" role="radiogroup" aria-label="Game level"></div></section> <section class="group"><h3 class="group-title">Start fresh</h3> <div class="indent resets svelte-1kbrrw1"><button type="button" title="The options above to their starting values, and the tile set to Classic; the level stays">Reset Options</button> <button type="button" title="Panels, tool palette, overlay, sound and voice as a new player finds them; saved games are kept. Adding ?reset to the address does the same.">Reset Interface</button></div></section></div>');
+  function fb(n, e) {
+    At(e, true);
+    function t() {
+      const _ = G.attachedSimulator;
+      (_ == null ? void 0 : _.micropolis) && (ab(_.micropolis), _.setTileSet(0), dl(0), G.bumpOptions());
+    }
+    function r() {
+      confirm("Reset the interface? The panels, the tool palette, the overlay, sound and the voice go back to how a new player finds them. Your saved games are kept.") && ob();
+    }
+    const i = oe(() => {
       var _a2;
-      V.optionsRevision, V.gameLevel;
-      const _ = (_a2 = V.attachedSimulator) == null ? void 0 : _a2.micropolis;
+      G.optionsRevision, G.gameLevel;
+      const _ = (_a2 = G.attachedSimulator) == null ? void 0 : _a2.micropolis;
       return {
-        on: Object.fromEntries(lo.map((v) => [
-          v.id,
-          _ ? v.get(_) : false
+        on: Object.fromEntries(os.map((M) => [
+          M.id,
+          _ ? M.get(_) : false
         ])),
-        level: V.gameLevel
+        level: G.gameLevel
       };
     });
-    async function r(_, v) {
-      await Ut.dispatch("options.set", {
+    async function o(_, M) {
+      await Bt.dispatch("options.set", {
         source: "panel",
         args: {
           option: _,
-          on: v
+          on: M
         }
-      }), V.bumpOptions();
+      }), G.bumpOptions();
     }
-    async function i(_) {
-      await Ut.dispatch("options.level", {
+    async function c(_) {
+      await Bt.dispatch("options.level", {
         source: "panel",
         args: {
           level: _.toLowerCase()
         }
-      }), V.syncFromEngine();
+      }), G.syncFromEngine();
     }
-    var o = lb(), c = I(o), d = R(I(c), 2);
-    ht(d, 21, () => lo, (_) => _.id, (_, v) => {
-      var T = sb(), M = I(T);
-      jt(M);
-      var E = R(M, 2), L = I(E, true);
-      P(E), P(T), ce(() => {
-        pe(T, "title", a(v).about), Nn(M, a(t).on[a(v).id]), ae(L, a(v).label);
-      }), ie("change", M, (x) => r(a(v).id, x.currentTarget.checked)), z(_, T);
-    }), P(d), P(c);
-    var h = R(c, 2), f = R(I(h), 2), b = I(f);
-    ht(b, 21, () => Jn, (_) => _.id, (_, v) => {
-      var T = ob(), M = I(T, true);
-      P(T);
-      var E = {};
+    var d = db(), h = L(d), f = R(L(h), 2);
+    gt(f, 21, () => os, (_) => _.id, (_, M) => {
+      var C = lb(), H = L(C);
+      jt(H);
+      var W = R(H, 2), Z = L(W, true);
+      E(W), E(C), ce(() => {
+        fe(C, "title", a(M).about), Nn(H, a(i).on[a(M).id]), ae(Z, a(M).label);
+      }), ie("change", H, (le) => o(a(M).id, le.currentTarget.checked)), q(_, C);
+    }), E(f), E(h);
+    var b = R(h, 2), v = R(L(b), 2), g = L(v);
+    gt(g, 21, () => Jn, (_) => _.id, (_, M) => {
+      var C = cb(), H = L(C, true);
+      E(C);
+      var W = {};
       ce(() => {
-        ae(M, a(v).label), E !== (E = a(v).id) && (T.value = (T.__value = a(v).id) ?? "");
-      }), z(_, T);
-    }), P(b);
-    var y;
-    vo(b), Cn(2), P(f), P(h);
-    var g = R(h, 2), k = R(I(g), 2);
-    ht(k, 21, () => co, (_) => _.value, (_, v) => {
-      var T = ab(), M = I(T);
-      jt(M);
-      var E = R(M);
-      P(T), ce(() => {
-        Nn(M, a(t).level === a(v).value), ae(E, ` ${a(v).label ?? ""}`);
-      }), ie("change", M, () => i(a(v).label)), z(_, T);
-    }), P(k), P(g), P(o), ce(() => {
+        ae(H, a(M).label), W !== (W = a(M).id) && (C.value = (C.__value = a(M).id) ?? "");
+      }), q(_, C);
+    }), E(g);
+    var S;
+    vo(g), Cn(2), E(v), E(b);
+    var T = R(b, 2), w = R(L(T), 2);
+    gt(w, 21, () => co, (_) => _.value, (_, M) => {
+      var C = ub(), H = L(C);
+      jt(H);
+      var W = R(H);
+      E(C), ce(() => {
+        Nn(H, a(i).level === a(M).value), ae(W, ` ${a(M).label ?? ""}`);
+      }), ie("change", H, () => c(a(M).label)), q(_, C);
+    }), E(w), E(T);
+    var x = R(T, 2), O = R(L(x), 2), P = L(O), D = R(P, 2);
+    E(O), E(x), E(d), ce(() => {
       var _a2, _b2, _c2;
-      y !== (y = (_a2 = Jn[V.tileSet]) == null ? void 0 : _a2.id) && (b.value = (b.__value = (_b2 = Jn[V.tileSet]) == null ? void 0 : _b2.id) ?? "", cs(b, (_c2 = Jn[V.tileSet]) == null ? void 0 : _c2.id));
-    }), ie("change", b, (_) => void Ut.dispatch("tile-set.set", {
+      S !== (S = (_a2 = Jn[G.tileSet]) == null ? void 0 : _a2.id) && (g.value = (g.__value = (_b2 = Jn[G.tileSet]) == null ? void 0 : _b2.id) ?? "", us(g, (_c2 = Jn[G.tileSet]) == null ? void 0 : _c2.id));
+    }), ie("change", g, (_) => void Bt.dispatch("tile-set.set", {
       source: "panel",
       args: {
         set: _.currentTarget.value
       }
-    })), z(n, o), xt();
+    })), ie("click", P, t), ie("click", D, r), q(n, d), Pt();
   }
-  Jt([
-    "change"
+  Zt([
+    "change",
+    "click"
   ]);
-  var ub = ne("<span> </span>"), db = ne('<div data-panel-body="speed"><section class="group"><h3 class="group-title">Speed</h3> <label class="indent speed svelte-pp38xc"><span class="name"> </span> <span class="rate svelte-pp38xc" title="Simulation steps a second"> </span> <kbd title="Its key" class="svelte-pp38xc"> </kbd> <input type="range" min="0" step="1" class="svelte-pp38xc"/> <span class="notches svelte-pp38xc" aria-hidden="true"></span></label></section> <label class="pause svelte-pp38xc"><input type="checkbox"/> Pause <kbd class="svelte-pp38xc">0</kbd></label></div>');
-  function fb(n, e) {
-    kt(e, true);
-    const t = oe(() => Pi(V.speedId)), r = oe(() => Zn.indexOf(a(t))), i = (L) => {
-      const x = Zn[L];
-      x && x.id !== V.speedId && Ut.dispatch(`sim.speed.${x.id}`, {
+  var hb = re("<span> </span>"), pb = re('<div data-panel-body="speed"><section class="group"><h3 class="group-title">Speed</h3> <label class="indent speed svelte-pp38xc"><span class="name"> </span> <span class="rate svelte-pp38xc" title="Simulation steps a second"> </span> <kbd title="Its key" class="svelte-pp38xc"> </kbd> <input type="range" min="0" step="1" class="svelte-pp38xc"/> <span class="notches svelte-pp38xc" aria-hidden="true"></span></label></section> <label class="pause svelte-pp38xc"><input type="checkbox"/> Pause <kbd class="svelte-pp38xc">0</kbd></label></div>');
+  function mb(n, e) {
+    At(e, true);
+    const t = oe(() => Pi(G.speedId)), r = oe(() => Zn.indexOf(a(t))), i = (D) => {
+      const _ = Zn[D];
+      _ && _.id !== G.speedId && Bt.dispatch(`sim.speed.${_.id}`, {
         source: "panel"
       });
-    }, o = () => void Ut.dispatch("sim.toggle-pause", {
+    }, o = () => void Bt.dispatch("sim.toggle-pause", {
       source: "panel"
     });
-    var c = db(), d = I(c), h = R(I(d), 2), f = I(h), b = I(f, true);
-    P(f);
-    var y = R(f, 2), g = I(y);
-    P(y);
-    var k = R(y, 2), _ = I(k, true);
-    P(k);
-    var v = R(k, 2);
-    jt(v);
-    var T = R(v, 2);
-    ht(T, 23, () => Zn, (L) => L.id, (L, x, C) => {
-      var D = ub();
-      let G;
-      var $ = I(D, true);
-      P(D), ce(() => {
-        pe(D, "title", a(x).label), G = mt(D, 1, "svelte-pp38xc", null, G, {
-          on: a(C) === a(r)
-        }), ae($, a(x).key);
-      }), z(L, D);
-    }), P(T), P(h), P(d);
-    var M = R(d, 2), E = I(M);
-    jt(E), Cn(2), P(M), P(c), ce((L) => {
-      ae(b, a(t).label), ae(g, `${L ?? ""} steps/s`), ae(_, a(t).key), pe(v, "max", Zn.length - 1), Or(v, a(r)), pe(v, "aria-valuetext", a(t).label), Nn(E, V.simPaused);
+    var c = pb(), d = L(c), h = R(L(d), 2), f = L(h), b = L(f, true);
+    E(f);
+    var v = R(f, 2), g = L(v);
+    E(v);
+    var S = R(v, 2), T = L(S, true);
+    E(S);
+    var w = R(S, 2);
+    jt(w);
+    var x = R(w, 2);
+    gt(x, 23, () => Zn, (D) => D.id, (D, _, M) => {
+      var C = hb();
+      let H;
+      var W = L(C, true);
+      E(C), ce(() => {
+        fe(C, "title", a(_).label), H = ct(C, 1, "svelte-pp38xc", null, H, {
+          on: a(M) === a(r)
+        }), ae(W, a(_).key);
+      }), q(D, C);
+    }), E(x), E(h), E(d);
+    var O = R(d, 2), P = L(O);
+    jt(P), Cn(2), E(O), E(c), ce((D) => {
+      ae(b, a(t).label), ae(g, `${D ?? ""} steps/s`), ae(T, a(t).key), fe(w, "max", Zn.length - 1), Or(w, a(r)), fe(w, "aria-valuetext", a(t).label), Nn(P, G.simPaused);
     }, [
-      () => Math.round(_u(a(t)))
-    ]), ie("input", v, (L) => i(Number(L.currentTarget.value))), ie("change", E, o), z(n, c), xt();
+      () => Math.round(Su(a(t)))
+    ]), ie("input", w, (D) => i(Number(D.currentTarget.value))), ie("change", P, o), q(n, c), Pt();
   }
-  Jt([
+  Zt([
     "input",
     "change"
   ]);
-  const hb = [
+  const gb = [
     "Crime",
     "Pollution",
     "Housing costs",
@@ -17728,22 +17770,22 @@ ${t.comment}` : t.comment;
     "Traffic",
     "Unemployment",
     "Fires"
-  ], pb = [
+  ], vb = [
     "Village",
     "Town",
     "City",
     "Capital",
     "Metropolis",
     "Megalopolis"
-  ], mb = [
+  ], yb = [
     "Easy",
     "Medium",
     "Hard"
-  ], ou = (n) => (n == null ? void 0 : n.value) ?? Number(n);
-  function gb() {
+  ], au = (n) => (n == null ? void 0 : n.value) ?? Number(n);
+  function wb() {
     var _a2;
-    V.evaluationRevision, V.cityPop, V.cityScore;
-    const n = ((_a2 = V.attachedSimulator) == null ? void 0 : _a2.micropolis) ?? null;
+    G.evaluationRevision, G.cityPop, G.cityScore;
+    const n = ((_a2 = G.attachedSimulator) == null ? void 0 : _a2.micropolis) ?? null;
     if (!n) return {
       yes: 0,
       no: 0,
@@ -17761,7 +17803,7 @@ ${t.comment}` : t.comment;
       const o = n.getProblemNumber(i);
       if (o < 0) break;
       e.push({
-        name: hb[o] ?? `Problem ${o}`,
+        name: gb[o] ?? `Problem ${o}`,
         percent: n.getProblemVotes(i)
       });
     }
@@ -17773,73 +17815,73 @@ ${t.comment}` : t.comment;
       population: Number(n.cityPop),
       migration: Number(n.cityPopDelta),
       assessedValue: Number(n.cityAssessedValue),
-      cityClass: pb[ou(n.cityClass)] ?? "",
-      gameLevel: mb[ou(n.gameLevel)] ?? "",
+      cityClass: vb[au(n.cityClass)] ?? "",
+      gameLevel: yb[au(n.gameLevel)] ?? "",
       score: n.cityScore,
       scoreChange: n.cityScoreDelta
     };
   }
-  var vb = ne("<dt> </dt> <dd> </dd>", 1), yb = ne('<dl class="rows"></dl>'), wb = ne('<p class="none">No complaints yet.</p>'), bb = ne('<div data-panel-body="evaluation"><section class="group"><h3 class="group-title">Public opinion</h3> <p class="question indent">Is the mayor doing a good job?</p> <dl class="rows"><dt>Yes</dt> <dd> </dd> <dt>No</dt> <dd> </dd></dl></section> <section class="group"><h3 class="group-title">Worst problems</h3> <!></section> <section class="group"><h3 class="group-title">Statistics</h3> <dl class="rows"><dt>Population</dt> <dd> </dd> <dt>Net migration</dt> <dd> </dd> <dt>Assessed value</dt> <dd> </dd> <dt>Category</dt> <dd> </dd> <dt>Game level</dt> <dd> </dd></dl></section> <section class="group"><h3 class="group-title">Score</h3> <dl class="rows"><dt>Overall</dt> <dd> </dd> <dt>Annual change</dt> <dd> </dd></dl></section></div>');
-  function _b(n, e) {
-    kt(e, true);
-    const t = oe(gb);
-    var r = bb(), i = I(r), o = R(I(i), 4), c = R(I(o), 2), d = I(c);
-    P(c);
-    var h = R(c, 4), f = I(h);
-    P(h), P(o), P(i);
-    var b = R(i, 2), y = R(I(b), 2);
+  var bb = re("<dt> </dt> <dd> </dd>", 1), _b = re('<dl class="rows"></dl>'), Sb = re('<p class="none">No complaints yet.</p>'), kb = re('<div data-panel-body="evaluation"><section class="group"><h3 class="group-title">Public opinion</h3> <p class="question indent">Is the mayor doing a good job?</p> <dl class="rows"><dt>Yes</dt> <dd> </dd> <dt>No</dt> <dd> </dd></dl></section> <section class="group"><h3 class="group-title">Worst problems</h3> <!></section> <section class="group"><h3 class="group-title">Statistics</h3> <dl class="rows"><dt>Population</dt> <dd> </dd> <dt>Net migration</dt> <dd> </dd> <dt>Assessed value</dt> <dd> </dd> <dt>Category</dt> <dd> </dd> <dt>Game level</dt> <dd> </dd></dl></section> <section class="group"><h3 class="group-title">Score</h3> <dl class="rows"><dt>Overall</dt> <dd> </dd> <dt>Annual change</dt> <dd> </dd></dl></section></div>');
+  function xb(n, e) {
+    At(e, true);
+    const t = oe(wb);
+    var r = kb(), i = L(r), o = R(L(i), 4), c = R(L(o), 2), d = L(c);
+    E(c);
+    var h = R(c, 4), f = L(h);
+    E(h), E(o), E(i);
+    var b = R(i, 2), v = R(L(b), 2);
     {
-      var g = (Me) => {
-        var Ee = yb();
-        ht(Ee, 21, () => a(t).problems, (ve) => ve.name, (ve, le) => {
-          var W = vb(), re = ft(W), _e = I(re, true);
-          P(re);
-          var xe = R(re, 2), K = I(xe);
-          P(xe), ce(() => {
-            ae(_e, a(le).name), ae(K, `${a(le).percent ?? ""}%`);
-          }), z(ve, W);
-        }), P(Ee), z(Me, Ee);
-      }, k = (Me) => {
-        var Ee = wb();
-        z(Me, Ee);
+      var g = (We) => {
+        var Fe = _b();
+        gt(Fe, 21, () => a(t).problems, (z) => z.name, (z, V) => {
+          var $ = bb(), se = mt($), pe = L(se, true);
+          E(se);
+          var ge = R(se, 2), Y = L(ge);
+          E(ge), ce(() => {
+            ae(pe, a(V).name), ae(Y, `${a(V).percent ?? ""}%`);
+          }), q(z, $);
+        }), E(Fe), q(We, Fe);
+      }, S = (We) => {
+        var Fe = Sb();
+        q(We, Fe);
       };
-      Ce(y, (Me) => {
-        a(t).problems.length ? Me(g) : Me(k, -1);
+      Ee(v, (We) => {
+        a(t).problems.length ? We(g) : We(S, -1);
       });
     }
-    P(b);
-    var _ = R(b, 2), v = R(I(_), 2), T = R(I(v), 2), M = I(T, true);
-    P(T);
-    var E = R(T, 4);
-    let L;
-    var x = I(E, true);
-    P(E);
-    var C = R(E, 4), D = I(C, true);
-    P(C);
-    var G = R(C, 4), $ = I(G, true);
-    P(G);
-    var Z = R(G, 4), fe = I(Z, true);
-    P(Z), P(v), P(_);
-    var ke = R(_, 2), H = R(I(ke), 2), Q = R(I(H), 2), se = I(Q, true);
-    P(Q);
-    var ge = R(Q, 4);
-    let Te;
-    var Se = I(ge, true);
-    P(ge), P(H), P(ke), P(r), ce((Me, Ee, ve, le, W) => {
-      ae(d, `${a(t).yes ?? ""}%`), ae(f, `${a(t).no ?? ""}%`), ae(M, Me), L = mt(E, 1, "", null, L, {
+    E(b);
+    var T = R(b, 2), w = R(L(T), 2), x = R(L(w), 2), O = L(x, true);
+    E(x);
+    var P = R(x, 4);
+    let D;
+    var _ = L(P, true);
+    E(P);
+    var M = R(P, 4), C = L(M, true);
+    E(M);
+    var H = R(M, 4), W = L(H, true);
+    E(H);
+    var Z = R(H, 4), le = L(Z, true);
+    E(Z), E(w), E(T);
+    var _e = R(T, 2), we = R(L(_e), 2), Se = R(L(we), 2), ze = L(Se, true);
+    E(Se);
+    var Re = R(Se, 4);
+    let De;
+    var ke = L(Re, true);
+    E(Re), E(we), E(_e), E(r), ce((We, Fe, z, V, $) => {
+      ae(d, `${a(t).yes ?? ""}%`), ae(f, `${a(t).no ?? ""}%`), ae(O, We), D = ct(P, 1, "", null, D, {
         positive: a(t).migration > 0,
         negative: a(t).migration < 0
-      }), ae(x, Ee), ae(D, ve), ae($, a(t).cityClass), ae(fe, a(t).gameLevel), ae(se, le), Te = mt(ge, 1, "", null, Te, {
+      }), ae(_, Fe), ae(C, z), ae(W, a(t).cityClass), ae(le, a(t).gameLevel), ae(ze, V), De = ct(Re, 1, "", null, De, {
         positive: a(t).scoreChange > 0,
         negative: a(t).scoreChange < 0
-      }), ae(Se, W);
+      }), ae(ke, $);
     }, [
       () => Qi(a(t).population),
-      () => qc(a(t).migration),
+      () => jc(a(t).migration),
       () => Ar(a(t).assessedValue),
       () => Qi(a(t).score),
-      () => qc(a(t).scoreChange)
-    ]), z(n, r), xt();
+      () => jc(a(t).scoreChange)
+    ]), q(n, r), Pt();
   }
   const ol = [
     {
@@ -17878,51 +17920,51 @@ ${t.comment}` : t.comment;
       type: 5,
       colour: "#997f4c"
     }
-  ], Sb = {
+  ], Tb = {
     ten: "10 years",
     "hundred-twenty": "120 years"
-  }, kb = {
+  }, Eb = {
     ten: 0,
     "hundred-twenty": 1
-  }, au = [
+  }, lu = [
     "res",
     "com",
     "ind"
   ];
-  function xb(n) {
+  function Ab(n) {
     var _a2;
-    V.historyRevision, V.cityTime;
-    const e = ((_a2 = V.attachedSimulator) == null ? void 0 : _a2.micropolis) ?? null;
+    G.historyRevision, G.cityTime;
+    const e = ((_a2 = G.attachedSimulator) == null ? void 0 : _a2.micropolis) ?? null;
     if (!e) return [];
     const t = /* @__PURE__ */ new Map();
     for (const o of ol) {
-      const c = e.getHistorySeries(o.type, kb[n]);
+      const c = e.getHistorySeries(o.type, Eb[n]);
       t.set(o.id, c.slice().reverse());
     }
-    const r = Math.max(...au.flatMap((o) => t.get(o))), i = r > 128 ? 128 / r : 1;
+    const r = Math.max(...lu.flatMap((o) => t.get(o))), i = r > 128 ? 128 / r : 1;
     return ol.map((o) => {
-      const c = au.includes(o.id) ? i : 1;
+      const c = lu.includes(o.id) ? i : 1;
       return {
         info: o,
         values: t.get(o.id).map((d) => Math.max(0, Math.min(255, d * c)) / 256)
       };
     });
   }
-  var Tb = ne('<label class="svelte-13wj123"><input type="radio" name="graph-scale"/> </label>'), Eb = er('<line x1="0" stroke="#a0a0a0" stroke-width="0.5" vector-effect="non-scaling-stroke"></line>'), Ab = er('<polyline fill="none" stroke-width="2" vector-effect="non-scaling-stroke"></polyline>'), Pb = ne('<label class="key svelte-13wj123"><input type="checkbox"/> <span class="swatch svelte-13wj123"></span> </label>'), Mb = ne('<div class="graph svelte-13wj123" data-panel-body="graph"><div class="scales svelte-13wj123" role="radiogroup" aria-label="Time span"></div> <svg preserveAspectRatio="none" role="img" aria-label="City history graph" class="svelte-13wj123"><rect fill="#bfbfbf"></rect><!><!></svg> <div role="separator" aria-orientation="horizontal" aria-label="Make the graph taller or shorter" title="Drag to make the graph taller or shorter; double-click for its own height"></div> <div class="legend svelte-13wj123"></div></div>');
-  function Cb(n, e) {
-    kt(e, true);
-    let t = q(false);
-    function r(L) {
-      if (L.button !== 0) return;
-      const x = L.currentTarget, C = x.closest(".body");
-      if (!C) return;
-      L.preventDefault(), x.setPointerCapture(L.pointerId), O(t, true);
-      const D = L.clientY, G = C.getBoundingClientRect().height, $ = (fe) => Ki("graph", G + (fe.clientY - D)), Z = () => {
-        O(t, false), x.removeEventListener("pointermove", $), x.removeEventListener("pointerup", Z), x.removeEventListener("pointercancel", Z);
+  var Pb = re('<label class="svelte-13wj123"><input type="radio" name="graph-scale"/> </label>'), Mb = er('<line x1="0" stroke="#a0a0a0" stroke-width="0.5" vector-effect="non-scaling-stroke"></line>'), Cb = er('<polyline fill="none" stroke-width="2" vector-effect="non-scaling-stroke"></polyline>'), Ib = re('<label class="key svelte-13wj123"><input type="checkbox"/> <span class="swatch svelte-13wj123"></span> </label>'), Rb = re('<div class="graph svelte-13wj123" data-panel-body="graph"><div class="scales svelte-13wj123" role="radiogroup" aria-label="Time span"></div> <svg preserveAspectRatio="none" role="img" aria-label="City history graph" class="svelte-13wj123"><rect fill="#bfbfbf"></rect><!><!></svg> <div role="separator" aria-orientation="horizontal" aria-label="Make the graph taller or shorter" title="Drag to make the graph taller or shorter; double-click for its own height"></div> <div class="legend svelte-13wj123"></div></div>');
+  function Lb(n, e) {
+    At(e, true);
+    let t = K(false);
+    function r(D) {
+      if (D.button !== 0) return;
+      const _ = D.currentTarget, M = _.closest(".body");
+      if (!M) return;
+      D.preventDefault(), _.setPointerCapture(D.pointerId), I(t, true);
+      const C = D.clientY, H = M.getBoundingClientRect().height, W = (le) => Ki("graph", H + (le.clientY - C)), Z = () => {
+        I(t, false), _.removeEventListener("pointermove", W), _.removeEventListener("pointerup", Z), _.removeEventListener("pointercancel", Z);
       };
-      x.addEventListener("pointermove", $), x.addEventListener("pointerup", Z), x.addEventListener("pointercancel", Z);
+      _.addEventListener("pointermove", W), _.addEventListener("pointerup", Z), _.addEventListener("pointercancel", Z);
     }
-    let i = q("ten"), o = Rt({
+    let i = K("ten"), o = It({
       res: true,
       com: true,
       ind: true,
@@ -17930,384 +17972,384 @@ ${t.comment}` : t.comment;
       crime: true,
       pollution: true
     });
-    const c = oe(() => xb(a(i))), d = 240, h = 128;
-    function f(L) {
-      const x = L.length > 1 ? d / (L.length - 1) : d;
-      return L.map((C, D) => `${(D * x).toFixed(1)},${(h - C * h).toFixed(1)}`).join(" ");
+    const c = oe(() => Ab(a(i))), d = 240, h = 128;
+    function f(D) {
+      const _ = D.length > 1 ? d / (D.length - 1) : d;
+      return D.map((M, C) => `${(C * _).toFixed(1)},${(h - M * h).toFixed(1)}`).join(" ");
     }
-    var b = Mb(), y = I(b);
-    ht(y, 21, () => Object.entries(Sb), ([L, x]) => L, (L, x) => {
-      var C = oe(() => Kh(a(x), 2));
-      let D = () => a(C)[0], G = () => a(C)[1];
-      var $ = Tb(), Z = I($);
+    var b = Rb(), v = L(b);
+    gt(v, 21, () => Object.entries(Tb), ([D, _]) => D, (D, _) => {
+      var M = oe(() => Kh(a(_), 2));
+      let C = () => a(M)[0], H = () => a(M)[1];
+      var W = Pb(), Z = L(W);
       jt(Z);
-      var fe = R(Z);
-      P($), ce(() => {
-        Or(Z, D()), Nn(Z, a(i) === D()), ae(fe, ` ${G() ?? ""}`);
-      }), ie("change", Z, () => O(i, D(), true)), z(L, $);
-    }), P(y);
-    var g = R(y, 2);
-    pe(g, "viewBox", "0 0 240 128");
-    var k = I(g);
-    pe(k, "width", d), pe(k, "height", h);
-    var _ = R(k);
-    ht(_, 16, () => [
+      var le = R(Z);
+      E(W), ce(() => {
+        Or(Z, C()), Nn(Z, a(i) === C()), ae(le, ` ${H() ?? ""}`);
+      }), ie("change", Z, () => I(i, C(), true)), q(D, W);
+    }), E(v);
+    var g = R(v, 2);
+    fe(g, "viewBox", "0 0 240 128");
+    var S = L(g);
+    fe(S, "width", d), fe(S, "height", h);
+    var T = R(S);
+    gt(T, 16, () => [
       0.25,
       0.5,
       0.75
-    ], (L) => L, (L, x) => {
-      var C = Eb();
-      pe(C, "x2", d), ce(() => {
-        pe(C, "y1", h * x), pe(C, "y2", h * x);
-      }), z(L, C);
+    ], (D) => D, (D, _) => {
+      var M = Mb();
+      fe(M, "x2", d), ce(() => {
+        fe(M, "y1", h * _), fe(M, "y2", h * _);
+      }), q(D, M);
     });
-    var v = R(_);
-    ht(v, 17, () => a(c), (L) => L.info.id, (L, x) => {
-      var C = Rn(), D = ft(C);
+    var w = R(T);
+    gt(w, 17, () => a(c), (D) => D.info.id, (D, _) => {
+      var M = Rn(), C = mt(M);
       {
-        var G = ($) => {
-          var Z = Ab();
-          ce((fe) => {
-            pe(Z, "points", fe), pe(Z, "stroke", a(x).info.colour);
+        var H = (W) => {
+          var Z = Cb();
+          ce((le) => {
+            fe(Z, "points", le), fe(Z, "stroke", a(_).info.colour);
           }, [
-            () => f(a(x).values)
-          ]), z($, Z);
+            () => f(a(_).values)
+          ]), q(W, Z);
         };
-        Ce(D, ($) => {
-          o[a(x).info.id] && $(G);
+        Ee(C, (W) => {
+          o[a(_).info.id] && W(H);
         });
       }
-      z(L, C);
-    }), P(g);
-    var T = R(g, 2);
-    let M;
-    var E = R(T, 2);
-    ht(E, 21, () => ol, (L) => L.id, (L, x) => {
-      var C = Pb(), D = I(C);
-      jt(D);
-      var G = R(D, 2);
-      let $;
-      var Z = R(G);
-      P(C), ce(() => {
-        Nn(D, o[a(x).id]), $ = At(G, "", $, {
-          background: a(x).colour
-        }), ae(Z, ` ${a(x).label ?? ""}`);
-      }), ie("change", D, (fe) => o[a(x).id] = fe.currentTarget.checked), z(L, C);
-    }), P(E), P(b), ce(() => M = mt(T, 1, "split svelte-13wj123", null, M, {
+      q(D, M);
+    }), E(g);
+    var x = R(g, 2);
+    let O;
+    var P = R(x, 2);
+    gt(P, 21, () => ol, (D) => D.id, (D, _) => {
+      var M = Ib(), C = L(M);
+      jt(C);
+      var H = R(C, 2);
+      let W;
+      var Z = R(H);
+      E(M), ce(() => {
+        Nn(C, o[a(_).id]), W = Tt(H, "", W, {
+          background: a(_).colour
+        }), ae(Z, ` ${a(_).label ?? ""}`);
+      }), ie("change", C, (le) => o[a(_).id] = le.currentTarget.checked), q(D, M);
+    }), E(P), E(b), ce(() => O = ct(x, 1, "split svelte-13wj123", null, O, {
       active: a(t)
-    })), ie("pointerdown", T, r), ie("dblclick", T, () => Ki("graph", null)), z(n, b), xt();
+    })), ie("pointerdown", x, r), ie("dblclick", x, () => Ki("graph", null)), q(n, b), Pt();
   }
-  Jt([
+  Zt([
     "change",
     "pointerdown",
     "dblclick"
   ]);
-  var Ib = ne('<button type="button" class="text place svelte-61lacj" title="Go there"> </button>'), Rb = ne('<span class="text svelte-61lacj"> </span>'), Lb = ne('<li><span class="when svelte-61lacj"> </span> <!></li>'), Ob = ne('<ol class="svelte-61lacj"></ol>'), Fb = ne('<p class="none svelte-61lacj">No messages yet.</p>'), Nb = ne('<div class="messages svelte-61lacj" data-panel-body="messages"><!></div>');
-  function Db(n, e) {
-    kt(e, true);
+  var Ob = re('<button type="button" class="text place svelte-61lacj" title="Go there"> </button>'), Fb = re('<span class="text svelte-61lacj"> </span>'), Nb = re('<li><span class="when svelte-61lacj"> </span> <!></li>'), Db = re('<ol class="svelte-61lacj"></ol>'), Ub = re('<p class="none svelte-61lacj">No messages yet.</p>'), Bb = re('<div class="messages svelte-61lacj" data-panel-body="messages"><!></div>');
+  function $b(n, e) {
+    At(e, true);
     const t = oe(() => [
-      ...V.messageLog
+      ...G.messageLog
     ].reverse());
-    var r = Nb(), i = I(r);
+    var r = Bb(), i = L(r);
     {
       var o = (d) => {
-        var h = Ob();
-        ht(h, 23, () => a(t), (f, b) => a(t).length - b, (f, b) => {
-          var y = Lb();
+        var h = Db();
+        gt(h, 23, () => a(t), (f, b) => a(t).length - b, (f, b) => {
+          var v = Nb();
           let g;
-          var k = I(y), _ = I(k, true);
-          P(k);
-          var v = R(k, 2);
+          var S = L(v), T = L(S, true);
+          E(S);
+          var w = R(S, 2);
           {
-            var T = (E) => {
-              var L = Ib(), x = I(L, true);
-              P(L), ce((C) => ae(x, C), [
+            var x = (P) => {
+              var D = Ob(), _ = L(D, true);
+              E(D), ce((M) => ae(_, M), [
                 () => rs(a(b).index)
-              ]), ie("click", L, () => V.panMapTo(a(b).x, a(b).y, true)), z(E, L);
-            }, M = (E) => {
-              var L = Rb(), x = I(L, true);
-              P(L), ce((C) => ae(x, C), [
+              ]), ie("click", D, () => G.panMapTo(a(b).x, a(b).y, true)), q(P, D);
+            }, O = (P) => {
+              var D = Fb(), _ = L(D, true);
+              E(D), ce((M) => ae(_, M), [
                 () => rs(a(b).index)
-              ]), z(E, L);
+              ]), q(P, D);
             };
-            Ce(v, (E) => {
-              a(b).x >= 0 && a(b).y >= 0 ? E(T) : E(M, -1);
+            Ee(w, (P) => {
+              a(b).x >= 0 && a(b).y >= 0 ? P(x) : P(O, -1);
             });
           }
-          P(y), ce((E) => {
-            g = mt(y, 1, "svelte-61lacj", null, g, {
+          E(v), ce((P) => {
+            g = ct(v, 1, "svelte-61lacj", null, g, {
               important: a(b).important
-            }), ae(_, E);
+            }), ae(T, P);
           }, [
-            () => Pl(a(b).month, a(b).year)
-          ]), z(f, y);
-        }), P(h), z(d, h);
+            () => Ml(a(b).month, a(b).year)
+          ]), q(f, v);
+        }), E(h), q(d, h);
       }, c = (d) => {
-        var h = Fb();
-        z(d, h);
+        var h = Ub();
+        q(d, h);
       };
-      Ce(i, (d) => {
+      Ee(i, (d) => {
         a(t).length ? d(o) : d(c, -1);
       });
     }
-    P(r), z(n, r), xt();
+    E(r), q(n, r), Pt();
   }
-  Jt([
+  Zt([
     "click"
   ]);
-  const Ub = "" + new URL("../assets/tilessm.CqZprp4v.png", import.meta.url).href;
-  var Bb = ne("<option> </option>"), $b = ne('<span class="swatch svelte-6tafd5" title="Falling"></span>'), Wb = ne('<span class="swatch svelte-6tafd5" title="More of it, more of these pixels"></span> <!>', 1), zb = ne('<div data-panel-body="map" class="map-panel svelte-6tafd5"><label class="choose svelte-6tafd5"><span>Overlay:</span> <button type="button" class="pie-button svelte-6tafd5" title="Choose an overlay from a pie menu" aria-label="Choose an overlay from a pie menu">\u{1F967}</button> <select class="svelte-6tafd5"><option>None</option><!></select> <!></label> <div class="map svelte-6tafd5" role="img" aria-label="The whole city; press or drag to move the map there"><canvas></canvas> <canvas class="over svelte-6tafd5"></canvas></div></div> <!>', 1);
-  function Hb(n, e) {
-    kt(e, true);
+  const Wb = "" + new URL("../assets/tilessm.CqZprp4v.png", import.meta.url).href;
+  var zb = re("<option> </option>"), Hb = re('<span class="swatch svelte-6tafd5" title="Falling"></span>'), Vb = re('<span class="swatch svelte-6tafd5" title="More of it, more of these pixels"></span> <!>', 1), Yb = re('<div data-panel-body="map" class="map-panel svelte-6tafd5"><label class="choose svelte-6tafd5"><span>Overlay:</span> <button type="button" class="pie-button svelte-6tafd5" title="Choose an overlay from a pie menu" aria-label="Choose an overlay from a pie menu">\u{1F967}</button> <select class="svelte-6tafd5"><option>None</option><!></select> <!></label> <div class="map svelte-6tafd5" role="img" aria-label="The whole city; press or drag to move the map there"><canvas></canvas> <canvas class="over svelte-6tafd5"></canvas></div></div> <!>', 1);
+  function qb(n, e) {
+    At(e, true);
     const t = Ji({
       count: 10,
       first: 0,
       clockwise: true,
       label: "Overlay"
     }, [
-      ...Zs.slice(0, 5).map((Y) => ({
-        label: Y.label,
-        action: `overlay:${Y.id}`
+      ...Qs.slice(0, 5).map((X) => ({
+        label: X.label,
+        action: `overlay:${X.id}`
       })),
       {
         label: "None",
         action: "overlay:"
       },
-      ...Zs.slice(5).map((Y) => ({
-        label: Y.label,
-        action: `overlay:${Y.id}`
+      ...Qs.slice(5).map((X) => ({
+        label: X.label,
+        action: `overlay:${X.id}`
       }))
     ]);
-    let r = q(null);
-    yt(() => {
-      if (a(r)) return El();
+    let r = K(null);
+    bt(() => {
+      if (a(r)) return Al();
     });
-    let i = q(true), o = "";
-    function c(Y) {
-      vl(Y), ji(typeof (Y == null ? void 0 : Y.action) == "string" ? Y.action.replace(/^overlay:/, "") : o);
+    let i = K(true), o = "";
+    function c(X) {
+      yl(X), ji(typeof (X == null ? void 0 : X.action) == "string" ? X.action.replace(/^overlay:/, "") : o);
     }
-    function d(Y) {
-      o = Kn.id, Y.preventDefault(), Y.currentTarget.setPointerCapture(Y.pointerId), O(i, true), O(r, {
-        x: Y.clientX,
-        y: Y.clientY
+    function d(X) {
+      o = Kn.id, X.preventDefault(), X.currentTarget.setPointerCapture(X.pointerId), I(i, true), I(r, {
+        x: X.clientX,
+        y: X.clientY
       }, true);
     }
-    function h(Y) {
-      if (Y.key !== "Enter" && Y.key !== " ") return;
-      Y.preventDefault();
-      const be = Y.currentTarget.getBoundingClientRect();
-      o = Kn.id, O(i, false), O(r, {
+    function h(X) {
+      if (X.key !== "Enter" && X.key !== " ") return;
+      X.preventDefault();
+      const be = X.currentTarget.getBoundingClientRect();
+      o = Kn.id, I(i, false), I(r, {
         x: be.left + be.width / 2,
         y: be.top + be.height / 2
       }, true);
     }
-    function f(Y, be) {
-      O(r, null), yl(), typeof (be == null ? void 0 : be.action) == "string" && ji(be.action.replace(/^overlay:/, ""));
+    function f(X, be) {
+      I(r, null), wl(), typeof (be == null ? void 0 : be.action) == "string" && ji(be.action.replace(/^overlay:/, ""));
     }
     function b() {
-      O(r, null), ji(o), wl();
+      I(r, null), ji(o), bl();
     }
-    const y = 3, g = 1023, k = 250, _ = 100;
-    let v = q(null), T = q(null), M = q(null), E = q(120), L = q(100), x = q(Rt({
+    const v = 3, g = 1023, S = 250, T = 100;
+    let w = K(null), x = K(null), O = K(null), P = K(120), D = K(100), _ = K(It({
       left: 0,
       top: 0,
       width: 0,
       height: 0
     }));
-    const C = oe(() => Io(Kn.id));
-    let D = null, G = 0, $ = null;
+    const M = oe(() => Io(Kn.id));
+    let C = null, H = 0, W = null;
     async function Z() {
-      const Y = new Image();
-      Y.src = Ub, await Y.decode();
+      const X = new Image();
+      X.src = Wb, await X.decode();
       const be = document.createElement("canvas");
-      be.width = Y.width, be.height = Y.height;
-      const De = be.getContext("2d");
-      De.drawImage(Y, 0, 0);
-      const Ve = new Uint32Array(De.getImageData(0, 0, Y.width, Y.height).data.buffer);
-      G = Math.floor(Y.height / y), D = new Uint32Array(G * y * y);
-      for (let Qe = 0; Qe < G; Qe++) for (let ut = 0; ut < y; ut++) for (let dt = 0; dt < y; dt++) D[Qe * 9 + ut * y + dt] = Ve[(Qe * y + ut) * Y.width + dt];
+      be.width = X.width, be.height = X.height;
+      const Le = be.getContext("2d");
+      Le.drawImage(X, 0, 0);
+      const Be = new Uint32Array(Le.getImageData(0, 0, X.width, X.height).data.buffer);
+      H = Math.floor(X.height / v), C = new Uint32Array(H * v * v);
+      for (let et = 0; et < H; et++) for (let st = 0; st < v; st++) for (let ut = 0; ut < v; ut++) C[et * 9 + st * v + ut] = Be[(et * v + st) * X.width + ut];
     }
-    function fe() {
-      const Y = V.memory.mapU16, be = V.memory.bounds();
-      if (!Y || !be || !D || !a(T)) return;
-      (be.w !== a(E) || be.h !== a(L)) && (O(E, be.w, true), O(L, be.h, true));
-      const De = a(E) * y, Ve = a(L) * y;
-      (!$ || $.width !== De || $.height !== Ve) && ($ = new ImageData(De, Ve));
-      const Qe = new Uint32Array($.data.buffer);
-      for (let ut = 0; ut < a(E); ut++) for (let dt = 0; dt < a(L); dt++) {
-        let Pt = Y[ut * a(L) + dt] & g;
-        Pt >= G && (Pt = 0);
-        const Vt = Pt * 9, Je = dt * y * De + ut * y;
-        for (let st = 0; st < y; st++) for (let sn = 0; sn < y; sn++) Qe[Je + st * De + sn] = D[Vt + st * y + sn];
+    function le() {
+      const X = G.memory.mapU16, be = G.memory.bounds();
+      if (!X || !be || !C || !a(x)) return;
+      (be.w !== a(P) || be.h !== a(D)) && (I(P, be.w, true), I(D, be.h, true));
+      const Le = a(P) * v, Be = a(D) * v;
+      (!W || W.width !== Le || W.height !== Be) && (W = new ImageData(Le, Be));
+      const et = new Uint32Array(W.data.buffer);
+      for (let st = 0; st < a(P); st++) for (let ut = 0; ut < a(D); ut++) {
+        let vt = X[st * a(D) + ut] & g;
+        vt >= H && (vt = 0);
+        const yt = vt * 9, Je = ut * v * Le + st * v;
+        for (let dt = 0; dt < v; dt++) for (let sn = 0; sn < v; sn++) et[Je + dt * Le + sn] = C[yt + dt * v + sn];
       }
-      (a(T).width !== De || a(T).height !== Ve) && (a(T).width = De, a(T).height = Ve, ke()), a(T).getContext("2d").putImageData($, 0, 0);
+      (a(x).width !== Le || a(x).height !== Be) && (a(x).width = Le, a(x).height = Be, _e()), a(x).getContext("2d").putImageData(W, 0, 0);
+    }
+    function _e() {
+      if (!a(w) || !a(x) || !a(O) || !a(x).width) return;
+      const X = a(w).getBoundingClientRect(), be = Math.min(X.width / a(x).width, X.height / a(x).height), Le = a(x).width * be, Be = a(x).height * be;
+      I(_, {
+        left: (X.width - Le) / 2,
+        top: (X.height - Be) / 2,
+        width: Le,
+        height: Be
+      }, true), I(Fe, be < 1);
+      const et = window.devicePixelRatio || 1, st = Math.max(1, Math.round(Le * et)), ut = Math.max(1, Math.round(Be * et));
+      (a(O).width !== st || a(O).height !== ut) && (a(O).width = st, a(O).height = ut), We();
+    }
+    let we = null, Se = null, ze = null, Re = 2654435769;
+    function De() {
+      return Re ^= Re << 13, Re ^= Re >>> 17, Re ^= Re << 5, (Re >>> 0) / 4294967296;
     }
     function ke() {
-      if (!a(v) || !a(T) || !a(M) || !a(T).width) return;
-      const Y = a(v).getBoundingClientRect(), be = Math.min(Y.width / a(T).width, Y.height / a(T).height), De = a(T).width * be, Ve = a(T).height * be;
-      O(x, {
-        left: (Y.width - De) / 2,
-        top: (Y.height - Ve) / 2,
-        width: De,
-        height: Ve
-      }, true), O(Ee, be < 1);
-      const Qe = window.devicePixelRatio || 1, ut = Math.max(1, Math.round(De * Qe)), dt = Math.max(1, Math.round(Ve * Qe));
-      (a(M).width !== ut || a(M).height !== dt) && (a(M).width = ut, a(M).height = dt), Me();
-    }
-    let H = null, Q = null, se = null, ge = 2654435769;
-    function Te() {
-      return ge ^= ge << 13, ge ^= ge >>> 17, ge ^= ge << 5, (ge >>> 0) / 4294967296;
-    }
-    function Se() {
       var _a2;
-      const Y = (_a2 = V.simulator) == null ? void 0 : _a2.micropolis;
-      if (!a(C) || !(Y == null ? void 0 : Y.getDataMap)) {
-        H = null;
+      const X = (_a2 = G.simulator) == null ? void 0 : _a2.micropolis;
+      if (!a(M) || !(X == null ? void 0 : X.getDataMap)) {
+        we = null;
         return;
       }
-      const be = Y.getDataMap(a(C).which);
-      (be == null ? void 0 : be.data) && (Q = {
+      const be = X.getDataMap(a(M).which);
+      (be == null ? void 0 : be.data) && (Se = {
         data: [],
         blockSize: be.blockSize,
         width: be.width,
         height: be.height
-      }, H = Iw(a(C), be));
+      }, we = Iw(a(M), be));
     }
-    function Me() {
-      if (!a(M) || !a(M).width) return;
-      const Y = a(M).getContext("2d"), be = a(M).width, De = a(M).height;
-      if (Y.clearRect(0, 0, be, De), a(C) && H && Q) {
-        (!se || se.width !== be || se.height !== De) && (se = new ImageData(be, De));
-        const Je = new Uint32Array(se.data.buffer);
+    function We() {
+      if (!a(O) || !a(O).width) return;
+      const X = a(O).getContext("2d"), be = a(O).width, Le = a(O).height;
+      if (X.clearRect(0, 0, be, Le), a(M) && we && Se) {
+        (!ze || ze.width !== be || ze.height !== Le) && (ze = new ImageData(be, Le));
+        const Je = new Uint32Array(ze.data.buffer);
         Je.fill(0);
-        const st = iu(a(C).color), sn = iu(a(C).negative ?? a(C).color), un = Q.blockSize, vn = Q.height, et = a(E) / be, dn = a(L) / De;
-        for (let tn = 0; tn < De; tn++) {
-          const fn = Math.floor((tn + 0.5) * dn / un), _n = tn * be;
+        const dt = su(a(M).color), sn = su(a(M).negative ?? a(M).color), un = Se.blockSize, yn = Se.height, ot = a(P) / be, dn = a(D) / Le;
+        for (let nn = 0; nn < Le; nn++) {
+          const fn = Math.floor((nn + 0.5) * dn / un), _n = nn * be;
           for (let hn = 0; hn < be; hn++) {
-            const Ln = Math.floor((hn + 0.5) * et / un), On = H[Ln * vn + fn];
-            On !== 0 && Te() < Math.abs(On) * Rw && (Je[_n + hn] = On > 0 ? st : sn);
+            const Ln = Math.floor((hn + 0.5) * ot / un), On = we[Ln * yn + fn];
+            On !== 0 && De() < Math.abs(On) * Rw && (Je[_n + hn] = On > 0 ? dt : sn);
           }
         }
-        Y.putImageData(se, 0, 0);
+        X.putImageData(ze, 0, 0);
       }
-      const Ve = V.mapView;
-      if (Ve.w <= 0) return;
-      const Qe = be / a(E), ut = De / a(L), dt = window.devicePixelRatio || 1, Pt = (Ve.x - Ve.w / 2) * Qe, Vt = (Ve.y - Ve.h / 2) * ut;
-      Y.lineWidth = 2 * dt, Y.strokeStyle = "rgba(0, 0, 0, 0.7)", Y.strokeRect(Pt + dt, Vt + dt, Ve.w * Qe, Ve.h * ut), Y.lineWidth = 1.5 * dt, Y.strokeStyle = "#ffffff", Y.strokeRect(Pt, Vt, Ve.w * Qe, Ve.h * ut);
+      const Be = G.mapView;
+      if (Be.w <= 0) return;
+      const et = be / a(P), st = Le / a(D), ut = window.devicePixelRatio || 1, vt = (Be.x - Be.w / 2) * et, yt = (Be.y - Be.h / 2) * st;
+      X.lineWidth = 2 * ut, X.strokeStyle = "rgba(0, 0, 0, 0.7)", X.strokeRect(vt + ut, yt + ut, Be.w * et, Be.h * st), X.lineWidth = 1.5 * ut, X.strokeStyle = "#ffffff", X.strokeRect(vt, yt, Be.w * et, Be.h * st);
     }
-    yt(() => {
-      V.mapView, Me();
-    }), yt(() => {
-      V.mapRevision, fe(), Se();
-    }), yt(() => {
-      Kn.id, Se(), Me();
+    bt(() => {
+      G.mapView, We();
+    }), bt(() => {
+      G.mapRevision, le(), ke();
+    }), bt(() => {
+      Kn.id, ke(), We();
     });
-    let Ee = q(false);
-    yt(() => {
-      const Y = V.quake;
-      if (!(!Y.strength || !a(v))) return _l(a(v), Y.strength, Y.at);
+    let Fe = K(false);
+    bt(() => {
+      const X = G.quake;
+      if (!(!X.strength || !a(w))) return Sl(a(w), X.strength, X.at);
     }), Fr(() => {
-      const Y = new ResizeObserver(ke);
-      a(v) && Y.observe(a(v));
-      let be = 0, De = 0;
+      const X = new ResizeObserver(_e);
+      a(w) && X.observe(a(w));
+      let be = 0, Le = 0;
       return Z().then(() => {
-        fe(), Se(), ke(), be = window.setInterval(() => {
-          fe(), Se();
-        }, k), De = window.setInterval(() => {
-          a(C) && Me();
-        }, _);
+        le(), ke(), _e(), be = window.setInterval(() => {
+          le(), ke();
+        }, S), Le = window.setInterval(() => {
+          a(M) && We();
+        }, T);
       }), () => {
-        clearInterval(be), clearInterval(De), Y.disconnect();
+        clearInterval(be), clearInterval(Le), X.disconnect();
       };
     });
-    function ve(Y) {
-      if (!a(v) || a(x).width <= 0) return null;
-      const be = a(v).getBoundingClientRect(), De = (Y.clientX - be.left - a(x).left) / a(x).width * a(E), Ve = (Y.clientY - be.top - a(x).top) / a(x).height * a(L);
+    function z(X) {
+      if (!a(w) || a(_).width <= 0) return null;
+      const be = a(w).getBoundingClientRect(), Le = (X.clientX - be.left - a(_).left) / a(_).width * a(P), Be = (X.clientY - be.top - a(_).top) / a(_).height * a(D);
       return [
-        Math.max(0, Math.min(a(E), De)),
-        Math.max(0, Math.min(a(L), Ve))
+        Math.max(0, Math.min(a(P), Le)),
+        Math.max(0, Math.min(a(D), Be))
       ];
     }
-    function le(Y) {
-      Y.preventDefault();
-      const be = Math.exp(-Y.deltaY * (Y.deltaMode === 1 ? 0.05 : 15e-4)), De = Math.max(0.8, Math.min(1.25, be));
-      Ut.dispatch(De > 1 ? "view.zoom-in" : "view.zoom-out", {
+    function V(X) {
+      X.preventDefault();
+      const be = Math.exp(-X.deltaY * (X.deltaMode === 1 ? 0.05 : 15e-4)), Le = Math.max(0.8, Math.min(1.25, be));
+      Bt.dispatch(Le > 1 ? "view.zoom-in" : "view.zoom-out", {
         source: "panel",
         args: {
-          factor: De
+          factor: Le
         }
       });
     }
-    let W = false;
-    function re(Y) {
-      const be = ve(Y);
-      be && V.panMapTo(be[0], be[1]);
+    let $ = false;
+    function se(X) {
+      const be = z(X);
+      be && G.panMapTo(be[0], be[1]);
     }
-    function _e(Y) {
+    function pe(X) {
       var _a2;
-      Y.button === 0 && (W = true, (_a2 = a(v)) == null ? void 0 : _a2.setPointerCapture(Y.pointerId), re(Y));
+      X.button === 0 && ($ = true, (_a2 = a(w)) == null ? void 0 : _a2.setPointerCapture(X.pointerId), se(X));
     }
-    function xe(Y) {
-      W && re(Y);
+    function ge(X) {
+      $ && se(X);
     }
-    function K(Y) {
+    function Y(X) {
       var _a2;
-      W = false, (_a2 = a(v)) == null ? void 0 : _a2.releasePointerCapture(Y.pointerId);
+      $ = false, (_a2 = a(w)) == null ? void 0 : _a2.releasePointerCapture(X.pointerId);
     }
-    var Le = zb(), ue = ft(Le), He = I(ue), te = R(I(He), 2), de = R(te, 2), Oe = I(de);
-    Oe.value = Oe.__value = "";
-    var Be = R(Oe);
-    ht(Be, 17, () => Zs, (Y) => Y.id, (Y, be) => {
-      var De = Bb(), Ve = I(De, true);
-      P(De);
-      var Qe = {};
+    var ve = Yb(), Q = mt(ve), Xe = L(Q), ee = R(L(Xe), 2), de = R(ee, 2), Me = L(de);
+    Me.value = Me.__value = "";
+    var Ie = R(Me);
+    gt(Ie, 17, () => Qs, (X) => X.id, (X, be) => {
+      var Le = zb(), Be = L(Le, true);
+      E(Le);
+      var et = {};
       ce(() => {
-        ae(Ve, a(be).label), Qe !== (Qe = a(be).id) && (De.value = (De.__value = a(be).id) ?? "");
-      }), z(Y, De);
-    }), P(de);
-    var rt;
+        ae(Be, a(be).label), et !== (et = a(be).id) && (Le.value = (Le.__value = a(be).id) ?? "");
+      }), q(X, Le);
+    }), E(de);
+    var tt;
     vo(de);
-    var je = R(de, 2);
+    var Ae = R(de, 2);
     {
-      var Nt = (Y) => {
-        var be = Wb(), De = ft(be);
-        let Ve;
-        var Qe = R(De, 2);
+      var qe = (X) => {
+        var be = Vb(), Le = mt(be);
+        let Be;
+        var et = R(Le, 2);
         {
-          var ut = (dt) => {
-            var Pt = $b();
-            let Vt;
-            ce(() => Vt = At(Pt, "", Vt, {
-              background: a(C).negative
-            })), z(dt, Pt);
+          var st = (ut) => {
+            var vt = Hb();
+            let yt;
+            ce(() => yt = Tt(vt, "", yt, {
+              background: a(M).negative
+            })), q(ut, vt);
           };
-          Ce(Qe, (dt) => {
-            a(C).negative && dt(ut);
+          Ee(et, (ut) => {
+            a(M).negative && ut(st);
           });
         }
-        ce(() => Ve = At(De, "", Ve, {
-          background: a(C).color
-        })), z(Y, be);
+        ce(() => Be = Tt(Le, "", Be, {
+          background: a(M).color
+        })), q(X, be);
       };
-      Ce(je, (Y) => {
-        a(C) && Y(Nt);
+      Ee(Ae, (X) => {
+        a(M) && X(qe);
       });
     }
-    P(He);
-    var j = R(He, 2);
-    let ye;
-    var X = I(j);
-    let We;
-    rn(X, (Y) => O(T, Y), () => a(T));
-    var Ke = R(X, 2);
-    let ct;
-    rn(Ke, (Y) => O(M, Y), () => a(M)), P(j), rn(j, (Y) => O(v, Y), () => a(v)), P(ue);
-    var it = R(ue, 2);
+    E(Xe);
+    var j = R(Xe, 2);
+    let he;
+    var J = L(j);
+    let Ge;
+    Gt(J, (X) => I(x, X), () => a(x));
+    var je = R(J, 2);
+    let Qe;
+    Gt(je, (X) => I(O, X), () => a(O)), E(j), Gt(j, (X) => I(w, X), () => a(w)), E(Q);
+    var nt = R(Q, 2);
     {
-      var wt = (Y) => {
+      var it = (X) => {
         {
-          let be = oe(() => Al && a(i));
-          Tl(Y, {
+          let be = oe(() => Pl && a(i));
+          El(X, {
             get pie() {
               return t;
             },
@@ -18322,28 +18364,28 @@ ${t.comment}` : t.comment;
             },
             onchoose: f,
             oncancel: b,
-            onhighlight: (De, Ve) => c(Ve)
+            onhighlight: (Le, Be) => c(Be)
           });
         }
       };
-      Ce(it, (Y) => {
-        a(r) && Y(wt);
+      Ee(nt, (X) => {
+        a(r) && X(it);
       });
     }
     ce(() => {
-      rt !== (rt = Kn.id) && (de.value = (de.__value = Kn.id) ?? "", cs(de, Kn.id)), ye = At(j, "", ye, {
-        "aspect-ratio": `${a(E) ?? ""} / ${a(L) ?? ""}`
-      }), We = mt(X, 1, "city svelte-6tafd5", null, We, {
-        shrunk: a(Ee)
-      }), ct = At(Ke, "", ct, {
-        left: `${a(x).left ?? ""}px`,
-        top: `${a(x).top ?? ""}px`,
-        width: `${a(x).width ?? ""}px`,
-        height: `${a(x).height ?? ""}px`
+      tt !== (tt = Kn.id) && (de.value = (de.__value = Kn.id) ?? "", us(de, Kn.id)), he = Tt(j, "", he, {
+        "aspect-ratio": `${a(P) ?? ""} / ${a(D) ?? ""}`
+      }), Ge = ct(J, 1, "city svelte-6tafd5", null, Ge, {
+        shrunk: a(Fe)
+      }), Qe = Tt(je, "", Qe, {
+        left: `${a(_).left ?? ""}px`,
+        top: `${a(_).top ?? ""}px`,
+        width: `${a(_).width ?? ""}px`,
+        height: `${a(_).height ?? ""}px`
       });
-    }), ie("pointerdown", te, d), ie("contextmenu", te, (Y) => Y.preventDefault()), ie("keydown", te, h), ie("change", de, (Y) => ji(Y.currentTarget.value)), ie("pointerdown", j, _e), ie("pointermove", j, xe), ie("pointerup", j, K), bn("pointercancel", j, K), bn("wheel", j, le), z(n, Le), xt();
+    }), ie("pointerdown", ee, d), ie("contextmenu", ee, (X) => X.preventDefault()), ie("keydown", ee, h), ie("change", de, (X) => ji(X.currentTarget.value)), ie("pointerdown", j, pe), ie("pointermove", j, ge), ie("pointerup", j, Y), vn("pointercancel", j, Y), vn("wheel", j, V), q(n, ve), Pt();
   }
-  Jt([
+  Zt([
     "pointerdown",
     "contextmenu",
     "keydown",
@@ -18351,22 +18393,22 @@ ${t.comment}` : t.comment;
     "pointermove",
     "pointerup"
   ]);
-  var Vb = ne('<div class="sprite-smoke svelte-1mg280h"></div>'), Yb = ne('<div class="sprite-sheet svelte-1mg280h"></div>');
+  var jb = re('<div class="sprite-smoke svelte-1mg280h"></div>'), Xb = re('<div class="sprite-sheet svelte-1mg280h"></div>');
   function lf(n, e) {
-    kt(e, true);
+    At(e, true);
     const t = oe(() => uv(e.viewport, e.instance)), r = oe(() => bo(e.instance.packId, e.instance.manifestId)), i = oe(() => {
       var _a2, _b2;
       return ((_a2 = a(r)) == null ? void 0 : _a2.frames.find((f) => f.index === e.instance.frame)) ?? ((_b2 = a(r)) == null ? void 0 : _b2.frames[0]);
-    }), o = oe(() => e.instance.manifestId === bl);
-    var c = Rn(), d = ft(c);
+    }), o = oe(() => e.instance.manifestId === _l);
+    var c = Rn(), d = mt(c);
     {
       var h = (f) => {
-        var b = Rn(), y = ft(b);
+        var b = Rn(), v = mt(b);
         {
-          var g = (_) => {
-            var v = Vb();
-            let T;
-            ce(() => T = At(v, "", T, {
+          var g = (T) => {
+            var w = jb();
+            let x;
+            ce(() => x = Tt(w, "", x, {
               left: `${a(t).bounds.x + a(t).bounds.w * 0.25}px`,
               top: `${a(t).bounds.y + a(t).bounds.h * 0.25}px`,
               width: `${a(t).bounds.w * 0.5}px`,
@@ -18374,13 +18416,13 @@ ${t.comment}` : t.comment;
               "background-color": e.instance.tint ?? "#ffffff",
               opacity: e.instance.opacity ?? 0.7,
               "z-index": e.instance.zIndex ?? 50
-            })), z(_, v);
-          }, k = (_) => {
-            var v = Yb();
-            let T;
+            })), q(T, w);
+          }, S = (T) => {
+            var w = Xb();
+            let x;
             ce(() => {
               var _a2, _b2;
-              return T = At(v, "", T, {
+              return x = Tt(w, "", x, {
                 left: `${a(t).bounds.x ?? ""}px`,
                 top: `${a(t).bounds.y ?? ""}px`,
                 width: `${a(t).bounds.w ?? ""}px`,
@@ -18393,23 +18435,23 @@ ${t.comment}` : t.comment;
                 transform: e.instance.heading != null ? `rotate(${e.instance.heading}rad)` : void 0,
                 "transform-origin": "center center"
               });
-            }), z(_, v);
+            }), q(T, w);
           };
-          Ce(y, (_) => {
-            a(o) ? _(g) : _(k, -1);
+          Ee(v, (T) => {
+            a(o) ? T(g) : T(S, -1);
           });
         }
-        z(f, b);
+        q(f, b);
       };
-      Ce(d, (f) => {
+      Ee(d, (f) => {
         a(t) && a(r) && f(h);
       });
     }
-    z(n, c), xt();
+    q(n, c), Pt();
   }
-  var qb = ne('<div class="head svelte-1qhr7s7"><button type="button" class="step svelte-1qhr7s7" title="Earlier notice">\u2039</button> <span class="count svelte-1qhr7s7"> </span> <button type="button" class="step svelte-1qhr7s7" title="Later notice">\u203A</button> <span class="when svelte-1qhr7s7"> </span></div> <p class="text svelte-1qhr7s7"> </p>', 1), jb = ne('<p class="none">No notices yet. Disasters and other news show here, with a view of the place.</p>'), Xb = ne('<div class="sprites svelte-1qhr7s7" aria-hidden="true"></div>'), Gb = ne('<span class="follow svelte-1qhr7s7"> </span>'), Kb = ne('<div data-panel-body="notice" class="notice svelte-1qhr7s7"><!> <div><canvas aria-label="A live view of the place; press to take the map there" class="svelte-1qhr7s7"></canvas> <!> <!></div></div>');
-  function Jb(n, e) {
-    kt(e, true);
+  var Gb = re('<div class="head svelte-1qhr7s7"><button type="button" class="step svelte-1qhr7s7" title="Earlier notice">\u2039</button> <span class="count svelte-1qhr7s7"> </span> <button type="button" class="step svelte-1qhr7s7" title="Later notice">\u203A</button> <span class="when svelte-1qhr7s7"> </span></div> <p class="text svelte-1qhr7s7"> </p>', 1), Kb = re('<p class="none">No notices yet. Disasters and other news show here, with a view of the place.</p>'), Jb = re('<div class="sprites svelte-1qhr7s7" aria-hidden="true"></div>'), Zb = re('<span class="follow svelte-1qhr7s7"> </span>'), Qb = re('<div data-panel-body="notice" class="notice svelte-1qhr7s7"><!> <div><canvas aria-label="A live view of the place; press to take the map there" class="svelte-1qhr7s7"></canvas> <!> <!></div></div>');
+  function e1(n, e) {
+    At(e, true);
     const t = 16, r = 0, i = {
       23: r,
       42: 9,
@@ -18417,216 +18459,216 @@ ${t.comment}` : t.comment;
       21: 30,
       22: 30,
       41: 30
-    }, o = 24, c = oe(() => Wn.current), d = oe(() => Wn.list.length), h = oe(() => Wn.index), f = oe(() => a(c) !== null && a(c).x >= 0 && a(c).y >= 0), b = oe(() => a(c) ? eb(a(c)) : null), y = oe(() => a(b) === Si.monster ? "the monster" : a(b) === Si.tornado ? "the tornado" : a(b) === Si.helicopter ? "the helicopter" : null);
-    let g = q(null), k = q(null), _ = null, v = o, T = q(false);
-    yt(() => {
-      const W = a(c) ? i[a(c).index] ?? o : o;
-      O(T, W === r), a(T) || (v = W), D(), G();
+    }, o = 24, c = oe(() => Wn.current), d = oe(() => Wn.list.length), h = oe(() => Wn.index), f = oe(() => a(c) !== null && a(c).x >= 0 && a(c).y >= 0), b = oe(() => a(c) ? eb(a(c)) : null), v = oe(() => a(b) === Si.monster ? "the monster" : a(b) === Si.tornado ? "the tornado" : a(b) === Si.helicopter ? "the helicopter" : null);
+    let g = K(null), S = K(null), T = null, w = o, x = K(false);
+    bt(() => {
+      const $ = a(c) ? i[a(c).index] ?? o : o;
+      I(x, $ === r), a(x) || (w = $), C(), H();
     });
-    let M = {
+    let O = {
       x: 0,
       y: 0
-    }, E = q(false), L = q(null);
-    const x = oe(() => a(L) ? is() : []);
-    function C() {
+    }, P = K(false), D = K(null);
+    const _ = oe(() => a(D) ? is() : []);
+    function M() {
       if (a(b) === null) return null;
-      const W = is().find((K) => K.id.startsWith(`engine-${a(b)}-`));
-      if (!W) return null;
-      const re = bo(W.packId, W.manifestId), _e = (re == null ? void 0 : re.frameWidth) ?? 0, xe = (re == null ? void 0 : re.frameHeight) ?? 0;
+      const $ = is().find((Y) => Y.id.startsWith(`engine-${a(b)}-`));
+      if (!$) return null;
+      const se = bo($.packId, $.manifestId), pe = (se == null ? void 0 : se.frameWidth) ?? 0, ge = (se == null ? void 0 : se.frameHeight) ?? 0;
       return [
-        (W.worldX - (W.xHot ?? 0) + _e / 2) / t,
-        (W.worldY - (W.yHot ?? 0) + xe / 2) / t
+        ($.worldX - ($.xHot ?? 0) + pe / 2) / t,
+        ($.worldY - ($.yHot ?? 0) + ge / 2) / t
       ];
     }
-    function D() {
+    function C() {
       var _a2;
-      if (!_ || !a(k)) return;
-      const W = a(k).getBoundingClientRect();
-      if (W.width <= 0 || W.height <= 0) return;
-      const re = window.devicePixelRatio || 1;
-      if (a(T)) {
-        const K = (_a2 = V.simulator) == null ? void 0 : _a2.micropolisengine, Le = (K == null ? void 0 : K.WORLD_W) ?? 120, ue = (K == null ? void 0 : K.WORLD_H) ?? 100;
-        v = Math.min(W.width / Le, W.height / ue);
+      if (!T || !a(S)) return;
+      const $ = a(S).getBoundingClientRect();
+      if ($.width <= 0 || $.height <= 0) return;
+      const se = window.devicePixelRatio || 1;
+      if (a(x)) {
+        const Y = (_a2 = G.simulator) == null ? void 0 : _a2.micropolisengine, ve = (Y == null ? void 0 : Y.WORLD_W) ?? 120, Q = (Y == null ? void 0 : Y.WORLD_H) ?? 100;
+        w = Math.min($.width / ve, $.height / Q);
       }
-      const _e = Math.round(W.width * re), xe = Math.round(W.height * re);
-      (a(k).width !== _e || a(k).height !== xe) && (a(k).width = _e, a(k).height = xe), _.setScreenSize(W.width, W.height, re, false), _.zoomTo(v * re / (_.atlasTileWidth * 4)), Tr(_, false);
+      const pe = Math.round($.width * se), ge = Math.round($.height * se);
+      (a(S).width !== pe || a(S).height !== ge) && (a(S).width = pe, a(S).height = ge), T.setScreenSize($.width, $.height, se, false), T.zoomTo(w * se / (T.atlasTileWidth * 4)), Tr(T, false);
     }
-    function G() {
-      const W = V.simulator;
-      if (!_ || !W || !a(f) || !a(c) || !W.syncMapViews()) return;
-      _.mapData = W.mapData, _.mopData = W.mopData;
-      const re = C();
-      O(E, re !== null);
-      const _e = W.micropolisengine;
-      M = re ? {
-        x: re[0],
-        y: re[1]
-      } : a(T) && _e ? {
-        x: _e.WORLD_W / 2,
-        y: _e.WORLD_H / 2
+    function H() {
+      const $ = G.simulator;
+      if (!T || !$ || !a(f) || !a(c) || !$.syncMapViews()) return;
+      T.mapData = $.mapData, T.mopData = $.mopData;
+      const se = M();
+      I(P, se !== null);
+      const pe = $.micropolisengine;
+      O = se ? {
+        x: se[0],
+        y: se[1]
+      } : a(x) && pe ? {
+        x: pe.WORLD_W / 2,
+        y: pe.WORLD_H / 2
       } : {
         x: a(c).x + 0.5,
         y: a(c).y + 0.5
-      }, _.panTo(M.x, M.y), _.render();
-      const xe = a(k).getBoundingClientRect(), K = v / t, Le = M.x * t, ue = M.y * t;
-      O(L, {
-        zoom: K,
+      }, T.panTo(O.x, O.y), T.render();
+      const ge = a(S).getBoundingClientRect(), Y = w / t, ve = O.x * t, Q = O.y * t;
+      I(D, {
+        zoom: Y,
         tileWidth: 1,
         tileHeight: 1,
-        worldPixelToScreen: ([He, te]) => [
-          (He - Le) * K + xe.width / 2,
-          (te - ue) * K + xe.height / 2
+        worldPixelToScreen: ([Xe, ee]) => [
+          (Xe - ve) * Y + ge.width / 2,
+          (ee - Q) * Y + ge.height / 2
         ]
       }, true);
     }
-    let $ = Wn.list.length;
-    yt(() => {
-      const W = Wn.list;
-      W.length > $ && W.slice($).some(tb) ? Wn.newest() : W.length > $ && Wn.following && Wn.hold($ - 1), $ = W.length;
-    }), yt(() => {
-      const W = V.quake;
-      if (!(!W.strength || !a(g))) return _l(a(g), W.strength, W.at);
+    let W = Wn.list.length;
+    bt(() => {
+      const $ = Wn.list;
+      $.length > W && $.slice(W).some(tb) ? Wn.newest() : $.length > W && Wn.following && Wn.hold(W - 1), W = $.length;
+    }), bt(() => {
+      const $ = G.quake;
+      if (!(!$.strength || !a(g))) return Sl(a(g), $.strength, $.at);
     }), Fr(() => {
-      let W = 0, re = 0, _e = false;
-      const xe = new ResizeObserver(() => {
-        D(), G();
+      let $ = 0, se = 0, pe = false;
+      const ge = new ResizeObserver(() => {
+        C(), H();
       });
-      a(g) && xe.observe(a(g));
-      let K = false;
-      async function Le() {
-        const He = V.simulator, te = He == null ? void 0 : He.micropolisengine;
-        if (!a(k) || !He || !te || !He.syncMapViews()) return;
-        K = true;
-        const de = Ru(a(k), {
+      a(g) && ge.observe(a(g));
+      let Y = false;
+      async function ve() {
+        const Xe = G.simulator, ee = Xe == null ? void 0 : Xe.micropolisengine;
+        if (!a(S) || !Xe || !ee || !Xe.syncMapViews()) return;
+        Y = true;
+        const de = Ru(a(S), {
           prefer: [
             "canvas"
           ]
         });
-        de && (await de.renderer.initialize(a(k), de.context, He.mapData, He.mopData, te.WORLD_W, te.WORLD_H, t, t, [
+        de && (await de.renderer.initialize(a(S), de.context, Xe.mapData, Xe.mopData, ee.WORLD_W, ee.WORLD_H, t, t, [
           Ku
-        ]), !_e && (_ = de.renderer, D()));
+        ]), !pe && (T = de.renderer, C()));
       }
-      const ue = (He) => {
-        !_ && !K && Le(), _ && He - re > 50 && (re = He, G()), W = requestAnimationFrame(ue);
+      const Q = (Xe) => {
+        !T && !Y && ve(), T && Xe - se > 50 && (se = Xe, H()), $ = requestAnimationFrame(Q);
       };
-      return W = requestAnimationFrame(ue), () => {
-        _e = true, cancelAnimationFrame(W), xe.disconnect();
+      return $ = requestAnimationFrame(Q), () => {
+        pe = true, cancelAnimationFrame($), ge.disconnect();
       };
     });
     function Z() {
-      V.panMapTo(M.x, M.y, true);
+      G.panMapTo(O.x, O.y, true);
     }
-    function fe(W) {
-      W.preventDefault(), O(T, false), v = Math.max(2, Math.min(64, v * (W.deltaY > 0 ? 0.9 : 1.1))), D(), G();
+    function le($) {
+      $.preventDefault(), I(x, false), w = Math.max(2, Math.min(64, w * ($.deltaY > 0 ? 0.9 : 1.1))), C(), H();
     }
-    var ke = Kb(), H = I(ke);
+    var _e = Qb(), we = L(_e);
     {
-      var Q = (W) => {
-        var re = qb(), _e = ft(re), xe = I(_e), K = R(xe, 2), Le = I(K);
-        P(K);
-        var ue = R(K, 2), He = R(ue, 2), te = I(He, true);
-        P(He), P(_e);
-        var de = R(_e, 2), Oe = I(de, true);
-        P(de), ce((Be, rt) => {
-          xe.disabled = a(h) <= 0, ae(Le, `${a(h) + 1} of ${a(d) ?? ""}`), ue.disabled = a(h) >= a(d) - 1, ae(te, Be), ae(Oe, rt);
+      var Se = ($) => {
+        var se = Gb(), pe = mt(se), ge = L(pe), Y = R(ge, 2), ve = L(Y);
+        E(Y);
+        var Q = R(Y, 2), Xe = R(Q, 2), ee = L(Xe, true);
+        E(Xe), E(pe);
+        var de = R(pe, 2), Me = L(de, true);
+        E(de), ce((Ie, tt) => {
+          ge.disabled = a(h) <= 0, ae(ve, `${a(h) + 1} of ${a(d) ?? ""}`), Q.disabled = a(h) >= a(d) - 1, ae(ee, Ie), ae(Me, tt);
         }, [
-          () => Pl(a(c).month, a(c).year),
+          () => Ml(a(c).month, a(c).year),
           () => rs(a(c).index)
-        ]), ie("click", xe, () => Wn.previous()), ie("click", ue, () => Wn.next()), z(W, re);
-      }, se = (W) => {
-        var re = jb();
-        z(W, re);
+        ]), ie("click", ge, () => Wn.previous()), ie("click", Q, () => Wn.next()), q($, se);
+      }, ze = ($) => {
+        var se = Kb();
+        q($, se);
       };
-      Ce(H, (W) => {
-        a(c) ? W(Q) : W(se, -1);
+      Ee(we, ($) => {
+        a(c) ? $(Se) : $(ze, -1);
       });
     }
-    var ge = R(H, 2);
-    let Te;
-    var Se = I(ge);
-    rn(Se, (W) => O(k, W), () => a(k));
-    var Me = R(Se, 2);
+    var Re = R(we, 2);
+    let De;
+    var ke = L(Re);
+    Gt(ke, ($) => I(S, $), () => a(S));
+    var We = R(ke, 2);
     {
-      var Ee = (W) => {
-        var re = Xb();
-        ht(re, 21, () => a(x), (_e) => _e.id, (_e, xe) => {
-          lf(_e, {
+      var Fe = ($) => {
+        var se = Jb();
+        gt(se, 21, () => a(_), (pe) => pe.id, (pe, ge) => {
+          lf(pe, {
             get instance() {
-              return a(xe);
+              return a(ge);
             },
             get viewport() {
-              return a(L);
+              return a(D);
             }
           });
-        }), P(re), z(W, re);
+        }), E(se), q($, se);
       };
-      Ce(Me, (W) => {
-        a(L) && W(Ee);
+      Ee(We, ($) => {
+        a(D) && $(Fe);
       });
     }
-    var ve = R(Me, 2);
+    var z = R(We, 2);
     {
-      var le = (W) => {
-        var re = Gb(), _e = I(re, true);
-        P(re), ce((xe) => ae(_e, xe), [
-          () => a(E) ? `Following ${a(y)}` : `${a(y)[0].toUpperCase()}${a(y).slice(1)} is gone`
-        ]), z(W, re);
+      var V = ($) => {
+        var se = Zb(), pe = L(se, true);
+        E(se), ce((ge) => ae(pe, ge), [
+          () => a(P) ? `Following ${a(v)}` : `${a(v)[0].toUpperCase()}${a(v).slice(1)} is gone`
+        ]), q($, se);
       };
-      Ce(ve, (W) => {
-        a(y) && W(le);
+      Ee(z, ($) => {
+        a(v) && $(V);
       });
     }
-    P(ge), rn(ge, (W) => O(g, W), () => a(g)), P(ke), ce(() => Te = mt(ge, 1, "view svelte-1qhr7s7", null, Te, {
+    E(Re), Gt(Re, ($) => I(g, $), () => a(g)), E(_e), ce(() => De = ct(Re, 1, "view svelte-1qhr7s7", null, De, {
       hidden: !a(f)
-    })), ie("pointerdown", Se, Z), bn("wheel", Se, fe), z(n, ke), xt();
+    })), ie("pointerdown", ke, Z), vn("wheel", ke, le), q(n, _e), Pt();
   }
-  Jt([
+  Zt([
     "click",
     "pointerdown"
   ]);
-  var Zb = ne("<option> </option>"), Qb = ne('<select class="voice svelte-gb7ov"><option> </option><!></select>');
-  function e1(n, e) {
-    kt(e, true);
-    let t = Et(e, "sample", 3, ""), r = Et(e, "yours", 3, false);
+  var t1 = re("<option> </option>"), n1 = re('<select class="voice svelte-gb7ov"><option> </option><!></select>');
+  function r1(n, e) {
+    At(e, true);
+    let t = Ct(e, "sample", 3, ""), r = Ct(e, "yours", 3, false);
     Fr(Nr);
     function i(h) {
       r() ? mm(h) : fm(h), speechSynthesis.cancel();
       const f = t() || (r() ? "This is how you will sound." : "This is how the Machine Room will sound.");
       speechSynthesis.speak(r() ? vm(f) : ss(f));
     }
-    var o = Rn(), c = ft(o);
+    var o = Rn(), c = mt(o);
     {
       var d = (h) => {
-        var f = Qb(), b = I(f), y = I(b);
-        P(b), b.value = b.__value = "";
+        var f = n1(), b = L(f), v = L(b);
+        E(b), b.value = b.__value = "";
         var g = R(b);
-        ht(g, 17, () => St.voices, (_) => _.voiceURI, (_, v) => {
-          var T = Zb(), M = I(T);
-          P(T);
-          var E = {};
+        gt(g, 17, () => Et.voices, (T) => T.voiceURI, (T, w) => {
+          var x = t1(), O = L(x);
+          E(x);
+          var P = {};
           ce(() => {
-            ae(M, `${a(v).name ?? ""}${a(v).localService ? "" : " (online)"}`), E !== (E = a(v).name) && (T.value = (T.__value = a(v).name) ?? "");
-          }), z(_, T);
-        }), P(f);
-        var k;
-        vo(f), ce((_) => {
-          pe(f, "aria-label", r() ? "Your voice" : "Voice"), pe(f, "title", r() ? "The voice that says what you type, when the machine reads aloud" : "The voice the Machine Room speaks with, on every page"), ae(y, `Default (${_ ?? ""})`), k !== (k = r() ? St.you : St.name) && (f.value = (f.__value = r() ? St.you : St.name) ?? "", cs(f, r() ? St.you : St.name));
+            ae(O, `${a(w).name ?? ""}${a(w).localService ? "" : " (online)"}`), P !== (P = a(w).name) && (x.value = (x.__value = a(w).name) ?? "");
+          }), q(T, x);
+        }), E(f);
+        var S;
+        vo(f), ce((T) => {
+          fe(f, "aria-label", r() ? "Your voice" : "Voice"), fe(f, "title", r() ? "The voice that says what you type, when the machine reads aloud" : "The voice the Machine Room speaks with, on every page"), ae(v, `Default (${T ?? ""})`), S !== (S = r() ? Et.you : Et.name) && (f.value = (f.__value = r() ? Et.you : Et.name) ?? "", us(f, r() ? Et.you : Et.name));
         }, [
           () => r() ? pm() : hm()
-        ]), ie("change", f, (_) => i(_.currentTarget.value)), z(h, f);
+        ]), ie("change", f, (T) => i(T.currentTarget.value)), q(h, f);
       };
-      Ce(c, (h) => {
-        St.voices.length && h(d);
+      Ee(c, (h) => {
+        Et.voices.length && h(d);
       });
     }
-    z(n, o), xt();
+    q(n, o), Pt();
   }
-  Jt([
+  Zt([
     "change"
   ]);
-  var t1 = ne('<label class="svelte-1vahjyp"> <input type="range" class="svelte-1vahjyp"/> <output class="svelte-1vahjyp"> </output></label>'), n1 = ne('<span class="tone svelte-1vahjyp" role="group" aria-label="Volume, speed and pitch"></span>');
-  function r1(n, e) {
-    kt(e, false), Fr(Nr);
+  var i1 = re('<label class="svelte-1vahjyp"> <input type="range" class="svelte-1vahjyp"/> <output class="svelte-1vahjyp"> </output></label>'), s1 = re('<span class="tone svelte-1vahjyp" role="group" aria-label="Volume, speed and pitch"></span>');
+  function o1(n, e) {
+    At(e, false), Fr(Nr);
     const t = Object.keys(Gr);
     function r() {
       const o = speechSynthesis.speaking || speechSynthesis.pending;
@@ -18634,93 +18676,93 @@ ${t.comment}` : t.comment;
       const c = () => speechSynthesis.speak(ss("This is how the Machine Room will sound."));
       o ? setTimeout(c, 30) : c();
     }
-    bu();
-    var i = n1();
-    ht(i, 5, () => t, (o) => o, (o, c) => {
+    _u();
+    var i = s1();
+    gt(i, 5, () => t, (o) => o, (o, c) => {
       const d = Jh(() => Gr[a(c)]);
-      var h = t1(), f = I(h), b = R(f);
+      var h = i1(), f = L(h), b = R(f);
       jt(b);
-      var y = R(b, 2), g = I(y, true);
-      P(y), P(h), ce((k) => {
-        pe(h, "title", `${a(d).label ?? ""} of every voice, ${a(d).min ?? ""} to ${a(d).max ?? ""}; ${a(d).normal ?? ""} is normal. Double-click to set it back.`), ae(f, `${a(d).label ?? ""} `), pe(b, "min", a(d).min), pe(b, "max", a(d).max), pe(b, "step", a(d).step), Or(b, St[a(c)]), ae(g, k);
+      var v = R(b, 2), g = L(v, true);
+      E(v), E(h), ce((S) => {
+        fe(h, "title", `${a(d).label ?? ""} of every voice, ${a(d).min ?? ""} to ${a(d).max ?? ""}; ${a(d).normal ?? ""} is normal. Double-click to set it back.`), ae(f, `${a(d).label ?? ""} `), fe(b, "min", a(d).min), fe(b, "max", a(d).max), fe(b, "step", a(d).step), Or(b, Et[a(c)]), ae(g, S);
       }, [
-        () => St[a(c)].toFixed(2)
-      ]), ie("input", b, (k) => kc(a(c), Number(k.currentTarget.value))), ie("change", b, r), ie("dblclick", b, () => {
-        kc(a(c), a(d).normal), r();
-      }), z(o, h);
-    }), P(i), z(n, i), xt();
+        () => Et[a(c)].toFixed(2)
+      ]), ie("input", b, (S) => xc(a(c), Number(S.currentTarget.value))), ie("change", b, r), ie("dblclick", b, () => {
+        xc(a(c), a(d).normal), r();
+      }), q(o, h);
+    }), E(i), q(n, i), Pt();
   }
-  Jt([
+  Zt([
     "input",
     "change",
     "dblclick"
   ]);
-  var i1 = ne('<span class="status svelte-2nsgm5"> </span>'), s1 = ne(`<div class="sound-settings" data-part="sound-settings" data-panel-body="sound" role="group" aria-label="Sound and speech"><section class="group"><h3 class="group-title">Effects</h3> <div class="indent stack svelte-2nsgm5"><label class="check svelte-2nsgm5"><input type="checkbox"/> Play sound effects</label> <label title="Polite Canadian sorrow: off, a refusal is a quiet boop instead"><input type="checkbox"/> Say "Sorry" when a tool can't</label> <label><span>Volume:</span> <input type="range" min="0" max="1" step="0.05" class="svelte-2nsgm5"/></label></div></section> <section class="group"><h3 class="group-title">Speech</h3> <div class="indent stack svelte-2nsgm5"><label class="check svelte-2nsgm5"><input type="checkbox"/> Speak names of tools and pie items</label> <label><span>Disabled items:</span> <input type="range" min="0" max="1" step="0.05" title="How loud the names of items you cannot choose are" class="svelte-2nsgm5"/></label> <fieldset class="source svelte-2nsgm5"><legend class="svelte-2nsgm5">Spoken with:</legend> <label class="check indent svelte-2nsgm5"><input type="radio" name="speech-source" value="custom"/> Recordings, else the synthesizer</label> <label class="check indent svelte-2nsgm5"><input type="radio" name="speech-source" value="synth"/> The synthesizer only</label></fieldset> <div class="try indent svelte-2nsgm5"><button type="button">Try it</button> <!></div></div></section> <section class="group"><h3 class="group-title">Voice</h3> <div class="indent stack voice svelte-2nsgm5"><!> <!></div></section></div>`);
-  function o1(n, e) {
-    kt(e, false), bu();
-    var t = s1(), r = I(t), i = R(I(r), 2), o = I(i), c = I(o);
-    jt(c), Cn(), P(o);
+  var a1 = re('<span class="status svelte-2nsgm5"> </span>'), l1 = re(`<div class="sound-settings" data-part="sound-settings" data-panel-body="sound" role="group" aria-label="Sound and speech"><section class="group"><h3 class="group-title">Effects</h3> <div class="indent stack svelte-2nsgm5"><label class="check svelte-2nsgm5"><input type="checkbox"/> Play sound effects</label> <label title="Polite Canadian sorrow: off, a refusal is a quiet boop instead"><input type="checkbox"/> Say "Sorry" when a tool can't</label> <label><span>Volume:</span> <input type="range" min="0" max="1" step="0.05" class="svelte-2nsgm5"/></label></div></section> <section class="group"><h3 class="group-title">Speech</h3> <div class="indent stack svelte-2nsgm5"><label class="check svelte-2nsgm5"><input type="checkbox"/> Speak names of tools and pie items</label> <label><span>Disabled items:</span> <input type="range" min="0" max="1" step="0.05" title="How loud the names of items you cannot choose are" class="svelte-2nsgm5"/></label> <fieldset class="source svelte-2nsgm5"><legend class="svelte-2nsgm5">Spoken with:</legend> <label class="check indent svelte-2nsgm5"><input type="radio" name="speech-source" value="custom"/> Recordings, else the synthesizer</label> <label class="check indent svelte-2nsgm5"><input type="radio" name="speech-source" value="synth"/> The synthesizer only</label></fieldset> <div class="try indent svelte-2nsgm5"><button type="button">Try it</button> <!></div></div></section> <section class="group"><h3 class="group-title">Voice</h3> <div class="indent stack voice svelte-2nsgm5"><!> <!></div></section></div>`);
+  function c1(n, e) {
+    At(e, false), _u();
+    var t = l1(), r = L(t), i = R(L(r), 2), o = L(i), c = L(o);
+    jt(c), Cn(), E(o);
     var d = R(o, 2);
     let h;
-    var f = I(d);
-    jt(f), Cn(), P(d);
+    var f = L(d);
+    jt(f), Cn(), E(d);
     var b = R(d, 2);
-    let y;
-    var g = R(I(b), 2);
-    jt(g), P(b), P(i), P(r);
-    var k = R(r, 2), _ = R(I(k), 2), v = I(_), T = I(v);
-    jt(T), Cn(), P(v);
-    var M = R(v, 2);
-    let E;
-    var L = R(I(M), 2);
-    jt(L), P(M);
-    var x = R(M, 2), C = R(I(x), 2), D = I(C);
-    jt(D), Cn(), P(C);
-    var G = R(C, 2), $ = I(G);
-    jt($), Cn(), P(G), P(x);
-    var Z = R(x, 2), fe = I(Z), ke = R(fe, 2);
+    let v;
+    var g = R(L(b), 2);
+    jt(g), E(b), E(i), E(r);
+    var S = R(r, 2), T = R(L(S), 2), w = L(T), x = L(w);
+    jt(x), Cn(), E(w);
+    var O = R(w, 2);
+    let P;
+    var D = R(L(O), 2);
+    jt(D), E(O);
+    var _ = R(O, 2), M = R(L(_), 2), C = L(M);
+    jt(C), Cn(), E(M);
+    var H = R(M, 2), W = L(H);
+    jt(W), Cn(), E(H), E(_);
+    var Z = R(_, 2), le = L(Z), _e = R(le, 2);
     {
-      var H = (Se) => {
-        var Me = i1(), Ee = I(Me, true);
-        P(Me), ce(() => ae(Ee, ir.last)), z(Se, Me);
+      var we = (ke) => {
+        var We = a1(), Fe = L(We, true);
+        E(We), ce(() => ae(Fe, ir.last)), q(ke, We);
       };
-      Ce(ke, (Se) => {
-        ir.last && Se(H);
+      Ee(_e, (ke) => {
+        ir.last && ke(we);
       });
     }
-    P(Z), P(_), P(k);
-    var Q = R(k, 2), se = R(I(Q), 2), ge = I(se);
-    e1(ge, {
+    E(Z), E(T), E(S);
+    var Se = R(S, 2), ze = R(L(Se), 2), Re = L(ze);
+    r1(Re, {
       sample: "Residential"
     });
-    var Te = R(ge, 2);
-    r1(Te, {}), P(se), P(Q), P(t), ce(() => {
-      Nn(c, Ot.effects), h = mt(d, 1, "check svelte-2nsgm5", null, h, {
-        off: !Ot.effects
-      }), Nn(f, Ot.sorry), f.disabled = !Ot.effects, y = mt(b, 1, "slider svelte-2nsgm5", null, y, {
-        off: !Ot.effects
-      }), Or(g, Ot.volume), g.disabled = !Ot.effects, Nn(T, Ot.speech), E = mt(M, 1, "slider svelte-2nsgm5", null, E, {
-        off: !Ot.speech
-      }), Or(L, Ot.disabledVolume), L.disabled = !Ot.speech, x.disabled = !Ot.speech, Nn(D, Ot.speechSource === "custom"), Nn($, Ot.speechSource === "synth"), fe.disabled = !Ot.speech;
-    }), ie("change", c, (Se) => Wr({
-      effects: Se.currentTarget.checked
-    })), ie("change", f, (Se) => Wr({
-      sorry: Se.currentTarget.checked
-    })), ie("input", g, (Se) => Wr({
-      volume: Number(Se.currentTarget.value)
-    })), ie("change", T, (Se) => Wr({
-      speech: Se.currentTarget.checked
-    })), ie("input", L, (Se) => Wr({
-      disabledVolume: Number(Se.currentTarget.value)
-    })), ie("change", D, () => Wr({
+    var De = R(Re, 2);
+    o1(De, {}), E(ze), E(Se), E(t), ce(() => {
+      Nn(c, Nt.effects), h = ct(d, 1, "check svelte-2nsgm5", null, h, {
+        off: !Nt.effects
+      }), Nn(f, Nt.sorry), f.disabled = !Nt.effects, v = ct(b, 1, "slider svelte-2nsgm5", null, v, {
+        off: !Nt.effects
+      }), Or(g, Nt.volume), g.disabled = !Nt.effects, Nn(x, Nt.speech), P = ct(O, 1, "slider svelte-2nsgm5", null, P, {
+        off: !Nt.speech
+      }), Or(D, Nt.disabledVolume), D.disabled = !Nt.speech, _.disabled = !Nt.speech, Nn(C, Nt.speechSource === "custom"), Nn(W, Nt.speechSource === "synth"), le.disabled = !Nt.speech;
+    }), ie("change", c, (ke) => Wr({
+      effects: ke.currentTarget.checked
+    })), ie("change", f, (ke) => Wr({
+      sorry: ke.currentTarget.checked
+    })), ie("input", g, (ke) => Wr({
+      volume: Number(ke.currentTarget.value)
+    })), ie("change", x, (ke) => Wr({
+      speech: ke.currentTarget.checked
+    })), ie("input", D, (ke) => Wr({
+      disabledVolume: Number(ke.currentTarget.value)
+    })), ie("change", C, () => Wr({
       speechSource: "custom"
-    })), ie("change", $, () => Wr({
+    })), ie("change", W, () => Wr({
       speechSource: "synth"
-    })), ie("click", fe, function(...Se) {
-      Cm == null ? void 0 : Cm.apply(this, Se);
-    }), z(n, t), xt();
+    })), ie("click", le, function(...ke) {
+      Cm == null ? void 0 : Cm.apply(this, ke);
+    }), q(n, t), Pt();
   }
-  Jt([
+  Zt([
     "change",
     "input",
     "click"
@@ -18729,7 +18771,7 @@ ${t.comment}` : t.comment;
     map: {
       id: "map",
       title: "Map",
-      body: Hb
+      body: qb
     },
     city: {
       id: "city",
@@ -18739,7 +18781,7 @@ ${t.comment}` : t.comment;
     speed: {
       id: "speed",
       title: "Speed",
-      body: fb
+      body: mb
     },
     demand: {
       id: "demand",
@@ -18754,27 +18796,27 @@ ${t.comment}` : t.comment;
     evaluation: {
       id: "evaluation",
       title: "Evaluation",
-      body: _b
+      body: xb
     },
     graph: {
       id: "graph",
       title: "Graphs",
-      body: Cb
+      body: Lb
     },
     notice: {
       id: "notice",
       title: "Notice",
-      body: Jb
+      body: e1
     },
     messages: {
       id: "messages",
       title: "Messages",
-      body: Db
+      body: $b
     },
     options: {
       id: "options",
       title: "Options",
-      body: cb
+      body: fb
     },
     disasters: {
       id: "disasters",
@@ -18784,26 +18826,26 @@ ${t.comment}` : t.comment;
     sound: {
       id: "sound",
       title: "Sound",
-      body: o1
+      body: c1
     }
   };
-  var a1 = ne('<div class="release svelte-f6d2vr" role="status">Release<br/>to<br/> </div>'), l1 = ne('<button type="button" class="chip svelte-f6d2vr"> </button>'), c1 = ne(`<section data-shake=""><header role="button" tabindex="0" aria-haspopup="menu" title="Press for the panel's pie: up, down, top, bottom, fit, close" class="svelte-f6d2vr"><h2 class="svelte-f6d2vr"> </h2> <button type="button" class="close svelte-f6d2vr" title="Close">\xD7</button></header> <div><!></div> <div class="edge svelte-f6d2vr" role="separator" aria-orientation="horizontal" title="Drag to resize; double-click for its own height"></div></section>`), u1 = ne('<aside><!> <div role="separator" aria-orientation="vertical" aria-label="Resize panels"></div> <nav class="strip svelte-f6d2vr" aria-label="Panels" data-shake=""></nav> <div class="panels svelte-f6d2vr"></div></aside>'), d1 = ne('<div role="separator" aria-orientation="vertical" aria-label="Pull out the panels" title="Pull out the panels"></div> <!> <button type="button" class="toggle svelte-f6d2vr" data-shake=""> </button> <!>', 1);
-  function f1(n, e) {
-    kt(e, true);
-    let t = q(null);
-    yt(() => {
+  var u1 = re('<div class="release svelte-f6d2vr" role="status">Release<br/>to<br/> </div>'), d1 = re('<button type="button" class="chip svelte-f6d2vr"> </button>'), f1 = re(`<section data-shake=""><header role="button" tabindex="0" aria-haspopup="menu" title="Press for the panel's pie: up, down, top, bottom, fit, close" class="svelte-f6d2vr"><h2 class="svelte-f6d2vr"> </h2> <button type="button" class="close svelte-f6d2vr" title="Close">\xD7</button></header> <div><!></div> <div class="edge svelte-f6d2vr" role="separator" aria-orientation="horizontal" title="Drag to resize; double-click for its own height"></div></section>`), h1 = re('<aside><!> <div role="separator" aria-orientation="vertical" aria-label="Resize panels"></div> <nav aria-label="Panels" data-shake=""></nav> <div role="separator" aria-orientation="horizontal" aria-label="Make the panel buttons shorter or taller" title="Drag up to make the panel buttons shorter, all the way to hidden; double-click for their own height"></div> <div></div></aside>'), p1 = re('<div role="separator" aria-orientation="vertical" aria-label="Pull out the panels" title="Pull out the panels"></div> <!> <button type="button" class="toggle svelte-f6d2vr" data-shake=""> </button> <!>', 1);
+  function m1(n, e) {
+    At(e, true);
+    let t = K(null);
+    bt(() => {
       py() && sr(() => xi("budget"));
     });
-    let r = q(null);
-    yt(() => {
-      const H = ho.panel;
-      ho.at, H && wu().then(() => {
+    let r = K(null);
+    bt(() => {
+      const z = ho.panel;
+      ho.at, z && bu().then(() => {
         var _a2;
-        const Q = (_a2 = a(t)) == null ? void 0 : _a2.querySelector(`[data-stack-panel="${H}"]`);
-        Q == null ? void 0 : Q.scrollIntoView({
+        const V = (_a2 = a(t)) == null ? void 0 : _a2.querySelector(`[data-stack-panel="${z}"]`);
+        V == null ? void 0 : V.scrollIntoView({
           block: "nearest",
           behavior: "smooth"
-        }), Q == null ? void 0 : Q.animate([
+        }), V == null ? void 0 : V.animate([
           {
             scale: "1"
           },
@@ -18817,33 +18859,64 @@ ${t.comment}` : t.comment;
         ], {
           duration: 650,
           easing: "ease-in-out"
-        }), O(r, H, true), setTimeout(() => O(r, null), 1200);
+        }), I(r, z, true), setTimeout(() => I(r, null), 1200);
       });
     });
-    let i = q(null);
-    yt(() => (Bc({
+    const i = "micropolis-strip-height";
+    function o() {
+      try {
+        const z = Number(localStorage.getItem(i));
+        return localStorage.getItem(i) !== null && Number.isFinite(z) && z >= 0 ? z : null;
+      } catch {
+        return null;
+      }
+    }
+    let c = K(It(o())), d = K(null), h = K(false);
+    function f(z) {
+      I(c, z === null ? null : Math.max(0, Math.round(z)), true);
+      try {
+        a(c) === null ? localStorage.removeItem(i) : localStorage.setItem(i, String(a(c)));
+      } catch {
+      }
+    }
+    function b(z) {
+      if (z.button !== 0 || !a(d)) return;
+      z.preventDefault();
+      const V = z.currentTarget;
+      V.setPointerCapture(z.pointerId), I(h, true);
+      const $ = z.clientY, se = a(d).getBoundingClientRect().height, pe = a(d).scrollHeight, ge = (ve) => {
+        const Q = se + (ve.clientY - $);
+        f(Q >= pe ? null : Q);
+      }, Y = () => {
+        I(h, false), V.removeEventListener("pointermove", ge), V.removeEventListener("pointerup", Y), V.removeEventListener("pointercancel", Y);
+      };
+      V.addEventListener("pointermove", ge), V.addEventListener("pointerup", Y), V.addEventListener("pointercancel", Y);
+    }
+    const v = oe(() => a(c) !== null && a(c) < 30);
+    let g = K(null);
+    bt(() => ($c({
       get: () => {
         var _a2;
-        return ((_a2 = a(i)) == null ? void 0 : _a2.scrollTop) ?? 0;
+        return ((_a2 = a(g)) == null ? void 0 : _a2.scrollTop) ?? 0;
       },
-      set: (H) => {
+      set: (z) => {
         var _a2;
-        return (_a2 = a(i)) == null ? void 0 : _a2.scrollTo({
-          top: H,
+        return (_a2 = a(g)) == null ? void 0 : _a2.scrollTo({
+          top: z,
           behavior: "smooth"
         });
       }
-    }), () => Bc(null)));
-    let o = q(null);
-    function c(H) {
+    }), () => $c(null)));
+    let S = K(null);
+    function T(z) {
       var _a2;
-      const Q = ja(H, -1) < 0, se = ja(H, 1) < 0, ge = lt.entries.findIndex((Se) => Se.panel === H), Te = (Se, Me, Ee = false, ve) => ({
-        label: Se,
-        action: Me,
-        ...ve ? {
-          about: ve
+      const V = ja(z, -1) < 0, $ = ja(z, 1) < 0, se = pt.entries.findIndex((ge) => ge.panel === z), pe = (ge, Y, ve = false, Q) => ({
+        label: ge,
+        action: Y,
+        ...Q ? {
+          about: Q
         } : {},
-        ...Ee ? {
+        ...ve ? {
           disabled: true
         } : {}
       });
@@ -18851,414 +18924,450 @@ ${t.comment}` : t.comment;
         count: 6,
         first: 0,
         clockwise: true,
-        label: ka[H].title
+        label: ka[z].title
       }, [
-        Te("Up", "up", Q, "Up past the panel above"),
-        Te("Close", "close", false, "Close this panel"),
-        Te("Fit", "fit", ((_a2 = lt.entries[ge]) == null ? void 0 : _a2.height) === void 0, "Back to its own height"),
-        Te("Down", "down", se, "Down past the panel below"),
-        Te("Bottom", "bottom", se, "To the bottom of the stack"),
-        Te("Top", "top", Q, "To the top of the stack")
+        pe("Up", "up", V, "Up past the panel above"),
+        pe("Close", "close", false, "Close this panel"),
+        pe("Fit", "fit", ((_a2 = pt.entries[se]) == null ? void 0 : _a2.height) === void 0, "Back to its own height"),
+        pe("Down", "down", $, "Down past the panel below"),
+        pe("Bottom", "bottom", $, "To the bottom of the stack"),
+        pe("Top", "top", V, "To the top of the stack")
       ]);
     }
-    yt(() => {
-      if (a(o)) return El();
+    bt(() => {
+      if (a(S)) return Al();
     });
-    function d(H, Q) {
-      H.button !== 0 && H.button !== 2 || H.target.closest("button") || (H.preventDefault(), H.currentTarget.setPointerCapture(H.pointerId), O(o, {
-        id: Q,
-        pie: c(Q),
+    function w(z, V) {
+      z.button !== 0 && z.button !== 2 || z.target.closest("button") || (z.preventDefault(), z.currentTarget.setPointerCapture(z.pointerId), I(S, {
+        id: V,
+        pie: T(V),
         at: {
-          x: H.clientX,
-          y: H.clientY
+          x: z.clientX,
+          y: z.clientY
         },
         pressed: true
       }, true));
     }
-    function h(H, Q) {
-      if (H.key !== "Enter" && H.key !== " " || H.target !== H.currentTarget) return;
-      H.preventDefault();
-      const se = H.currentTarget.getBoundingClientRect();
-      O(o, {
-        id: Q,
-        pie: c(Q),
+    function x(z, V) {
+      if (z.key !== "Enter" && z.key !== " " || z.target !== z.currentTarget) return;
+      z.preventDefault();
+      const $ = z.currentTarget.getBoundingClientRect();
+      I(S, {
+        id: V,
+        pie: T(V),
         at: {
-          x: se.left + se.width / 2,
-          y: se.top + se.height / 2
+          x: $.left + $.width / 2,
+          y: $.top + $.height / 2
         },
         pressed: false
       }, true);
     }
-    function f(H, Q) {
+    function O(z, V) {
       var _a2;
-      const se = (_a2 = a(o)) == null ? void 0 : _a2.id;
-      if (O(o, null), !(!se || typeof (Q == null ? void 0 : Q.action) != "string")) switch (yl(), Q.action) {
+      const $ = (_a2 = a(S)) == null ? void 0 : _a2.id;
+      if (I(S, null), !(!$ || typeof (V == null ? void 0 : V.action) != "string")) switch (wl(), V.action) {
         case "up":
-          Dc(se, -1);
+          Uc($, -1);
           break;
         case "down":
-          Dc(se, 1);
+          Uc($, 1);
           break;
         case "top":
-          Uc(se, "top");
+          Bc($, "top");
           break;
         case "bottom":
-          Uc(se, "bottom");
+          Bc($, "bottom");
           break;
         case "fit":
-          Ki(se, null);
+          Ki($, null);
           break;
         case "close":
-          os(se, false);
+          as($, false);
           break;
       }
     }
-    function b() {
-      O(o, null), wl();
+    function P() {
+      I(S, null), bl();
     }
-    function y(H, Q) {
+    function D(z, V) {
       var _a2;
-      const se = H.currentTarget, ge = (_a2 = se.parentElement) == null ? void 0 : _a2.querySelector(".body");
-      if (!ge) return;
-      H.preventDefault(), se.setPointerCapture(H.pointerId);
-      const Te = H.clientY, Se = ge.getBoundingClientRect().height, Me = (ve) => Ki(Q, Se + (ve.clientY - Te)), Ee = () => {
-        se.removeEventListener("pointermove", Me), se.removeEventListener("pointerup", Ee);
+      const $ = z.currentTarget, se = (_a2 = $.parentElement) == null ? void 0 : _a2.querySelector(".body");
+      if (!se) return;
+      z.preventDefault(), $.setPointerCapture(z.pointerId);
+      const pe = z.clientY, ge = se.getBoundingClientRect().height, Y = (Q) => Ki(V, ge + (Q.clientY - pe)), ve = () => {
+        $.removeEventListener("pointermove", Y), $.removeEventListener("pointerup", ve);
       };
-      se.addEventListener("pointermove", Me), se.addEventListener("pointerup", Ee);
+      $.addEventListener("pointermove", Y), $.addEventListener("pointerup", ve);
     }
-    const g = 60, k = 6;
-    let _ = q(null), v = q(false);
-    function T(H) {
-      O(v, true);
-      const Q = H.currentTarget;
-      Q.setPointerCapture(H.pointerId);
-      const se = H.clientX, ge = lt.width, Te = ge <= di;
-      O(_, Te ? "close" : null, true);
-      const Se = (Ee) => {
-        const ve = ge + (se - Ee.clientX);
-        O(_, Te ? ve > di + k ? null : "close" : ve < di - g ? "close" : null, true), Fs(ve);
-      }, Me = () => {
-        Q.removeEventListener("pointermove", Se), Q.removeEventListener("pointerup", Me), Q.removeEventListener("pointercancel", Me), a(_) === "close" && (Fs(ge), js(false)), O(_, null), O(v, false);
+    const _ = 60, M = 6;
+    let C = K(null), H = K(false);
+    function W(z) {
+      I(H, true);
+      const V = z.currentTarget;
+      V.setPointerCapture(z.pointerId);
+      const $ = z.clientX, se = pt.width, pe = se <= di;
+      I(C, pe ? "close" : null, true);
+      const ge = (ve) => {
+        const Q = se + ($ - ve.clientX);
+        I(C, pe ? Q > di + M ? null : "close" : Q < di - _ ? "close" : null, true), Ns(Q);
+      }, Y = () => {
+        V.removeEventListener("pointermove", ge), V.removeEventListener("pointerup", Y), V.removeEventListener("pointercancel", Y), a(C) === "close" && (Ns(se), Xs(false)), I(C, null), I(H, false);
       };
-      Q.addEventListener("pointermove", Se), Q.addEventListener("pointerup", Me), Q.addEventListener("pointercancel", Me);
+      V.addEventListener("pointermove", ge), V.addEventListener("pointerup", Y), V.addEventListener("pointercancel", Y);
     }
-    function M(H) {
-      const Q = H.target;
-      H.button !== 0 || Q !== H.currentTarget && !Q.classList.contains("panels") || (H.preventDefault(), T(H));
+    function Z(z) {
+      const V = z.target;
+      z.button !== 0 || V !== z.currentTarget && !V.classList.contains("panels") || (z.preventDefault(), W(z));
     }
-    function E(H) {
-      if (lt.shown) return;
-      O(v, true);
-      const Q = H.currentTarget;
-      Q.setPointerCapture(H.pointerId);
-      const se = H.clientX;
-      Fs(di), js(true), O(_, "open");
-      const ge = (Se) => {
-        Fs(Math.max(di, se - Se.clientX));
-      }, Te = () => {
-        Q.removeEventListener("pointermove", ge), Q.removeEventListener("pointerup", Te), Q.removeEventListener("pointercancel", Te), O(_, null), O(v, false);
+    function le(z) {
+      if (pt.shown) return;
+      I(H, true);
+      const V = z.currentTarget;
+      V.setPointerCapture(z.pointerId);
+      const $ = z.clientX;
+      Ns(di), Xs(true), I(C, "open");
+      const se = (ge) => {
+        Ns(Math.max(di, $ - ge.clientX));
+      }, pe = () => {
+        V.removeEventListener("pointermove", se), V.removeEventListener("pointerup", pe), V.removeEventListener("pointercancel", pe), I(C, null), I(H, false);
       };
-      Q.addEventListener("pointermove", ge), Q.addEventListener("pointerup", Te), Q.addEventListener("pointercancel", Te);
+      V.addEventListener("pointermove", se), V.addEventListener("pointerup", pe), V.addEventListener("pointercancel", pe);
     }
-    var L = d1(), x = ft(L);
-    let C;
-    var D = R(x, 2);
+    var _e = p1(), we = mt(_e);
+    let Se;
+    var ze = R(we, 2);
     {
-      var G = (H) => {
-        var Q = u1();
-        let se, ge;
-        var Te = I(Q);
+      var Re = (z) => {
+        var V = h1();
+        let $, se;
+        var pe = L(V);
         {
-          var Se = (W) => {
-            var re = a1(), _e = R(I(re), 4, true);
-            P(re), ce(() => ae(_e, a(_) === "open" ? "Open" : "Close")), z(W, re);
+          var ge = (Ae) => {
+            var qe = u1(), j = R(L(qe), 4, true);
+            E(qe), ce(() => ae(j, a(C) === "open" ? "Open" : "Close")), q(Ae, qe);
           };
-          Ce(Te, (W) => {
-            a(_) && W(Se);
+          Ee(pe, (Ae) => {
+            a(C) && Ae(ge);
           });
         }
-        var Me = R(Te, 2);
-        let Ee;
-        var ve = R(Me, 2);
-        ht(ve, 21, () => lt.entries, (W) => W.panel, (W, re) => {
-          var _e = l1(), xe = I(_e, true);
-          P(_e), ce(() => {
-            pe(_e, "aria-pressed", a(re).open), ae(xe, ka[a(re).panel].title);
-          }), ie("click", _e, () => ty(a(re).panel)), z(W, _e);
-        }), P(ve);
-        var le = R(ve, 2);
-        ht(le, 23, () => lt.entries, (W) => W.panel, (W, re) => {
-          var _e = Rn(), xe = ft(_e);
+        var Y = R(pe, 2);
+        let ve;
+        var Q = R(Y, 2);
+        let Xe, ee;
+        gt(Q, 21, () => pt.entries, (Ae) => Ae.panel, (Ae, qe) => {
+          var j = d1(), he = L(j, true);
+          E(j), ce(() => {
+            fe(j, "aria-pressed", a(qe).open), ae(he, ka[a(qe).panel].title);
+          }), ie("click", j, () => ty(a(qe).panel)), q(Ae, j);
+        }), E(Q), Gt(Q, (Ae) => I(d, Ae), () => a(d));
+        var de = R(Q, 2);
+        let Me;
+        var Ie = R(de, 2);
+        let tt;
+        gt(Ie, 23, () => pt.entries, (Ae) => Ae.panel, (Ae, qe) => {
+          var j = Rn(), he = mt(j);
           {
-            var K = (Le) => {
-              const ue = oe(() => ka[a(re).panel]);
-              var He = c1();
-              let te;
-              var de = I(He), Oe = I(de), Be = I(Oe, true);
-              P(Oe);
-              var rt = R(Oe, 2);
-              P(de);
-              var je = R(de, 2);
-              let Nt, j;
-              var ye = I(je);
-              Qh(ye, () => a(ue).body, (We, Ke) => {
-                Ke(We, {});
-              }), P(je);
-              var X = R(je, 2);
-              P(He), ce(() => {
-                te = mt(He, 1, "panel svelte-f6d2vr", null, te, {
-                  flash: a(r) === a(re).panel
-                }), pe(He, "data-stack-panel", a(re).panel), pe(He, "aria-label", a(ue).title), pe(de, "aria-label", `${a(ue).title ?? ""}: panel menu`), ae(Be, a(ue).title), pe(rt, "aria-label", `Close ${a(ue).title ?? ""}`), Nt = mt(je, 1, "body svelte-f6d2vr", null, Nt, {
-                  sized: a(re).height !== void 0
-                }), j = At(je, "", j, {
-                  height: a(re).height !== void 0 ? `${a(re).height}px` : null
-                }), pe(X, "aria-label", `Resize ${a(ue).title ?? ""}`);
-              }), ie("pointerdown", de, (We) => d(We, a(re).panel)), ie("keydown", de, (We) => h(We, a(re).panel)), ie("contextmenu", de, (We) => We.preventDefault()), ie("click", rt, () => os(a(re).panel, false)), ie("pointerdown", X, (We) => y(We, a(re).panel)), ie("dblclick", X, () => Ki(a(re).panel, null)), z(Le, He);
+            var J = (Ge) => {
+              const je = oe(() => ka[a(qe).panel]);
+              var Qe = f1();
+              let nt;
+              var it = L(Qe), X = L(it), be = L(X, true);
+              E(X);
+              var Le = R(X, 2);
+              E(it);
+              var Be = R(it, 2);
+              let et, st;
+              var ut = L(Be);
+              Qh(ut, () => a(je).body, (yt, Je) => {
+                Je(yt, {});
+              }), E(Be);
+              var vt = R(Be, 2);
+              E(Qe), ce(() => {
+                nt = ct(Qe, 1, "panel svelte-f6d2vr", null, nt, {
+                  flash: a(r) === a(qe).panel
+                }), fe(Qe, "data-stack-panel", a(qe).panel), fe(Qe, "aria-label", a(je).title), fe(it, "aria-label", `${a(je).title ?? ""}: panel menu`), ae(be, a(je).title), fe(Le, "aria-label", `Close ${a(je).title ?? ""}`), et = ct(Be, 1, "body svelte-f6d2vr", null, et, {
+                  sized: a(qe).height !== void 0
+                }), st = Tt(Be, "", st, {
+                  height: a(qe).height !== void 0 ? `${a(qe).height}px` : null
+                }), fe(vt, "aria-label", `Resize ${a(je).title ?? ""}`);
+              }), ie("pointerdown", it, (yt) => w(yt, a(qe).panel)), ie("keydown", it, (yt) => x(yt, a(qe).panel)), ie("contextmenu", it, (yt) => yt.preventDefault()), ie("click", Le, () => as(a(qe).panel, false)), ie("pointerdown", vt, (yt) => D(yt, a(qe).panel)), ie("dblclick", vt, () => Ki(a(qe).panel, null)), q(Ge, Qe);
             };
-            Ce(xe, (Le) => {
-              a(re).open && Le(K);
+            Ee(he, (Ge) => {
+              a(qe).open && Ge(J);
             });
           }
-          z(W, _e);
-        }), P(le), rn(le, (W) => O(i, W), () => a(i)), P(Q), rn(Q, (W) => O(t, W), () => a(t)), ce(() => {
-          se = mt(Q, 1, "stack svelte-f6d2vr", null, se, {
-            closing: a(_) === "close",
-            opening: a(_) === "open"
-          }), pe(Q, "aria-label", `${lt.name ?? ""} panels`), ge = At(Q, "", ge, {
-            width: `${lt.width ?? ""}px`
-          }), Ee = mt(Me, 1, "resize svelte-f6d2vr", null, Ee, {
-            active: a(v)
+          q(Ae, j);
+        }), E(Ie), Gt(Ie, (Ae) => I(g, Ae), () => a(g)), E(V), Gt(V, (Ae) => I(t, Ae), () => a(t)), ce(() => {
+          $ = ct(V, 1, "stack svelte-f6d2vr", null, $, {
+            closing: a(C) === "close",
+            opening: a(C) === "open"
+          }), fe(V, "aria-label", `${pt.name ?? ""} panels`), se = Tt(V, "", se, {
+            width: `${pt.width ?? ""}px`
+          }), ve = ct(Y, 1, "resize svelte-f6d2vr", null, ve, {
+            active: a(H)
+          }), Xe = ct(Q, 1, "strip svelte-f6d2vr", null, Xe, {
+            hidden: a(c) === 0
+          }), ee = Tt(Q, "", ee, {
+            height: a(c) !== null ? `${a(c)}px` : null
+          }), Me = ct(de, 1, "strip-edge svelte-f6d2vr", null, Me, {
+            active: a(h)
+          }), tt = ct(Ie, 1, "panels svelte-f6d2vr", null, tt, {
+            "strip-low": a(v)
           });
-        }), ie("pointerdown", Q, M), ie("pointerdown", Me, T), bn("wheel", le, function(...W) {
-          ry == null ? void 0 : ry.apply(this, W);
-        }), z(H, Q);
+        }), ie("pointerdown", V, Z), ie("pointerdown", Y, W), ie("pointerdown", de, b), ie("dblclick", de, () => f(null)), vn("wheel", Ie, function(...Ae) {
+          ry == null ? void 0 : ry.apply(this, Ae);
+        }), q(z, V);
       };
-      Ce(D, (H) => {
-        lt.shown && H(G);
+      Ee(ze, (z) => {
+        pt.shown && z(Re);
       });
     }
-    var $ = R(D, 2), Z = I($, true);
-    P($);
-    var fe = R($, 2);
+    var De = R(ze, 2), ke = L(De, true);
+    E(De);
+    var We = R(De, 2);
     {
-      var ke = (H) => {
+      var Fe = (z) => {
         {
-          let Q = oe(() => Al && a(o).pressed);
-          Tl(H, {
+          let V = oe(() => Pl && a(S).pressed);
+          El(z, {
             get pie() {
-              return a(o).pie;
+              return a(S).pie;
             },
             get at() {
-              return a(o).at;
+              return a(S).at;
             },
             get pressed() {
-              return a(o).pressed;
+              return a(S).pressed;
             },
             get lock() {
-              return a(Q);
+              return a(V);
             },
-            onchoose: f,
-            oncancel: b,
-            onhighlight: (se, ge) => vl(ge)
+            onchoose: O,
+            oncancel: P,
+            onhighlight: ($, se) => yl(se)
           });
         }
       };
-      Ce(fe, (H) => {
-        a(o) && H(ke);
+      Ee(We, (z) => {
+        a(S) && z(Fe);
       });
     }
     ce(() => {
-      C = mt(x, 1, "grip svelte-f6d2vr", null, C, {
-        active: a(v),
-        open: lt.shown
-      }), pe($, "aria-expanded", lt.shown), pe($, "title", lt.shown ? "Hide the panels" : "Show the panels"), pe($, "aria-label", lt.shown ? "Hide the panels" : "Show the panels"), ae(Z, lt.shown ? "\xBB" : "\xAB");
-    }), ie("pointerdown", x, E), ie("click", $, () => js(!lt.shown)), z(n, L), xt();
+      Se = ct(we, 1, "grip svelte-f6d2vr", null, Se, {
+        active: a(H),
+        open: pt.shown
+      }), fe(De, "aria-expanded", pt.shown), fe(De, "title", pt.shown ? "Hide the panels" : "Show the panels"), fe(De, "aria-label", pt.shown ? "Hide the panels" : "Show the panels"), ae(ke, pt.shown ? "\xBB" : "\xAB");
+    }), ie("pointerdown", we, le), ie("click", De, () => Xs(!pt.shown)), q(n, _e), Pt();
   }
-  Jt([
+  Zt([
     "pointerdown",
     "click",
+    "dblclick",
     "keydown",
-    "contextmenu",
-    "dblclick"
+    "contextmenu"
   ]);
-  var h1 = ne('<div class="release svelte-1dqac8y" role="status">Release<br/>to<br/> </div>'), p1 = ne('<div class="tool-group-label svelte-1dqac8y"> </div>'), m1 = ne('<button type="button"><span class="tool-key svelte-1dqac8y"> </span> <span class="tool-name svelte-1dqac8y"> </span> <span class="tool-price svelte-1dqac8y"> </span></button>'), g1 = ne("<!> <!>", 1), v1 = ne('<nav aria-label="City tools" data-shake=""><!> <div role="separator" aria-orientation="vertical" aria-label="Resize the tools" title="Drag to resize; double-click for its own width"></div> <h2 class="title svelte-1dqac8y"><button type="button" class="pie-button svelte-1dqac8y" aria-label="Open the tool pie">\u{1F967}</button> Tools</h2> <div class="tools svelte-1dqac8y"></div> <a class="support svelte-1dqac8y" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Don Hopkins on Patreon: Micropolis is free software"><span aria-hidden="true">\u{1F64F}</span> Please Support<br/>Free Software <span class="heart svelte-1dqac8y" aria-hidden="true">\u2665</span></a> <div class="info svelte-1dqac8y"><a href="/about.html" target="_blank" rel="noopener" class="svelte-1dqac8y">About</a> <a href="/license.html" target="_blank" rel="noopener" class="svelte-1dqac8y">License</a></div></nav>'), y1 = ne('<div role="separator" aria-orientation="vertical" aria-label="Pull out the tools" title="Pull out the tools"></div> <button type="button" class="toggle svelte-1dqac8y" data-shake=""> </button> <!>', 1);
-  function w1(n, e) {
-    kt(e, true);
-    function t(E) {
-      It.setActiveTool(E);
+  var g1 = re('<div class="release svelte-1dqac8y" role="status">Release<br/>to<br/> </div>'), v1 = re('<div class="tool-group-label svelte-1dqac8y"> </div>'), y1 = re('<button type="button"><span class="tool-key svelte-1dqac8y"> </span> <span class="tool-name svelte-1dqac8y"> </span> <span class="tool-price svelte-1dqac8y"> </span></button>'), w1 = re("<!> <!>", 1), b1 = re('<nav aria-label="City tools" data-shake=""><!> <div role="separator" aria-orientation="vertical" aria-label="Resize the tools" title="Drag to resize; double-click for its own width"></div> <h2><button type="button" class="pie-button svelte-1dqac8y" aria-label="Open the tool pie">\u{1F967}</button> Tools</h2> <div></div> <a class="support svelte-1dqac8y" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Don Hopkins on Patreon: Micropolis is free software"><span aria-hidden="true">\u{1F64F}</span> Please Support<br/>Free Software <span class="heart svelte-1dqac8y" aria-hidden="true">\u2665</span></a> <div class="info svelte-1dqac8y"><a href="/about.html" target="_blank" rel="noopener" class="svelte-1dqac8y">About</a> <a href="/license.html" target="_blank" rel="noopener" class="svelte-1dqac8y">License</a></div></nav>'), _1 = re('<div role="separator" aria-orientation="vertical" aria-label="Pull out the tools" title="Pull out the tools"></div> <button type="button" class="toggle svelte-1dqac8y" data-shake=""> </button> <!>', 1);
+  function S1(n, e) {
+    At(e, true);
+    function t(C) {
+      Ot.setActiveTool(C);
     }
     const r = 4, i = 6;
-    let o = q(null), c = q(false), d = q(null);
-    function h(E) {
+    let o = K(null), c = K(false), d = K(null), h = K(null), f = K(null), b = K(false), v = K(false);
+    bt(() => {
+      const C = a(h);
+      if (!C) return;
+      const H = () => {
+        const Z = C.offsetWidth - C.clientWidth;
+        if (I(b, Z <= 0 && C.scrollHeight > C.clientHeight, true), Z <= 0) {
+          I(f, null);
+          return;
+        }
+        const le = C.style.width;
+        C.style.width = "max-content";
+        const _e = C.getBoundingClientRect().width;
+        C.style.width = le, I(f, Math.ceil(_e + Z), true);
+      }, W = new ResizeObserver(H);
+      return W.observe(C), H(), () => W.disconnect();
+    });
+    function g(C) {
       var _a2;
-      O(c, true);
-      const L = E.currentTarget;
-      L.setPointerCapture(E.pointerId);
-      const x = E.clientX, C = qt.width, D = ((_a2 = a(d)) == null ? void 0 : _a2.getBoundingClientRect().width) ?? Er, G = D <= Er + 1;
-      O(o, G ? "close" : null, true);
-      const $ = (fe) => {
-        const ke = D + (fe.clientX - x);
-        O(o, G ? ke > Er + i ? null : "close" : ke < Er - r ? "close" : null, true), ui(ke);
-      }, Z = () => {
-        L.removeEventListener("pointermove", $), L.removeEventListener("pointerup", Z), L.removeEventListener("pointercancel", Z), a(o) === "close" && (ui(C), qs()), O(o, null), O(c, false);
+      I(c, true);
+      const H = C.currentTarget;
+      H.setPointerCapture(C.pointerId);
+      const W = C.clientX, Z = Yt.width, le = ((_a2 = a(d)) == null ? void 0 : _a2.getBoundingClientRect().width) ?? Er, _e = le <= Er + 1;
+      I(o, _e ? "close" : null, true);
+      const we = (ze) => {
+        const Re = le + (ze.clientX - W);
+        I(o, _e ? Re > Er + i ? null : "close" : Re < Er - r ? "close" : null, true), ui(Re);
+      }, Se = () => {
+        H.removeEventListener("pointermove", we), H.removeEventListener("pointerup", Se), H.removeEventListener("pointercancel", Se), a(o) === "close" && (ui(Z), js()), I(o, null), I(c, false);
       };
-      L.addEventListener("pointermove", $), L.addEventListener("pointerup", Z), L.addEventListener("pointercancel", Z);
+      H.addEventListener("pointermove", we), H.addEventListener("pointerup", Se), H.addEventListener("pointercancel", Se);
     }
-    function f(E) {
-      const L = E.target;
-      E.button !== 0 || L !== E.currentTarget && !L.classList.contains("tools") || (E.preventDefault(), h(E));
+    function S(C) {
+      const H = C.target;
+      C.button !== 0 || H !== C.currentTarget && !H.classList.contains("tools") || (C.preventDefault(), g(C));
     }
-    function b(E) {
-      if (qt.shown) return;
-      O(c, true);
-      const L = E.currentTarget;
-      L.setPointerCapture(E.pointerId);
-      const x = E.clientX;
-      ui(Er), qs(), O(o, "open");
-      const C = (G) => {
-        ui(Math.max(Er, G.clientX - x));
-      }, D = () => {
-        L.removeEventListener("pointermove", C), L.removeEventListener("pointerup", D), L.removeEventListener("pointercancel", D), O(o, null), O(c, false);
+    function T(C) {
+      if (Yt.shown) return;
+      I(c, true);
+      const H = C.currentTarget;
+      H.setPointerCapture(C.pointerId);
+      const W = C.clientX;
+      ui(Er), js(), I(o, "open");
+      const Z = (_e) => {
+        ui(Math.max(Er, _e.clientX - W));
+      }, le = () => {
+        H.removeEventListener("pointermove", Z), H.removeEventListener("pointerup", le), H.removeEventListener("pointercancel", le), I(o, null), I(c, false);
       };
-      L.addEventListener("pointermove", C), L.addEventListener("pointerup", D), L.addEventListener("pointercancel", D);
+      H.addEventListener("pointermove", Z), H.addEventListener("pointerup", le), H.addEventListener("pointercancel", le);
     }
-    var y = y1(), g = ft(y);
-    let k;
-    var _ = R(g, 2), v = I(_, true);
-    P(_);
-    var T = R(_, 2);
+    var w = _1(), x = mt(w);
+    let O;
+    var P = R(x, 2), D = L(P, true);
+    E(P);
+    var _ = R(P, 2);
     {
-      var M = (E) => {
-        var L = v1();
-        let x, C;
-        var D = I(L);
+      var M = (C) => {
+        var H = b1();
+        let W, Z;
+        var le = L(H);
         {
-          var G = (se) => {
-            var ge = h1(), Te = R(I(ge), 4, true);
-            P(ge), ce(() => ae(Te, a(o) === "open" ? "Open" : "Close")), z(se, ge);
+          var _e = (z) => {
+            var V = g1(), $ = R(L(V), 4, true);
+            E(V), ce(() => ae($, a(o) === "open" ? "Open" : "Close")), q(z, V);
           };
-          Ce(D, (se) => {
-            a(o) && se(G);
+          Ee(le, (z) => {
+            a(o) && z(_e);
           });
         }
-        var $ = R(D, 2);
-        let Z;
-        var fe = R($, 2), ke = I(fe);
-        Sr(ke, (se, ge) => xr == null ? void 0 : xr(se, ge), () => `The tool pie: every tool around the pointer. Press the right button anywhere on the map, flick toward a tool, let go.
+        var we = R(le, 2);
+        let Se;
+        var ze = R(we, 2);
+        let Re;
+        var De = L(ze);
+        Sr(De, (z, V) => xr == null ? void 0 : xr(z, V), () => `The tool pie: every tool around the pointer. Press the right button anywhere on the map, flick toward a tool, let go.
 \u2022 Shift-drag (or middle-drag) moves the map.
 \u2022 Hold Ctrl to draw straight.
 \u2022 Wheel zooms.
 \u2022 Space pauses, 1 to 9 set the speed.
 \u2022 - and = change the tile set.
-\u2022 Know the pie? Drag this palette's edge closed for more map. Press ? for every key.`), Cn(), P(fe);
-        var H = R(fe, 2);
-        ht(H, 21, () => fl, (se) => se.id, (se, ge) => {
-          var Te = g1(), Se = ft(Te);
+\u2022 Know the pie? Drag this palette's edge closed for more map. Press ? for every key.`), Cn(), E(ze);
+        var ke = R(ze, 2);
+        let We;
+        gt(ke, 21, () => hl, (z) => z.id, (z, V) => {
+          var $ = w1(), se = mt($);
           {
-            var Me = (ve) => {
-              var le = p1(), W = I(le, true);
-              P(le), ce(() => ae(W, a(ge).label)), z(ve, le);
+            var pe = (Y) => {
+              var ve = v1(), Q = L(ve, true);
+              E(ve), ce(() => ae(Q, a(V).label)), q(Y, ve);
             };
-            Ce(Se, (ve) => {
-              a(ge).label && ve(Me);
+            Ee(se, (Y) => {
+              a(V).label && Y(pe);
             });
           }
-          var Ee = R(Se, 2);
-          ht(Ee, 17, () => a(ge).tools, (ve) => ve.id, (ve, le) => {
-            var W = m1();
-            let re;
-            var _e = I(W), xe = I(_e, true);
-            P(_e);
-            var K = R(_e, 2), Le = I(K, true);
-            P(K);
-            var ue = R(K, 2), He = I(ue, true);
-            P(ue), P(W), ce((te, de) => {
-              re = mt(W, 1, "tool-item svelte-1dqac8y", null, re, {
-                active: It.activeToolId === a(le).id
-              }), W.disabled = a(le).disabled, pe(W, "title", te), ae(xe, a(le).shortcut ? `${a(le).shortcut}:` : ""), ae(Le, a(le).label), ae(He, de);
+          var ge = R(se, 2);
+          gt(ge, 17, () => a(V).tools, (Y) => Y.id, (Y, ve) => {
+            var Q = y1();
+            let Xe;
+            var ee = L(Q), de = L(ee, true);
+            E(ee);
+            var Me = R(ee, 2), Ie = L(Me, true);
+            E(Me);
+            var tt = R(Me, 2), Ae = L(tt, true);
+            E(tt), E(Q), ce((qe, j) => {
+              Xe = ct(Q, 1, "tool-item svelte-1dqac8y", null, Xe, {
+                active: Ot.activeToolId === a(ve).id
+              }), Q.disabled = a(ve).disabled, fe(Q, "title", qe), ae(de, a(ve).shortcut ? `${a(ve).shortcut}:` : ""), ae(Ie, a(ve).label), ae(Ae, j);
             }, [
-              () => a(le).disabled ? `${a(le).label}: not yet` : `${a(le).shortcut}: ${Du(a(le))}`,
-              () => pl(a(le))
-            ]), ie("click", W, () => t(a(le).id)), z(ve, W);
-          }), z(se, Te);
-        }), P(H);
-        var Q = R(H, 2);
-        Cn(2), P(L), rn(L, (se) => O(d, se), () => a(d)), ce(() => {
-          x = mt(L, 1, "toolbar svelte-1dqac8y", null, x, {
+              () => a(ve).disabled ? `${a(ve).label}: not yet` : `${a(ve).shortcut}: ${Du(a(ve))}`,
+              () => ml(a(ve))
+            ]), ie("click", Q, () => t(a(ve).id)), q(Y, Q);
+          }), q(z, $);
+        }), E(ke), Gt(ke, (z) => I(h, z), () => a(h));
+        var Fe = R(ke, 2);
+        Cn(2), E(H), Gt(H, (z) => I(d, z), () => a(d)), ce(() => {
+          W = ct(H, 1, "toolbar svelte-1dqac8y", null, W, {
             closing: a(o) === "close",
             opening: a(o) === "open",
-            sized: qt.width !== null
-          }), C = At(L, "", C, {
-            width: qt.width !== null ? `${qt.width}px` : null
-          }), Z = mt($, 1, "resize svelte-1dqac8y", null, Z, {
+            sized: Yt.width !== null
+          }), Z = Tt(H, "", Z, {
+            width: Yt.width !== null ? `${Yt.width}px` : null,
+            "min-width": Yt.width === null && a(f) ? `${a(f)}px` : null
+          }), Se = ct(we, 1, "resize svelte-1dqac8y", null, Se, {
             active: a(c)
+          }), Re = ct(ze, 1, "title svelte-1dqac8y", null, Re, {
+            under: a(v)
+          }), We = ct(ke, 1, "tools svelte-1dqac8y", null, We, {
+            "overlay-bar": a(b)
           });
-        }), ie("pointerdown", L, f), ie("pointerdown", $, h), ie("dblclick", $, () => ui(null)), ie("pointerdown", ke, (se) => {
-          se.preventDefault(), se.currentTarget.setPointerCapture(se.pointerId), Nc(se.clientX, se.clientY);
-        }), ie("contextmenu", ke, (se) => se.preventDefault()), ie("keydown", ke, (se) => {
-          if (se.key !== "Enter" && se.key !== " ") return;
-          se.preventDefault();
-          const ge = se.currentTarget.getBoundingClientRect();
-          Nc(ge.left + ge.width / 2, ge.top + ge.height / 2);
-        }), ie("click", Q, function(...se) {
-          Nm == null ? void 0 : Nm.apply(this, se);
-        }), z(E, L);
+        }), ie("pointerdown", H, S), ie("pointerdown", we, g), ie("dblclick", we, () => ui(null)), ie("pointerdown", De, (z) => {
+          z.preventDefault(), z.currentTarget.setPointerCapture(z.pointerId), Dc(z.clientX, z.clientY);
+        }), ie("contextmenu", De, (z) => z.preventDefault()), ie("keydown", De, (z) => {
+          if (z.key !== "Enter" && z.key !== " ") return;
+          z.preventDefault();
+          const V = z.currentTarget.getBoundingClientRect();
+          Dc(V.left + V.width / 2, V.top + V.height / 2);
+        }), vn("scroll", ke, (z) => I(v, z.currentTarget.scrollTop > 0)), ie("click", Fe, function(...z) {
+          Nm == null ? void 0 : Nm.apply(this, z);
+        }), q(C, H);
       };
-      Ce(T, (E) => {
-        qt.shown && E(M);
+      Ee(_, (C) => {
+        Yt.shown && C(M);
       });
     }
     ce(() => {
-      k = mt(g, 1, "grip svelte-1dqac8y", null, k, {
+      O = ct(x, 1, "grip svelte-1dqac8y", null, O, {
         active: a(c),
-        open: qt.shown
-      }), pe(_, "aria-expanded", qt.shown), pe(_, "title", qt.shown ? "Hide the tools (the tool pie has them all)" : "Show the tools"), pe(_, "aria-label", qt.shown ? "Hide the tools" : "Show the tools"), ae(v, qt.shown ? "\xAB" : "\xBB");
-    }), ie("pointerdown", g, b), ie("click", _, function(...E) {
-      qs == null ? void 0 : qs.apply(this, E);
-    }), z(n, y), xt();
+        open: Yt.shown
+      }), fe(P, "aria-expanded", Yt.shown), fe(P, "title", Yt.shown ? "Hide the tools (the tool pie has them all)" : "Show the tools"), fe(P, "aria-label", Yt.shown ? "Hide the tools" : "Show the tools"), ae(D, Yt.shown ? "\xAB" : "\xBB");
+    }), ie("pointerdown", x, T), ie("click", P, function(...C) {
+      js == null ? void 0 : js.apply(this, C);
+    }), q(n, w), Pt();
   }
-  Jt([
+  Zt([
     "pointerdown",
     "click",
     "dblclick",
     "contextmenu",
     "keydown"
   ]);
-  var b1 = ne('<span class="coords svelte-zc36ri"> </span>'), _1 = ne('<div data-shake="" aria-live="polite" role="status"><button type="button" class="open svelte-zc36ri" title="Show in the side panel"><span class="message-text svelte-zc36ri"> </span> <!></button></div>');
-  function S1(n, e) {
-    kt(e, true);
+  var k1 = re('<span class="coords svelte-zc36ri"> </span>'), x1 = re('<div data-shake="" aria-live="polite" role="status"><button type="button" class="open svelte-zc36ri" title="Show in the side panel"><span class="message-text svelte-zc36ri"> </span> <!></button></div>');
+  function T1(n, e) {
+    At(e, true);
     function t() {
-      const k = V.messageIndex;
-      k < 0 || (af({
-        index: k,
-        important: V.messageImportant
-      }) && Wn.show(k) ? xi("notice") : xi("messages"));
+      const S = G.messageIndex;
+      S < 0 || (af({
+        index: S,
+        important: G.messageImportant
+      }) && Wn.show(S) ? xi("notice") : xi("messages"));
     }
-    const r = "Welcome to Micropolis.", i = oe(() => V.messageIndex >= 0 ? rs(V.messageIndex) : r), o = oe(() => V.messageIndex >= 0 && V.messageX >= 0);
-    var c = _1();
+    const r = "Welcome to Micropolis.", i = oe(() => G.messageIndex >= 0 ? rs(G.messageIndex) : r), o = oe(() => G.messageIndex >= 0 && G.messageX >= 0);
+    var c = x1();
     let d;
-    var h = I(c), f = I(h), b = I(f, true);
-    P(f);
-    var y = R(f, 2);
+    var h = L(c), f = L(h), b = L(f, true);
+    E(f);
+    var v = R(f, 2);
     {
-      var g = (k) => {
-        var _ = b1(), v = I(_);
-        P(_), ce(() => ae(v, `(${V.messageX ?? ""}, ${V.messageY ?? ""})`)), z(k, _);
+      var g = (S) => {
+        var T = k1(), w = L(T);
+        E(T), ce(() => ae(w, `(${G.messageX ?? ""}, ${G.messageY ?? ""})`)), q(S, T);
       };
-      Ce(y, (k) => {
-        a(o) && k(g);
+      Ee(v, (S) => {
+        a(o) && S(g);
       });
     }
-    P(h), P(c), ce(() => {
-      d = mt(c, 1, "message-bar svelte-zc36ri", null, d, {
-        important: V.messageImportant
-      }), h.disabled = V.messageIndex < 0, ae(b, a(i));
-    }), ie("click", h, t), z(n, c), xt();
+    E(h), E(c), ce(() => {
+      d = ct(c, 1, "message-bar svelte-zc36ri", null, d, {
+        important: G.messageImportant
+      }), h.disabled = G.messageIndex < 0, ae(b, a(i));
+    }), ie("click", h, t), q(n, c), Pt();
   }
-  Jt([
+  Zt([
     "click"
   ]);
-  const lu = [
+  const cu = [
     "Clear",
     "Water",
     "Trees",
@@ -19286,7 +19395,7 @@ ${t.comment}` : t.comment;
     "Steelers 38  Bears 3",
     "Draw Bridge",
     "Ur 238"
-  ], k1 = [
+  ], E1 = [
     "Low",
     "Medium",
     "High",
@@ -19307,54 +19416,54 @@ ${t.comment}` : t.comment;
     "Stable",
     "Slow Growth",
     "Fast Growth"
-  ], cu = (n) => lu[n - 1] ?? lu[0], Hi = (n) => k1[n - 1] ?? String(n);
-  var x1 = ne('<div class="zone-panel svelte-149p5rt" data-shake="" role="dialog"><div class="zone-header svelte-149p5rt"><span class="zone-title svelte-149p5rt"> </span> <span class="zone-tile svelte-149p5rt"> </span> <button type="button" class="zone-close svelte-149p5rt">Close</button></div> <dl class="zone-stats svelte-149p5rt"><div class="stat svelte-149p5rt"><dt class="svelte-149p5rt">Density</dt> <dd class="svelte-149p5rt"> </dd></div> <div class="stat svelte-149p5rt"><dt class="svelte-149p5rt">Land value</dt> <dd class="svelte-149p5rt"> </dd></div> <div class="stat svelte-149p5rt"><dt class="svelte-149p5rt">Crime</dt> <dd class="svelte-149p5rt"> </dd></div> <div class="stat svelte-149p5rt"><dt class="svelte-149p5rt">Pollution</dt> <dd class="svelte-149p5rt"> </dd></div> <div class="stat svelte-149p5rt"><dt class="svelte-149p5rt">Growth</dt> <dd class="svelte-149p5rt"> </dd></div></dl></div>');
-  function T1(n, e) {
-    kt(e, true);
-    const t = oe(() => V.zoneStatus);
+  ], uu = (n) => cu[n - 1] ?? cu[0], Hi = (n) => E1[n - 1] ?? String(n);
+  var A1 = re('<div class="zone-panel svelte-149p5rt" data-shake="" role="dialog"><div class="zone-header svelte-149p5rt"><span class="zone-title svelte-149p5rt"> </span> <span class="zone-tile svelte-149p5rt"> </span> <button type="button" class="zone-close svelte-149p5rt">Close</button></div> <dl class="zone-stats svelte-149p5rt"><div class="stat svelte-149p5rt"><dt class="svelte-149p5rt">Density</dt> <dd class="svelte-149p5rt"> </dd></div> <div class="stat svelte-149p5rt"><dt class="svelte-149p5rt">Land value</dt> <dd class="svelte-149p5rt"> </dd></div> <div class="stat svelte-149p5rt"><dt class="svelte-149p5rt">Crime</dt> <dd class="svelte-149p5rt"> </dd></div> <div class="stat svelte-149p5rt"><dt class="svelte-149p5rt">Pollution</dt> <dd class="svelte-149p5rt"> </dd></div> <div class="stat svelte-149p5rt"><dt class="svelte-149p5rt">Growth</dt> <dd class="svelte-149p5rt"> </dd></div></dl></div>');
+  function P1(n, e) {
+    At(e, true);
+    const t = oe(() => G.zoneStatus);
     function r() {
-      V.clearZoneStatus();
+      G.clearZoneStatus();
     }
-    var i = Rn(), o = ft(i);
+    var i = Rn(), o = mt(i);
     {
       var c = (d) => {
-        var h = x1(), f = I(h), b = I(f), y = I(b, true);
-        P(b);
-        var g = R(b, 2), k = I(g);
-        P(g);
-        var _ = R(g, 2);
-        P(f);
-        var v = R(f, 2), T = I(v), M = R(I(T), 2), E = I(M, true);
-        P(M), P(T);
-        var L = R(T, 2), x = R(I(L), 2), C = I(x, true);
-        P(x), P(L);
-        var D = R(L, 2), G = R(I(D), 2), $ = I(G, true);
-        P(G), P(D);
-        var Z = R(D, 2), fe = R(I(Z), 2), ke = I(fe, true);
-        P(fe), P(Z);
-        var H = R(Z, 2), Q = R(I(H), 2), se = I(Q, true);
-        P(Q), P(H), P(v), P(h), ce((ge, Te, Se, Me, Ee, ve, le) => {
-          pe(h, "aria-label", `Zone query: ${ge ?? ""}`), ae(y, Te), ae(k, `Tile ${a(t).x ?? ""}, ${a(t).y ?? ""}`), ae(E, Se), ae(C, Me), ae($, Ee), ae(ke, ve), ae(se, le);
+        var h = A1(), f = L(h), b = L(f), v = L(b, true);
+        E(b);
+        var g = R(b, 2), S = L(g);
+        E(g);
+        var T = R(g, 2);
+        E(f);
+        var w = R(f, 2), x = L(w), O = R(L(x), 2), P = L(O, true);
+        E(O), E(x);
+        var D = R(x, 2), _ = R(L(D), 2), M = L(_, true);
+        E(_), E(D);
+        var C = R(D, 2), H = R(L(C), 2), W = L(H, true);
+        E(H), E(C);
+        var Z = R(C, 2), le = R(L(Z), 2), _e = L(le, true);
+        E(le), E(Z);
+        var we = R(Z, 2), Se = R(L(we), 2), ze = L(Se, true);
+        E(Se), E(we), E(w), E(h), ce((Re, De, ke, We, Fe, z, V) => {
+          fe(h, "aria-label", `Zone query: ${Re ?? ""}`), ae(v, De), ae(S, `Tile ${a(t).x ?? ""}, ${a(t).y ?? ""}`), ae(P, ke), ae(M, We), ae(W, Fe), ae(_e, z), ae(ze, V);
         }, [
-          () => cu(a(t).tileCategory),
-          () => cu(a(t).tileCategory),
+          () => uu(a(t).tileCategory),
+          () => uu(a(t).tileCategory),
           () => Hi(a(t).populationDensity),
           () => Hi(a(t).landValue),
           () => Hi(a(t).crimeRate),
           () => Hi(a(t).pollution),
           () => Hi(a(t).growthRate)
-        ]), ie("click", _, r), z(d, h);
+        ]), ie("click", T, r), q(d, h);
       };
-      Ce(o, (d) => {
-        a(t).visible && It.activeToolId === "query" && d(c);
+      Ee(o, (d) => {
+        a(t).visible && Ot.activeToolId === "query" && d(c);
       });
     }
-    z(n, i), xt();
+    q(n, i), Pt();
   }
-  Jt([
+  Zt([
     "click"
   ]);
-  class E1 {
+  class M1 {
     constructor(e, t) {
       __publicField(this, "id");
       __publicField(this, "worldWidth");
@@ -19377,23 +19486,23 @@ ${t.comment}` : t.comment;
       ];
     }
     deposit(e, t, r, i, o, c, d = 6) {
-      const [h, f] = this.worldToLayer(e, t), b = Math.max(1, d / this.scale), y = b * b, g = Math.max(0, Math.floor(h - b)), k = Math.min(this.width - 1, Math.ceil(h + b)), _ = Math.max(0, Math.floor(f - b)), v = Math.min(this.height - 1, Math.ceil(f + b));
-      for (let T = _; T <= v; T++) for (let M = g; M <= k; M++) {
-        const E = M - h, L = T - f;
-        if (E * E + L * L > y) continue;
-        const x = 1 - Math.sqrt(E * E + L * L) / b, C = (T * this.width + M) * 4, D = c * x;
-        this.data[C] = Math.min(255, this.data[C] + r * D), this.data[C + 1] = Math.min(255, this.data[C + 1] + i * D), this.data[C + 2] = Math.min(255, this.data[C + 2] + o * D), this.data[C + 3] = Math.min(255, this.data[C + 3] + D * 255);
+      const [h, f] = this.worldToLayer(e, t), b = Math.max(1, d / this.scale), v = b * b, g = Math.max(0, Math.floor(h - b)), S = Math.min(this.width - 1, Math.ceil(h + b)), T = Math.max(0, Math.floor(f - b)), w = Math.min(this.height - 1, Math.ceil(f + b));
+      for (let x = T; x <= w; x++) for (let O = g; O <= S; O++) {
+        const P = O - h, D = x - f;
+        if (P * P + D * D > v) continue;
+        const _ = 1 - Math.sqrt(P * P + D * D) / b, M = (x * this.width + O) * 4, C = c * _;
+        this.data[M] = Math.min(255, this.data[M] + r * C), this.data[M + 1] = Math.min(255, this.data[M + 1] + i * C), this.data[M + 2] = Math.min(255, this.data[M + 2] + o * C), this.data[M + 3] = Math.min(255, this.data[M + 3] + C * 255);
       }
     }
     depositHex(e, t, r, i, o) {
-      const c = A1(r);
+      const c = C1(r);
       this.deposit(e, t, c[0], c[1], c[2], i, o);
     }
     fillFromTileGrid(e, t, r, i, o = 16, c = 16) {
-      const d = P1(e, t * r);
+      const d = I1(e, t * r);
       for (let h = 0; h < this.height; h++) for (let f = 0; f < this.width; f++) {
-        const b = (f + 0.5) * this.scale / o, y = (h + 0.5) * this.scale / c, g = Math.min(t - 1, Math.max(0, Math.floor(b))), k = Math.min(r - 1, Math.max(0, Math.floor(y))), _ = e[k * t + g] ?? 0, v = d > 0 ? _ / d : 0, [T, M, E, L] = i(v), x = (h * this.width + f) * 4;
-        this.data[x] = T, this.data[x + 1] = M, this.data[x + 2] = E, this.data[x + 3] = L;
+        const b = (f + 0.5) * this.scale / o, v = (h + 0.5) * this.scale / c, g = Math.min(t - 1, Math.max(0, Math.floor(b))), S = Math.min(r - 1, Math.max(0, Math.floor(v))), T = e[S * t + g] ?? 0, w = d > 0 ? T / d : 0, [x, O, P, D] = i(w), _ = (h * this.width + f) * 4;
+        this.data[_] = x, this.data[_ + 1] = O, this.data[_ + 2] = P, this.data[_ + 3] = D;
       }
     }
     smooth(e = 1) {
@@ -19407,8 +19516,8 @@ ${t.comment}` : t.comment;
       for (let d = 1; d < o - 1; d++) for (let h = 1; h < i - 1; h++) {
         const f = (d * i + h) * 4;
         for (let b = 0; b < 4; b++) {
-          const y = f + b, g = (t[y - 4] + t[y + 4] + t[y - i * 4] + t[y + i * 4] + t[y]) / 5;
-          r[y] = Math.min(255, g * c + t[y] * (1 - c) * e);
+          const v = f + b, g = (t[v - 4] + t[v + 4] + t[v - i * 4] + t[v + i * 4] + t[v]) / 5;
+          r[v] = Math.min(255, g * c + t[v] * (1 - c) * e);
         }
       }
       t.set(r);
@@ -19428,7 +19537,7 @@ ${t.comment}` : t.comment;
       return new ImageData(e, this.width, this.height);
     }
   }
-  function A1(n) {
+  function C1(n) {
     const e = n.replace("#", ""), t = parseInt(e.length === 3 ? e.split("").map((r) => r + r).join("") : e, 16);
     return [
       t >> 16 & 255,
@@ -19436,7 +19545,7 @@ ${t.comment}` : t.comment;
       t & 255
     ];
   }
-  function P1(n, e) {
+  function I1(n, e) {
     let t = 0;
     for (let r = 0; r < e; r++) {
       const i = n[r] ?? 0;
@@ -19445,10 +19554,10 @@ ${t.comment}` : t.comment;
     return t;
   }
   const Ai = /* @__PURE__ */ new Map();
-  function M1(n, e, t, r) {
+  function R1(n, e, t, r) {
     let i = Ai.get(n);
     return i || (i = {
-      layer: new E1(n, {
+      layer: new M1(n, {
         worldWidth: e,
         worldHeight: t,
         scale: 2,
@@ -19459,64 +19568,64 @@ ${t.comment}` : t.comment;
       animate: r == null ? void 0 : r.animate
     }, Ai.set(n, i)), i.layer;
   }
-  function C1(n) {
+  function L1(n) {
     var _a2;
     return (_a2 = Ai.get(n)) == null ? void 0 : _a2.layer;
   }
-  function I1(n, e, t, r = "source-over") {
+  function O1(n, e, t, r = "source-over") {
     const i = e.getCanvas(), o = t.screenToWorldPixel([
       0,
       0
     ]), c = t.screenToWorldPixel([
       t.screenWidth,
       t.screenHeight
-    ]), d = Math.max(0, Math.min(o[0], c[0])), h = Math.max(0, Math.min(o[1], c[1])), f = Math.min(e.worldWidth, Math.max(o[0], c[0])), b = Math.min(e.worldHeight, Math.max(o[1], c[1])), y = Math.floor(d / e.scale), g = Math.floor(h / e.scale), k = Math.max(1, Math.ceil((f - d) / e.scale)), _ = Math.max(1, Math.ceil((b - h) / e.scale)), [v, T] = t.worldPixelToScreen([
+    ]), d = Math.max(0, Math.min(o[0], c[0])), h = Math.max(0, Math.min(o[1], c[1])), f = Math.min(e.worldWidth, Math.max(o[0], c[0])), b = Math.min(e.worldHeight, Math.max(o[1], c[1])), v = Math.floor(d / e.scale), g = Math.floor(h / e.scale), S = Math.max(1, Math.ceil((f - d) / e.scale)), T = Math.max(1, Math.ceil((b - h) / e.scale)), [w, x] = t.worldPixelToScreen([
       d,
       h
-    ]), [M, E] = t.worldPixelToScreen([
+    ]), [O, P] = t.worldPixelToScreen([
       f,
       b
-    ]), L = M - v, x = E - T;
-    n.save(), n.globalCompositeOperation = r, n.drawImage(i, y, g, k, _, v, T, L, x), n.restore();
+    ]), D = O - w, _ = P - x;
+    n.save(), n.globalCompositeOperation = r, n.drawImage(i, v, g, S, T, w, x, D, _), n.restore();
   }
-  function R1() {
+  function F1() {
     for (const n of Ai.values()) n.animate && n.layer.step();
   }
-  function L1() {
+  function N1() {
     return [
       ...Ai.keys()
     ];
   }
-  function O1(n) {
+  function D1(n) {
     var _a2;
     return ((_a2 = Ai.get(n)) == null ? void 0 : _a2.blend) ?? "source-over";
   }
-  var F1 = ne('<canvas class="atmospheric-layer-canvas svelte-kh3ffg" aria-hidden="true"></canvas>');
-  function N1(n, e) {
-    kt(e, true);
-    let t = q(null);
+  var U1 = re('<canvas class="atmospheric-layer-canvas svelte-kh3ffg" aria-hidden="true"></canvas>');
+  function B1(n, e) {
+    At(e, true);
+    let t = K(null);
     function r() {
       if (!a(t)) return;
       const c = a(t).getContext("2d");
       if (c) {
         c.clearRect(0, 0, a(t).width, a(t).height);
-        for (const d of L1()) {
-          const h = C1(d);
-          h && I1(c, h, e.viewport, O1(d));
+        for (const d of N1()) {
+          const h = L1(d);
+          h && O1(c, h, e.viewport, D1(d));
         }
       }
     }
-    yt(() => {
+    bt(() => {
       e.viewport.panX, e.viewport.panY, e.viewport.zoom, e.viewport.screenWidth, e.viewport.screenHeight, r();
-    }), yt(() => {
+    }), bt(() => {
       a(t) && (a(t).width = e.viewport.screenWidth, a(t).height = e.viewport.screenHeight, r());
     });
     var i = {
       refresh: r
-    }, o = F1();
-    return rn(o, (c) => O(t, c), () => a(t)), z(n, o), xt(i);
+    }, o = U1();
+    return Gt(o, (c) => I(t, c), () => a(t)), q(n, o), Pt(i);
   }
-  function D1(n, e) {
+  function $1(n, e) {
     if (!n) return [];
     const t = n.getActiveSprites;
     if (typeof t != "function") return [];
@@ -19546,7 +19655,7 @@ ${t.comment}` : t.comment;
     }
     return i;
   }
-  const uu = {
+  const du = {
     A: [
       [
         [
@@ -20186,17 +20295,17 @@ ${t.comment}` : t.comment;
       ]
     ],
     " ": []
-  }, U1 = 6, B1 = 2;
+  }, W1 = 6, z1 = 2;
   function cf(n, e, t, r) {
     const i = [];
     let o = e;
     const c = n.toUpperCase();
     for (const d of c) {
-      const h = uu[d] ?? uu[" "];
+      const h = du[d] ?? du[" "];
       for (const f of h) {
-        for (const [b, y] of f) i.push({
+        for (const [b, v] of f) i.push({
           x: o + b * r,
-          y: t + y * r
+          y: t + v * r
         });
         if (i.length > 0) {
           const b = i[i.length - 1];
@@ -20206,7 +20315,7 @@ ${t.comment}` : t.comment;
           });
         }
       }
-      o += (U1 + B1) * r;
+      o += (W1 + z1) * r;
     }
     return i;
   }
@@ -20216,8 +20325,8 @@ ${t.comment}` : t.comment;
       const i = n[r], o = n[r + 1], c = o.x - i.x, d = o.y - i.y, h = Math.hypot(c, d);
       if (h < 0.5) continue;
       const f = Math.atan2(d, c), b = Math.max(1, Math.ceil(h / e));
-      for (let y = 0; y < b; y++) {
-        const g = y / b;
+      for (let v = 0; v < b; v++) {
+        const g = v / b;
         t.push({
           x: i.x + c * g,
           y: i.y + d * g,
@@ -20235,7 +20344,7 @@ ${t.comment}` : t.comment;
     }
     return t;
   }
-  const $1 = [
+  const H1 = [
     {
       pop: 1e4,
       message: "POP 10K",
@@ -20256,69 +20365,69 @@ ${t.comment}` : t.comment;
       message: "POP 500K",
       color: "#aa88ff"
     }
-  ], W1 = "skywriting-smoke", zs = 14, z1 = 0.55, H1 = 8, V1 = 2;
-  let fr = q(false), hr = q(960), pr = q(320), mi = q(0), Vl = q("#ff6688"), Cr = q(false), Mn = q(null);
-  const du = /* @__PURE__ */ new Set();
+  ], V1 = "skywriting-smoke", Hs = 14, Y1 = 0.55, q1 = 8, j1 = 2;
+  let fr = K(false), hr = K(960), pr = K(320), mi = K(0), Yl = K("#ff6688"), Cr = K(false), Mn = K(null);
+  const fu = /* @__PURE__ */ new Set();
   function df() {
-    const n = V.wasmModule, e = 16;
+    const n = G.wasmModule, e = 16;
     return {
       w: ((n == null ? void 0 : n.WORLD_W) ?? 120) * e,
       h: ((n == null ? void 0 : n.WORLD_H) ?? 100) * e
     };
   }
-  function Y1() {
+  function X1() {
     const { w: n, h: e } = df();
-    return M1(W1, n, e, {
+    return R1(V1, n, e, {
       animate: true
     });
   }
-  function fu(n, e, t) {
-    Y1().depositHex(n, e, t, z1, H1);
+  function hu(n, e, t) {
+    X1().depositHex(n, e, t, Y1, q1);
   }
   function ff() {
-    return O(fr, !a(fr)), a(fr) && O(Mn, null), a(fr);
+    return I(fr, !a(fr)), a(fr) && I(Mn, null), a(fr);
   }
-  function hu() {
+  function pu() {
     return a(fr);
   }
-  function q1(n) {
+  function G1(n) {
     if (!a(fr) || n.target instanceof HTMLInputElement || n.target instanceof HTMLTextAreaElement) return false;
     const e = n.key;
-    return e === "ArrowLeft" ? (O(hr, a(hr) - zs), O(mi, Math.PI, true), O(Cr, true), n.preventDefault(), true) : e === "ArrowRight" ? (O(hr, a(hr) + zs), O(mi, 0), O(Cr, true), n.preventDefault(), true) : e === "ArrowUp" ? (O(pr, a(pr) - zs), O(mi, -Math.PI / 2), O(Cr, true), n.preventDefault(), true) : e === "ArrowDown" ? (O(pr, a(pr) + zs), O(mi, Math.PI / 2), O(Cr, true), n.preventDefault(), true) : e === " " ? (O(Cr, true), n.preventDefault(), true) : e.length === 1 && /[a-zA-Z0-9!?.\- ]/.test(e) ? (X1(e), n.preventDefault(), true) : false;
+    return e === "ArrowLeft" ? (I(hr, a(hr) - Hs), I(mi, Math.PI, true), I(Cr, true), n.preventDefault(), true) : e === "ArrowRight" ? (I(hr, a(hr) + Hs), I(mi, 0), I(Cr, true), n.preventDefault(), true) : e === "ArrowUp" ? (I(pr, a(pr) - Hs), I(mi, -Math.PI / 2), I(Cr, true), n.preventDefault(), true) : e === "ArrowDown" ? (I(pr, a(pr) + Hs), I(mi, Math.PI / 2), I(Cr, true), n.preventDefault(), true) : e === " " ? (I(Cr, true), n.preventDefault(), true) : e.length === 1 && /[a-zA-Z0-9!?.\- ]/.test(e) ? (J1(e), n.preventDefault(), true) : false;
   }
-  function j1(n) {
-    return a(fr) ? n.key === " " ? (O(Cr, false), true) : [
+  function K1(n) {
+    return a(fr) ? n.key === " " ? (I(Cr, false), true) : [
       "ArrowLeft",
       "ArrowRight",
       "ArrowUp",
       "ArrowDown"
-    ].includes(n.key) ? (O(Cr, false), true) : false : false;
+    ].includes(n.key) ? (I(Cr, false), true) : false : false;
   }
-  function X1(n) {
+  function J1(n) {
     const t = cf(n, a(hr), a(pr), 12), r = uf(t, 4);
-    r.length !== 0 && O(Mn, {
+    r.length !== 0 && I(Mn, {
       text: n,
-      color: a(Vl),
+      color: a(Yl),
       path: r,
       index: 0
     }, true);
   }
   function hf(n, e = {}) {
     const { w: t, h: r } = df(), i = e.pixelScale ?? 12, o = cf(n, e.centerWorldX ?? t * 0.15, e.centerWorldY ?? r * 0.2, i), c = uf(o, 4);
-    c.length !== 0 && (O(hr, c[0].x, true), O(pr, c[0].y, true), O(Mn, {
+    c.length !== 0 && (I(hr, c[0].x, true), I(pr, c[0].y, true), I(Mn, {
       text: n,
-      color: e.color ?? a(Vl),
+      color: e.color ?? a(Yl),
       path: c,
       index: 0
     }, true), pf());
   }
-  function G1() {
-    if (R1(), a(fr) && a(Cr) && fu(a(hr), a(pr), a(Vl)), a(Mn)) {
-      for (let n = 0; n < V1 && a(Mn).index < a(Mn).path.length; n++) {
+  function Z1() {
+    if (F1(), a(fr) && a(Cr) && hu(a(hr), a(pr), a(Yl)), a(Mn)) {
+      for (let n = 0; n < j1 && a(Mn).index < a(Mn).path.length; n++) {
         const e = a(Mn).path[a(Mn).index];
-        a(Mn).index += 1, O(hr, e.x, true), O(pr, e.y, true), O(mi, e.heading, true), fu(e.x, e.y, a(Mn).color);
+        a(Mn).index += 1, I(hr, e.x, true), I(pr, e.y, true), I(mi, e.heading, true), hu(e.x, e.y, a(Mn).color);
       }
-      a(Mn).index >= a(Mn).path.length && O(Mn, null);
+      a(Mn).index >= a(Mn).path.length && I(Mn, null);
     }
     pf();
   }
@@ -20336,248 +20445,248 @@ ${t.comment}` : t.comment;
       zIndex: 100
     }), Qp(n);
   }
-  function K1() {
-    const n = V.cityPop;
-    for (const e of $1) n >= e.pop && !du.has(e.pop) && (du.add(e.pop), hf(e.message, {
+  function Q1() {
+    const n = G.cityPop;
+    for (const e of H1) n >= e.pop && !fu.has(e.pop) && (fu.add(e.pop), hf(e.message, {
       color: e.color
     }));
   }
-  var J1 = ne("<!> <!>", 1), Z1 = ne('<div class="software-sprite-layer svelte-ulsoaj" aria-hidden="true"><!></div>');
-  function Q1(n, e) {
-    kt(e, true);
-    let t = Et(e, "simulator", 3, null), r = Et(e, "draw", 3, true), i = q(null);
+  var e_ = re("<!> <!>", 1), t_ = re('<div class="software-sprite-layer svelte-ulsoaj" aria-hidden="true"><!></div>');
+  function n_(n, e) {
+    At(e, true);
+    let t = Ct(e, "simulator", 3, null), r = Ct(e, "draw", 3, true), i = K(null);
     const o = oe(is), c = oe(() => e.getViewport() ?? null);
     function d() {
       var _a2, _b2;
-      const k = ((_a2 = t()) == null ? void 0 : _a2.micropolis) ?? null;
-      k && Zp(D1(k, "classic")), K1(), G1(), (_b2 = a(i)) == null ? void 0 : _b2.refresh();
+      const S = ((_a2 = t()) == null ? void 0 : _a2.micropolis) ?? null;
+      S && Zp($1(S, "classic")), Q1(), Z1(), (_b2 = a(i)) == null ? void 0 : _b2.refresh();
     }
-    function h(k) {
-      if (k.key === "`" || k.key === "F9") {
-        const _ = ff();
-        console.info(`Skywriting pilot: ${_ ? "ON" : "OFF"} (arrows + space = smoke, type letters to paint)`), k.preventDefault();
+    function h(S) {
+      if (S.key === "`" || S.key === "F9") {
+        const T = ff();
+        console.info(`Skywriting pilot: ${T ? "ON" : "OFF"} (arrows + space = smoke, type letters to paint)`), S.preventDefault();
         return;
       }
-      hu() && q1(k);
+      pu() && G1(S);
     }
-    function f(k) {
-      hu() && j1(k);
+    function f(S) {
+      pu() && K1(S);
     }
-    yt(() => {
-      V.cityPop, V.mapRevision, d();
-    }), yt(() => {
+    bt(() => {
+      G.cityPop, G.mapRevision, d();
+    }), bt(() => {
       if (typeof requestAnimationFrame > "u") return;
-      let k = 0;
-      const _ = () => {
-        d(), k = requestAnimationFrame(_);
+      let S = 0;
+      const T = () => {
+        d(), S = requestAnimationFrame(T);
       };
-      return k = requestAnimationFrame(_), () => cancelAnimationFrame(k);
+      return S = requestAnimationFrame(T), () => cancelAnimationFrame(S);
     });
-    var b = Z1();
-    bn("keydown", Lr, h), bn("keyup", Lr, f);
-    var y = I(b);
+    var b = t_();
+    vn("keydown", Lr, h), vn("keyup", Lr, f);
+    var v = L(b);
     {
-      var g = (k) => {
-        var _ = J1(), v = ft(_);
-        rn(N1(v, {
+      var g = (S) => {
+        var T = e_(), w = mt(T);
+        Gt(B1(w, {
           get viewport() {
             return a(c);
           }
-        }), (E) => O(i, E, true), () => a(i));
-        var T = R(v, 2);
+        }), (P) => I(i, P, true), () => a(i));
+        var x = R(w, 2);
         {
-          var M = (E) => {
-            var L = Rn(), x = ft(L);
-            ht(x, 17, () => a(o), (C) => C.id, (C, D) => {
-              lf(C, {
+          var O = (P) => {
+            var D = Rn(), _ = mt(D);
+            gt(_, 17, () => a(o), (M) => M.id, (M, C) => {
+              lf(M, {
                 get instance() {
-                  return a(D);
+                  return a(C);
                 },
                 get viewport() {
                   return a(c);
                 }
               });
-            }), z(E, L);
+            }), q(P, D);
           };
-          Ce(T, (E) => {
-            r() && E(M);
+          Ee(x, (P) => {
+            r() && P(O);
           });
         }
-        z(k, _);
+        q(S, T);
       };
-      Ce(y, (k) => {
-        a(c) && k(g);
+      Ee(v, (S) => {
+        a(c) && S(g);
       });
     }
-    P(b), z(n, b), xt();
+    E(b), q(n, b), Pt();
   }
-  var e_ = ne("<div></div>"), t_ = ne('<div class="cursor-label svelte-fhhs4o"> </div>'), n_ = ne('<div class="cursor-avatar svelte-fhhs4o" aria-hidden="true"></div>'), r_ = ne("<!> <!> <!>", 1), i_ = ne('<div class="cursor-layer-root" aria-hidden="true"></div>'), s_ = ne('<div class="cursor-layer-dev svelte-fhhs4o" aria-hidden="true"></div>'), o_ = ne("<!> <!>", 1);
-  function a_(n, e) {
-    kt(e, true);
-    let t = Et(e, "backend", 3, "dom"), r = Et(e, "presences", 19, () => []), i = Et(e, "dev", 3, false), o = Et(e, "domFrameRects", 19, () => ({}));
+  var r_ = re("<div></div>"), i_ = re('<div class="cursor-label svelte-fhhs4o"> </div>'), s_ = re('<div class="cursor-avatar svelte-fhhs4o" aria-hidden="true"></div>'), o_ = re("<!> <!> <!>", 1), a_ = re('<div class="cursor-layer-root" aria-hidden="true"></div>'), l_ = re('<div class="cursor-layer-dev svelte-fhhs4o" aria-hidden="true"></div>'), c_ = re("<!> <!>", 1);
+  function u_(n, e) {
+    At(e, true);
+    let t = Ct(e, "backend", 3, "dom"), r = Ct(e, "presences", 19, () => []), i = Ct(e, "dev", 3, false), o = Ct(e, "domFrameRects", 19, () => ({}));
     const c = oe(() => t() === "webgpu" || t() === "both"), d = oe(() => t() === "dom" || t() === "svg" || t() === "both");
-    yt(() => {
+    bt(() => {
       a(c) && e.sink && e.sink.setPresences(r());
     });
-    const h = Rt(Rp()), f = oe(() => r().filter((C) => {
+    const h = It(Rp()), f = oe(() => r().filter((M) => {
       var _a2;
-      return C.visible ? (((_a2 = C.representations.dom) == null ? void 0 : _a2.length) ?? 0) > 0 ? true : a(d) && C.anchorSpace === "world-tile" : false;
+      return M.visible ? (((_a2 = M.representations.dom) == null ? void 0 : _a2.length) ?? 0) > 0 ? true : a(d) && M.anchorSpace === "world-tile" : false;
     }));
-    function b(C) {
+    function b(M) {
       var _a2;
-      const D = C.playerId, G = [];
-      return C.anchorSpace === "world-tile" && G.push(`editing-tool-cursor/${D}/inner/bounds`, `editing-tool-cursor/${D}/outer/bounds`), (C.anchorSpace === "screen" || ((_a2 = C.avatar) == null ? void 0 : _a2.attachTo) === "pointer") && G.push(`pointer-cursors/${D}/hotspot/point`), C.avatar && G.push(`player-avatars/${D}/icon/bounds`), G;
+      const C = M.playerId, H = [];
+      return M.anchorSpace === "world-tile" && H.push(`editing-tool-cursor/${C}/inner/bounds`, `editing-tool-cursor/${C}/outer/bounds`), (M.anchorSpace === "screen" || ((_a2 = M.avatar) == null ? void 0 : _a2.attachTo) === "pointer") && H.push(`pointer-cursors/${C}/hotspot/point`), M.avatar && H.push(`player-avatars/${C}/icon/bounds`), H;
     }
-    function y() {
+    function v() {
       return [
-        ...new Set(r().flatMap((C) => b(C)))
+        ...new Set(r().flatMap((M) => b(M)))
       ];
     }
-    function g(C) {
-      return C.representations.dom ?? [];
+    function g(M) {
+      return M.representations.dom ?? [];
     }
-    function k() {
-      const C = {};
-      for (const D of r()) D.visible && (D.anchorSpace === "world-tile" && D.tile && (C[`editing-tool-cursor/${D.playerId}`] = {
-        toolId: D.toolId,
-        tileX: D.tile.x,
-        tileY: D.tile.y,
-        tw: D.tile.w ?? 1,
-        th: D.tile.h ?? 1,
-        styleId: D.styleId,
-        rimPolicy: D.rimPolicy ?? (D.local ? "fat" : "thin")
-      }), D.anchorSpace === "world-pixel" && D.worldPx && (C[`world-strokes/${D.playerId}`] = {
-        toolId: D.toolId,
-        x: D.worldPx.x,
-        y: D.worldPx.y,
-        stroke: D.stroke
-      }), D.screen && (C[`pointer-cursors/${D.playerId}`] = {
-        x: D.screen.x,
-        y: D.screen.y,
-        visible: D.visible
-      }), D.avatar && (C[`player-avatars/${D.playerId}`] = {
-        spriteId: D.avatar.spriteId,
-        attachTo: D.avatar.attachTo
+    function S() {
+      const M = {};
+      for (const C of r()) C.visible && (C.anchorSpace === "world-tile" && C.tile && (M[`editing-tool-cursor/${C.playerId}`] = {
+        toolId: C.toolId,
+        tileX: C.tile.x,
+        tileY: C.tile.y,
+        tw: C.tile.w ?? 1,
+        th: C.tile.h ?? 1,
+        styleId: C.styleId,
+        rimPolicy: C.rimPolicy ?? (C.local ? "fat" : "thin")
+      }), C.anchorSpace === "world-pixel" && C.worldPx && (M[`world-strokes/${C.playerId}`] = {
+        toolId: C.toolId,
+        x: C.worldPx.x,
+        y: C.worldPx.y,
+        stroke: C.stroke
+      }), C.screen && (M[`pointer-cursors/${C.playerId}`] = {
+        x: C.screen.x,
+        y: C.screen.y,
+        visible: C.visible
+      }), C.avatar && (M[`player-avatars/${C.playerId}`] = {
+        spriteId: C.avatar.spriteId,
+        attachTo: C.avatar.attachTo
       }));
-      return C;
+      return M;
     }
-    function _() {
+    function T() {
       if (!a(c) || !e.stage) return;
-      const C = k();
-      Object.keys(C).length > 0 && e.stage.measureWrite({
+      const M = S();
+      Object.keys(M).length > 0 && e.stage.measureWrite({
         op: "write",
         schema_version: 1,
-        patches: C
+        patches: M
       }), e.stage.render();
-      const D = y();
-      if (D.length > 0) {
-        const G = e.stage.measurePatch(D, h.frame);
-        Ip(h, G);
+      const C = v();
+      if (C.length > 0) {
+        const H = e.stage.measurePatch(C, h.frame);
+        Ip(h, H);
       }
     }
-    function v(C) {
-      return h.values[C];
+    function w(M) {
+      return h.values[M];
     }
-    yt(() => {
-      r(), e.localPointer, _();
+    bt(() => {
+      r(), e.localPointer, T();
     });
-    var T = o_(), M = ft(T);
+    var x = c_(), O = mt(x);
     {
-      var E = (C) => {
-        var D = i_();
-        ht(D, 21, () => a(f), (G) => G.playerId, (G, $) => {
-          var Z = r_(), fe = ft(Z);
+      var P = (M) => {
+        var C = a_();
+        gt(C, 21, () => a(f), (H) => H.playerId, (H, W) => {
+          var Z = o_(), le = mt(Z);
           {
-            var ke = (Ee) => {
-              const ve = oe(() => o()[a($).playerId]), le = oe(() => v(`editing-tool-cursor/${a($).playerId}/outer/bounds`));
-              var W = Rn(), re = ft(W);
+            var _e = (Fe) => {
+              const z = oe(() => o()[a(W).playerId]), V = oe(() => w(`editing-tool-cursor/${a(W).playerId}/outer/bounds`));
+              var $ = Rn(), se = mt($);
               {
-                var _e = (xe) => {
-                  const K = oe(() => a(ve) ?? a(le).bounds);
-                  var Le = e_();
-                  let ue;
+                var pe = (ge) => {
+                  const Y = oe(() => a(z) ?? a(V).bounds);
+                  var ve = r_();
+                  let Q;
                   ce(() => {
-                    ue = mt(Le, 1, "cursor-tool-frame svelte-fhhs4o", null, ue, {
-                      local: a($).local
-                    }), At(Le, `left:${a(K).x ?? ""}px; top:${a(K).y ?? ""}px; width:${a(K).w ?? ""}px; height:${a(K).h ?? ""}px;`);
-                  }), z(xe, Le);
+                    Q = ct(ve, 1, "cursor-tool-frame svelte-fhhs4o", null, Q, {
+                      local: a(W).local
+                    }), Tt(ve, `left:${a(Y).x ?? ""}px; top:${a(Y).y ?? ""}px; width:${a(Y).w ?? ""}px; height:${a(Y).h ?? ""}px;`);
+                  }), q(ge, ve);
                 };
-                Ce(re, (xe) => {
+                Ee(se, (ge) => {
                   var _a2;
-                  (a(ve) || ((_a2 = a(le)) == null ? void 0 : _a2.bounds)) && xe(_e);
+                  (a(z) || ((_a2 = a(V)) == null ? void 0 : _a2.bounds)) && ge(pe);
                 });
               }
-              z(Ee, W);
-            }, H = oe(() => g(a($)).includes("label") || g(a($)).length === 0 && a($).anchorSpace === "world-tile");
-            Ce(fe, (Ee) => {
-              a(H) && Ee(ke);
+              q(Fe, $);
+            }, we = oe(() => g(a(W)).includes("label") || g(a(W)).length === 0 && a(W).anchorSpace === "world-tile");
+            Ee(le, (Fe) => {
+              a(we) && Fe(_e);
             });
           }
-          var Q = R(fe, 2);
+          var Se = R(le, 2);
           {
-            var se = (Ee) => {
-              const ve = oe(() => v(`editing-tool-cursor/${a($).playerId}/outer/bounds`));
-              var le = Rn(), W = ft(le);
+            var ze = (Fe) => {
+              const z = oe(() => w(`editing-tool-cursor/${a(W).playerId}/outer/bounds`));
+              var V = Rn(), $ = mt(V);
               {
-                var re = (_e) => {
-                  var xe = t_(), K = I(xe, true);
-                  P(xe), ce(() => {
-                    At(xe, `left:${a(ve).bounds.x ?? ""}px; top:${a(ve).bounds.y + a(ve).bounds.h}px;`), ae(K, a($).toolId);
-                  }), z(_e, xe);
+                var se = (pe) => {
+                  var ge = i_(), Y = L(ge, true);
+                  E(ge), ce(() => {
+                    Tt(ge, `left:${a(z).bounds.x ?? ""}px; top:${a(z).bounds.y + a(z).bounds.h}px;`), ae(Y, a(W).toolId);
+                  }), q(pe, ge);
                 };
-                Ce(W, (_e) => {
+                Ee($, (pe) => {
                   var _a2;
-                  ((_a2 = a(ve)) == null ? void 0 : _a2.bounds) && _e(re);
+                  ((_a2 = a(z)) == null ? void 0 : _a2.bounds) && pe(se);
                 });
               }
-              z(Ee, le);
-            }, ge = oe(() => g(a($)).includes("label"));
-            Ce(Q, (Ee) => {
-              a(ge) && Ee(se);
+              q(Fe, V);
+            }, Re = oe(() => g(a(W)).includes("label"));
+            Ee(Se, (Fe) => {
+              a(Re) && Fe(ze);
             });
           }
-          var Te = R(Q, 2);
+          var De = R(Se, 2);
           {
-            var Se = (Ee) => {
-              const ve = oe(() => v(`player-avatars/${a($).playerId}/icon/bounds`));
-              var le = Rn(), W = ft(le);
+            var ke = (Fe) => {
+              const z = oe(() => w(`player-avatars/${a(W).playerId}/icon/bounds`));
+              var V = Rn(), $ = mt(V);
               {
-                var re = (_e) => {
-                  var xe = n_();
-                  ce(() => At(xe, `left:${a(ve).bounds.x ?? ""}px; top:${a(ve).bounds.y ?? ""}px; width:${a(ve).bounds.w ?? ""}px; height:${a(ve).bounds.h ?? ""}px;`)), z(_e, xe);
+                var se = (pe) => {
+                  var ge = s_();
+                  ce(() => Tt(ge, `left:${a(z).bounds.x ?? ""}px; top:${a(z).bounds.y ?? ""}px; width:${a(z).bounds.w ?? ""}px; height:${a(z).bounds.h ?? ""}px;`)), q(pe, ge);
                 };
-                Ce(W, (_e) => {
+                Ee($, (pe) => {
                   var _a2;
-                  ((_a2 = a(ve)) == null ? void 0 : _a2.bounds) && _e(re);
+                  ((_a2 = a(z)) == null ? void 0 : _a2.bounds) && pe(se);
                 });
               }
-              z(Ee, le);
-            }, Me = oe(() => g(a($)).includes("avatar") && a($).avatar);
-            Ce(Te, (Ee) => {
-              a(Me) && Ee(Se);
+              q(Fe, V);
+            }, We = oe(() => g(a(W)).includes("avatar") && a(W).avatar);
+            Ee(De, (Fe) => {
+              a(We) && Fe(ke);
             });
           }
-          z(G, Z);
-        }), P(D), z(C, D);
+          q(H, Z);
+        }), E(C), q(M, C);
       };
-      Ce(M, (C) => {
-        a(d) && C(E);
+      Ee(O, (M) => {
+        a(d) && M(P);
       });
     }
-    var L = R(M, 2);
+    var D = R(O, 2);
     {
-      var x = (C) => {
-        var D = s_();
-        ce(() => At(D, `left:${e.localPointer.x ?? ""}px; top:${e.localPointer.y ?? ""}px;`)), z(C, D);
+      var _ = (M) => {
+        var C = l_();
+        ce(() => Tt(C, `left:${e.localPointer.x ?? ""}px; top:${e.localPointer.y ?? ""}px;`)), q(M, C);
       };
-      Ce(L, (C) => {
-        i() && e.localPointer && !e.stage && C(x);
+      Ee(D, (M) => {
+        i() && e.localPointer && !e.stage && M(_);
       });
     }
-    z(n, T), xt();
+    q(n, x), Pt();
   }
-  const al = "SNAPSHOT.yml", ll = "programs/micropolis/city.mop", mf = "programs/micropolis/city.yml", pu = new TextEncoder(), mu = new TextDecoder();
-  function l_(n, e, t, r = {}, i = "micropolis") {
+  const al = "SNAPSHOT.yml", ll = "programs/micropolis/city.mop", mf = "programs/micropolis/city.yml", mu = new TextEncoder(), gu = new TextDecoder();
+  function d_(n, e, t, r = {}, i = "micropolis") {
     const o = {
       format: "snapshot",
       version: 1,
@@ -20595,42 +20704,42 @@ ${t.comment}` : t.comment;
       files: [
         [
           al,
-          pu.encode(il(o))
+          mu.encode(il(o))
         ],
         [
           ll,
-          Xs(n, e)
+          Gs(n, e)
         ],
         [
           mf,
-          pu.encode(il(c))
+          mu.encode(il(c))
         ]
       ]
     };
   }
-  function c_(n, e, t) {
+  function f_(n, e, t) {
     var _a2;
     const r = (f) => {
       var _a3;
       return (_a3 = t.find(([b]) => b === f)) == null ? void 0 : _a3[1];
     }, i = r(al);
     if (!i) throw new Error(`a snapshot has ${al}`);
-    const o = _i(mu.decode(i));
+    const o = _i(gu.decode(i));
     if ((o == null ? void 0 : o.format) !== "snapshot" || o.version !== 1 || ((_a2 = o.requires) == null ? void 0 : _a2.program) !== "micropolis") throw new Error("not a Micropolis snapshot");
     const c = r(ll);
     if (!c) throw new Error(`the snapshot has no ${ll}`);
     if (!Ja(n, e, c)) throw new Error("the engine could not load the snapshot's city");
-    const d = r(mf), h = d ? _i(mu.decode(d)) : {};
+    const d = r(mf), h = d ? _i(gu.decode(d)) : {};
     return h.name && e.setCityName(h.name), {
       header: o,
       sidecar: h
     };
   }
-  function u_(n, e, t, r) {
+  function h_(n, e, t, r) {
     const i = {
       take() {
         const o = r.get();
-        return l_(n.micropolisengine, n.micropolis, n.ticks, {
+        return d_(n.micropolisengine, n.micropolis, n.ticks, {
           ...o ? {
             view: o
           } : {},
@@ -20640,7 +20749,7 @@ ${t.comment}` : t.comment;
         });
       },
       put(o) {
-        const { header: c, sidecar: d } = c_(n.micropolisengine, n.micropolis, o);
+        const { header: c, sidecar: d } = f_(n.micropolisengine, n.micropolis, o);
         return n.ticks = c.cycles, d.view && r.set(d.view), d.speed && n.setSpeed(Pi(d.speed)), n.syncMapViews(), n.render(), d;
       },
       commands: e,
@@ -20649,44 +20758,44 @@ ${t.comment}` : t.comment;
     };
     return globalThis.micropolisPort = i, i;
   }
-  var d_ = ne('<div class="view-container svelte-1cyu9st" role="application" aria-label="Micropolis"><!> <div class="play-main svelte-1cyu9st"><div class="map-stack svelte-1cyu9st"><!> <!> <!> <!> <!> <!> <!></div> <!></div> <!> <!> <!></div>');
-  E_ = function(n, e) {
-    kt(e, true);
-    let t = null, r = q(null), i = null, o = q(false);
+  var p_ = re('<div class="view-container svelte-1cyu9st" role="application" aria-label="Micropolis"><!> <div class="play-main svelte-1cyu9st"><div class="map-stack svelte-1cyu9st"><!> <!> <!> <!> <!> <!> <!></div> <!></div> <!> <!> <!></div>');
+  M_ = function(n, e) {
+    At(e, true);
+    let t = null, r = K(null), i = null, o = K(false);
     const c = Jy();
-    let d = q(null), h = q(false);
-    yt(() => {
-      const K = () => O(h, !!document.pointerLockElement);
-      return document.addEventListener("pointerlockchange", K), () => document.removeEventListener("pointerlockchange", K);
+    let d = K(null), h = K(false);
+    bt(() => {
+      const Y = () => I(h, !!document.pointerLockElement);
+      return document.addEventListener("pointerlockchange", Y), () => document.removeEventListener("pointerlockchange", Y);
     });
     const f = oe(() => {
       var _a2;
       return Ir.open > 0 && (((_a2 = a(r)) == null ? void 0 : _a2.drawsPointer()) ?? false);
     });
-    yt(() => {
-      if (a(d)) return El();
-    }), yt(() => {
+    bt(() => {
+      if (a(d)) return Al();
+    }), bt(() => {
       var _a2;
       (_a2 = a(r)) == null ? void 0 : _a2.liftPointer(a(f)), document.body.classList.toggle("pointer-lifted", a(f));
     });
-    function b(K, Le) {
-      O(d, {
-        x: K,
-        y: Le
+    function b(Y, ve) {
+      I(d, {
+        x: Y,
+        y: ve
       }, true);
     }
-    Fc(b);
-    function y(K, Le) {
-      yl(), typeof (Le == null ? void 0 : Le.action) == "string" && It.setActiveTool(Le.action), O(d, null);
+    Nc(b);
+    function v(Y, ve) {
+      wl(), typeof (ve == null ? void 0 : ve.action) == "string" && Ot.setActiveTool(ve.action), I(d, null);
     }
     function g() {
-      wl(), O(d, null);
+      bl(), I(d, null);
     }
-    function k(K) {
-      const Le = K.target;
-      if (!Le || Le.tagName === "CANVAS" || Le.isContentEditable || Le.tagName === "TEXTAREA" || Le.tagName === "SELECT") return true;
-      if (Le.tagName === "INPUT") {
-        const ue = Le.type;
+    function S(Y) {
+      const ve = Y.target;
+      if (!ve || ve.tagName === "CANVAS" || ve.isContentEditable || ve.tagName === "TEXTAREA" || ve.tagName === "SELECT") return true;
+      if (ve.tagName === "INPUT") {
+        const Q = ve.type;
         if (![
           "range",
           "checkbox",
@@ -20694,131 +20803,131 @@ ${t.comment}` : t.comment;
           "button",
           "submit",
           "reset"
-        ].includes(ue) || ue === "range" && /^(Arrow|Page|Home|End)/.test(K.key)) return true;
+        ].includes(Q) || Q === "range" && /^(Arrow|Page|Home|End)/.test(Y.key)) return true;
       }
-      return !!((K.key === " " || K.key === "Enter") && Le.closest('input, button, [role="button"], a'));
+      return !!((Y.key === " " || Y.key === "Enter") && ve.closest('input, button, [role="button"], a'));
     }
-    function _(K) {
+    function T(Y) {
       var _a2;
-      K.defaultPrevented || k(K) || ((_a2 = a(r)) == null ? void 0 : _a2.onkeydown(K));
+      Y.defaultPrevented || S(Y) || ((_a2 = a(r)) == null ? void 0 : _a2.onkeydown(Y));
     }
-    function v(K) {
+    function w(Y) {
       var _a2, _b2;
-      ((_a2 = K.target) == null ? void 0 : _a2.tagName) !== "CANVAS" && ((_b2 = a(r)) == null ? void 0 : _b2.onkeyup(K));
+      ((_a2 = Y.target) == null ? void 0 : _a2.tagName) !== "CANVAS" && ((_b2 = a(r)) == null ? void 0 : _b2.onkeyup(Y));
     }
-    let T = q(null);
-    yt(() => {
-      const K = V.quake;
-      if (!(!K.strength || !a(T))) return Bv(a(T), K.strength, K.at);
+    let x = K(null);
+    bt(() => {
+      const Y = G.quake;
+      if (!(!Y.strength || !a(x))) return Bv(a(x), Y.strength, Y.at);
     });
-    function M(K) {
+    function O(Y) {
       var _a2;
-      ((_a2 = K.target) == null ? void 0 : _a2.closest('input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, [contenteditable="true"]')) || K.preventDefault();
+      ((_a2 = Y.target) == null ? void 0 : _a2.closest('input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, [contenteditable="true"]')) || Y.preventDefault();
     }
-    function E() {
+    function P() {
       var _a2;
       return ((_a2 = a(r)) == null ? void 0 : _a2.getMapViewport()) ?? null;
     }
-    const L = "local", x = oe(() => {
-      It.toolRevision, It.hoverRevision;
-      const K = It.hoverTile, Le = It.activeToolId;
-      if (!K) return [];
-      const ue = ao(K[0], K[1], Le);
+    const D = "local", _ = oe(() => {
+      Ot.toolRevision, Ot.hoverRevision;
+      const Y = Ot.hoverTile, ve = Ot.activeToolId;
+      if (!Y) return [];
+      const Q = lo(Y[0], Y[1], ve);
       return [
         {
-          playerId: L,
+          playerId: D,
           local: true,
-          toolId: Le,
+          toolId: ve,
           anchorSpace: "world-tile",
           visible: true,
-          tile: ue,
+          tile: Q,
           rimPolicy: "fat",
           representations: {
             dom: []
           }
         }
       ];
-    }), C = oe(() => {
+    }), M = oe(() => {
       var _a2, _b2;
-      V.mapCameraRevision, It.toolRevision, It.hoverRevision;
-      const K = It.hoverTile, Le = It.activeToolId, ue = (_b2 = (_a2 = a(r)) == null ? void 0 : _a2.getMapViewport) == null ? void 0 : _b2.call(_a2);
-      if (!K || !ue || ue.screenWidth <= 0 || ue.screenHeight <= 0) return {};
-      const He = ao(K[0], K[1], Le), te = am(ue, He.x, He.y, He.w, He.h);
-      return te.w <= 0 || te.h <= 0 ? {} : {
-        [L]: te
+      G.mapCameraRevision, Ot.toolRevision, Ot.hoverRevision;
+      const Y = Ot.hoverTile, ve = Ot.activeToolId, Q = (_b2 = (_a2 = a(r)) == null ? void 0 : _a2.getMapViewport) == null ? void 0 : _b2.call(_a2);
+      if (!Y || !Q || Q.screenWidth <= 0 || Q.screenHeight <= 0) return {};
+      const Xe = lo(Y[0], Y[1], ve), ee = am(Q, Xe.x, Xe.y, Xe.w, Xe.h);
+      return ee.w <= 0 || ee.h <= 0 ? {} : {
+        [D]: ee
       };
     });
-    let D = null, G = null;
+    let C = null, H = null;
     Fr(async () => {
       var _a2;
-      if (console.log("MicropolisView: onMount: initializing micropolisengine..."), D = Rm(), G = hy(), i = () => {
+      if (console.log("MicropolisView: onMount: initializing micropolisengine..."), C = Rm(), H = hy(), i = () => {
         var _a3, _b2;
         (_b2 = (_a3 = a(r)) == null ? void 0 : _a3.render) == null ? void 0 : _b2.call(_a3);
-      }, t = await gp(V.engineCallback, i), V.attach(t), t.setPaused(true), t.syncMapViews(), await a(r).initialize(t), O(o, ((_a2 = a(r)) == null ? void 0 : _a2.drawsOverlays()) ?? false, true), u_(t, Ut, Tv, {
+      }, t = await gp(G.engineCallback, i), G.attach(t), t.setPaused(true), t.syncMapViews(), await a(r).initialize(t), I(o, ((_a2 = a(r)) == null ? void 0 : _a2.drawsOverlays()) ?? false, true), h_(t, Bt, Tv, {
         get: () => {
           var _a3;
           return ((_a3 = a(r)) == null ? void 0 : _a3.getView()) ?? null;
         },
-        set: (K) => {
+        set: (Y) => {
           var _a3;
-          return (_a3 = a(r)) == null ? void 0 : _a3.setView(K);
+          return (_a3 = a(r)) == null ? void 0 : _a3.setView(Y);
         },
-        tool: () => It.activeToolId
+        tool: () => Ot.activeToolId
       }), t.setPaused(false), console.log("MicropolisView: onMount:", "micropolisSimulator:", t), typeof window < "u") {
-        const K = window;
-        K.micropolisSkywrite = hf, K.micropolisSkyPilot = ff;
+        const Y = window;
+        Y.micropolisSkywrite = hf, Y.micropolisSkyPilot = ff;
       }
     }), cl(() => {
-      console.log("MicropolisView: onDestroy"), D == null ? void 0 : D(), G == null ? void 0 : G(), V.registerMapPan(null), V.registerMapCamera(null), Fc(null), V.registerEarthquake(null), V.detach(), vp(i || void 0);
+      console.log("MicropolisView: onDestroy"), C == null ? void 0 : C(), H == null ? void 0 : H(), G.registerMapPan(null), G.registerMapCamera(null), Nc(null), G.registerEarthquake(null), G.detach(), vp(i || void 0);
     });
-    var $ = d_();
-    bn("keydown", Lr, _), bn("keyup", Lr, v);
-    var Z = I($);
-    w1(Z, {});
-    var fe = R(Z, 2), ke = I(fe), H = I(ke);
-    rn(Wv(H, {
+    var W = p_();
+    vn("keydown", Lr, T), vn("keyup", Lr, w);
+    var Z = L(W);
+    S1(Z, {});
+    var le = R(Z, 2), _e = L(le), we = L(_e);
+    Gt(Wv(we, {
       onpie: b
-    }), (K) => O(r, K, true), () => a(r));
-    var Q = R(H, 2);
+    }), (Y) => I(r, Y, true), () => a(r));
+    var Se = R(we, 2);
     {
-      let K = oe(() => !a(o));
-      Q1(Q, {
-        getViewport: E,
+      let Y = oe(() => !a(o));
+      n_(Se, {
+        getViewport: P,
         get simulator() {
           return t;
         },
         get draw() {
-          return a(K);
+          return a(Y);
         }
       });
     }
-    var se = R(Q, 2);
+    var ze = R(Se, 2);
     {
-      var ge = (K) => {
-        a_(K, {
+      var Re = (Y) => {
+        u_(Y, {
           backend: "dom",
           get presences() {
-            return a(x);
+            return a(_);
           },
           get domFrameRects() {
-            return a(C);
+            return a(M);
           }
         });
       };
-      Ce(se, (K) => {
-        a(o) || K(ge);
+      Ee(ze, (Y) => {
+        a(o) || Y(Re);
       });
     }
-    var Te = R(se, 2);
-    yy(Te, {});
-    var Se = R(Te, 2);
-    T1(Se, {});
-    var Me = R(Se, 2);
-    ky(Me, {});
-    var Ee = R(Me, 2);
+    var De = R(ze, 2);
+    yy(De, {});
+    var ke = R(De, 2);
+    P1(ke, {});
+    var We = R(ke, 2);
+    ky(We, {});
+    var Fe = R(We, 2);
     {
-      var ve = (K) => {
-        Tl(K, {
+      var z = (Y) => {
+        El(Y, {
           get pie() {
             return c;
           },
@@ -20827,33 +20936,33 @@ ${t.comment}` : t.comment;
           },
           pressed: true,
           get lock() {
-            return Al;
+            return Pl;
           },
-          onchoose: y,
+          onchoose: v,
           oncancel: g,
-          onhighlight: (Le, ue) => vl(ue)
+          onhighlight: (ve, Q) => yl(Q)
         });
       };
-      Ce(Ee, (K) => {
-        a(d) && K(ve);
+      Ee(Fe, (Y) => {
+        a(d) && Y(z);
       });
     }
-    P(ke);
-    var le = R(ke, 2);
-    S1(le, {}), P(fe);
-    var W = R(fe, 2);
-    f1(W, {});
-    var re = R(W, 2);
-    Qy(re, {});
-    var _e = R(re, 2);
+    E(_e);
+    var V = R(_e, 2);
+    T1(V, {}), E(le);
+    var $ = R(le, 2);
+    m1($, {});
+    var se = R($, 2);
+    Qy(se, {});
+    var pe = R(se, 2);
     {
-      var xe = (K) => {
+      var ge = (Y) => {
         {
-          let Le = oe(() => ({
+          let ve = oe(() => ({
             x: Ir.x,
             y: Ir.y
           }));
-          Ky(K, {
+          Ky(Y, {
             get rows() {
               return Yo.rows;
             },
@@ -20864,22 +20973,22 @@ ${t.comment}` : t.comment;
               return Yo.hotY;
             },
             get at() {
-              return a(Le);
+              return a(ve);
             }
           });
         }
       };
-      Ce(_e, (K) => {
-        a(f) && !a(h) && K(xe);
+      Ee(pe, (Y) => {
+        a(f) && !a(h) && Y(ge);
       });
     }
-    P($), rn($, (K) => O(T, K), () => a(T)), bn("dragstart", $, (K) => K.preventDefault()), ie("contextmenu", $, M), z(n, $), xt();
+    E(W), Gt(W, (Y) => I(x, Y), () => a(x)), vn("dragstart", W, (Y) => Y.preventDefault()), ie("contextmenu", W, O), q(n, W), Pt();
   };
-  Jt([
+  Zt([
     "contextmenu"
   ]);
 })();
 export {
-  E_ as M,
+  M_ as M,
   __tla
 };
