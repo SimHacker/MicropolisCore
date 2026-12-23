@@ -145,12 +145,6 @@ renderer:
         every view of the city; animated tiles; any tile set. Picks as MICROPOLIS_CELL with the
         tile's x and y.
       status: built (WebGPUTileRenderer, full-screen pass)
-    - id: data_overlay
-      holodeck: MICROPOLIS_MAP (second pass)
-      from: tile-renderer
-      what: >
-        A per-tile data layer (density, traffic, pollution...) blended over the tiles with a
-        colormap, and the dynamic filter's fade of tiles that fail a range (zone_filter).
     - id: props
       holodeck: PROPS
       from: vitamoo
@@ -168,6 +162,17 @@ renderer:
         chosen tile set. Below the tile cursor, so the cursor stays readable over a monster.
         Picks as MICROPOLIS_SPRITE.
       status: built (WebGPU, this commit); the DOM layer stays for the canvas fallback
+    - id: data_overlay
+      holodeck: MICROPOLIS_DATA (between the sprites and the tool cursors)
+      from: tile-renderer, its own renderer
+      what: >
+        The simulation's data layers (population density, growth, traffic, pollution, crime,
+        land value, power, police and fire coverage, and any a script adds) over any map view at
+        any zoom, not only the small map. Its own renderer, so the drawing can be played with:
+        colormaps, several layers at once by crosshatching, stippling, noise and animation, and the
+        dynamic filter's fading of tiles that fail a range (zone_filter). Over the tiles and
+        SimCity's sprites, under the cursors.
+      status: new
     - id: world_feedback
       holodeck: WORLD_FEEDBACK
       what: chalk, ghosts of planned building, other players' plans awaiting votes
@@ -326,7 +331,12 @@ parts:
     status: new
 
   overview_map:
-    kind: canvas in a place
+    kind: >
+      not a separate kind of view: a map view like the editor, zoomed out, with data layers on.
+      There is one map view with layers to switch on, off and configure; the classic small map
+      (unzoomable, overlays, a rectangle to drag for the big map with its fixed-size tiles) becomes
+      a configuration of it. The other views' rectangles are drawn with the frame renderer
+      (FrameGpu, as the tool cursor), and dragging them is ordinary event handling.
     component: OverviewMap.svelte
     contains:
       - the whole city small, with every editor's rectangle; drag one to move that editor;

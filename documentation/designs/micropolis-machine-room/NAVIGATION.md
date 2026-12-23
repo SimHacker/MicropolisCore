@@ -110,6 +110,27 @@ it, with a modifier to copy or link, the destination drawn while dragging, Escap
 | `history.return` | Back along the path taken here (HyperTIES's RETURN, a stack separate from the history) | Backspace |
 | `history.home` | The view's home | |
 
+## Links
+
+Following a link, and the choice of where it opens: the link disposition pie
+(`../link-disposition-pie.md`) offers these on any link.
+
+| Command | Does | Default |
+|---|---|---|
+| `link.next`, `link.previous` | Move among the links in the focused view | Tab within a document |
+| `link.follow` | Open the link where links open in this view | Enter, click |
+| `link.open.here` | Replace the focused view's content | |
+| `link.open.other` | In the other view: the one most recently focused besides this one, or the one the person named as "other" for this view | Shift-Enter |
+| `link.open.panel` | In a new panel on the outline, after this one | |
+| `link.open.tab` | In a new tab in this view's tab group | Mod-Enter, middle click |
+| `link.open.window` | In a new detached window | Mod-Shift-Enter |
+| `link.open.viewer` | In the room's viewer panel | |
+| `link.open.browser` | In a new browser tab, outside the room | |
+| `link.reading.push` | Onto the reading list, to open later | |
+| `link.chat.push` | Into the chat, for the others in the room | |
+| `link.copy` | The link as text | |
+| `link.menu` | The link disposition pie | right press, Menu key |
+
 ## Pie menus
 
 The pie tracker already does these; they become commands so any device can drive a pie.
