@@ -51,29 +51,29 @@
 			(function () {
 				var q = new URLSearchParams(location.search);
 				if (!q.has('reset')) return;
-				var keys = ['micropolis-sound', 'micropolis-stack', 'micropolis-tools-shown', 'micropolis-tools-width', 'micropolis-map-overlay', 'micropolis-tile-set', 'micropolis-strip-height', 'cabinet-voice', 'cabinet-voice-you', 'cabinet-voice-volume', 'cabinet-voice-rate', 'cabinet-voice-pitch'];
+				var keys = ['micropolis-sound', 'micropolis-stack', 'micropolis-tools-shown', 'micropolis-tools-width', 'micropolis-map-overlay', 'micropolis-tile-set', 'micropolis-strip-height', 'micropolis-graph-histories-folded', 'cabinet-voice', 'cabinet-voice-you', 'cabinet-voice-volume', 'cabinet-voice-rate', 'cabinet-voice-pitch'];
 				try { keys.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
 				q.delete('reset');
 				var rest = q.toString();
 				history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
 			})();
 		</script>
-		<link href="../_app/immutable/entry/start.DGwPoH2t.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/ZvSXQMo9.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/start.CPDuWsLM.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/Do18Zrfr.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/CA9PJL_Y.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Dc8Kb7To.js" rel="modulepreload">
-		<link href="../_app/immutable/entry/app.CIa8krb3.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.3si-pjZ-.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BjLvNcFg.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/CXdrlzJn.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/D2oPMndJ.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BAyo8LJ7.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Tlk7i9BK.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/0.CS4krt6z.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.iprIWPsq.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/CDYpnzuA.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/lS3ylxq0.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/C7jpQuc8.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DxIA99IJ.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/B4PoB5k9.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/Df9IaTr8.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/sOBOGnQu.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BSApA5TW.js" rel="modulepreload">
 		<link href="../_app/immutable/nodes/5.ues199gy.js" rel="modulepreload">
@@ -197,15 +197,15 @@ Index: <a href="https://github.com/SimHacker/MicropolisCore/blob/main/images/dia
 			
 			<script>
 				{
-					__sveltekit_1bxunub = {
+					__sveltekit_n3ymb5 = {
 						base: new URL("..", location).pathname.slice(0, -1)
 					};
 
 					const element = document.currentScript.parentElement;
 
 					Promise.all([
-						import("../_app/immutable/entry/start.DGwPoH2t.js"),
-						import("../_app/immutable/entry/app.CIa8krb3.js")
+						import("../_app/immutable/entry/start.CPDuWsLM.js"),
+						import("../_app/immutable/entry/app.3si-pjZ-.js")
 					]).then(([kit, app]) => {
 						kit.start(app, element, {
 							node_ids: [0, 5],
