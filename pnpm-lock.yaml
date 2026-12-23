@@ -19,6 +19,9 @@ importers:
       '@micropolis/tile-renderer':
         specifier: workspace:*
         version: link:../../packages/tile-renderer
+      '@micropolis/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       gray-matter:
         specifier: ^4.0.3
         version: 4.0.3
@@ -314,6 +317,19 @@ importers:
       '@webgpu/types':
         specifier: ^0.1.42
         version: 0.1.69
+      typescript:
+        specifier: ^5.0.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.9
+        version: 2.1.9(@types/node@25.6.0)(lightningcss@1.33.0)
+
+  packages/ui:
+    dependencies:
+      svelte:
+        specifier: ^5
+        version: 5.57.0
+    devDependencies:
       typescript:
         specifier: ^5.0.0
         version: 5.9.3

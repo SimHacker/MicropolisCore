@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { toolState } from '$lib/ToolState.svelte';
+	import DateAfterimage from '@micropolis/ui/DateAfterimage.svelte';
 
 	const funds = $derived(micropolisReactive.totalFunds);
 	const dateLabel = $derived(
@@ -19,7 +20,10 @@
 <div class="game-hud" aria-live="polite">
 	<div class="hud-row hud-row-primary">
 		<span class="hud-funds">${funds.toLocaleString()}</span>
-		<span class="hud-date" title={dateLabel}>{dateLabel}</span>
+		<span class="hud-date" title={dateLabel}>
+			<DateAfterimage month={micropolisReactive.cityMonth} year={micropolisReactive.cityYear} />
+			· {micropolisReactive.cityName || 'Micropolis'}
+		</span>
 	</div>
 	<div class="hud-row hud-meta">
 		<span class="hud-rci">
