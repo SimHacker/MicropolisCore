@@ -21,6 +21,7 @@ import { localVoice, startVoices, utterance, voice } from '@hyperties/ui/voice.s
 import { micropolisReactive } from './MicropolisReactive.svelte';
 import type { Item } from '@hyperties/pie';
 import { TOOL_BY_ID, type ToolId } from './gameTools';
+import { siteUrl } from './site';
 
 const KEY = 'micropolis-sound';
 
@@ -56,9 +57,9 @@ function load(): SoundPrefs {
 export const soundPrefs = $state<SoundPrefs>(load());
 
 /** The sample files, served at /sounds/ (copied from content/micropolis/sounds). */
-const player = new SamplePlayer((name) => `/sounds/${name}.mp3`);
+const player = new SamplePlayer((name) => siteUrl(`/sounds/${name}.mp3`));
 /** Recorded speech: a path under /sounds/, from `recordingOf`. */
-const voicePlayer = new SamplePlayer((path) => `/sounds/${path}.mp3`);
+const voicePlayer = new SamplePlayer((path) => siteUrl(`/sounds/${path}.mp3`));
 
 /** Using a tool: the vowel and speed the Tk version played (UIDidTool*). */
 const USED: Partial<Record<ToolId, [string, number]>> = {

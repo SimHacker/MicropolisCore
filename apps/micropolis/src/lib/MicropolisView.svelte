@@ -13,6 +13,7 @@
   import { makeToolPies } from '$lib/toolPies';
   import { shakeAll } from '$lib/shake';
   import { onMegaQuake, onRumble } from '$lib/egg';
+  import { takesKey } from '$lib/site';
   import InstantTip from '$lib/InstantTip.svelte';
   import { registerToolPie } from '$lib/toolPalette.svelte';
   import { pieLock, pieOpen, piePointer } from '$lib/piePointer.svelte';
@@ -98,11 +99,11 @@
     return false;
   }
   function forwardKeyDown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || keyIsTheControls(event)) return;
+    if (event.defaultPrevented || keyIsTheControls(event) || !takesKey(event)) return;
     tileView?.onkeydown(event);
   }
   function forwardKeyUp(event: KeyboardEvent): void {
-    if ((event.target as HTMLElement | null)?.tagName === 'CANVAS') return;
+    if ((event.target as HTMLElement | null)?.tagName === 'CANVAS' || !takesKey(event)) return;
     tileView?.onkeyup(event);
   }
 

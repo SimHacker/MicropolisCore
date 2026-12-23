@@ -415,6 +415,8 @@ function alignBytes(value: number, alignment: number): number {
 async function loadImageBitmap(url: string): Promise<ImageBitmap> {
 	const image = await new Promise<HTMLImageElement>((resolve, reject) => {
 		const element = new Image();
+		// Asked for with CORS, so a page that mounts the game from another site can still read its pixels.
+		element.crossOrigin = 'anonymous';
 		element.onload = () => resolve(element);
 		element.onerror = () => reject(new Error(`Failed to load tile texture: ${url}`));
 		element.src = url;

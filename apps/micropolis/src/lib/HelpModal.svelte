@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { siteUrl, takesKey } from '$lib/site';
 	import { onMount } from 'svelte';
 	import { HELP_SECTIONS } from '$lib/helpShortcuts';
 
@@ -18,6 +19,8 @@
 
 	onMount(() => {
 		const onKeyDown = (event: KeyboardEvent) => {
+			// Mounted in another page, the ? is the game's only over it; open, help keeps every key.
+			if (!open && !takesKey(event)) return;
 			if (isHelpKey(event)) {
 				event.preventDefault();
 				event.stopImmediatePropagation();
@@ -66,12 +69,12 @@
 		<section class="help-section help-more">
 			<h3>Read more</h3>
 			<ul>
-				<li><a href="/guide.html" target="_blank" rel="noopener">Playing Micropolis</a>: this screen, its panels and keys</li>
-				<li><a href="/manual/tutorial.html" target="_blank" rel="noopener">Tutorial</a>: build a city step by step</li>
-				<li><a href="/manual/reference.html" target="_blank" rel="noopener">Reference</a>: every tool, window and menu</li>
-				<li><a href="/manual/inside.html" target="_blank" rel="noopener">Inside the simulator</a>: how the city works</li>
-				<li><a href="/manual/index.html" target="_blank" rel="noopener">The whole manual</a></li>
-				<li><a href="/about.html" target="_blank" rel="noopener">About Micropolis</a></li>
+				<li><a href={siteUrl('/guide.html')} target="_blank" rel="noopener">Playing Micropolis</a>: this screen, its panels and keys</li>
+				<li><a href={siteUrl('/manual/tutorial.html')} target="_blank" rel="noopener">Tutorial</a>: build a city step by step</li>
+				<li><a href={siteUrl('/manual/reference.html')} target="_blank" rel="noopener">Reference</a>: every tool, window and menu</li>
+				<li><a href={siteUrl('/manual/inside.html')} target="_blank" rel="noopener">Inside the simulator</a>: how the city works</li>
+				<li><a href={siteUrl('/manual/index.html')} target="_blank" rel="noopener">The whole manual</a></li>
+				<li><a href={siteUrl('/about.html')} target="_blank" rel="noopener">About Micropolis</a></li>
 			</ul>
 		</section>
 

@@ -117,6 +117,8 @@ async function loadTileAtlas(layer: ResolvedTileLayerSpec): Promise<TileAtlas> {
 function loadImage(url: string): Promise<HTMLImageElement> {
 	return new Promise((resolve, reject) => {
 		const image = new Image();
+		// Asked for with CORS, so a page that mounts the game from another site can still read its pixels.
+		image.crossOrigin = 'anonymous';
 		image.onload = () => resolve(image);
 		image.onerror = () => reject(new Error(`Failed to load tile atlas: ${url}`));
 		image.src = url;

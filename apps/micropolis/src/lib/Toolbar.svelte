@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { siteUrl } from '$lib/site';
 	import { GAME_TOOL_GROUPS, toolMenuLabel, toolPrice, type ToolId } from '$lib/gameTools';
 	import { toolState } from '$lib/ToolState.svelte';
 	import { PALETTE_MIN, openToolPie, setToolPaletteWidth, toggleToolPalette, toolPalette } from '$lib/toolPalette.svelte';
@@ -202,8 +203,8 @@
 	</div>
 	<a class="support" onclick={sayThanks} href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer" title="Don Hopkins on Patreon: Micropolis is free software"><span aria-hidden="true">🙏</span> Please Support<br />Free Software <span class="heart" aria-hidden="true">♥</span></a>
 	<div class="info">
-		<a href="/about.html" target="_blank" rel="noopener">About</a>
-		<a href="/license.html" target="_blank" rel="noopener">License</a>
+		<a href={siteUrl('/about.html')} target="_blank" rel="noopener">About</a>
+		<a href={siteUrl('/license.html')} target="_blank" rel="noopener">License</a>
 	</div>
 </nav>
 {/if}

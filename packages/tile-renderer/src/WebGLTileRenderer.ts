@@ -324,6 +324,8 @@ class WebGLTileRenderer extends TileRenderer<WebGL2RenderingContext> {
                     // Asynchronously load the image for the texture
                     const image =
                         new Image();
+                    // Asked for with CORS, so a page that mounts the game from another site can still read its pixels.
+                    image.crossOrigin = 'anonymous';
 
                     image.onload = () => {
                         if (!this.context) {

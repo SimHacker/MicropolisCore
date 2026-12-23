@@ -99,6 +99,8 @@
 
 	async function loadTiles(): Promise<void> {
 		const img = new Image();
+		// Asked for with CORS, so a page that mounts the game from another site can still read its pixels.
+		img.crossOrigin = 'anonymous';
 		img.src = tilesUrl;
 		await img.decode();
 		const c = document.createElement('canvas');

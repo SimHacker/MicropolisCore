@@ -93,6 +93,11 @@ jobs:
           cd apps/micropolis
           pnpm exec vite build
 
+      - name: Build the mountable game (build/embed/micropolis.js, for pages that mount it, such as the Machine Room)
+        run: |
+          cd apps/micropolis
+          pnpm exec vite build -c vite.embed.config.ts
+
       - name: Assemble Pages output
         run: |
           mkdir -p _site/doc

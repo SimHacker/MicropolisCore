@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { siteUrl } from '$lib/site';
 	// About Micropolis: who made it, and where to read more, grouped by who might be asking. Every
 	// link opens in a new tab, so the city keeps running here. The pages under /pages/ are the
 	// site's older pages, at the URLs they keep.
@@ -94,7 +95,7 @@
 	<p class="credits">
 		<b>Simulation:</b> Will Wright. <b>Unix version, interface, multi-player:</b> Don Hopkins. <b>Code cleanup and documentation:</b> Albert Hofkamp.
 		<b>Graphic and multi-player game design:</b> Tom Tjon a Loi. <b>Motherboard tiles:</b> Corey Jackson.
-		<a href="/manual/credits.html" target="_blank" rel="noopener">Everyone else</a>.
+		<a href={siteUrl('/manual/credits.html')} target="_blank" rel="noopener">Everyone else</a>.
 	</p>
 	{#each GROUPS as g (g.title)}
 		<section>
@@ -102,7 +103,7 @@
 			<p class="for">{g.for}</p>
 			<ul>
 				{#each g.links as l (l.href)}
-					<li><a href={l.href} target="_blank" rel="noopener">{l.label}</a> <span>{l.about}</span></li>
+					<li><a href={l.href.startsWith('/') ? siteUrl(l.href) : l.href} target="_blank" rel="noopener">{l.label}</a> <span>{l.about}</span></li>
 				{/each}
 			</ul>
 		</section>
