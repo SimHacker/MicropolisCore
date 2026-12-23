@@ -111,7 +111,12 @@
 	 */
 	const shadowFrom = $derived(shadow.radius ?? labelRadius + 64);
 	const shadowTo = $derived(shadowFrom + 96);
-	const shadowOpacity = $derived(shadow.opacity ?? 0.78);
+	const shadowOpacity = $derived(shadow.opacity ?? 0.72);
+	/**
+	 * Lighter in the middle, so what is under the pie (the map, an overlay on it) shows through
+	 * where the pointer aims; darkest out at the labels' ring, where it sets them off.
+	 */
+	const shadowCentre = $derived(shadowOpacity * 0.55);
 	/** The gap between the labels and the title above them, and the description below. */
 	const GAP = $derived(shown.linear ? 4 : 10);
 	/** Linear menus: no slices or centre drawn, and only the items' boxes choose. */
@@ -659,7 +664,8 @@
 		<svg width="2" height="2" viewBox="-1 -1 2 2" overflow="visible" aria-hidden="true">
 			<defs>
 				<radialGradient id={shadowId} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={shadowTo}>
-					<stop offset="0" style:stop-color="var(--pie-shadow)" stop-opacity={shadowOpacity} />
+					<stop offset="0" style:stop-color="var(--pie-shadow)" stop-opacity={shadowCentre} />
+					<stop offset={(0.55 * labelRadius) / shadowTo} style:stop-color="var(--pie-shadow)" stop-opacity={shadowCentre} />
 					<stop offset={shadowFrom / shadowTo} style:stop-color="var(--pie-shadow)" stop-opacity={shadowOpacity} />
 					<stop offset="1" style:stop-color="var(--pie-shadow)" stop-opacity="0" />
 				</radialGradient>
