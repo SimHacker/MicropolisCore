@@ -293,6 +293,13 @@ This is the main greenfield work for the VitaMoo renderer.
 
 ## VitaMoo — WebGPU renderer polish
 
+### Bug: people drop out at the maximum crowd size — **to look into**
+
+Don, 23 December 2026: when the crowd is at its maximum size, VitaMoo drops people out of it.
+Not investigated yet: find where the crowd limit is enforced (mooshow's stage and content loader,
+VitaMoo's GPU pools and caches, which grow per frame) and whether people are lost when a buffer or
+pool reaches its size rather than the limit being applied.
+
 **Details:** [documentation/vitamoo/webgpu-renderer-status.md](vitamoo/webgpu-renderer-status.md)
 
 ### 8. GPU pass timing / observability
