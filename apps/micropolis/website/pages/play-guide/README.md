@@ -190,6 +190,12 @@ map, the minimap, every panel and bar, each its own way. The pies stay still.
   - Items you cannot choose are spoken quietly, at a volume you set.
 - **Voice:** the voice for the synthesizer, with its volume, speed and pitch.
 
+### About
+
+Who made Micropolis, the credits, and links to read more, grouped by who might be reading:
+players, the people behind it, teachers, interface designers, game designers, programmers. Every
+link opens in a new tab, so the city keeps running.
+
 ## Keys
 
 | Keys | What they do |

@@ -15,6 +15,7 @@ import MessagesBody from './MessagesBody.svelte';
 import MapBody from './MapBody.svelte';
 import NoticeBody from './NoticeBody.svelte';
 import SoundSettings from '$lib/SoundSettings.svelte';
+import AboutBody from './AboutBody.svelte';
 import type { PanelId } from './panelIds';
 
 export { PANEL_IDS, isPanelId, type PanelId } from './panelIds';
@@ -40,4 +41,5 @@ export const PANELS: Record<PanelId, PanelInfo> = {
 	options: { id: 'options', title: 'Options', about: 'The city options, tile set and level', body: OptionsBody },
 	disasters: { id: 'disasters', title: 'Disasters', about: 'Make one happen, if you dare', body: DisastersBody },
 	sound: { id: 'sound', title: 'Sound', about: 'Sounds, speech and the voice', body: SoundSettings },
+	about: { id: 'about', title: 'About', about: 'Who made Micropolis, and where to read more', body: AboutBody },
 };

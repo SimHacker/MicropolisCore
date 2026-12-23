@@ -53,6 +53,7 @@ export function defaultStack(): Stack {
 			{ panel: 'options', open: false },
 			{ panel: 'disasters', open: false },
 			{ panel: 'sound', open: false },
+			{ panel: 'about', open: false },
 		],
 	};
 }
