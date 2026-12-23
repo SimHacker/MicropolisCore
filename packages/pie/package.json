@@ -13,6 +13,7 @@
       "import": "./dist/index.js"
     },
     "./PieMenu.svelte": {
+      "types": "./src/PieMenu.svelte.d.ts",
       "svelte": "./src/PieMenu.svelte",
       "default": "./src/PieMenu.svelte"
     }

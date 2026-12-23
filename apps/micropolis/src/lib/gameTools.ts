@@ -16,7 +16,9 @@ export type ToolId =
 	| 'coal'
 	| 'stadium'
 	| 'nuclear'
-	| 'airport';
+	| 'airport'
+	| 'chalk'
+	| 'eraser';
 
 export interface ToolDef {
 	id: ToolId;
@@ -25,6 +27,8 @@ export interface ToolDef {
 	shortcut: string;
 	/** Engine cost per placement (from `gCostOf[]` in tool.cpp). */
 	cost: number;
+	/** Shown, in its place, but not usable yet (chalk and eraser, until the chalk layer exists). */
+	disabled?: boolean;
 }
 
 export interface ToolGroup {
@@ -52,7 +56,7 @@ export const GAME_TOOL_GROUPS: ToolGroup[] = [
 		label: 'Transport',
 		tools: [
 			{ id: 'wire', label: 'Wire', shortcut: 'W', cost: 5 },
-			{ id: 'road', label: 'Road', shortcut: 'R', cost: 10 },
+			{ id: 'road', label: 'Road', shortcut: 'D', cost: 10 },
 			{ id: 'rail', label: 'Rail', shortcut: 'L', cost: 20 },
 		],
 	},
@@ -60,9 +64,9 @@ export const GAME_TOOL_GROUPS: ToolGroup[] = [
 		id: 'zones',
 		label: 'Zones',
 		tools: [
-			{ id: 'res', label: 'Residential', shortcut: 'U', cost: 100 },
-			{ id: 'com', label: 'Commercial', shortcut: 'E', cost: 100 },
-			{ id: 'ind', label: 'Industrial', shortcut: 'T', cost: 100 },
+			{ id: 'res', label: 'Residential', shortcut: 'R', cost: 100 },
+			{ id: 'com', label: 'Commercial', shortcut: 'C', cost: 100 },
+			{ id: 'ind', label: 'Industrial', shortcut: 'I', cost: 100 },
 		],
 	},
 	{
@@ -85,6 +89,14 @@ export const GAME_TOOL_GROUPS: ToolGroup[] = [
 			{ id: 'airport', label: 'Airport', shortcut: 'A', cost: 10000 },
 		],
 	},
+	{
+		id: 'draw',
+		label: 'Draw',
+		tools: [
+			{ id: 'chalk', label: 'Chalk', shortcut: '', cost: 0, disabled: true },
+			{ id: 'eraser', label: 'Eraser', shortcut: '', cost: 0, disabled: true },
+		],
+	},
 ];
 
 export const GAME_TOOLS: ToolDef[] = GAME_TOOL_GROUPS.flatMap((g) => g.tools);
@@ -93,7 +105,7 @@ export const GAME_TOOLS: ToolDef[] = GAME_TOOL_GROUPS.flatMap((g) => g.tools);
 export const TOOL_BY_ID: Record<ToolId, ToolDef> = Object.fromEntries(GAME_TOOLS.map((t) => [t.id, t])) as Record<ToolId, ToolDef>;
 
 export const TOOL_BY_SHORTCUT: Record<string, ToolId> = Object.fromEntries(
-	GAME_TOOLS.map((t) => [t.shortcut.toLowerCase(), t.id]),
+	GAME_TOOLS.filter((t) => t.shortcut && !t.disabled).map((t) => [t.shortcut.toLowerCase(), t.id]),
 );
 
 /** A tool's price as the palette shows it: dollars, with commas, no parentheses. */
@@ -163,6 +175,8 @@ const TOOL_FOOTPRINT_SIZE: Record<ToolId, number> = {
 	stadium: 4,
 	nuclear: 4,
 	airport: 6,
+	chalk: 1,
+	eraser: 1,
 };
 
 export interface ToolFootprint {

@@ -218,6 +218,15 @@ See naming conventions: [documentation/designs/naming-conventions.md](designs/na
 
 ---
 
+## Chalk
+
+### Read Ink & Switch on inking and switching, before building chalk — **TODO**
+
+Don, 23 December 2026: before implementing the chalk layer, a deep read of Ink & Switch's latest
+thoughts on inking and switching, to build chalk on what they have learned. Chalk and Eraser are
+already in the palette and the tool pie, disabled, where the Tk version put them
+(`documentation/designs/micropolis-machine-room/UI-INVENTORY.yml`, `chalk`).
+
 ## Software sprite overlay
 
 **Details:** [documentation/designs/playable-pie-publishing-cauldron/SPRITE-OVERLAY-ATLAS.md](designs/playable-pie-publishing-cauldron/SPRITE-OVERLAY-ATLAS.md),

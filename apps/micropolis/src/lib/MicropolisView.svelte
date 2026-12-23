@@ -6,6 +6,19 @@
   import TileView from '$lib/TileView.svelte';
   import GameHud from '$lib/GameHud.svelte';
   import HelpModal from '$lib/HelpModal.svelte';
+  import PieMenu from '@hyperties/pie/PieMenu.svelte';
+  import type { Item } from '@hyperties/pie';
+  import { makeToolPies } from '$lib/toolPies';
+  import type { ToolId } from '$lib/gameTools';
+
+  /** The tool pie, laid out as the Tcl/Tk version's; open while the right button is down. */
+  const toolPie = makeToolPies();
+  let toolPieAt = $state<{ x: number; y: number } | null>(null);
+
+  function choseTool(_id: string, item: Item | undefined): void {
+    if (typeof item?.action === 'string') toolState.setActiveTool(item.action as ToolId);
+    toolPieAt = null;
+  }
   import Toolbar from '$lib/Toolbar.svelte';
   import MessageOverlay from '$lib/MessageOverlay.svelte';
   import ZoneStatusPanel from '$lib/ZoneStatusPanel.svelte';
@@ -111,7 +124,7 @@
   <Toolbar />
   <div class="play-main">
     <div class="map-stack">
-      <TileView bind:this={tileView} />
+      <TileView bind:this={tileView} onpie={(x, y) => (toolPieAt = { x, y })} />
       <SoftwareSpriteLayer getViewport={getMapViewport} simulator={micropolisSimulator} draw={!gpuOverlays} />
       {#if !gpuOverlays}
         <CursorLayer
@@ -124,6 +137,9 @@
       <ZoneStatusPanel />
       <BudgetModal />
       <HelpModal />
+      {#if toolPieAt}
+        <PieMenu pie={toolPie} at={toolPieAt} pressed onchoose={choseTool} oncancel={() => (toolPieAt = null)} />
+      {/if}
     </div>
 
     <MessageOverlay />

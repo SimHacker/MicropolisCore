@@ -37,7 +37,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       group: 'Tools',
       context: 'map',
       args: [
-        { name: 'tool', about: 'The tool', oneOf: GAME_TOOLS.map((t) => t.id) },
+        { name: 'tool', about: 'The tool', oneOf: GAME_TOOLS.filter((t) => !t.disabled).map((t) => t.id) },
         { name: 'x', about: 'Tile column', type: 'integer' },
         { name: 'y', about: 'Tile row', type: 'integer' },
       ],

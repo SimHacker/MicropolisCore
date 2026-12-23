@@ -642,6 +642,11 @@ parts:
       to the save file (city.cty and city.yml): chalk strokes, signs and notes on the map, named
       places, the journal, the city's rules if changed, the players and roles, the skin. The .cty
       stays byte for byte what every SimCity reads; everything new goes in the sidecar.
+    todo: >
+      Before building it: a deep read of Ink & Switch's latest work on inking and on switching
+      (their research on digital ink, sketching and moving between tools), to bring what they
+      have learned into chalk. Chalk and Eraser are in the palette and the tool pie already,
+      disabled, in the places the Tk version gave them.
     was: {tk: chalk and eraser tools}
     stage: 2
     status: new

@@ -13,6 +13,9 @@ importers:
       '@hyperties/commands':
         specifier: workspace:*
         version: link:../../packages/commands
+      '@hyperties/pie':
+        specifier: workspace:*
+        version: link:../../packages/pie
       '@hyperties/render-core':
         specifier: workspace:*
         version: link:../../packages/render-core

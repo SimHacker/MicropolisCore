@@ -17,10 +17,11 @@
 				type="button"
 				class="tool-item"
 				class:active={toolState.activeToolId === tool.id}
-				title="{tool.shortcut}: {toolMenuLabel(tool)}"
+				disabled={tool.disabled}
+				title={tool.disabled ? `${tool.label}: not yet` : `${tool.shortcut}: ${toolMenuLabel(tool)}`}
 				onclick={() => selectTool(tool.id)}
 			>
-				<span class="tool-key">{tool.shortcut}:</span>
+				<span class="tool-key">{tool.shortcut ? `${tool.shortcut}:` : '\u00a0\u00a0'}</span>
 				<span class="tool-name">{tool.label}</span>
 				<span class="tool-price">{toolPrice(tool)}</span>
 			</button>
@@ -115,6 +116,16 @@
 	.tool-item:hover {
 		background: rgba(46, 46, 80, 0.85);
 		color: #fff;
+	}
+
+	/* Not usable yet, but in its place, so hands learn where it will be. */
+	.tool-item:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	.tool-item:disabled:hover {
+		background: transparent;
 	}
 
 	.tool-item.active {

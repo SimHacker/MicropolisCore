@@ -38,6 +38,7 @@
 	"dependencies": {
 		"@micropolis/city": "workspace:*",
 		"@hyperties/commands": "workspace:*",
+		"@hyperties/pie": "workspace:*",
 		"@hyperties/stream": "workspace:*",
 		"@hyperties/render-core": "workspace:*",
 		"@micropolis/tile-renderer": "workspace:*",

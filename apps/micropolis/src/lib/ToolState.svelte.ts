@@ -1,4 +1,4 @@
-import type { ToolId } from './gameTools';
+import { TOOL_BY_ID, type ToolId } from './gameTools';
 import { micropolisReactive } from './MicropolisReactive.svelte';
 
 let activeToolId = $state<ToolId>('road');
@@ -15,6 +15,7 @@ export const toolState = {
 		return toolRevision;
 	},
 	setActiveTool(id: ToolId) {
+		if (TOOL_BY_ID[id]?.disabled) return;
 		if (activeToolId === id) return;
 		if (activeToolId === 'query') {
 			micropolisReactive.clearZoneStatus();

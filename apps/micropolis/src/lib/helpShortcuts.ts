@@ -9,7 +9,7 @@ export const HELP_SECTIONS: HelpSection[] = [
 	{
 		title: 'Tools',
 		rows: GAME_TOOL_GROUPS.flatMap((group) =>
-			group.tools.map((tool) => ({
+			group.tools.filter((tool) => tool.shortcut).map((tool) => ({
 				keys: tool.shortcut,
 				action: toolMenuLabel(tool),
 			})),
@@ -18,7 +18,8 @@ export const HELP_SECTIONS: HelpSection[] = [
 	{
 		title: 'View',
 		rows: [
-			{ keys: 'Drag', action: 'Pan map (left button)' },
+			{ keys: 'Right button', action: 'Tool pie: Zone and Build open from it' },
+			{ keys: 'Middle drag', action: 'Pan map' },
 			{ keys: 'Shift+drag', action: 'Pan map' },
 			{ keys: 'Wheel', action: 'Zoom in / out' },
 			{ keys: '← → ↑ ↓', action: 'Pan map' },

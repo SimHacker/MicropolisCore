@@ -49,6 +49,13 @@
   // Tile Sets
   import tileLayer_all10 from '$lib/images/tilesets/all.png';
 
+  interface Props {
+    /** A right press on the map: open the tool pie here (page coordinates), tracking the press. */
+    onpie?: (x: number, y: number) => void;
+  }
+
+  let { onpie }: Props = $props();
+
   const tileLayers = [
     tileLayer_all10,
   ];
@@ -650,8 +657,9 @@
       });
   }
 
+  /** The middle button pans; the right button is the tool pie's (or pans, with no pie). */
   function isPanMouseButton(button: number): boolean {
-    return button === 1 || button === 2;
+    return button === 1 || (button === 2 && !onpie);
   }
 
   function shouldPan(event: MouseEvent): boolean {
@@ -663,6 +671,12 @@
     if (!tileRenderer) return;
 
     trackMouse(event);
+
+    if (event.button === 2 && onpie && !event.shiftKey) {
+      event.preventDefault();
+      onpie(event.clientX, event.clientY);
+      return;
+    }
 
     if (shouldPan(event)) {
       event.preventDefault();
