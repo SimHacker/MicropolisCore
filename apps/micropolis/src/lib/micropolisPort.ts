@@ -17,7 +17,7 @@
  * micropolisweb.com) can't reach `window.micropolisPort`, so the same calls also come by message:
  * `{ micropolis: 'call', id, method, args }` from an allowed origin, answered with
  * `{ micropolis: 'reply', id, ok, result }` or `{ ..., ok: false, error }`. Methods: take, put,
- * ticks, restart, step, dispatch (a command id and its context). When the port is installed in a
+ * ticks, stats, restart, step, dispatch (a command id and its context). When the port is installed in a
  * frame, it tells the parent `{ micropolis: 'ready' }`.
  *
  * Design: documentation/designs/micropolis-machine-room/CABINET.md.
@@ -37,6 +37,21 @@ export interface MicropolisPort {
 	ticks(): number;
 	restart(seed: number): void;
 	step(n: number): void;
+	/** The city's numbers now, from the engine: for scripts (Snap!'s url block) and readouts. */
+	stats(): CityStats;
+}
+
+export interface CityStats {
+	name: string;
+	ticks: number;
+	year: number;
+	/** 1 to 12. */
+	month: number;
+	funds: number;
+	population: number;
+	score: number;
+	tax: number;
+	paused: boolean;
 }
 
 export function installMicropolisPort(
@@ -69,6 +84,20 @@ export function installMicropolisPort(
 		commands,
 		log,
 		ticks: () => sim.ticks,
+		stats() {
+			const m = sim.micropolis!;
+			return {
+				name: String(m.cityName),
+				ticks: sim.ticks,
+				year: Number(m.cityYear),
+				month: Number(m.cityMonth) + 1,
+				funds: Number(m.totalFunds),
+				population: Number(m.cityPop),
+				score: Number(m.cityScore),
+				tax: Number(m.cityTax),
+				paused: sim.paused,
+			};
+		},
 		restart(seed) {
 			sim.setPaused(true);
 			const m = sim.micropolis!;
@@ -138,6 +167,7 @@ function listenForFramers(port: MicropolisPort): void {
 			if (call.method === 'take') result = port.take();
 			else if (call.method === 'put') result = port.put(args[0]);
 			else if (call.method === 'ticks') result = port.ticks();
+			else if (call.method === 'stats') result = port.stats();
 			else if (call.method === 'restart') result = port.restart(Number(args[0] ?? 1));
 			else if (call.method === 'step') result = port.step(Number(args[0] ?? 1));
 			else if (call.method === 'dispatch') result = await port.commands.dispatch(String(args[0]), { source: 'panel', ...(args[1] ?? {}) });
