@@ -307,7 +307,75 @@ layout, support and guidance"; pies described in data (JSON, YAML), drawn in the
 in a plugin window cut off from it; "a complete set of callback events during tracking", so items
 can show live samples and the world can preview the choice ("what you see is what you get");
 drag-and-drop editing; tools that teach the people making menus Fitts' law; and menus that players
-can craft and share (PieCraft, where an open menu is vulnerable, so players learn to mouse ahead).
+can craft and share (PieCraft, below).
+
+## Teaching pie menu design by play: PieCraft
+
+PieCraft is Don's game for teaching interface design (from 2012, when he took his Unity pie
+menus to Unite Amsterdam; the design is in
+[documentation/designs/piecraft/PIECRAFT.md](../../documentation/designs/piecraft/PIECRAFT.md)).
+It is a play on Minecraft: what you craft is pie menus, not blocks. In a small role-playing
+game, pies are things in the world. Players find, buy, build and carry them like chests, and fill
+them with weapons, spells, armour and potions, arranged for each fight. Its purpose is not the game
+itself but what playing it teaches: that a menu's layout is a design, with reasons, that can be
+good or bad, and that the player can make it better. Papert's constructionism, applied to menus:
+you learn interface design by making interfaces you depend on.
+
+The game's pressures are the principles of this skill, made into consequences:
+
+| In the game | The principle it teaches |
+|---|---|
+| A pie that is open leaves you open to attack: pop up, act, pop down | Fast selection and mouse-ahead: the quickest choice is the one made before the menu is drawn |
+| The items you use most go in the fastest slices ("Fitts' law feng shui") | Fitts' law, and the best directions for the first items (rule 4) |
+| A pie keeps its shape as you fill it; moving an item costs you the stroke you had learned | Stable directions, and the body's memory of them (rule 2, "Stability") |
+| Damage knocks items out of a pie; a broken pie spills its loot for enemies and thieves to grab | Rehearsal under stress: a layout you can work blind is one you can work while being hit |
+| A loadout per fight: a fast four-slice reflex pie, a deep twelve-slice ring for the rest | Even counts and when to use them (rule 3); submenus by group (rule 13) |
+| Better pies come with progress: more slices, pull-out submenus, better materials | Distance as a value, rings, submenus: each technique arrives when the player needs it |
+
+Pies in PieCraft are also typed containers whose geometry is part of their type: a pie's slot
+count is its valence. A potion dropped on a loadout files itself into the consumables pie, a
+spell into the slice matching its element. Pies bond into molecules: a submenu is a bond between
+a slice of one pie and the centre of another, crafting recipes combine small pies into bigger
+ones, and a molecule broken in a fight comes apart into its element pies and spills their items.
+
+Monster Hunter: World's radial menus are the evidence from shipped games that this matters at the
+highest skill: players build their own radials and item loadouts and flick through them without
+looking away from the monster. PieCraft goes further by making the menu itself a thing in the
+world that can be hit, broken and robbed.
+
+SimCity is the inversion. Its palette is a map the designer drew of fixed pie directions
+(Palettes as maps of pies, above); in PieCraft the player draws the map. Micropolis takes the
+middle path: a curated layout first, then loadouts the player edits, then PieCraft as a game of
+its own.
+
+### PieCrafter: the designer's tool
+
+The game teaches; a tool for designers would make layouts to ship and share. PieCrafter (Don's
+proposal, named for PadCrafter, the tool that documents game controller layouts) would:
+
+- keep directions stable as the hard rule: a label or icon change never moves an item; adding
+  items proposes a new layout with a diff ("North was Bulldoze; it still is"), and the directions
+  most used are marked and guarded;
+- edit by drag and drop with live readings: each slice's angular width, the distance to it,
+  labels that overlap, and replays of recorded gestures against a new layout to show where an
+  expert's mouse-ahead would now land in the wrong slice;
+- hold a base pie with per-context overrides (build, combat, social), and named, versioned
+  loadouts people can switch between, share and fork, with attribution;
+- export pies as data for the command bus (a slice is a command id), and as SVG and PNG for
+  documentation;
+- map the same logical pie across mouse, pen, touch, trackball and gamepad, and flag each
+  device's hazards (a stick's dead zone against a slice's width, a finger covering what it
+  touches);
+- offer accessible variants (larger targets, less travel, spoken labels, dwell and
+  eye-tracking), saying what each change costs;
+- teach: score a layout and say why it is good or bad by these rules, and critique a pie from a
+  shipped game.
+
+An LLM can help with layouts, because the constraints are explicit and checkable: propose a
+layout from a list of commands and a goal, rearrange for three new items without moving the
+directions people know, or explain a layout's trade-offs citing where each rule comes from. The
+tool enforces the rules, not the model: every suggestion is checked against stable directions
+and the Fitts and rehearsal checks before it is offered, and the designer approves each change.
 
 ## Weighing
 
