@@ -85,10 +85,11 @@ is open. The row of buttons has an edge under it: click it to hide the buttons o
 or drag it to make the row shorter.
 
 - **Panel pie:** press on a panel's title bar for its pie.
-  - Up and Down move it past the next open panel.
-  - Top and Bottom move it to either end.
-  - Fit returns it to its own height.
+  - Up and Down move it past the next open panel; Top and Bottom, beside them, move it to
+    either end.
   - Close closes it.
+  - **Size**, on the right, opens a smaller pie: Big up, Small down, its own size to the right.
+  - **Panels**, on the left, opens the menu of panels, to open or close any of them.
   - The choices that do not apply are greyed out.
 - **Resizing:**
   - Drag a panel's bottom edge to make it taller or shorter. Double-click the edge to give it

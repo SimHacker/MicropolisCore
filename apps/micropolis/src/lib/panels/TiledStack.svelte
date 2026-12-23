@@ -14,7 +14,7 @@
 	import { budgetWaiting } from './budget.svelte';
 	import { PANELS } from './registry';
 	import { forgetPeek, registerScroller } from './stack.svelte';
-	import { MIN_WIDTH, attention, move, moveTo, openNeighbour, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
+	import { MAX_HEIGHT, MIN_HEIGHT, MIN_WIDTH, attention, move, moveTo, openNeighbour, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
 
 	let column = $state<HTMLElement | null>(null);
 
@@ -126,15 +126,54 @@
 			...(about ? { about } : {}),
 			...(off ? { disabled: true } : {}),
 		});
-		// Clockwise from north: Up with Top beside it above, Down with Bottom beside it below.
-		return pie({ count: 6, first: 0, clockwise: true, label: PANELS[id].title }, [
+		const sizes = sizesOf(id);
+		const now = stack.entries[i]?.height;
+		const near = (h: number) => now !== undefined && Math.abs(now - h) <= 2;
+		// Size, a submenu: Big up, Small down, its own size to the right, each greyed when it is so.
+		const size = pie({ count: 4, first: 0, clockwise: true, label: 'Size' }, [
+			item('Big', 'big', near(sizes.big), 'Taller, to see more of it'),
+			item('Own size', 'fit', now === undefined, 'Back to its own height'),
+			item('Small', 'small', near(sizes.small), 'Shorter, to make room for others'),
+			undefined,
+		]);
+		/*
+		 * Clockwise from north, eight: Up, with Top beside it above; Down, with Bottom beside it
+		 * below; Close; and two submenus opposite each other, Size for this panel on the right,
+		 * Panels for all of them on the left (the same menu of panels as the column's background,
+		 * for when the panels cover it). The slot after Size is kept for what comes next.
+		 */
+		return pie({ count: 8, first: 0, clockwise: true, label: PANELS[id].title }, [
 			item('Up', 'up', first, 'Up past the panel above'),
 			item('Close', 'close', false, 'Close this panel'),
-			item('Fit', 'fit', stack.entries[i]?.height === undefined, 'Back to its own height'),
+			{ label: 'Size', about: 'Big, small, or its own size', submenu: size },
+			undefined,
 			item('Down', 'down', last, 'Down past the panel below'),
 			item('Bottom', 'bottom', last, 'To the bottom of the stack'),
+			{ label: 'Panels', about: 'Open or close any panel', submenu: panelsMenu },
 			item('Top', 'top', first, 'To the top of the stack'),
 		]);
+	}
+
+	/**
+	 * A panel's own height (as it lays itself out, unsized), noted whenever it is seen unsized, and
+	 * the big and small sizes offered from it: about one and three quarters, and about half.
+	 */
+	const ownHeights: Partial<Record<PanelId, number>> = {};
+	function bodyOf(id: PanelId): HTMLElement | null {
+		return column?.querySelector<HTMLElement>(`[data-stack-panel="${id}"] .body`) ?? null;
+	}
+	function sizesOf(id: PanelId): { own: number; big: number; small: number } {
+		const body = bodyOf(id);
+		const entry = stack.entries.find((e) => e.panel === id);
+		if (body && entry?.height === undefined) ownHeights[id] = body.getBoundingClientRect().height;
+		const own = ownHeights[id] ?? entry?.height ?? 200;
+		return { own, big: Math.round(Math.min(MAX_HEIGHT, own * 1.75)), small: Math.round(Math.max(MIN_HEIGHT + 20, own * 0.5)) };
+	}
+	/** After a resize, the panel scrolled to be seen whole, if it can be. */
+	function showWhole(id: PanelId) {
+		void tick().then(() =>
+			column?.querySelector(`[data-stack-panel="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
+		);
 	}
 
 	// The pointer is drawn above this pie while it is up (piePointer.svelte.ts).
@@ -179,7 +218,19 @@
 				break;
 			case 'fit':
 				setHeight(target, null);
+				showWhole(target);
 				break;
+			case 'big':
+				setHeight(target, sizesOf(target).big);
+				showWhole(target);
+				break;
+			case 'small':
+				setHeight(target, sizesOf(target).small);
+				showWhole(target);
+				break;
+			default:
+				// From the Panels submenu: open or close that panel.
+				if (item.action.startsWith('toggle:')) toggleOpen(item.action.slice(7) as PanelId);
 			case 'close':
 				setOpen(target, false);
 				break;
