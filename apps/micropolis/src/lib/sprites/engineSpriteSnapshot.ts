@@ -6,4 +6,7 @@ export interface EngineSpriteSnapshot {
 	y: number;
 	xHot: number;
 	yHot: number;
+	/** The picture's top left corner is at (x + xOffset, y + yOffset). */
+	xOffset?: number;
+	yOffset?: number;
 }

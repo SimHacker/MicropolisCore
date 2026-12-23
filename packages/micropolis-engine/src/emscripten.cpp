@@ -1235,6 +1235,10 @@ function createTypedArrayFromMap(mapInstance) {
                 o.set("y", s->y);
                 o.set("xHot", s->xHot);
                 o.set("yHot", s->yHot);
+                // Where its picture goes: its top left corner at (x + xOffset, y + yOffset), as the
+                // X11 version drew it (w_sprite.c DrawSprite). The hot spot is for collisions.
+                o.set("xOffset", s->xOffset);
+                o.set("yOffset", s->yOffset);
                 arr.set(i++, o);
             }
         }

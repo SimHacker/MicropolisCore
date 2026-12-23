@@ -71,5 +71,8 @@ export function messageText(index: number): string {
  */
 export const DISASTER_MESSAGES: ReadonlySet<number> = new Set([20, 21, 22, 23, 24, 25, 26, 27, 30, 42, 43]);
 
-/** Disaster starts the engine sends as plain messages: notices all the same. */
-export const UNMARKED_DISASTERS: ReadonlySet<number> = new Set([20, 23, 42]);
+/**
+ * Messages the engine sends as plain ones that are notices all the same: the starts of a fire, an
+ * earthquake and a flood, and the traffic helicopter's report (its notice follows the helicopter).
+ */
+export const UNMARKED_NOTICES: ReadonlySet<number> = new Set([20, 23, 41, 42]);

@@ -32,10 +32,13 @@ export function syncEngineSprites(micropolis: Micropolis | null, packId: string)
 			// The engine counts frames from 1 (0 is "not shown"); the sheets count images from 0, as
 			// the X11 version drew image frame - 1 (micropolis-activity/src/sim/w_sprite.c, DrawSprite).
 			frame: s.frame - 1,
-			worldX: s.x,
-			worldY: s.y,
-			xHot: s.xHot,
-			yHot: s.yHot,
+			// The picture's top left corner, where the X11 version drew it (DrawSprite: x + xOffset,
+			// y + yOffset). The engine's xHot/yHot are its collision point, not a drawing offset:
+			// drawn by them, the monster stood four tiles from where it was smashing things.
+			worldX: s.x + (s.xOffset ?? 0),
+			worldY: s.y + (s.yOffset ?? 0),
+			xHot: 0,
+			yHot: 0,
 		});
 	}
 	return out;
