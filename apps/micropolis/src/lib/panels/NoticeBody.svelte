@@ -99,6 +99,14 @@
 		} as unknown as MapViewport;
 	}
 
+	// A new notice is shown as it comes, even while stepping back through earlier ones.
+	let seen = notice.list.length;
+	$effect(() => {
+		const n = count;
+		if (n > seen) notice.newest();
+		seen = n;
+	});
+
 	// An earthquake shakes this view too.
 	$effect(() => {
 		const q = micropolisReactive.quake;

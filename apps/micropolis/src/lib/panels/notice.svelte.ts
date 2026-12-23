@@ -1,7 +1,6 @@
 /**
- * Notices: the important messages (disasters, crashes, milestones), one shown at a time. The
- * newest is shown as it comes, unless the person has stepped back through earlier ones with
- * < and >; stepping to the newest follows new ones again.
+ * Notices: the important messages (disasters, crashes, milestones), one shown at a time. < and >
+ * step back through earlier ones; a new one is always shown as it comes.
  */
 import { micropolisReactive, type LoggedMessage } from '$lib/MicropolisReactive.svelte';
 

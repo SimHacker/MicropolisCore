@@ -141,7 +141,7 @@ flow and funds.
 
 The latest important news, such as a disaster, a crash or a milestone, with a live view of the
 place. A notice about the monster, a tornado or the traffic helicopter follows it while it is
-about. **‹** and **›** step through earlier notices; at the newest, new ones show as they come.
+about. **‹** and **›** step through earlier notices; a new one always shows as it comes.
 Press the view to slide the big map there, and scroll over it to zoom the view. Clicking the
 message bar under the map opens its notice here.
 
