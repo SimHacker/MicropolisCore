@@ -161,6 +161,22 @@ prints a checksum of the city at each stage. The renderer and shaders need no se
 own: they follow the faked clock. This is the recipe a Micropolis cartridge's `shot:` would
 use, and `shots:` several of them in a row (WWSFF packages/cabinet/CARTRIDGES.md).
 
+## Framed and mounted [framed built, mounted next]
+
+The Machine Room's Micropolis entry frames micropolisweb.com and reaches the port by message:
+`{ micropolis: 'call', id, method, args }` from hyperties.org or localhost, answered with
+`{ micropolis: 'reply', id, ok, result | error }`; the port says `{ micropolis: 'ready' }` to its
+parent when it is installed (`micropolisPort.ts` `listenForFramers`, `mayFrame`). Methods: take,
+put, ticks, restart, step, dispatch.
+
+Mounted is next: an embed build of the same app (`src/embed.ts`, `mount(box, { base })`
+returning the port), deployed with the site at `/embed/micropolis.js`, which the Machine Room
+imports from micropolisweb.com at run time. Then the room shares memory with the engine: its
+heap, its maps and sprites, its functions. What it takes: asset paths from `base` (the wasm,
+tiles, sounds), styles scoped to the box, window key listeners that yield to the host page, and
+settings kept under a prefix of their own. WWSFF packages/cabinet/CARTRIDGES.md §7b compares
+the two.
+
 ## The cabinet in the room [next]
 
 Two steps, the first like Sketchpad's:

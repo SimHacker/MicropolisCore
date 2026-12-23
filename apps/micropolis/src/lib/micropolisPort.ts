@@ -13,6 +13,13 @@
  *   pauses, seeds the engine's random numbers and loads the starting city again at tick 0; `step`
  *   runs the simulator n ticks at once, as the clock would, then draws.
  *
+ * A page on another site that frames this one (the Machine Room at hyperties.org frames
+ * micropolisweb.com) can't reach `window.micropolisPort`, so the same calls also come by message:
+ * `{ micropolis: 'call', id, method, args }` from an allowed origin, answered with
+ * `{ micropolis: 'reply', id, ok, result }` or `{ ..., ok: false, error }`. Methods: take, put,
+ * ticks, restart, step, dispatch (a command id and its context). When the port is installed in a
+ * frame, it tells the parent `{ micropolis: 'ready' }`.
+ *
  * Design: documentation/designs/micropolis-machine-room/CABINET.md.
  */
 import { speedById } from './speeds';
@@ -94,6 +101,7 @@ export function installMicropolisPort(
 		},
 	};
 	(globalThis as unknown as { micropolisPort?: MicropolisPort }).micropolisPort = port;
+	listenForFramers(port);
 	return port;
 }
 
@@ -101,4 +109,43 @@ export function installMicropolisPort(
 function interfaceNow(): Pick<MicropolisGame, 'ui' | 'messages'> {
 	const { ui, messages } = currentGame('', 'snapshot');
 	return { ui, messages };
+}
+
+/** The sites allowed to drive this page from a parent frame. */
+export function mayFrame(origin: string): boolean {
+	try {
+		const { hostname, protocol } = new URL(origin);
+		if (hostname === 'localhost' || hostname === '127.0.0.1') return true;
+		return protocol === 'https:' && (hostname === 'hyperties.org' || hostname.endsWith('.hyperties.org'));
+	} catch {
+		return false;
+	}
+}
+
+let listening = false;
+
+/** Answer the port's calls by message, from the allowed sites, and say so to the parent. */
+function listenForFramers(port: MicropolisPort): void {
+	if (typeof window === 'undefined' || listening) return;
+	listening = true;
+	window.addEventListener('message', async (event: MessageEvent) => {
+		const call = event.data;
+		if (!call || call.micropolis !== 'call' || !mayFrame(event.origin) || !event.source) return;
+		const answer = (reply: object) => (event.source as Window).postMessage({ micropolis: 'reply', id: call.id, ...reply }, event.origin);
+		try {
+			const args = Array.isArray(call.args) ? call.args : [];
+			let result: unknown;
+			if (call.method === 'take') result = port.take();
+			else if (call.method === 'put') result = port.put(args[0]);
+			else if (call.method === 'ticks') result = port.ticks();
+			else if (call.method === 'restart') result = port.restart(Number(args[0] ?? 1));
+			else if (call.method === 'step') result = port.step(Number(args[0] ?? 1));
+			else if (call.method === 'dispatch') result = await port.commands.dispatch(String(args[0]), { source: 'panel', ...(args[1] ?? {}) });
+			else throw new Error(`no such call: ${call.method}`);
+			answer({ ok: true, result: structuredClone(result) });
+		} catch (e) {
+			answer({ ok: false, error: e instanceof Error ? e.message : String(e) });
+		}
+	});
+	if (window.parent !== window) window.parent.postMessage({ micropolis: 'ready' }, '*');
 }
