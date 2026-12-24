@@ -16,7 +16,7 @@ mousing ahead with eyes shut. Each rule says where it comes from and which part 
 ([packages/pie](../../packages/pie/README.md)) carries it out. When rules pull against each
 other, the section "Weighing" says how to choose, and the person's own placement always wins.
 
-Two companions go with this file:
+Three companions go with this file:
 
 - [PRINCIPLES.md](PRINCIPLES.md): the reasons behind the rules (Fitts' law, Hick and Hyman, direct
   manipulation and its four properties, the gulfs of execution and evaluation, least
@@ -32,13 +32,14 @@ Two companions go with this file:
 ## What a pie menu is for
 
 - **Direction, not distance, picks the item.** "Pie menus are fast because the distance to each
-  target region is small, and the size of each target area is large" (Don's pie menu cookbook,
-  citing Fitts' law as Card used it). Each item is next to the cursor in its own direction; a
+  target region is small, and the size of each target area is large" (Don's [pie menu cookbook](https://github.com/SimHacker/PieMenus/blob/master/Misc/piemenu-cookbook.txt), citing
+  [Fitts' law](https://en.wikipedia.org/wiki/Fitts%27s_law) as Card used it). Each item is next to the cursor in its own direction; a
   linear menu puts every item in the same direction at a different distance, so the lower ones
-  are always slower. In the CHI'88 experiment (Callahan, Hopkins, Weiser and Shneiderman, "An
-  Empirical Comparison of Pie vs. Linear Menus"), pies were "about 15% faster and with a
-  significantly lower error rate" (mean errors per cell 0.55 against 0.95, in the table of "Pie
-  Menus Outside the Box"). "We remember angles much better than distances" (Ted Selker).
+  are always slower. In the CHI'88 experiment (Callahan, Hopkins, Weiser and Shneiderman, ["An
+  Empirical Comparison of Pie vs. Linear Menus"](https://doi.org/10.1145/57167.57182)), pies were "about 15% faster and with a
+  significantly lower error rate" (mean errors per cell 0.55 against 0.95, in the table of ["Pie
+  Menus Outside the Box"](https://github.com/SimHacker/PieMenus/blob/master/Misc/PieMenus-Outside-the-Box.html)). "We remember angles much better than distances"
+  ([Ted Selker](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/ted-selker/README.md)).
 - **A slice reaches to the edge of the screen.** "The active regions actually extend past the
   menu window edge" (cookbook). Moving further out gives "more reliable control over the
   direction". So slices have an open outer edge unless a ring needs one (`Slice.outer` null).
@@ -51,8 +52,9 @@ Two companions go with this file:
 - **Self-revealing and correctable.** The menu shows what is there; while the button is down the
   person can move to another item, or back to the centre to cancel.
 - **Pies, not only menus.** Calling them pies drops the historical baggage of menus: a pie can be
-  a node in a directed graph or a map, not a tree (MediaGraph's user-made "pie maps" of songs,
-  iLoci's memory palaces of pies). From Don's first notes (1986): setting a clock's hands, a colour
+  a node in a directed graph or a map, not a tree ([MediaGraph](https://donhopkins.medium.com/mediagraph-demo-a7534add63e5)'s user-made "pie maps"
+  of songs, [iLoci](https://donhopkins.medium.com/iphone-app-iloci-by-don-hopkins-mobile-dev-camp-6192ca6b5dcd)'s
+  memory palaces of pies). From Don's first notes (1986): setting a clock's hands, a colour
   palette, yes and no as up and down, scrolling with distance as the amount, percentages, moving
   in a game.
 - **What a pie is not for.** "Pie menus aren't good for dynamically generated lists, or very many
@@ -72,30 +74,34 @@ Two companions go with this file:
 3. **Use even counts: four, then eight.** "Four is the most ideal number" (good for touch and big
    fingers); "eight is the ideal number if the screen is large enough"; ten and twelve are "past
    the 'seven, plus or minus two' sweet spot", so stick to eight "unless your slices semantically
-   fit into that number of directions": a dial of digits, hours, months, the zodiac (30 year
-   retrospective). With two or four slices Fitts' law dominates, each slice half or a quarter of
-   the screen; with more, the cost becomes mental: remembering directions, and having a framework
-   for them. Seven has none ("no common English word or concept for all but one of the
-   directions"); eight has the compass, twelve the clock. Kurtenbach and Buxton found eight slices
-   faster than seven, with times levelling off between eleven and twelve. Pad an odd count with inactive dummy slices rather than spreading it unevenly (ActiveX
-   `MaxSlices`: 3 becomes 4, 5 to 7 become 8). Four and eight also map onto the arrow keys and
-   the numeric keypad. One item becomes two, the item one way and a cancel as big as it the
-   other, like an on and off switch, as The Sims did, instead of one item in every direction
-   with cancel only in the tiny centre. Stop evening past a dozen, where an empty slot is a hole
-   rather than a cancel. (The evenizer: `evenify` on `pie` and `fromList`, on by default, up to
-   12, a number for another limit, `false` to turn it off; the `COMPASS` and `CLOCK` dials.)
+   fit into that number of directions": a dial of digits, hours, months, the zodiac ([30 year
+   retrospective](https://donhopkins.medium.com/pie-menus-a-30-year-retrospective-5bdcb24a835a)).
+   With two or four slices Fitts' law dominates, each slice half or a quarter of the screen; with
+   more, the cost becomes mental: remembering directions, and having a framework for them. Seven
+   has none ("no common English word or concept for all but one of the directions"); eight has the
+   compass, twelve the clock. The marking menu studies agree: with the menu hidden, performance
+   fell off more slowly for even counts ([1993](https://doi.org/10.1207/s15327051hci0801_1)), and
+   they recommend even counts up to twelve ([1994](https://doi.org/10.1145/191666.191759)). Pad an
+   odd count with inactive dummy slices rather than spreading it unevenly (ActiveX `MaxSlices`: 3
+   becomes 4, 5 to 7 become 8). Four and eight also map onto the arrow keys and the numeric keypad.
+   One item becomes two, the item one way and a cancel as big as it the other, like an on and off
+   switch, as The Sims did, instead of one item in every direction with cancel only in the tiny
+   centre. Stop evening past a dozen, where an empty slot is a hole rather than a cancel. (The
+   evenizer: `evenify` on `pie` and `fromList`, on by default, up to 12, a number for another
+   limit, `false` to turn it off; the `COMPASS` and `CLOCK` dials.)
 4. **The first items get the best directions.** Up and down are the easiest and were picked
    fastest by novices with a mouse (CHI'88); left and right next; the diagonals last. Two fills:
    - Don's fixed compass (2026): N, E, S, W, then the diagonals (`FIXED_ORDER`).
-   - Blender's, from bpy's `menu_pie`: opposite pairs first, W, E, S, N, then NW, NE, SW, SE
+   - Blender's, from bpy's [`menu_pie`](https://docs.blender.org/api/current/bpy.types.UILayout.html): opposite pairs first, W, E, S, N, then NW, NE, SW, SE
      (`BLENDER_ORDER`, the default of `fromList`).
    Don's 1998 reading order (N; N S; N W E; then S; at five, eight slices with 2 at NW and 3 at
    NE) reads well but moves items as the count grows; use it only for a menu whose count is
    fixed (`readingOrder(n)`). People search a ring from twelve o'clock, alternating sides, and an
-   outer ring outward from its parent (Krystian Samp's visual search study), which is another
+   outer ring outward from its parent (Krystian Samp's
+   [visual search study](https://doi.org/10.1007/978-3-642-23768-3_21)), which is another
    reason to start at north.
    Common operations on several menus "must use the same direction regardless of context or high
-   error rates will occur" (Fabrik, Apple, 1988): consistency across menus, not just within one.
+   error rates will occur" ([Fabrik](https://doi.org/10.1145/62084.62100), Apple, 1988): consistency across menus, not just within one.
 5. **Opposites opposite, orthogonals at right angles, spatial items in their own direction.**
    Open and Close, Next and Previous, Undo and Redo face each other; the corners of a Stretch go
    to the corners; a command followed by a click goes in the direction the person will move
@@ -113,7 +119,7 @@ Two companions go with this file:
    reused under another parent, a parent built at run time, or one a person made. Kando's back
    slice, the direction opposite the way in reserved for the parent (`withBack`), is an option
    (`backSlice`), off by default.
-9. **Pin some, let the rest flow** (Kando's fixed angles): items the person has placed keep their
+9. **Pin some, let the rest flow** ([Kando](https://github.com/kando-menu/kando)'s fixed angles): items the person has placed keep their
    directions; the others share the remaining arcs (`flowAround`). Never move a pinned item to
    make room.
 10. **Labels: horizontal, never overlapping, obviously theirs.** Centre the top and bottom labels
@@ -152,10 +158,10 @@ Two companions go with this file:
    between). The fill order works the same for any dial.
 15. **A submenu shows the path to it.** Don's first notes (1986): submenus "overlayed, offset in
    the direction of the item, by a certain radius. You could then see the path you used", with a
-   way to step back. Kando draws connectors between the centres along the chain. Mark Weiser's
+   way to step back. Kando draws connectors between the centres along the chain. [Mark Weiser](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/mark-weiser/README.md)'s
    reading: the path left on the screen is what experts remember, by muscle memory
-   ("zig-zag-zig-zig-zag"), not by name. Jaron Lanier, quoted in Don's *Dr. Dobb's* article
-   (1991): "The mind may forget, but the body remembers."
+   ("zig-zag-zig-zig-zag"), not by name. Jaron Lanier, quoted in Don's
+   [*Dr. Dobb's* article](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/don-hopkins/sources/ddj-1991-design-implementation-pie-menus.md) (1991): "The mind may forget, but the body remembers."
 16. **Slices need not be equal.** "It might be nice to make some sectors wider than others, so
    that they are easier to choose" (1986). Give the most used or most dangerous-to-miss items
    wider slices (`Slice.subtend`), keeping directions where they were.
@@ -176,7 +182,7 @@ Two companions go with this file:
   partway down a chain, the whole tree so far pops up at once. Buffer the events and process them
   in order; this needs synchronous input handling. Pies "either lead, follow, or get out of the
   way."
-- **Never take the menu away from experts.** Kurtenbach and Buxton (CHI'94) found a mark 3.5 times
+- **Never take the menu away from experts.** Kurtenbach and Buxton ([CHI'94](https://doi.org/10.1145/191666.191759)) found a mark 3.5 times
   faster than selecting from the shown menu, and also that experts "still switch back to menus to
   refresh their memory of menu layout": the move from menu to mark is not one way. Marking menus
   did not introduce selecting without the menu shown; pie menus had mouse-ahead display
@@ -188,7 +194,7 @@ Two companions go with this file:
   pointer is free to move anywhere, for moving and connecting things. Fabrik's users split half
   and half until they learned "to first establish the operation, then the direction".
 - **By angle or by direction of motion.** Under pointer lock, the slice can come from the
-  smoothed direction the hand is moving (`selectBy: 'direction' | 'both'`), as Cursor Camp's
+  smoothed direction the hand is moving (`selectBy: 'direction' | 'both'`), as [Cursor Camp](https://neal.fun/cursor-camp/)'s
   wheel does.
 - **Gestures through submenus** (Kando's marking mode): while dragging, a turn of more than about
   20 degrees after a stroke of 150 px, or a pause of 100 ms, enters the submenu under the stroke
@@ -226,7 +232,7 @@ NeWS, as Don remembers it, used the middle button to back out: pressing it warpe
 the centre, so you could reselect in another direction, then choose a slice by moving into it
 and releasing; another button cancelled the whole tree. With fewer buttons (a trackpad, a
 finger, a one-button mouse), the fallback is a small on-screen control beside the pie, about the
-size of an emoji: an OPEN LOOK push pin, drawn as a pin that actually pushes in when pinned, not
+size of an emoji: an [OPEN LOOK](https://en.wikipedia.org/wiki/OPEN_LOOK) push pin, drawn as a pin that actually pushes in when pinned, not
 one that only changes colour. Pinning a submenu out leaves it up on its own.
 
 ## Accessibility
@@ -258,7 +264,7 @@ best solution, or even always a good one": it takes iteration, testing and measu
   past the edge, or bring the label to the pointer (MicropolisCore's
   virtual-pointer-and-pie-cursors.md).
 - On touch, nothing can move the finger, and on a touch screen (not a touchpad) the finger
-  covers what it touches: the reasons for HCIL's lift-off selection, and for a fine-selection
+  covers what it touches: the reasons for [HCIL](https://www.cs.umd.edu/hcil/)'s lift-off selection, and for a fine-selection
   cursor drawn above the finger. A pie under the finger is a pie half hidden. Where a pie stays
   under the finger, use a half pie along an edge and a quarter pie in a corner, with slices only
   where the finger can go, or keep pies to the middle.
@@ -305,7 +311,7 @@ anything else (Don, 18 December 2026).
 
 ## What the library should give
 
-Don's goals (30 year retrospective): "free software, tested designs, smart editors, automatic
+Don's goals ([30 year retrospective](https://donhopkins.medium.com/pie-menus-a-30-year-retrospective-5bdcb24a835a)): "free software, tested designs, smart editors, automatic
 layout, support and guidance"; pies described in data (JSON, YAML), drawn in the page itself, not
 in a plugin window cut off from it; "a complete set of callback events during tracking", so items
 can show live samples and the world can preview the choice ("what you see is what you get");
@@ -322,7 +328,8 @@ game, pies are things in the world. Players find, buy, build and carry them like
 them with weapons, spells, armour and potions, arranged for each fight. Its purpose is not the game
 itself but what playing it teaches: that a menu's layout is a design, with reasons, that can be
 good or bad, and that the player can make it better. Papert's constructionism, applied to menus:
-you learn interface design by making interfaces you depend on.
+you learn interface design by making interfaces you depend on
+([constructionism](https://en.wikipedia.org/wiki/Constructionism_(learning_theory))).
 
 The game's pressures are the principles of this skill, made into consequences:
 
@@ -341,7 +348,7 @@ spell into the slice matching its element. Pies bond into molecules: a submenu i
 a slice of one pie and the centre of another, crafting recipes combine small pies into bigger
 ones, and a molecule broken in a fight comes apart into its element pies and spills their items.
 
-Monster Hunter: World's radial menus are the evidence from shipped games that this matters at the
+[Monster Hunter: World](https://en.wikipedia.org/wiki/Monster_Hunter:_World)'s radial menus are the evidence from shipped games that this matters at the
 highest skill: players build their own radials and item loadouts and flick through them without
 looking away from the monster. PieCraft goes further by making the menu itself a thing in the
 world that can be hit, broken and robbed.
@@ -354,7 +361,7 @@ its own.
 ### PieCrafter: the designer's tool
 
 The game teaches; a tool for designers would make layouts to ship and share. PieCrafter (Don's
-proposal, named for PadCrafter, the tool that documents game controller layouts) would:
+proposal, named for [PadCrafter](https://www.padcrafter.com/), the tool that documents game controller layouts) would:
 
 - keep directions stable as the hard rule: a label or icon change never moves an item; adding
   items proposes a new layout with a diff ("North was Bulldoze; it still is"), and the directions
@@ -412,7 +419,7 @@ Explain the choices made in a short note with the menu, so the person can disagr
 
 - Whether paging and reading-order layouts help, which "hasn't been scientifically evaluated".
 - Stay-up menus, and coming back to the last submenu the person was in.
-- Fair comparisons between pies and linear menus (his Fasteroids game).
+- Fair comparisons between pies and linear menus (his [Fasteroids](https://github.com/SimHacker/PieMenus/blob/master/ActiveX/fasteroids.html) game).
 - Which techniques "actually help users and which are just cosmetic icing".
 - Schneegans found the gap between pie and linear menus in everyday use "much closer than it had
   been suggested", since people rarely bring a lab's concentration; and both his radial
@@ -422,29 +429,42 @@ Explain the choices made in a short note with the menu, so the person can disagr
 
 ## History
 
-- 1969: PIXIE (Wiseman, Lemke and Hiles), the first circular menu, of "lightbuttons" picked by
+- 1969: [PIXIE](https://hyperties.org/databases/pixie/pixie-live/) (Wiseman, [Lemke](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/heinz-lemke/README.md) and Hiles), the first circular menu, of "lightbuttons" picked by
   target, not by direction; Newman and Sproull's textbook (1979) shows it.
 - 18 May 1986: Don's email "Theta Menus" to Mark Weiser, forwarded to the University of
   Maryland's HCIL the next day.
 - 1988: "How to Choose with Pie Menus" (10 March); CHI'88, 15–19 May: Callahan, Hopkins, Weiser
-  and Shneiderman, "An Empirical Comparison of Pie vs. Linear Menus"; Fabrik (Ingalls and others,
+  and Shneiderman, ["An Empirical Comparison of Pie vs. Linear Menus"](https://doi.org/10.1145/57167.57182); [Fabrik](https://doi.org/10.1145/62084.62100) (Ingalls and others,
   Apple), directional gesture menus.
 - 1989: the PSIBER Space Deck, in NeWS. 1990: the CHI'90 *All the Widgets* video.
-- 1991: "The Design and Implementation of Pie Menus", *Dr. Dobb's Journal*, December.
-- 1993 and 1994: Kurtenbach, Sellen and Buxton's marking menus; Kurtenbach and Buxton's study of
-  marking menus in use (CHI'94).
+- 1991: ["The Design and Implementation of Pie Menus"](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/don-hopkins/sources/ddj-1991-design-implementation-pie-menus.md), *Dr. Dobb's Journal*, December.
+- 1993 and 1994: Kurtenbach, Sellen and Buxton's marking menus
+  ([1993](https://doi.org/10.1207/s15327051hci0801_1)); Kurtenbach and Buxton's study of marking
+  menus in use ([CHI'94](https://doi.org/10.1145/191666.191759)).
 - 1997: *Scientific American* ("30 percent faster and have half the error rates", Shneiderman).
 - 1998: Don's BayCHI talk at PARC, "Natural Selection: The Evolution of Pie Menus".
 - 2000: The Sims. 2011: Krystian Samp and Stefan Decker's radial menus (INTERACT 2011) and his
-  thesis on graphical radial menus. Simon Schneegans: Gnome-Pie, the Coral-Menu and Trace-Menu,
-  then Kando.
-- 15 May 2018: Don's "Pie Menus: A 30 Year Retrospective".
+  thesis on graphical radial menus. Simon Schneegans: [Gnome-Pie](https://github.com/Schneegans/Gnome-Pie), the Coral-Menu and Trace-Menu,
+  then [Kando](https://github.com/kando-menu/kando).
+- 15 May 2018: Don's ["Pie Menus: A 30 Year Retrospective"](https://donhopkins.medium.com/pie-menus-a-30-year-retrospective-5bdcb24a835a).
 
 ## Sources
 
-Don Hopkins's "Pie Menus: A 30 Year Retrospective" (Medium, 2018), his PieMenus repository (the cookbook and its rewrite, "Pie Menus Outside the Box",
-piemenu-notes, scrolling-pie-menus, piemenus-and-xml, the ActiveX documentation and
-piemenu.htc, the SunView, Unity and Emacs notes), his Hacker News comments on pie menus,
-Kando's source (Simon Schneegans: computeItemAngles, the parent wedge, marking mode, the
-editor's drop targets), Blender's `UILayout.menu_pie`, and Krystian Samp's 2006 letter to Don
-about radial menus packed along rings.
+- Don Hopkins, ["Pie Menus: A 30 Year Retrospective"](https://donhopkins.medium.com/pie-menus-a-30-year-retrospective-5bdcb24a835a) (Medium, 2018).
+- His [PieMenus repository](https://github.com/SimHacker/PieMenus): the
+  [cookbook](https://github.com/SimHacker/PieMenus/blob/master/Misc/piemenu-cookbook.txt) and its
+  [rewrite](https://github.com/SimHacker/PieMenus/blob/master/Misc/PieMenuCookbookRewrite.txt),
+  ["Pie Menus Outside the Box"](https://github.com/SimHacker/PieMenus/blob/master/Misc/PieMenus-Outside-the-Box.html),
+  [scrolling pie menus](https://github.com/SimHacker/PieMenus/blob/master/Misc/scrolling-pie-menus.txt), the
+  [ActiveX documentation](https://github.com/SimHacker/PieMenus/blob/master/ActiveX/PieMenuDocumentation.html) and
+  [piemenu.htc](https://github.com/SimHacker/PieMenus/blob/master/ActiveX/piemenu.htc), and the NeWS, SunView, Unity and Emacs notes.
+- His Hacker News comments on pie menus.
+- [Kando](https://github.com/kando-menu/kando)'s source (Simon Schneegans): computeItemAngles, the
+  parent wedge, marking mode, the editor's drop targets.
+- Blender's [`UILayout.menu_pie`](https://docs.blender.org/api/current/bpy.types.UILayout.html).
+- Krystian Samp's 2006 letter to Don about radial menus packed along rings, and Samp and Decker,
+  ["Visual Search in Radial Menus"](https://doi.org/10.1007/978-3-642-23768-3_21) (INTERACT 2011).
+- Kurtenbach, Sellen and Buxton,
+  ["An Empirical Evaluation of Some Articulatory and Cognitive Aspects of Marking Menus"](https://doi.org/10.1207/s15327051hci0801_1)
+  (1993); Kurtenbach and Buxton,
+  ["User Learning and Performance with Marking Menus"](https://doi.org/10.1145/191666.191759) (CHI'94).

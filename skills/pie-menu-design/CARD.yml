@@ -25,6 +25,7 @@ files:
     - SKILL.md
     - PRINCIPLES.md
     - EXAMPLES.md
+    - FROM-THE-WEAPON-WHEEL.md
   code:
     - ../../packages/pie/src/shape.ts
     - ../../packages/pie/src/layout.ts

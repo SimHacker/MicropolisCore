@@ -8,7 +8,7 @@ one.
 
 ## Fitts' law: big and near is fast
 
-Paul Fitts (1954) measured how long it takes to point at a target. The time grows with the
+[Paul Fitts](https://en.wikipedia.org/wiki/Fitts%27s_law) (1954) measured how long it takes to point at a target. The time grows with the
 logarithm of distance over width: in MacKenzie's form, T = a + b log2(D/W + 1). Two
 consequences decide most of pie menu design:
 
@@ -17,7 +17,8 @@ consequences decide most of pie menu design:
   width grows with the distance travelled. A linear menu puts item n at n times the distance
   with the same width.
 - **An edge is a target of infinite depth.** The pointer stops at the screen's edge, so a target
-  on the edge can't be overshot (Bruce Tognazzini's essays on Fitts' law). A slice that runs out
+  on the edge can't be overshot (Bruce Tognazzini's
+  [essays on Fitts' law](https://asktog.com/columns/022DesignedToGiveFitts.html)). A slice that runs out
   to the edge of the screen, a thin grip along the window edge, and a toggle that never moves
   all use this.
 - **The pixel under the pointer is the cheapest of all** (zero distance). That is why the pie
@@ -29,14 +30,14 @@ edges, and don't make people travel to a menu bar for something they could do wh
 
 ## Hick and Hyman: fewer, known choices are quicker
 
-Choosing among n equally likely items takes time growing with log2(n + 1) (Hick 1952, Hyman
-1953). Once a person knows the layout, choosing is recall of a direction rather than search, and
+Choosing among n equally likely items takes time growing with log2(n + 1)
+([Hick 1952, Hyman 1953](https://en.wikipedia.org/wiki/Hick%27s_law)). Once a person knows the layout, choosing is recall of a direction rather than search, and
 the cost falls further. Eight directions with names (the compass) or twelve (the clock) are
 easier to hold in mind than seven with none. See rule 3.
 
 ## Direct manipulation
 
-Ben Shneiderman ("Direct Manipulation: A Step Beyond Programming Languages", 1983) named the
+Ben Shneiderman (["Direct Manipulation: A Step Beyond Programming Languages"](https://doi.org/10.1109/MC.1983.1654471), 1983) named the
 properties of interfaces where people feel they act on the thing itself:
 
 1. **A continuous representation of the objects of interest.** The city stays in view, and the
@@ -50,7 +51,7 @@ properties of interfaces where people feel they act on the thing itself:
 4. **A layered or spiral approach to learning**, usable with little knowledge and leading on to
    more: the pie read and clicked by a novice is the same pie flicked by an expert.
 
-Hutchins, Hollan and Norman ("Direct Manipulation Interfaces", 1985) describe two gulfs between
+Hutchins, Hollan and Norman (["Direct Manipulation Interfaces"](https://doi.org/10.1207/s15327051hci0104_2), 1985) describe two gulfs between
 person and system: the **gulf of execution** (how do I do what I want?) and the **gulf of
 evaluation** (what happened, and is it what I wanted?). A pie narrows the first by showing the
 choices around the pointer and saying what each does; feedback in the world, speech and a
@@ -58,7 +59,8 @@ preview narrow the second.
 
 ## The principle of least astonishment
 
-From programming language and interface design: a feature should behave as most of the people
+From programming language and interface design
+([least astonishment](https://en.wikipedia.org/wiki/Principle_of_least_astonishment)): a feature should behave as most of the people
 using it expect, and when it can't, it should not surprise them in a costly way. In pies:
 
 - The pie appears where the press was, not somewhere it was moved to; it moves only as much as it
@@ -71,10 +73,10 @@ using it expect, and when it can't, it should not surprise them in a costly way.
 
 ## Self-revelation and rehearsal
 
-Gordon Kurtenbach and Bill Buxton's account of marking menus: a menu should **reveal itself** to
-those who need it (show its items when the person hesitates) and its use should **rehearse** the
-expert's motion (choosing by sight makes the same stroke as choosing blind). Pie menus did both
-from the start (mouse-ahead with display suppression, 1986). This is why the pie waits until the
+A menu should **reveal itself** to those who need it (show its items when the person hesitates),
+and its use should **rehearse** the expert's motion (choosing by sight makes the same stroke as
+choosing blind). Pie menus did both from the start, with mouse-ahead and display suppression in
+1986; the marking menu papers of 1993 and 1994 later gave the two ideas these names. This is why the pie waits until the
 hand is still before drawing, why a quick flick chooses without drawing, and why the gesture
 for a choice is the same whether or not the menu shows.
 
@@ -85,7 +87,7 @@ to do in it. An empty centre with no words is a locked door to a novice.
 
 Shneiderman's eight golden rules include **offer informative feedback**, **permit easy reversal
 of actions**, **prevent errors**, and **support an internal locus of control** (people should
-feel they are in charge, not the system). Norman adds **mapping** (controls arranged like what
+feel they are in charge, not the system). Norman ([*The Design of Everyday Things*](https://en.wikipedia.org/wiki/The_Design_of_Everyday_Things)) adds **mapping** (controls arranged like what
 they control) and **constraints** (making the wrong action impossible or obvious).
 
 - A refused action says so (a sound, a word) instead of silently doing nothing; silence reads as
@@ -116,15 +118,15 @@ because it is the person's instrument, not part of the scene.
 ## Stability: directions are memory
 
 Experts remember directions, and the path a sequence of strokes leaves ("zig-zag-zig") becomes
-muscle memory (Mark Weiser's reading). As Jaron Lanier put it, quoted in Don's *Dr. Dobb's*
-article of 1991: "The mind may forget, but the body remembers." Pie menus use the body's memory
+muscle memory ([Mark Weiser](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/mark-weiser/README.md)'s reading). As Jaron Lanier put it, quoted in Don's
+[*Dr. Dobb's* article](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/don-hopkins/sources/ddj-1991-design-implementation-pie-menus.md) of 1991: "The mind may forget, but the body remembers." Pie menus use the body's memory
 of motion and direction even when the mind has forgotten the labels. Anything that moves a direction someone has learned throws
 that memory away. Fix a pie's shape before filling it, leave blanks blank, and keep a slot free
 for what is coming rather than reshuffling later.
 
 ## Modes and their visibility
 
-Jef Raskin (*The Humane Interface*, 2000) warns against modes that people forget they are in.
+Jef Raskin ([*The Humane Interface*](https://en.wikipedia.org/wiki/The_Humane_Interface), 2000) warns against modes that people forget they are in.
 A pie is a mode, but a **spring-loaded** one: it lasts only as long as the button is held or the
 menu is visibly up, so no one forgets it. Other modes should be shown the same way: a banner
 saying what release will do ("Release to Close"), a cursor that changes while a modifier key
@@ -172,7 +174,7 @@ For pie menus this means:
   choices show the same way: the highlight, the spoken name, the effect in the world.
 - What an agent does is visible and reversible, as a person's choice is.
 - An agent can demonstrate: drive the pies while the person watches, and the person learns the
-  gestures from it (PIXIE's Demo plays light-pen input into the same channel a person's pen uses).
+  gestures from it ([PIXIE](https://hyperties.org/databases/pixie/pixie-live/)'s Demo plays light-pen input into the same channel a person's pen uses).
 
 ## Novice to expert, by choice
 
@@ -185,20 +187,26 @@ those who don't.
 ## Sources
 
 - Paul Fitts, "The information capacity of the human motor system in controlling the amplitude
-  of movement", 1954; I. Scott MacKenzie's Shannon formulation, 1992.
-- W. E. Hick, 1952; Ray Hyman, 1953.
-- Ben Shneiderman, "Direct Manipulation: A Step Beyond Programming Languages", *IEEE Computer*,
-  1983; *Designing the User Interface* (the eight golden rules).
-- Edwin Hutchins, James Hollan and Donald Norman, "Direct Manipulation Interfaces", 1985; Donald
-  Norman, *The Design of Everyday Things*.
-- Gordon Kurtenbach and William Buxton, the marking menu papers, 1993 and 1994.
-- Jef Raskin, *The Humane Interface*, 2000.
+  of movement", 1954; I. Scott MacKenzie's Shannon formulation, 1992
+  ([Fitts's law](https://en.wikipedia.org/wiki/Fitts%27s_law)).
+- W. E. Hick, 1952; Ray Hyman, 1953 ([Hick's law](https://en.wikipedia.org/wiki/Hick%27s_law)).
+- Ben Shneiderman, ["Direct Manipulation: A Step Beyond Programming Languages"](https://doi.org/10.1109/MC.1983.1654471),
+  *IEEE Computer*, 1983; *Designing the User Interface* (the eight golden rules).
+- Edwin Hutchins, James Hollan and Donald Norman,
+  ["Direct Manipulation Interfaces"](https://doi.org/10.1207/s15327051hci0104_2), 1985; Donald
+  Norman, [*The Design of Everyday Things*](https://en.wikipedia.org/wiki/The_Design_of_Everyday_Things).
+- The marking menu papers: Kurtenbach, Sellen and Buxton,
+  [1993](https://doi.org/10.1207/s15327051hci0801_1); Kurtenbach and Buxton,
+  [1994](https://doi.org/10.1145/191666.191759).
+- Jef Raskin, [*The Humane Interface*](https://en.wikipedia.org/wiki/The_Humane_Interface), 2000.
 - Ben Shneiderman and Pattie Maes, "Direct Manipulation vs. Interface Agents", *interactions*
   4(6), 1997; Don Hopkins, "An interface to agency" and "The 1997 agents debate" (moollm,
   designs/).
 - Arthur van Hoff, HyperNeWS; Don Hopkins, SimCity for HyperLook.
-- Bruce Tognazzini, "First Principles of Interaction Design" and his writing on Fitts' law.
-- Don Hopkins, "The Design and Implementation of Pie Menus", *Dr. Dobb's Journal*, December
-  1991 (Jaron Lanier's line).
-- Jack Callahan, Don Hopkins, Mark Weiser and Ben Shneiderman, "An Empirical Comparison of Pie vs.
-  Linear Menus", CHI 1988; Don Hopkins, "Pie Menus: A 30 Year Retrospective", 2018.
+- Bruce Tognazzini, "First Principles of Interaction Design" and his
+  [writing on Fitts' law](https://asktog.com/columns/022DesignedToGiveFitts.html).
+- Don Hopkins, ["The Design and Implementation of Pie Menus"](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/don-hopkins/sources/ddj-1991-design-implementation-pie-menus.md),
+  *Dr. Dobb's Journal*, December 1991 (Jaron Lanier's line).
+- Jack Callahan, Don Hopkins, Mark Weiser and Ben Shneiderman,
+  ["An Empirical Comparison of Pie vs. Linear Menus"](https://doi.org/10.1145/57167.57182), CHI 1988;
+  Don Hopkins, ["Pie Menus: A 30 Year Retrospective"](https://donhopkins.medium.com/pie-menus-a-30-year-retrospective-5bdcb24a835a), 2018.
