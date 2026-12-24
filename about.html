@@ -4,16 +4,23 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>About Micropolis</title>
-<meta name="description" content="SimCity, as free software, in your browser. Build with pie menus, watch the monster rampage, and follow every disaster live." />
+<meta name="description" content="SimCity, as free software, in your browser: its history from 1989 to now, the source code, and the design documents." />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Micropolis" />
 <meta property="og:title" content="About Micropolis" />
-<meta property="og:description" content="SimCity, as free software, in your browser. Build with pie menus, watch the monster rampage, and follow every disaster live." />
-<meta property="og:image" content="https://micropolisweb.com/social-preview.jpg" />
-<meta property="og:image:width" content="2400" />
-<meta property="og:image:height" content="1260" />
+<meta property="og:description" content="SimCity, as free software, in your browser: its history from 1989 to now, the source code, and the design documents." />
+<meta property="og:url" content="https://micropolisweb.com/about.html" />
+<meta property="og:image" content="https://micropolisweb.com/images/micropolis-about.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1000" />
+<meta property="og:image:height" content="522" />
+<meta property="og:image:alt" content="Micropolis in the browser: the city map with the Tools pie menu open over a road, the monster rampaging through downtown, and the Map, Graphs and Notice panels beside it." />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://micropolisweb.com/social-preview.jpg" />
+<meta name="twitter:title" content="About Micropolis" />
+<meta name="twitter:description" content="SimCity, as free software, in your browser: its history from 1989 to now, the source code, and the design documents." />
+<meta name="twitter:image" content="https://micropolisweb.com/images/micropolis-about.png" />
+<meta name="twitter:image:alt" content="Micropolis in the browser: the city map with the Tools pie menu open over a road, the monster rampaging through downtown, and the Map, Graphs and Notice panels beside it." />
+<link rel="canonical" href="https://micropolisweb.com/about.html" />
 <link rel="icon" href="/favicon.png" />
 <style>
 	:root { color-scheme: dark; }
@@ -45,6 +52,13 @@
 		text-decoration: none;
 	}
 	.support:hover { background: rgba(255, 200, 64, 0.2); color: #ffe9a8; }
+	.book {
+		margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: 8px;
+		border: 1px solid #3a4a78; background: #1a2036;
+	}
+	.book h2 { margin-top: 0; border: 0; padding: 0; }
+	.book p:last-child { margin-bottom: 0; }
+	.shot { display: block; width: 100%; height: auto; margin: 0 0 1.5rem; border: 1px solid #2c3048; border-radius: 6px; }
 	.heart { color: #ff6b8a; }
 	.fine { font-size: 0.85rem; color: #98a2c0; }
 	pre {
@@ -118,17 +132,91 @@
 <div class="bar"><a class="play" href="/">▶ Play Micropolis</a><nav class="pages"><a href="/guide.html">How to play</a><a href="/manual/index.html">Manual</a><a href="/manual/credits.html">Credits</a><a href="/about.html" aria-current="page">About</a><a href="/license.html">License</a></nav></div>
 <h1>Micropolis</h1>
 <p class="lede">The city simulator SimCity, as free software, in your browser.</p>
-<p>Will Wright designed SimCity, and Maxis published it in 1989. Don Hopkins ported it to Unix, first for the NeWS window system and then for X11 with Tcl/Tk, where several people could build one city together. That Unix version was adapted for the One Laptop per Child project, and Electronic Arts released its source code under the GNU General Public License, with the name Micropolis.</p>
-<p>This version runs the same simulation, in C++ compiled to WebAssembly, with a new interface: the map is drawn with WebGPU, every tool is in a pie menu, and the panels beside the map show the budget, the city's graphs, its news, and a live view of each disaster as it happens.</p>
-<p><a class="play" href="/">▶ Play Micropolis</a></p>
-<p>Read <a href="/guide.html">how to play</a>, the <a href="/manual/index.html">manual</a> and its <a href="/manual/credits.html">credits</a>, the <a href="/license.html">licenses</a>, or the <a href="https://github.com/SimHacker/MicropolisCore">source code</a>.</p>
-<p><strong>Pie menus are free.</strong> Don Hopkins, who developed them, never patented them, and anyone may use them. The ones here are in the MIT-licensed <code>@hyperties/pie</code> package, for any program. See the <a href="/license.html">licenses</a>.</p>
+<a href="/"><img class="shot" src="/images/micropolis-about.png" width="1000" height="522" alt="Micropolis in the browser: the city map with the Tools pie menu open over a road, the monster rampaging through downtown, and the Map, Graphs and Notice panels beside it." /></a>
+<p>This version runs the original simulation, in C++ compiled to WebAssembly, with a new interface: the map is drawn with WebGPU, every tool is in a pie menu, and the panels beside the map show the budget, the city's graphs, its news, and a live view of each disaster as it happens.</p>
+<p>Read <a href="/guide.html">how to play</a>, the <a href="/manual/index.html">manual</a> and its <a href="/manual/credits.html">credits</a>, or the <a href="/license.html">licenses</a>.</p>
+
+<div class="book">
+<h2>Read <i>Building SimCity</i></h2>
+<p>If you want to know how SimCity works and where it came from, read Chaim Gingold's book <a href="https://mitpress.mit.edu/9780262547482/building-simcity/"><i>Building SimCity: How to Put the World in a Machine</i></a> (MIT Press, 2024). It tells the history of the game and the ideas behind it, from cellular automata and system dynamics to urban planning, and explains how its code simulates a city, from the original source.</p>
+<p>Chaim also drew the <a href="/pages/reverse-diagrams.html">SimCity reverse diagrams</a>, six pages that map how the simulator works: the simulation loop, how data flows between the city's maps, the map scan, traffic, and the animated characters. They're here with his permission, also as <a href="/pdf/SimCityReverseDiagrams.pdf">a PDF</a>.</p>
+</div>
+
+<h2>Contact</h2>
+<p>I'd like to hear from you. Write to me at <a href="mailto:don@DonHopkins.com">don@DonHopkins.com</a> with questions, bug reports, suggestions, ideas for classes or research, or just to tell me about a city you built. You can also report bugs and follow the work on <a href="https://github.com/SimHacker/MicropolisCore/issues">GitHub</a>.</p>
+<p>— Don Hopkins</p>
+
+<h2>For teachers</h2>
+<p>SimCity has been used in classrooms since it came out, and making Micropolis a good place to learn is why it was open-sourced. I would love to work with teachers, schools and researchers on courseware: lessons, scenarios, guides and tools for using Micropolis in class. If that interests you, please write to me.</p>
+<ul>
+<li><a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/notes/legacy/OLPC-notes.txt">Micropolis for the OLPC XO laptop</a>: my notes on why the game suits <a href="https://en.wikipedia.org/wiki/Constructionism_(learning_theory)">constructionist</a> education, where children learn by making things, and how it was designed for the laptop's Sugar interface. There's also <a href="https://www.youtube.com/watch?v=EpKhh10K-j0">a video of the OLPC version</a>.</li>
+<li><a href="https://www.youtube.com/watch?v=_9oy0LjGXnM&amp;t=440s">Constructionist Educational Open Source SimCity</a>, my lightning talk at HAR 2009, with <a href="https://github.com/SimHacker/MicropolisCore/tree/main/documentation/talks/har-2009">its transcript and slides</a>.</li>
+<li><a href="https://github.com/SimHacker/MicropolisCore/tree/main/documentation/teachers-guides">Teachers' guides</a>, including Margy Kuntz's teacher's guide to SimCity 3000 and Doreen Nelson's design-based learning, where students design and build cities.</li>
+<li><a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/collaborative-microworld-lineage.md">Collaborative microworlds</a> and <a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/soul-city.md">Soul City</a>: plans for classes that build, argue about and branch a city together.</li>
+</ul>
+
+<h2>History</h2>
+<h3>SimCity, 1989</h3>
+<p>Will Wright began SimCity on the Commodore 64, and Maxis published it in 1989 for the Macintosh and the Amiga. Its working title was Micropolis.</p>
+
+<h3>HyperLook SimCity, 1991</h3>
+<p>In 1991 DUX Software licensed SimCity from Maxis to sell on Unix workstations, and hired Don Hopkins to port it. The first Unix version ran on Sun's NeWS window system, with its interface built in <a href="https://hyperties.org/machine/systems/news-workstation/">HyperLook</a>, Arthur van Hoff's PostScript hypermedia system from the Turing Institute. It had pie menus for its tools, and windows you could edit and rearrange while the city ran. You can <a href="https://hyperties.org/machine/systems/news-workstation/simcity-hyperlook/">play it today</a> on an emulated SPARCstation in your browser.</p>
+
+<h3>SimCityNet, 1993</h3>
+<p>Don then ported SimCity to X11 with Tcl/Tk and made it multiplayer: several people on different workstations could build one city together, vote on expensive decisions, and chat while they worked. It ran on Sun, SGI, HP, DEC and Linux machines and on NCD X terminals. Don showed it at ACM InterCHI '93 in Amsterdam (<a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/historical/1993-interchi-simcitynet-proposal.md">the proposal</a>, <a href="https://www.youtube.com/watch?v=_fVl4dGwUrA">a video</a>). You can <a href="https://hyperties.org/machine/systems/news-workstation/simcity-x11/">play it with other people</a> on emulated SPARCstations networked through your browsers.</p>
+<p>DUX's license ran for ten years. When it expired, Don proposed an educational version of multiplayer SimCity for Linux to Maxis, for teachers and researchers at Columbia University, MIT and elsewhere who wanted to use it; the contract never came (<a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/historical/drupal-blog/2004-02-07-educational-simcity-linux-proposal.md">the 2002 proposal</a>).</p>
+
+<h3>Open source, 2008</h3>
+<p>The One Laptop per Child project wanted SimCity on its XO laptop for children. Don adapted the Tcl/Tk version for it and persuaded Electronic Arts to release the source code under the GNU General Public License, which EA did in January 2008 (<a href="https://donhopkins.medium.com/open-sourcing-simcity-58470a27">how that happened</a>).</p>
+<p>EA would allow the name SimCity only if the game passed its QA process, which meant walking their QA department through running Linux in a virtual machine on Windows. Rather than do that again, Don asked Will Wright for another name, and Will suggested the original working title, Micropolis. Please call it Micropolis, not SimCity.</p>
+<p>Don then rewrote the C code as a C++ engine independent of any user interface, with Python bindings, and built clients on it in PyGTK and in Flash with OpenLaszlo. He talked about the project, and about using SimCity to teach, at HAR 2009 in the Netherlands (<a href="https://github.com/SimHacker/MicropolisCore/tree/main/documentation/talks/har-2009">the talk</a>). That code is in the <a href="https://github.com/SimHacker/micropolis">original micropolis repo</a>.</p>
+
+<h3>The web version, 2023 to now</h3>
+<p>In 2023 Don took the C++ engine out of the old repo into <a href="https://github.com/SimHacker/MicropolisCore">MicropolisCore</a> and compiled it to WebAssembly with Emscripten and Embind. The first web version, in June 2024, ran the simulation and drew the animated map, but you couldn't build anything yet (<a href="https://news.ycombinator.com/item?id=40693944">the Hacker News thread</a>, <a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/micropolis-web-hn-2024.md">notes on it</a>).</p>
+<p>Since then it has gained every building tool, pie menus for tools, disasters and tile sets, a WebGPU renderer, the budget, graphs, evaluation and news panels, live disaster views, all eight scenarios, and a command-line tool that loads, runs and saves cities without a browser.</p>
+
+<h2>Source code</h2>
+<p>Everything is on GitHub at <a href="https://github.com/SimHacker/MicropolisCore">SimHacker/MicropolisCore</a>.</p>
+<ul>
+<li>The simulator, the original SimCity code in C++, is under the GPL, version 3. The user interface, this web site and the <code>@hyperties</code> packages are under the MIT license. See the <a href="/license.html">licenses</a>.</li>
+<li>The web app is built with <a href="https://svelte.dev/docs/kit">SvelteKit</a>, which Don uses and loves.</li>
+<li><a href="https://github.com/SimHacker/MicropolisCore/blob/main/DEVELOPMENT.md">How to build, test and run it</a>. The compiled engine is checked in, so you need Emscripten only to change the C++.</li>
+<li><a href="https://micropolisweb.com/doc">The engine's source documentation</a>, generated by Doxygen.</li>
+<li><a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/TODO.md">Open work</a>.</li>
+</ul>
+
+<h2>Design documents</h2>
+<p>The design notes in the repo explain why the interface works the way it does and where it's going. Some good places to start:</p>
+<dl>
+<dt><a href="https://github.com/SimHacker/MicropolisCore/tree/main/skills/pie-menu-design">Pie menu design</a></dt>
+<dd>The rules these pie menus follow, with <a href="https://github.com/SimHacker/MicropolisCore/blob/main/skills/pie-menu-design/PRINCIPLES.md">the principles</a> behind them and the research they come from, and <a href="https://github.com/SimHacker/MicropolisCore/blob/main/skills/pie-menu-design/FROM-THE-WEAPON-WHEEL.md">pie menus explained for players who know the weapon wheel</a>.</dd>
+<dt><a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/GONZO-UI-MANIFEST.md">Gonzo UI manifest</a></dt>
+<dd>The interface's ground rules: pie menus, tabbed windows, overlays, direct manipulation, and state you can always see.</dd>
+<dt><a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/classical-hci-vs-aesthetic-ui.md">Calm technology was never an excuse to hide state</a></dt>
+<dd>Why this interface follows the classic Macintosh rules of visible state and reversible actions rather than minimal chrome.</dd>
+<dt><a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/one-simcity-api.md">One SimCity API</a></dt>
+<dd>One interface for this engine, the 1993 X11 version, the HyperLook version and city files, so scripts, Snap! blocks and AI agents can work with any of them.</dd>
+<dt><a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/lockstep-multiplayer.md">Lockstep multiplayer</a></dt>
+<dd>How several people will share a city: an engine in every browser, one stream of commands, and branches of history for undo.</dd>
+<dt><a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/collaborative-microworld-lineage.md">Collaborative microworlds</a></dt>
+<dd>Multiplayer as a way for a group to understand a complex system together, from Engelbart, Papert and Kay to SimCityNet.</dd>
+<dt><a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/soul-city.md">Soul City</a></dt>
+<dd>Where the project is going: a class works in its own git repository, branches are alternate futures for the city, and AI tutors with different views argue about the students' proposals.</dd>
+<dt><a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/wasm-bridge-and-testing-trajectory.md">The WebAssembly bridge</a> and <a href="https://github.com/SimHacker/MicropolisCore/blob/main/documentation/designs/unified-webgpu-renderer.md">the WebGPU renderer</a></dt>
+<dd>How the C++ engine talks to the web app, how it's tested, and how the map is drawn.</dd>
+</dl>
+<p>The rest are listed in the <a href="https://github.com/SimHacker/MicropolisCore/tree/main/documentation/designs">design notes index</a>.</p>
+
+<h2>Pie menus are free</h2>
+<p>Don Hopkins, who developed pie menus, never patented them, and anyone may use them. The ones here are in the MIT-licensed <code>@hyperties/pie</code> package, for any program.</p>
+
+<h2>Support</h2>
 <p>Micropolis is free software, made by people in their own time. If you enjoy it, please support its development.</p>
 <a class="support" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer">🙏 Please Support Free Software <span class="heart">♥</span></a>
+
 <h2>Trademarks</h2>
 <p class="fine">Micropolis is a registered trademark of Micropolis Corporation (Micropolis GmbH) and is licensed here as a courtesy of the owner under the <a href="/license.html#name">Micropolis Public Name License</a>. See <a href="https://www.micropolis.com">micropolis.com</a>.</p>
 <p class="fine">SimCity is a trademark of Electronic Arts. Micropolis is not affiliated with or endorsed by Electronic Arts.</p>
-<div class="foot"><a class="play" href="/">▶ Play Micropolis</a></div>
 
 </main>
 
