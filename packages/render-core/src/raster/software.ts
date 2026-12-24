@@ -26,6 +26,8 @@ export interface TileAtlas {
 	strideY?: number;
 	tileCount?: number;
 	tilesPerSet?: number;
+	/** Atlas rows each set takes, when a set is padded past its last tile. */
+	rowsPerSet?: number;
 	pixelAspectX?: number;
 	pixelAspectY?: number;
 	wrap?: 'repeat' | 'clamp';
@@ -78,7 +80,7 @@ export function renderMicropolisMapSoftware(
 	const maxTilesInAtlas = tilesPerRow * defaultRowsPerSet;
 	const tileCount = atlas.tileCount ?? maxTilesInAtlas;
 	const tilesPerSet = atlas.tilesPerSet ?? tileCount;
-	const rowsPerSet = Math.max(1, Math.ceil(tilesPerSet / tilesPerRow));
+	const rowsPerSet = atlas.rowsPerSet ?? Math.max(1, Math.ceil(tilesPerSet / tilesPerRow));
 	const setsPerAtlas = Math.max(1, Math.floor(atlasHeight / (rowsPerSet * strideY)));
 	const shouldWrap = (atlas.wrap ?? 'repeat') === 'repeat';
 	const pixelAspectX = atlas.pixelAspectX ?? 1;

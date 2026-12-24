@@ -172,7 +172,7 @@
 			// The software renderer: a small view needs no device of its own.
 			const created = createMapTileRenderer(canvas, { prefer: ['canvas'] });
 			if (!created) return;
-			await created.renderer.initialize(canvas, created.context, sim.mapData!, sim.mopData!, eng.WORLD_W, eng.WORLD_H, TILE_PX, TILE_PX, [{ url: tileAtlas, tileCount: 960, tilesPerSet: 960 }]);
+			await created.renderer.initialize(canvas, created.context, sim.mapData!, sim.mopData!, eng.WORLD_W, eng.WORLD_H, TILE_PX, TILE_PX, [{ url: tileAtlas, tileCount: 960, tilesPerSet: 960, rowsPerSet: 32 }]);
 			if (disposed) return;
 			renderer = created.renderer;
 			size();

@@ -61,7 +61,7 @@ function tileSetInfoForLayer(layer: ResolvedTileLayerSpec | undefined, textureWi
     const maxTilesInAtlas = tilesPerRow * defaultRowsPerSet;
     const tileCount = layer?.tileCount ?? maxTilesInAtlas;
     const tilesPerSet = layer?.tilesPerSet ?? tileCount;
-    const rowsPerSet = Math.max(1, Math.ceil(tilesPerSet / tilesPerRow));
+    const rowsPerSet = layer?.rowsPerSet ?? Math.max(1, Math.ceil(tilesPerSet / tilesPerRow));
     const setsPerTexture = Math.max(1, Math.floor(atlasHeight / (rowsPerSet * strideY)));
     return { tilesPerRow, tilesPerSet, rowsPerSet, setsPerTexture, tileCount };
 }

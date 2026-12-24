@@ -100,6 +100,7 @@ async function loadTileAtlas(layer: ResolvedTileLayerSpec): Promise<TileAtlas> {
 		strideY: layer.strideY,
 		tileCount: layer.tileCount,
 		tilesPerSet: layer.tilesPerSet,
+		rowsPerSet: layer.rowsPerSet,
 		pixelAspectX: layer.pixelAspectX,
 		pixelAspectY: layer.pixelAspectY,
 		sampling: layer.sampling,

@@ -33,6 +33,8 @@ export interface TileLayerSpec {
     strideY?: number;
     tileCount?: number;
     tilesPerSet?: number;
+    /** Atlas rows each set takes, when a set is padded past its last tile (default: just enough rows). */
+    rowsPerSet?: number;
     pixelAspectX?: number;
     pixelAspectY?: number;
     wrap?: 'repeat' | 'clamp';
@@ -61,6 +63,8 @@ export interface ResolvedTileLayerSpec {
     strideY: number;
     tileCount?: number;
     tilesPerSet?: number;
+    /** Atlas rows each set takes, when a set is padded past its last tile (default: just enough rows). */
+    rowsPerSet?: number;
     pixelAspectX: number;
     pixelAspectY: number;
     wrap: 'repeat' | 'clamp';
@@ -122,6 +126,7 @@ export function resolveTileLayerSource(
         strideY: source.strideY ?? tileHeight,
         tileCount: source.tileCount,
         tilesPerSet: source.tilesPerSet,
+        rowsPerSet: source.rowsPerSet,
         pixelAspectX: source.pixelAspectX ?? 1,
         pixelAspectY: source.pixelAspectY ?? 1,
         wrap: source.wrap ?? 'repeat',
