@@ -105,7 +105,8 @@
 		box-shadow: 0 2px 10px rgba(47, 111, 224, 0.35);
 	}
 	.play:hover { background: #3b7cf0; color: #fff; }
-	.foot { display: flex; justify-content: center; margin: 3rem 0 1rem; }
+	.foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; margin: 1.5rem 0 1rem; }
+	.foot .support, .bar .support { margin: 0; }
 	.pager { display: flex; justify-content: space-between; gap: 1rem; margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid #2c3048; }
 	.bar button {
 		font: inherit; font-size: 0.85rem; color: #dfe4f2; cursor: pointer;
@@ -129,7 +130,7 @@
 </head>
 <body>
 <main>
-<div class="bar"><a class="play" href="/">▶ Play Micropolis</a><nav class="pages"><a href="/guide.html">How to play</a><a href="/manual/index.html">Manual</a><a href="/manual/credits.html">Credits</a><a href="/about.html" aria-current="page">About</a><a href="/license.html">License</a></nav></div>
+<div class="bar"><a class="play" href="/">▶ Play Micropolis</a><a class="support top" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer">🙏 Please Support Free Software <span class="heart">♥</span></a><nav class="pages"><a href="/guide.html">How to play</a><a href="/manual/index.html">Manual</a><a href="/manual/credits.html">Credits</a><a href="/about.html" aria-current="page">About</a><a href="/license.html">License</a></nav></div>
 <h1>Micropolis</h1>
 <p class="lede">The city simulator SimCity, as free software, in your browser.</p>
 <a href="/"><img class="shot" src="/images/micropolis-about.png" width="1000" height="522" alt="Micropolis in the browser: the city map with the Tools pie menu open over a road, the monster rampaging through downtown, and the Map, Graphs and Notice panels beside it." /></a>
@@ -210,13 +211,13 @@
 <h2>Pie menus are free</h2>
 <p>Don Hopkins, who developed pie menus, never patented them, and anyone may use them. The ones here are in the MIT-licensed <code>@hyperties/pie</code> package, for any program.</p>
 
-<h2>Support</h2>
-<p>Micropolis is free software, made by people in their own time. If you enjoy it, please support its development.</p>
-<a class="support" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer">🙏 Please Support Free Software <span class="heart">♥</span></a>
-
 <h2>Trademarks</h2>
 <p class="fine">Micropolis is a registered trademark of Micropolis Corporation (Micropolis GmbH) and is licensed here as a courtesy of the owner under the <a href="/license.html#name">Micropolis Public Name License</a>. See <a href="https://www.micropolis.com">micropolis.com</a>.</p>
 <p class="fine">SimCity is a trademark of Electronic Arts. Micropolis is not affiliated with or endorsed by Electronic Arts.</p>
+
+<h2>Support</h2>
+<p>Micropolis is free software, made by people in their own time. If you enjoy it, please support its development.</p>
+<div class="foot"><a class="support" href="https://www.patreon.com/DonHopkins" target="_blank" rel="noopener noreferrer">🙏 Please Support Free Software <span class="heart">♥</span></a><a class="play" href="/">▶ Play Micropolis</a></div>
 
 </main>
 
