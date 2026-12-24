@@ -1,55 +1,66 @@
-# WASM bridge, heap safety, and automated testing — trajectory
+# The WASM bridge and how it's tested
 
-This note records **what we built**, **why**, **what remains**, and how it fits the wider MicropolisCore direction (callbacks, command path, tooling). It complements **`callback-interface-roadmap.md`**, which stays focused on callback naming and the reactive API surface.
+The Micropolis engine is C++ in [packages/micropolis-engine](../../packages/micropolis-engine/). Emscripten compiles it to WebAssembly, and the web app in [apps/micropolis](../../apps/micropolis/) (SvelteKit and Svelte 5) loads it and draws the city. This note describes how the two sides talk, how JavaScript reads the engine's memory safely, and what the tests cover. I explained the original reasoning on Hacker News in June 2024; that thread is collected in [micropolis-web-hn-2024.md](micropolis-web-hn-2024.md). Callback naming and the event API are covered separately in [callback-interface-roadmap.md](callback-interface-roadmap.md).
 
-**Launch context:** Don’s architecture and Embind strategy for [micropolisweb.com](https://micropolisweb.com) are harvested from [HN 40693944](https://news.ycombinator.com/item?id=40693944) (June 2024) in [micropolis-web-hn-2024.md](micropolis-web-hn-2024.md).
+## Building the engine
 
-## Intentions
+The [makefile](../../packages/micropolis-engine/makefile) builds an ES6 module that runs in a browser, a worker or Node, with memory growth turned on and the starter cities preloaded into Emscripten's virtual file system. It copies three files into the app, and they are committed to git: [micropolisengine.js](../../apps/micropolis/src/lib/micropolisengine.js), [micropolisengine.wasm](../../apps/micropolis/src/lib/micropolisengine.wasm) and [micropolisengine.data](../../apps/micropolis/src/lib/micropolisengine.data). Emscripten also generates TypeScript declarations for the bindings, copied to [micropolisengine.d.ts](../../apps/micropolis/src/types/micropolisengine.d.ts). Because the build output is committed, you can run and test the app without installing Emscripten.
 
-1. **Treat the reactive bridge as the stable JS façade** — UI and automation should prefer **`micropolisReactive`** (`peek` / `poke` / `memory` / `wasmModule` / `getSnapshot`) over ad hoc heap access or duplicated Embind calls. Tests should exercise that façade against real WASM so regressions show up before shipping.
+## How JavaScript calls C++
 
-2. **Make heap access defensive** — Emscripten builds may expose **`Module.wasmMemory`**, **`HEAPU16`**, or neither until initialization; some stubs **throw** when read too early. Centralizing reads in **`heapU16FromEmscriptenModule`** keeps **`MicropolisSimulator`** and tests from crashing on missing or aborting getters.
+[emscripten.cpp](../../packages/micropolis-engine/src/emscripten.cpp) uses Embind, Emscripten's C++ binding library, to expose the `Micropolis` class, its fields and methods, and the enums (tools, tile bits, directions) to JavaScript. JavaScript creates a `Micropolis` object and calls methods like `init`, `loadCity`, `simTick` and `doTool` directly.
 
-3. **Run tests where the app runs** — Vitest uses the same **SvelteKit + Vite** pipeline as **`apps/micropolis/`**, so **Svelte 5 runes** in **`MicropolisReactive.svelte.ts`** compile correctly (plain **`.ts`** breaks with **`$state is not defined`** in Node).
+## How C++ calls JavaScript
 
-4. **Do not fight Embind lifetimes in tests** — Teardown order matters: deleting certain Embind wrappers before **`Micropolis`** can trigger **`RuntimeError`** in destructors. Loader tests destroy **`Micropolis`** first and avoid patterns that abort during shutdown (documented in test comments).
+The engine reports events through an abstract `Callback` class ([callback.h](../../packages/micropolis-engine/src/callback.h)). [js_callback.h](../../packages/micropolis-engine/src/js_callback.h) implements it as `JSCallback`, which forwards each call (`updateFunds`, `updateDate`, `sendMessage`, `didTool` and so on) to a method of the same name on a plain JavaScript object. The app passes that object in when it constructs the `JSCallback`. Embind captures the object at that moment, so replacing or spying on its methods afterwards has no effect on calls from C++. [callbacks.ts](../../apps/micropolis/src/lib/wasm/callbacks.ts) lists the method names and provides a do-nothing callback object for headless use.
 
-## What we implemented
+## The bridge object
 
-| Area | Detail |
-|------|--------|
-| **Vitest** | **`pnpm run test`** / **`pnpm run test:watch`** in **`apps/micropolis/`**; **`vitest.config.ts`** — Node env, **`pool: 'forks'`**, **`fileParallelism: false`**, long timeouts for WASM load/init. |
-| **Bridge filename** | **`MicropolisReactive.svelte.ts`** so runes are valid under the test runner; **`MicropolisView.svelte`** imports **`$lib/MicropolisReactive.svelte`**. |
-| **Heap helper** | **`src/lib/wasm/heap.ts`** — **`heapU16FromEmscriptenModule(module)`** with **try/catch** around **`wasmMemory.buffer`** / **`HEAPU16`**. |
-| **Simulator** | **`MicropolisSimulator`** uses the helper for map/mop views; if no view, warns and leaves **`mapData`/`mopData`** null (graceful degradation). |
-| **Node/browser loaders** | **`src/lib/wasm/node.ts`** and **`src/lib/wasm/browser.ts`** — shared WASM + asset loading for **`micropolis sim`**, Vitest, and browser startup; **`callbacks.ts`** and **`views.ts`** provide noop callbacks and map/mop views. |
-| **Tests** | **`micropolisWasm.loader.test.ts`** — artifacts, **`WORLD_*`**, map/mop byte sizes, optional buffer checks, **`loadCity`**. **`MicropolisReactive.integration.test.ts`** — attach simulator-shaped object, **`wasmModule`**, **`memory`**, **`syncFromEngine`**, **`peek`**, **`getSnapshot`**, **`poke`**. **`wasm/heap.test.ts`** — null module and throwing getters. |
-| **Docs** | **`apps/micropolis/README.md`** — Tests section. **`callback-interface-roadmap.md`** — Vitest pointer. |
+The UI and the command-line tools don't call Embind directly. They go through `micropolisReactive`, defined in [MicropolisReactive.svelte.ts](../../apps/micropolis/src/lib/MicropolisReactive.svelte.ts). It is the callback object the engine calls, and it keeps a reactive copy of city state (funds, date, demand, evaluation, messages) that Svelte components read. It also offers:
 
-## Goals this unlocks
+- `peek`: read tiles and engine scalars.
+- `poke`: change the city (set tiles, funds, tax rate, speed, difficulty; pause and resume; run a tool; load, clear or generate a map; run the budget). Each `poke` call syncs the reactive copy from the engine afterwards.
+- `memory`: typed views of the tile map and overlay arrays in WASM memory, with bounds and byte addresses.
+- `wasmModule`: the raw Emscripten module, for anything not covered above.
+- `getSnapshot()`: one plain object holding the current state, for tests and automation.
 
-- **Regression safety** for the bridge and WASM load path on every **`pnpm run test`**.
-- **Clear extension point** — new **`poke`** / **`peek`** surfaces should get integration coverage before UI reliance.
-- **Alignment with MCP / automation** — **`getSnapshot()`** and stable **`memory`** indexing are easier to trust when exercised under automation.
+The file name ends in `.svelte.ts` so Svelte compiles its `$state` runes everywhere, including under the test runner. As a plain `.ts` file it fails in Node with "`$state` is not defined".
 
-## What is left to do (near term)
+## Reading WASM memory safely
 
-- **Broader bridge coverage** — e.g. **`poke.doTool`**, scenario loads, pause/speed paths, and any new **`JSCallback`** methods as they land.
-- **Callback capture** — add a recorder-oriented callback implementation when replay/debugging needs persisted event streams.
-- **CI** — **done** (in `emscripten_build.yml`): `pnpm --filter micropolis run test` and `pnpm run verify:structure` now run after every WASM build. Next: add a lightweight PR workflow that runs tests **without** needing Emscripten (tests use the committed WASM artifacts in `src/lib/`).
-- **CLI coverage** — keep **`micropolis sim`** smoke checks aligned with **`src/lib/wasm/node.ts`** so terminal and test paths exercise the same loader.
-- **Root README** — optional cross-link from repo **`README.md`** to **`micropolis`** testing if contributors land here first.
+The 120 by 100 tile map lives in the engine's linear memory. `getMapAddress()` and `getMapSize()` give its location, and [views.ts](../../apps/micropolis/src/lib/wasm/views.ts) wraps it, and the overlay array next to it, in `Uint16Array` views without copying. Two things can go wrong:
 
-## Trajectory (medium term)
+1. Depending on the build and how far startup has got, the module may expose `wasmMemory`, `HEAPU16`, or neither, and some builds install getters that throw if read too early. `heapU16FromEmscriptenModule` in [heap.ts](../../apps/micropolis/src/lib/wasm/heap.ts) tries each inside `try`/`catch` and returns `null` if neither works. [MicropolisSimulator.ts](../../apps/micropolis/src/lib/MicropolisSimulator.ts) logs a warning and leaves its map views `null` in that case, rather than crashing.
+2. Memory growth replaces the underlying `ArrayBuffer`, and every view over the old buffer goes dead. Loading a city can trigger growth. `MicropolisSimulator.syncMapViews()` rebuilds the views, and the code paths that load or generate cities call it afterwards.
 
-1. **Normalized events** — Move toward **`MicropolisEvent`** envelopes (**`naming-conventions.md`**) so **`micropolisReactive`**, recorders, and MCP share one vocabulary instead of parallel string catalogs.
+## Loading the engine
 
-2. **Command path** — **`command-path-collaboration-modes.md`** and **`skills/micropolis-command-bus/`** — tests should eventually assert **recorded commands** or bus payloads where the bridge becomes the injection point for deterministic replay.
+[node.ts](../../apps/micropolis/src/lib/wasm/node.ts) loads the module and its data file in Node; [browser.ts](../../apps/micropolis/src/lib/wasm/browser.ts) does the same in the browser. The tests and the headless `micropolis sim` command ([cli](../../apps/micropolis/cli/)) share the Node loader, so they exercise the same startup path.
 
-3. **Headless + LLM** — **`moollm-micropolis-integration.md`** — snapshots and **`peek`/`poke`** stability underpin skills and MCP tools; integration tests are the first line of defense for schema drift.
+## Tests
 
-4. **Multiplayer / timeline docs** — **`command-timeline-git-branches.md`**, **`multiplayer-browser-lessons.md`** — WASM correctness and callback ordering remain prerequisites; this test stack does not replace network or CRDT work but reduces “engine lied to the UI” failures.
+Tests use Vitest, configured in [vitest.config.ts](../../apps/micropolis/vitest.config.ts) to run through the SvelteKit Vite plugin, so test code is compiled the same way as the app. They run in Node, one file at a time in separate processes, with two-minute timeouts because loading WASM is slow. Run them from [apps/micropolis](../../apps/micropolis/) with `pnpm run test`, or `pnpm run test:watch`. [DEVELOPMENT.md](../../DEVELOPMENT.md) and [micropolis-js-tests.md](../notes/micropolis-js-tests.md) have the full command reference.
 
-## Summary
+Every engine test loads the real WASM build. None of them mock the engine. All in [apps/micropolis/src/lib](../../apps/micropolis/src/lib/):
 
-We intentionally **test the real WASM stack** through **`micropolisReactive`** and a **defensive heap layer**, using **Vitest + SvelteKit** so runes and production builds stay aligned. Remaining work is **coverage expansion**, **CI**, **shared loader cleanup**, and tying tests into the **event envelope** and **command-bus** story as those APIs stabilize.
+- [micropolisWasm.loader.test.ts](../../apps/micropolis/src/lib/micropolisWasm.loader.test.ts): the build files exist, the world dimensions and map sizes are right, and a city loads.
+- [MicropolisReactive.integration.test.ts](../../apps/micropolis/src/lib/MicropolisReactive.integration.test.ts), [MicropolisReactive.poke.test.ts](../../apps/micropolis/src/lib/MicropolisReactive.poke.test.ts) and [MicropolisReactive.sim.test.ts](../../apps/micropolis/src/lib/MicropolisReactive.sim.test.ts): the bridge. These cover each `poke` call, tile round trips, bounds checks, snapshot fields, and callbacks keeping the reactive copy in sync over 200 simulation ticks.
+- [toolsWork.integration.test.ts](../../apps/micropolis/src/lib/toolsWork.integration.test.ts): every tool works when used on the map.
+- [disasters.integration.test.ts](../../apps/micropolis/src/lib/disasters.integration.test.ts) and [haightMeltdown.integration.test.ts](../../apps/micropolis/src/lib/haightMeltdown.integration.test.ts): disasters. The meltdown test guards against a crash where new sprites were created in raw memory without running their constructors.
+- [heap.test.ts](../../apps/micropolis/src/lib/wasm/heap.test.ts): the heap helper with a missing module and with throwing getters.
+- [cityBytes.test.ts](../../apps/micropolis/src/lib/wasm/cityBytes.test.ts), [gameFile.test.ts](../../apps/micropolis/src/lib/gameFile.test.ts) and [snapshot.test.ts](../../apps/micropolis/src/lib/snapshot.test.ts): saving and loading cities and snapshots.
+- [entry.smoke.test.ts](../../apps/micropolis/cli/entry.smoke.test.ts): the command-line entry point starts and prints its output.
+
+Teardown order matters with Embind. The tests delete the `Micropolis` object before the `JSCallback` it holds, and wrap each `delete()` in `try`/`catch` so an error in a C++ destructor during shutdown doesn't fail the run.
+
+## Continuous integration
+
+[pr-checks.yml](../../.github/workflows/pr-checks.yml) runs on every push to main and every pull request. It checks the monorepo layout, builds the TypeScript packages, runs `svelte-check`, and runs the test suite against the committed WASM files. It doesn't need Emscripten. [emscripten_build.yml](../../.github/workflows/emscripten_build.yml) is started by hand: it rebuilds the WASM, runs the tests against the new build, and can deploy the site to micropolisweb.com.
+
+## Open work
+
+- No test records the full stream of callbacks a session produces. A recording callback object would make replay and debugging tests possible.
+- Callbacks are separate named methods with their own arguments. [naming-conventions.md](naming-conventions.md) proposes a common event wrapper, `MicropolisEvent`, so the UI, recorders and agent tools share one format. It doesn't exist in code yet.
+- Tests check the bridge's state but not the commands that produced it. [command-path-collaboration-modes.md](command-path-collaboration-modes.md) and the [command bus skill](../../skills/micropolis-command-bus/) describe routing every change through recorded commands. Once that exists, tests should assert on the recorded commands too, since deterministic replay depends on them.
+- Agent tools read cities through `getSnapshot()` and `peek`/`poke` ([moollm-micropolis-integration.md](moollm-micropolis-integration.md)). The snapshot has no schema version, so the tests are the only check that its shape doesn't drift.
+- Multiplayer ([lockstep-multiplayer.md](lockstep-multiplayer.md), [multiplayer-browser-lessons.md](multiplayer-browser-lessons.md)) needs the engine to produce identical results from identical inputs. No test yet runs the same commands on two engines and compares the maps.

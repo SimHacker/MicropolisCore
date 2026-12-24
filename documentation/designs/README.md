@@ -1,88 +1,146 @@
-# MicropolisCore Design Notes
+# Micropolis design notes
 
-This directory captures design rationale that should outlive chat context.
+Why Micropolis works the way it does, and where it's going. You can play it at
+[micropolisweb.com](https://micropolisweb.com). Open work is listed in [TODO.md](../TODO.md), and
+the history of the project is on the [About page](https://micropolisweb.com/about.html).
 
-## Documentation layout
+## Start here
 
-**`documentation/`** is the umbrella for manuals, talks, HTML bundles, **frozen snapshots** (for example **`documentation/openlaszlo/`** with `*.lzx` and scratchpads like **`TODO.txt`**), long-form **historical** archives, and this **`designs/`** subtree for **ongoing** intent: Wasm bridge, command path, multiplayer metaphors. Everything here is documentation; **`designs/`** is simply where we keep specs that track what we intend to build next.
+- [One SimCity API](one-simcity-api.md): one interface for this engine, the 1993 X11 SimCity, the
+  HyperLook SimCity and city files, so scripts, Snap! blocks and AI agents can drive any of them.
+- [Gonzo UI](GONZO-UI-MANIFEST.md): what I want the interface to feel like, and the rules it
+  follows.
+- [Calm technology was never an excuse to hide state](classical-hci-vs-aesthetic-ui.md): why this
+  interface follows the classic Macintosh rules of visible state and undo.
+- [Soul City](soul-city.md): the plan to use Micropolis in classrooms and connect it with The Sims
+  and other games. [The elevator pitch](ELEVATOR-PITCH.md) is the one-page version.
+- [Collaborative microworlds](collaborative-microworld-lineage.md): playing together as a way to
+  learn, from Engelbart, Papert and Kay to SimCityNet.
 
-When an older note foreshadows current work (city branching, social play, Git-as-multiverse), prefer a **link** from the archive into this folder instead of duplicating prose — see **`platform-lineage-index.md`**.
+## Pie menus
 
-Open work for all of these areas is consolidated at **[documentation/TODO.md](../TODO.md)**.
+- [Pie menu design rules](../../skills/pie-menu-design/SKILL.md), with the
+  [principles](../../skills/pie-menu-design/PRINCIPLES.md) behind them.
+- [Pie menus and Fitts' law](pie-menus-fitts-law.md): why big targets in every direction are fast.
+- [Saturating gesture space](gesture-space-and-pie-menus.md): using every direction and distance.
+- [The time lost to menus](safe-triangle-and-pie-menus.md): the safe triangle in linear menus
+  versus pies.
+- [The 1987 submenu corridor the web forgot](submenu-aiming-and-fitts-law.md).
+- [Automotive touch screens versus pie menus](automotive-touch-ui-vs-pie-menus.md).
+- [The marking menu patent](pie-menu-patent-fud.md): how a narrow patent scared people off pie
+  menus for twenty years.
+- [The SimCity tool palette and its pie menu](simcity-tool-palette-design.md).
+- [Colour and font pies](color-and-font-pies.md) and [the link pie](link-disposition-pie.md).
+- [PieCraft](piecraft/README.md): pie menus you can edit while the program runs.
+- [Pie menus in the world](pie-menus-in-the-world.md): live feedback, language models, and editing
+  the menu itself.
+- [Pie menus in browser extensions](pie-menus-browser-extensions.md),
+  [Kando](kando-cross-platform-pie-menu.md) (pie menus for every desktop) and
+  [a macOS pie menu app](macos-pie-menu-app-hn-2024.md).
 
-Read these alongside:
+## Interface
 
-- `documentation/designs/GONZO-UI-MANIFEST.md` — UI constitution (pies, tabs, tiles, overlays)
-- `documentation/notes/PIE-TAB-WINDOWS.md`
-- `documentation/notes/MultiPlayerIdeas.txt`
-- `skills/micropolis/`
-- `skills/micropolis-command-bus/`
+- [Tabbed windows with pie menus](../notes/PIE-TAB-WINDOWS.md): tabs on any edge of a window.
+- [Window frames](ui-frame-nine-slice.md): borders drawn from nine-slice images, so skins can
+  change them.
+- [Map overlays and measurement](map-compositing-and-measurement.md): data layers drawn on the map.
+- [Tile functions](tile-functions.md): computing what each visible tile shows, such as a blinking
+  power outage icon.
+- [The predictive tool cursor](predictive-cursor-and-god-zone-editor.md): showing what a tool will
+  do before you use it.
+- [The virtual pointer and pie cursors](virtual-pointer-and-pie-cursors.md) and
+  [the virtual cursor layer](virtual-cursor-layer.md).
+- [Globe navigation](globe-city-navigation.md): a city on a sphere you turn instead of a flat map.
+- [Four-dimensional navigation](four-dimensional-navigation-hci.md): treating time as part of
+  pointing.
+- [Steering law and Dasher](dasher-steering-law-accessibility.md): accessibility by steering.
+- [aQuery](aquery-programmable-accessibility.md): a jQuery for the operating system's
+  accessibility tree.
+- [Prefab](prefab-pixel-reverse-engineering.md): reading an application's widgets from its pixels.
+- [Bots that drive the GUI](cua-computer-use-agents-and-simplifier.md): from a maze-solving bot
+  for The Sims Online to today's computer-use agents.
+- [Minsky's K-lines as a window manager](p-pyramid-attention-overlay.md).
+- [Designing inward from the player](designing-inward-miyamoto-principles.md): Shigeru Miyamoto's
+  design principles.
+- [Articles on interaction design](interaction-design-articles-index.md), including
+  [Brad Myers on visual programming](brad-myers-visual-programming-hn.md).
 
-## Documents
+## Engine and code
 
-### 🛗 Elevator pitch (link people here first)
+- [The WebAssembly bridge and testing](wasm-bridge-and-testing-trajectory.md).
+- [The WebGPU renderer](unified-webgpu-renderer.md), the shared
+  [render-core package](render-core-package.md) and
+  [renderer plugins](renderer-plugin-roadmap.md).
+- [Simulator callbacks](callback-interface-roadmap.md) and
+  [naming conventions](naming-conventions.md).
+- [Content plugins](content-plugins-and-autodiscovery.md): each piece of content is a directory
+  the site finds on its own.
+- [Files as objects](filesystem-object-model.md): Micropolis objects as directory trees with
+  prototype inheritance.
+- [The VitaMoo layout](vitamoo-monorepo-refactor-plan.md): how the Sims character code is arranged
+  in this repo.
+- [Playable game readiness](micropolis-playable-game-readiness.md) and the
+  [playable game planning notes](playable-pie-publishing-cauldron/README.md).
+- [Micropolis in the Machine Room](micropolis-machine-room/README.md): the Micropolis interface
+  inside the emulated workstation room at [hyperties.org](https://hyperties.org/machine/).
+- [Platform history](platform-lineage-index.md): NeWS, X11, OLPC, OpenLaszlo, WebAssembly, and
+  where each one's docs are.
 
-- **[ELEVATOR-PITCH.md](ELEVATOR-PITCH.md)** — the Micropolis Federation in one page: characters as portable soul-files, the Bifrost and city bridges, companion-tools-only posture, what's real vs. proposed. Links into the full suite below.
+## Playing together
 
-### 🍲 Active cauldron + playable-game plan (start here for "make it a game")
+- [Lockstep multiplayer](lockstep-multiplayer.md): an engine in every browser, one stream of
+  commands.
+- [The command path](command-path-collaboration-modes.md): how a command travels from a click to
+  the engine, live or taking turns.
+- [Commands and git branches](command-timeline-git-branches.md): a city's history as commits, and
+  branches as alternate futures.
+- [GitHub as a multiplayer game](github-as-mmorpg-multiverse.md): branches, issues, pull requests
+  and forks as ways to play.
+- [Proposals and generated history](generative-history-and-proposals.md): voting on proposals,
+  keeping random seeds so anything generated can be made again.
+- [Role sheets](micropolis-role-sheets.md): roles like mayor, each with its own tools.
+- [Lessons from multiplayer browsers](multiplayer-browser-lessons.md).
+- [The 2002 OPTIMUS proposal](optimus-2002-lall-nsf-proposal.md): Columbia University's plan for a
+  platform for teaching urban simulation.
 
-- **[playable-pie-publishing-cauldron/](playable-pie-publishing-cauldron/README.md)** — **the gathering.** A MOOLLM `cauldron` brew for three entangled pillars: **playable game**, **pie/cursor/graph substrate**, **federated publishing**. Phase 1 monolith: [GATHERING.md](playable-pie-publishing-cauldron/GATHERING.md). **Batch 1 runbooks** (playable vertical slice): [playbooks/](playable-pie-publishing-cauldron/playbooks/) + [PLAYABLE-SLICE-ATLAS.md](playable-pie-publishing-cauldron/PLAYABLE-SLICE-ATLAS.md).
-- **[micropolis-playable-game-readiness.md](micropolis-playable-game-readiness.md)** — **evidence-based ground truth + the minimal playable vertical slice** (Phases A–C: auto-start sim, HUD, `ToolState` + click-to-build, messages/zone/budget). The engine and reactive bridge are *ahead of* the UI; this is the fastest path to "playable." Pre-scoped as the cauldron's first ladle.
+## Soul City and other games
 
-### 🕹️ Micropolis in the Machine Room (start here for the new interface)
+[MOOLLM](https://github.com/SimHacker/moollm) is my system for running AI characters from files
+in a git repository. These notes are about using it with Micropolis and The Sims.
 
-- **[micropolis-machine-room/](micropolis-machine-room/README.md)**: the complete Micropolis interface built as a Machine Room cabinet (WillWrightShowForFood), sharing the room's windows, pies, snapshots and recording; the earlier interfaces as its spec; every part in [UI-INVENTORY.yml](micropolis-machine-room/UI-INVENTORY.yml); the plan in stages; then HyperLook SimCity on the modern engine.
+- [MOOLLM and Micropolis](moollm-micropolis-integration.md) and
+  [MOOLLM as a microworld operating system](moollm-microworld-os.md).
+- [Characters as hydrogen](characters-as-hydrogen.md): one character file that many games can
+  load.
+- [The Soul City roadmap](soul-city-uplift-roadmap.md).
+- [The Imagine loop](the-imagine-loop.md): a language model narrates what happens to Sims between
+  play sessions, and the result goes back into a real save file.
+- [The computer as portal](the-computer-as-portal.md): a Sim's computer that plays Micropolis.
+- [The tornado and the archives](the-tornado-and-the-archives.md): recovering Sims families from
+  the Internet Archive.
+- [The family album as storymaker](family-album-as-storymaker.md).
+- [Reprogramming classic objects](reprogramming-classic-objects.md) and the
+  [Sims content registry](sims-content-registry.md).
+- Bridges to other games: [candidates](federation-peer-games.md),
+  [Shattered Pixel Dungeon](shattered-pixel-dungeon-bridge.md),
+  [Afterlife](afterlife-soul-bridge.md), [the pet shop](pet-shop-soul-surgery.md) and
+  [Apple II floppy disks](apple-ii-floppy-bridge.md).
+- [Tomodachi Life](tomodachi-life-and-soul-city.md) and
+  [The Sims as the first cozy game](og-cozy-games.md).
 
-### Interaction design articles (HCI / pie menus / accessibility / agents)
+## History and correspondence
 
-[interaction-design-articles-index.md](interaction-design-articles-index.md) — includes [Brad Myers / Garnet / VPL HN corpus](brad-myers-visual-programming-hn.md)
-
-**Gonzo UI constitution:** [GONZO-UI-MANIFEST.md](GONZO-UI-MANIFEST.md) — fear & loathing of sterilized chrome; felt-creature stagecraft; **totally skinnable** kernel (Sims-evoking pack first; each bridge wears its game). **GUIDB briefs** — cite Edd Coates’s Game UI Database examples to reinterpret bad UIs (keep the face, Gonzo pies/tabs for the hands). HST method + Sims Framework shop codename (no franchise mascots).
-
-**Pie menus & PieCraft:** [piecraft/README.md](piecraft/README.md) — runtime-editable pies, game design, Target/Pie/Slice/Item model, links to holodeck + SimCity palette
-
-### Platform and integration
-
-- [One SimCity API](one-simcity-api.md) — every SimCity (WASM Micropolis, SimCity for X11 over SimCityNet's Tcl, HyperLook SimCity on NeWS, a city file at rest) keeps its native API and supports one shared one: city files, state, map, settings, tools, metadata; `@micropolis/city`, the adaptors, the CLI, and HyperLook SimCity on WASM Micropolis.
-- [Predictive cursor and God zone editor](predictive-cursor-and-god-zone-editor.md) — paired edited/unedited futures; query-derived footprints; population/value configuration pies; shared housing-injection operations (design only).
-- [Tile functions](tile-functions.md) — an optional function over each visible tile in the view: the power-outage bolt blinking on a real-time duty cycle with no overlay buffer, data views, other machines' screens (design only).
-- [Apple \]\[ floppy bridge](apple-ii-floppy-bridge.md) — disk images as save-file containers; Little Computer People as the proving round trip; sub-bridges for Mind Mirror, Wizardry and each operating system (design only).
-- `platform-lineage-index.md` — Platform eras (NeWS, X11, OLPC, OpenLaszlo, Wasm) and where each layer’s docs live; maps **`documentation/`** (reference + archive) to **`documentation/designs/`** (forward-looking specs).
-- `collaborative-microworld-lineage.md` — Engelbart, Kay, Papert, Piaget, SimCityNet, and constructionist multiplayer.
-- `multiplayer-browser-lessons.md` — Lessons from Sail/Muddy and the Hacker News discussion for Soul City.
-- `command-path-collaboration-modes.md` — End-to-end command path, live/async collaboration modes, object placement, manifests, and source-of-truth rules.
-- `naming-conventions.md` — Big-endian Micropolis naming across files, branches, commands, events, callbacks, and serialized records.
-- `callback-interface-roadmap.md` — Simulator callback naming, event envelopes, reactive state bridge, and future introspection callbacks.
-- `wasm-bridge-and-testing-trajectory.md` — Vitest setup, **`src/lib/wasm/`** / **`MicropolisReactive.svelte`**, integration tests against WASM, Embind teardown lessons, backlog, and alignment with command path / MCP goals.
-- `micropolis-web-hn-2024.md` — **micropolisweb.com launch** ([HN 40693944](https://news.ycombinator.com/item?id=40693944), June 2024): WASM/WebGL architecture, strip-UI-from-engine thesis, shared-memory tiles, Space Inventory CA, port lineage, ChatGPT/Embind, education/OLPC, Dreamcast notes, WIP scope vs pie menus.
-- `simcity-2013-willmott-hopkins-correspondence.md` — **Don ↔ Andrew Willmott** (March 2013): SC2013 JS moddable UI, offline-buffer vs EA online debacle, SC3000 Guru doc, Sims1→Sims2 animation spelunking, colour-remap-cube filters, pie-menu ask for SC2013.
-- `maxis-ea-shutdown-hn-2015.md` — **Maxis closure** ([HN 9149874](https://news.ycombinator.com/item?id=9149874), March 2015): EA acquisition timeline, Will Wright autonomy, Lucy Bradshaw / Origin PR, Ocean Quigley **holodeck** + SC2013, SFC / Bar Karma / HiveMind; **§4 HN catalog** of Don’s SFC comments (`site:news.ycombinator.com "stupid fun club"`).
-- `phoneloper-sfc-speech-toy.md` — **Phoneloper** (~2003 SFC): Flite + XML Phonelopes, phonoscoping rotoscope speech/singing, [YouTube demo](https://www.youtube.com/watch?v=qy5cqV8ypIs); future TypeScript + Web Audio toy (Pink Trombone lane).
-- `command-timeline-git-branches.md` — Persistent command leaves, coalesced commits, Git branches as universes, and TiVo replay.
-- `github-as-mmorpg-multiverse.md` — GitHub branches, issues, PRs, diffs, and forks as Micropolis multiplayer world mechanics.
-- `filesystem-object-model.md` — Modeling Micropolis objects as inspectable filesystem trees with Self-style prototypes and CARD advertisements.
-- `moollm-micropolis-integration.md` — How MOOLLM skills, characters, MCP, command bus, and GitHub compose around MicropolisCore.
-- `renderer-plugin-roadmap.md` — Canvas/WebGL/WebGPU renderer plugin direction, pie menus, pedagogy, and future The Sims integration.
-- `vitamoo-monorepo-refactor-plan.md` — VitaMoo monorepo layout and refactor direction.
-- `characters-as-hydrogen.md` — **The top-level framing.** Characters are the *hydrogen* of the **Micropolis Federation** — the most abundant content-atom, the one with the highest valence-count, the one that binds with all the rest. Lots, objects, behaviors, appearances, memories, stories, and sounds are the other elements; households, neighborhoods, cities, towers, and dreams are molecules. Multi-resolution (same character at zone-aggregate / lot-render / Sim / MOOLLM-citizen / soul-file resolution) and multi-universal (same character across Soul City, Micropolis City, the speculative Micropolis Tower, and Micropolis Dream — plus the wider [federation peer games](federation-peer-games.md)). Cross-license substrate: works with GPL3 (Micropolis itself) and proprietary games (The Sims) via documented file-format access. "Federation" deliberately, not "franchise" — Star-Trek-style cooperative association of sovereign open-source projects, not a commercial licensing scheme. *Read this first if you're trying to understand what the Federation actually is.*
-- `soul-city.md` — **Micropolis + The Sims under one umbrella.** The unified Soul City vision: two-resolution world (historically grounded in Will Wright's 1996 Stanford "Dollhouse" demo, which loaded a SimCity file and zoomed to street level), the Uplift character bridge, TypeScript-first IFF pipeline, ecosystem design philosophy. The primary strategic document for the Sims integration work in MicropolisCore.
-- `moollm-microworld-os.md` — **The agent layer.** MOOLLM as the microworld operating system for Soul City: filesystem-as-world, characters as directories, Mind Mirror + sims-traits double model, Speed-of-Light society-of-mind simulation, the Incarnation contract, the Bifrost bridge to The Sims. Deep-dive synthesis of the MOOLLM repo's relevant skills and designs.
-- `the-tornado-and-the-archives.md` — **The recovery pipeline.** How a "tornado" sweeps the Internet Archive's preserved snapshots of dead and abandoned Sims sites (The Sims Exchange, preserved Yahoo Groups, Geocities-era story sites, defunct fan pages) and deposits the recovered families into Micropolis residential zones, with full provenance, takedown discipline, and living-person policy. Live commercial sites (SimSlice, SimFreaks, ZombieSims, TSR) are explicitly out of scope.
-- `map-compositing-and-measurement.md` — **Software + WebGPU dual path**, composable overlay planes (MOP/color maps), JSON measure protocol (two-way bindable props), `CursorLayer` coordinator, client-GPU-upload economics, **§5** vote preview (dialog + in-world bounce; quorum height; WYSIWYG assent); **§3.5** north star: collaborative tools, tool-as-vehicle, Factorio-like blueprint params (design only).
-- `the-computer-as-portal.md` — **Worlds embedded in worlds.** The Sims Computer object uplifted: custom IFF content (Uplifted Computer, CD-ROMs, Save-Game Disks, foreign Photo Albums) for the EA-published Sims 1 that "installs" Micropolis as a playable PC app, embeds Sims save files inside other Sims save files, and embeds Micropolis cities inside The Sims via screen-snapshot SPR2 sprites. MOOLLM URL scheme. The Adventure Compiler's first player-visible target.
-- `reprogramming-classic-objects.md` — **The hard problems are already solved.** Multi-tile masters, slots, routing, join interactions and animations are shipped and debugged, so a new object is usually a classic one with new graphics and a new framing: the dance floor read as a display, the pool table read as co-authorship, SimSlice's reprogrammed tombstones and urns as the template for parameterized per-instance content. A catalogue of working objects is a catalogue of available meanings.
-- `generative-history-and-proposals.md` — **Keep the seed; page the history; vote per candidate.** The multiplayer SimCity city-proposal design generalized into the rule for every generator here: a proposal is a history entry rather than a replacement, the RNG seed is what gets stored so a generated world is recoverable exactly, and agreement attaches to a candidate so proposing clears the votes. The six verbs every generative surface owes its driver — generate, reroll, edit, revise, reset, clear — and why reversibility is the precondition for letting agents write anything at all.
-- `the-imagine-loop.md` — **LLM-as-narrator, not LLM-as-simulator.** The architectural alternative to duplicating the Sims runtime. Examine a parsed save → Imagine outcomes via LLM (time skips, what-ifs, retroactive backstory, dreams, cheats with narrative) → Edit the high-level YAML representation → Inject a valid `.iff` back into the EA-published Sims 1, which plays it normally. The two-product naming (Micropolis City + Soul City) is introduced here.
-- `family-album-as-storymaker.md` — **Family Album as branching/merging community graph.** The Sims Family Album extended into a branching, merging, geo-tagged graph of scenes — "snippets of DNA" weavable between authors' stories. The 35-year lineage from SimCity (1989) → HyperLook SimCity (1991) → SimCityNet (1993) → DreamScape (1995) → The Sims Family Album (2000) → MediaGraph (2010) → Bar Karma / StoryMaker / Urban Safari (2011) → MicropolisCore now. Five navigation views (Map / Road / Pie-menu / Album / Branching-Story). Federated by git; round-trips to documented Sims 1 album book IFFs. SFC layer model: [storymaker/architectural-overview.md](storymaker/architectural-overview.md).
-- `storymaker/shneiderman-2011-correspondence.md` — **Don ↔ Ben Shneiderman** (August–September 2011): StoryMaker geo server + iOS app; Janet Murray / GA Tech student projects; Ben Bederson **StoryKit** pointer; HCIL Oct 1988 Steve Jobs visit (touchscreen + ~3-inch lift-off keyboard → iPhone lineage).
-- `bar-karma/overview.md` — **Bar Karma** (SFC / Current TV, 2011): viewer-scripted TV on StoryMaker substrate; writers'-room curation; GA Tech academic loop.
-- `urban-safari/overview.md` — **Urban Safari** (SFC, ~2010–11): geo-field capture on StoryMaker Places layer; map/road navigation.
-- `federation-peer-games.md` — **Bridge-target catalogue.** Which games make great spiritual + technical fits for Bifrost character bridges. Top tier: Crusader Kings III, RimWorld, Stardew Valley, Dwarf Fortress. Strong tier: Bannerlord, Bethesda games (Skyrim/Fallout/Starfield), Two Point sims, Cities: Skylines. Tabletop bridges: Foundry VTT, D&D Beyond, Pathbuilder. Plus lineage extensions (Spore, SimCity 4, SimEarth) and an explicit anti-target list (Sims 4, BioWare/EA games, live-service shooters, gacha). Onboarding playbook for adding new peers to the Federation.
-- `afterlife-soul-bridge.md` — **A concrete population-bridge design (abandonware target).** The worked case for the *other* gate: LucasArts' *Afterlife* (1996) is the only shipped game whose population unit already **is** a soul, so it bridges as conserved fluid (`measure` / `drain` / `squirt`) rather than as named characters. Covers why the game is on the nose (karma trains already reincarnate souls; a 1996 cursor bug already transplanted buildings across saves), the squirt restraint (evolve existing zones, never create them), where hydraulics hands off to the [role gate](micropolis-role-sheets.md) via zone binding, the "hell is full" / dezombify reverse directions, an honest technical reality check (undocumented DOS binary, no tooling, `measure`-only first milestone), and SliceCity as shallow-vs-deep prior art. Protocol lives upstream in [moollm `SOUL-BRIDGES.md`](https://github.com/SimHacker/moollm/blob/main/skills/soul-city/SOUL-BRIDGES.md).
-- `pet-shop-soul-surgery.md` — **The smallest honest demo.** One sick guinea pig, one cage attribute, one afternoon: the caged pet with The Sims' famous fatal illness, cured by editing the soul instead of playing a minigame — and the Sim it infected cured in the same pass. Covers the four-step consultation (ask the name first), the care book that leaves as a [souvenir](https://github.com/SimHacker/moollm/blob/main/skills/soul-city/SOUVENIRS.md), the map from every Unleashed pet-shop function to its soul-surgery equivalent, and the audacious version: generate a bespoke named guinea pig object and hot-patch it into the save, which is a **polymorphic inline cache** (Self — Hölzle, Chambers, Ungar) applied to a save file, with the cage slot as the call site. Protocol upstream in moollm [`SOUL-BRIDGES.md`](https://github.com/SimHacker/moollm/blob/main/skills/soul-city/SOUL-BRIDGES.md).
-- `shattered-pixel-dungeon-bridge.md` — **A concrete character-bridge design (open-source target).** The first fully-worked per-game bridge: Shattered Pixel Dungeon (Evan Debenham, GPLv3). The save format is GZIP'd JSON (`Bundle`/`Bundlable`, `__className` polymorphism, `aliases` migration table), so import/export is high-fidelity and tractable. Documents the Hero model (6 classes/subclasses/abilities/stats/belongings), the layered lossless representation (L0 gzip → L1 JSON → L2 YAML-jazz → L3 characters-as-hydrogen soul-file), pass-through of unknown fields, the non-destructive/regenerable bridging principle, and the Sims⇔dungeon contrast demo. A top-tier Federation peer (see `federation-peer-games.md`).
-- `sims-content-registry.md` — **Dependency resolution toolset.** SQLite-backed scan of user content directories; validation walk over save files; repair strategies for missing or colliding references; LLM-assisted matching when there's no exact name match. Cross-cuts Phase 0 uplift, the Tornado, the Adventure Compiler, and the Imagine Loop — every flow needs dependency-correct output.
-- `tomodachi-life-and-soul-city.md` — **Cultural / strategic notes.** Comparison with Nintendo's *Tomodachi Life: Living the Dream* (April 2026). What Tomodachi does well, what Nintendo restricted (image sharing, online Mii sharing, concert hall — citing "spirit of the game" worries), the architectural difference between a Nintendo walled-garden console title and an open content companion to The Sims, and six concrete small Soul City features inspired by the comparison (household-lingo file, voice-mode toggle, region-targeted starter packs, Reality-TV preset, Mii-News-style newscast preset, fukuwarai-style emergency face builder).
-- `og-cozy-games.md` — **Historical receipts + cultural framing.** Why The Sims (2000), and SimCity / Micropolis before it, are the **OG cozy games** that the modern Stardew / Animal Crossing / Tomodachi LTD genre descends from. With **primary-source historical receipts**: Don's *Sims Design Document Draft 3* (8/7/1998) and *Draft 5* (8/31/1998) review documents archived at [donhopkins.com/home/TheSims/](https://donhopkins.com/home/TheSims/), where inclusive procedural-rhetoric design (same-sex relationships as a *rule of the simulated world*, not a representation overlay) was set in the Maxis design phase 14 years before Gamergate. Documents how The Sims's commercial success (best-selling PC game of all time, majority-female playerbase, billions in revenue) structurally undermines every load-bearing Gamergate claim — and why Gamergate quietly avoided ground zero. Names the cozy-games dismissal cycle (girly games → casual games → cozy slop, same audience, three labels, same misogyny) and the design discipline that follows from the documented record. With citations to Ian Bogost (procedural rhetoric), Izzzyzzz's May 2026 *Cozy Games and Misogyny* video, Alexander Avila's *Did The Sims make you gay?* essay, the Fortune 25th-anniversary Sims piece, and the journalistic / academic consensus on Gamergate → alt-right → MAGA (Axios, Britannica, WIRED, Poynter, University of Melbourne, ABC Australia).
-- `designing-inward-miyamoto-principles.md` — **Craft / design-discipline notes.** Shigeru Miyamoto's design principles, drawn from Don's first-hand HN notes, Miyamoto's GDC 1999 and 2007 keynotes, Wikipedia, and *Building SimCity* (Gingold, 2024). Design inward from the player's hands and face; fukuwarai as the lineage of our Character Customization Studio; the Simulator Effect ("implication is richer than simulation"); *kyokan*; tools first, content second; subvert your own genre; **Scott McCloud's masking effect** (abstract character, detailed world — the design principle that explains The Sims 1's stylized Sims in photoreal houses, the success of original-Miis and Tomodachi LTD's toon-Miis, and the failure of Switch Sports's Sportsmates). With concrete features inspired (cheap interpretive metadata; empty-state defensiveness; spectator-mode for Family Album books; **and a major Twitch-friendly subsection** — thirteen concrete streaming-integration features from chat-as-writers'-room to an official Twitch Extension to a vision-LLM screen-scraping agent (modern *Simplifier*) for catalog narration / accessibility / online-library lookup, treating "watching the player IS the game" at Twitch-scale as a first-class supported workflow). Includes a clear separation between *Miyamoto-the-designer* (deep respect) and *Nintendo-the-platform-owner* (legitimate criticism of recent restrictions), with **the same separation extended to Will Wright vs current Electronic Arts**, including the September 2025 EA → PIF / Silver Lake / Affinity Partners (Jared Kushner) $55B leveraged buyout context.
-- `soul-city-uplift-roadmap.md` — **The build plan.** Phased, shippable roadmap for Soul City: Phase 0 (one save end-to-end) through Phase 5 (federated mirror + recurring tornado), now including Phase 1C (Uplifted Computer) and Phase 1D (Imagine Loop). Cross-cutting work, risk register, open questions, definition of done.
+- [The 2024 web launch on Hacker News](micropolis-web-hn-2024.md).
+- [Jeff Braun on Maxis, Toho and Godzilla](jeff-braun-toho-godzilla-email-2024-02-17.md).
+- [Maxis shutting down, 2015](maxis-ea-shutdown-hn-2015.md).
+- [Andrew Willmott and I on SimCity 2013](simcity-2013-willmott-hopkins-correspondence.md).
+- [Ben Shneiderman and I on StoryMaker, 2011](storymaker/shneiderman-2011-correspondence.md),
+  with [StoryMaker](storymaker/architectural-overview.md),
+  [Bar Karma](bar-karma/overview.md) and [Urban Safari](urban-safari/overview.md).
+- [Phoneloper](phoneloper-sfc-speech-toy.md), a speech toy from 2003.
+- [CADroid and cforth, 1987](cadroid-cforth-1987.md): Forth as the scripting language of Sun's
+  circuit design program.
+- [PSI-OPS-5](psi-ops-5-1987-iran-contra-hacking-simulator.md), a 1987 rule-based Iran-Contra
+  hacking simulator.
+- [The chat transcript index](chat-transcript-corpus-index.md): where in the raw design chats each
+  article came from.

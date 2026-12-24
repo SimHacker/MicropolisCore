@@ -81,7 +81,7 @@ cleaned up, compiled to WebAssembly with Emscripten and Embind, and given a new 
 | 1993 | SimCityNet (Don Hopkins, DUX) | [Multiplayer over X11 with TCL/Tk](https://www.youtube.com/watch?v=_fVl4dGwUrA), shown at InterCHI '93 ([proposal](documentation/historical/1993-interchi-simcitynet-proposal.md)) |
 | 1995 | DreamScape (Don Hopkins, Kaleida ScriptX) | A "nurturing environment" of rooms, objects and the web ([WWDC demo](https://donhopkins.medium.com/1995-apple-world-wide-developers-conference-kaleida-labs-scriptx-demo-64271dd65570)) |
 | 2000 | The Sims (Will Wright) | A dollhouse for stories |
-| 2008 | Micropolis (Don Hopkins, OLPC) | GPL-3 source, for education ([how it happened](https://donhopkins.medium.com/open-sourcing-simcity-58470a27)) |
+| 2008 | Micropolis (Don Hopkins, OLPC) | GPL-3 source, for education ([how it happened](https://donhopkins.medium.com/open-sourcing-simcity-58470a275446)) |
 | Now | MicropolisCore | WebAssembly, SvelteKit, WebGL and WebGPU, a CLI, and MOOLLM characters |
 
 ## Where it's going: Soul City

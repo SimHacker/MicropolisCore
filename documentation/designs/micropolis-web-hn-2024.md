@@ -157,7 +157,7 @@ Thread tangent (Don + lioeters) — high value for Micropolis **constructionist*
 | **Doreen Nelson** — Design Based Learning, cardboard cities | HN [21049206](https://news.ycombinator.com/item?id=21049206) |
 | SimCity Teacher's Guide (Bremer/Curtin) | LGR unboxing — scan TODO |
 | **Educational SimCity** proposal (Lall, Columbia) | [archive.org snapshot](https://web.archive.org/web/20050403103131/http://www.donhopkins.com/home/documents/EducationalSimCity/) |
-| OLPC / EA GPL-3 | [open-sourcing-simcity (Medium)](https://donhopkins.medium.com/open-sourcing-simcity-58470a27...) |
+| OLPC / EA GPL-3 | [open-sourcing-simcity (Medium)](https://donhopkins.medium.com/open-sourcing-simcity-58470a275446...) |
 
 **Product direction:** export spreadsheets / telemetry → **Grafana**, **D3**; live-code with **Snap!**; plugin zones and monitoring.
 
