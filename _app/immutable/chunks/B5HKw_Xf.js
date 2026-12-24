@@ -10,7 +10,7 @@ import { i as Re } from "./CXdrlzJn.js";
 import { b as an } from "./Tlk7i9BK.js";
 import { _ as Lp, p as It, c as Op } from "./BjLvNcFg.js";
 import { t as Fp, s as tt, c as mr } from "./DxIA99IJ.js";
-import { d as Np, r as Dp, c as Up, C as $c, a as Bp, t as Hs, p as $p, D as Wp, b as zp, P as da } from "./D2cnA4pD.js";
+import { d as Np, r as Dp, c as Up, C as $c, a as Bp, t as Hs, p as $p, D as Wp, b as zp, P as da } from "./Dammb97A.js";
 import { s as ce, r as $t, a as qn, b as Bn } from "./C7jpQuc8.js";
 import { e as lt, i as ro } from "./CDYpnzuA.js";
 import { i as Wl } from "./BSApA5TW.js";
@@ -5210,6 +5210,7 @@ ${Te}
       strideY: t.strideY ?? i,
       tileCount: t.tileCount,
       tilesPerSet: t.tilesPerSet,
+      rowsPerSet: t.rowsPerSet,
       pixelAspectX: t.pixelAspectX ?? 1,
       pixelAspectY: t.pixelAspectY ?? 1,
       wrap: t.wrap ?? "repeat",
@@ -5489,6 +5490,7 @@ ${Te}
       strideY: t.strideY,
       tileCount: t.tileCount,
       tilesPerSet: t.tilesPerSet,
+      rowsPerSet: t.rowsPerSet,
       pixelAspectX: t.pixelAspectX,
       pixelAspectY: t.pixelAspectY,
       sampling: t.sampling,
@@ -5509,7 +5511,7 @@ ${Te}
     });
   }
   function ym(t, e, n) {
-    const r = (t == null ? void 0 : t.strideX) ?? (t == null ? void 0 : t.tileWidth) ?? 16, i = (t == null ? void 0 : t.strideY) ?? (t == null ? void 0 : t.tileHeight) ?? 16, a = (t == null ? void 0 : t.atlasWidth) ?? e - ((t == null ? void 0 : t.atlasX) ?? 0), c = (t == null ? void 0 : t.atlasHeight) ?? n - ((t == null ? void 0 : t.atlasY) ?? 0), u = Math.max(1, Math.floor(a / r)), f = Math.max(1, Math.floor(c / i)), h = u * f, v = (t == null ? void 0 : t.tileCount) ?? h, y = (t == null ? void 0 : t.tilesPerSet) ?? v, m = Math.max(1, Math.ceil(y / u)), k = Math.max(1, Math.floor(c / (m * i)));
+    const r = (t == null ? void 0 : t.strideX) ?? (t == null ? void 0 : t.tileWidth) ?? 16, i = (t == null ? void 0 : t.strideY) ?? (t == null ? void 0 : t.tileHeight) ?? 16, a = (t == null ? void 0 : t.atlasWidth) ?? e - ((t == null ? void 0 : t.atlasX) ?? 0), c = (t == null ? void 0 : t.atlasHeight) ?? n - ((t == null ? void 0 : t.atlasY) ?? 0), u = Math.max(1, Math.floor(a / r)), f = Math.max(1, Math.floor(c / i)), h = u * f, v = (t == null ? void 0 : t.tileCount) ?? h, y = (t == null ? void 0 : t.tilesPerSet) ?? v, m = (t == null ? void 0 : t.rowsPerSet) ?? Math.max(1, Math.ceil(y / u)), k = Math.max(1, Math.floor(c / (m * i)));
     return {
       tilesPerRow: u,
       tilesPerSet: y,
@@ -6362,7 +6364,7 @@ fn fs(i: VOut) -> @location(0) vec4<f32> {
     };
   }
   function Mm(t, e, n) {
-    const r = t.atlasWidth ?? e - t.atlasX, i = t.atlasHeight ?? n - t.atlasY, a = Math.max(1, Math.floor(r / t.strideX)), c = Math.max(1, Math.floor(i / t.strideY)), u = a * c, f = t.tileCount ?? u, h = t.tilesPerSet ?? f, v = Math.max(1, Math.ceil(h / a)), y = Math.max(1, Math.floor(i / (v * t.strideY)));
+    const r = t.atlasWidth ?? e - t.atlasX, i = t.atlasHeight ?? n - t.atlasY, a = Math.max(1, Math.floor(r / t.strideX)), c = Math.max(1, Math.floor(i / t.strideY)), u = a * c, f = t.tileCount ?? u, h = t.tilesPerSet ?? f, v = t.rowsPerSet ?? Math.max(1, Math.ceil(h / a)), y = Math.max(1, Math.floor(i / (v * t.strideY)));
     return {
       tilesPerRow: a,
       tilesPerSet: h,
@@ -10161,7 +10163,8 @@ fn fs(input: VertexOut) -> @location(0) vec4<f32> {
       {
         url: Ld,
         tileCount: 960,
-        tilesPerSet: 960
+        tilesPerSet: 960,
+        rowsPerSet: 32
       }
     ], i = 16, a = 16;
     let c = null, u = null, f = null, h = null, v = false, y = false, m = X(false), k = X(null), E = null, b = false, M = false, L = X(false), T = true, U = 0, S = null, I = false, O = null;
@@ -19252,7 +19255,8 @@ let go to keep it`
           {
             url: Ld,
             tileCount: 960,
-            tilesPerSet: 960
+            tilesPerSet: 960,
+            rowsPerSet: 32
           }
         ]), !ye && (E = D.renderer, O()));
       }
