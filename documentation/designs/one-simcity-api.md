@@ -210,7 +210,10 @@ as its engine.
 
 ## One city through every SimCity [proposed]
 
-A demonstration with one city file:
+Will Wright talked about moving data from one game to another in his 1996 talk at Stanford, which I
+attended, and showed it working: his Dollhouse prototype, which became The Sims, loaded a SimCity
+2000 city and zoomed down to a single lot ([more about that demo](soul-city.md#will-wrights-1996-dollhouse-demo)).
+This is that idea with one city file:
 
 1. Load it in HyperLook SimCity on the emulated SPARCstation, play, save.
 2. Load that save in SimCity for X11 on the same machine (`city.load`), play, save (`city.save`).

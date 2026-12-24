@@ -145,7 +145,7 @@ City event (fire, disaster)   <->    Sims event (fired, married); Soul City only
 On April 26, 1996, four years before The Sims shipped, Will Wright gave a talk called
 "Interfacing to Microworlds" to Terry Winograd's user interface class at Stanford. He showed an
 early prototype called *Dollhouse*, which became The Sims. The first thing he did was load a
-SimCity save file, zoom from the city map down to a single lot on a real SimCity street, and walk a
+SimCity 2000 city, zoom from the city map down to a single lot on a real SimCity street, and walk a
 character around a house he built during the demo.
 
 > *"This is a game I call Dollhouse. And if this looks familiar, it's because I've just loaded a
@@ -504,5 +504,5 @@ One Laptop per Child project. See the [GPL notice](../../MicropolisGPLLicenseNot
   fit together.
 - [collaborative-microworld-lineage.md](collaborative-microworld-lineage.md): Micropolis as a
   learning tool, and its history.
-- [SimAntics VM Design Document](https://donhopkins.com/home/TheSimsDesignDocuments/VMDesign.pdf)
-  (the Maxis design document for the virtual machine that runs Sims objects).
+- [SimAntics VM Design Document](https://donhopkins.com/home/TheSimsDesignDocuments/VMDesign.pdf),
+  which I wrote at Maxis, for the virtual machine that runs Sims objects.
