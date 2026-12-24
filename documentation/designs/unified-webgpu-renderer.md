@@ -1,212 +1,273 @@
-# Unified WebGPU renderer
+# How the map is drawn, and the plan for one WebGPU renderer
 
-**North star:** one WebGPU device, one depth buffer, one pick buffer family, one frame loop — Micropolis city maps, Sims holodeck lots, characters, terrain, architecture, floor-grid feedback, sprites, and pie menus (feathered desaturated shadows, head in the center) all compose through the same pipeline.
+## How the Micropolis map is drawn today
 
-**Specifications:**
+The simulator is the original SimCity C++ engine compiled to WebAssembly
+([packages/micropolis-engine](../../packages/micropolis-engine/)). Its map is a 120 by 100 array
+of 16-bit cells in WebAssembly memory ([map_type.h](../../packages/micropolis-engine/src/map_type.h)). The low 10 bits of each cell pick one of 960 tile images;
+the upper bits are flags the simulator uses. A second array of the same size, called the mop,
+holds a tile set number for each cell, so every cell can be drawn in a different style. The web
+app reads both arrays in place, through typed array views on the WebAssembly heap, with no copying
+in JavaScript ([MicropolisSimulator.ts](../../apps/micropolis/src/lib/MicropolisSimulator.ts)).
 
-| Doc | Role |
-|-----|------|
-| [vitamoo/webgpu-renderer-design.md](../vitamoo/webgpu-renderer-design.md) | Holodeck composition, object IDs, WGSL scope, display list §7, implementation order §4 |
-| [vitamoo/webgpu-renderer-status.md](../vitamoo/webgpu-renderer-status.md) | What ships today (character GPU path, picking, batched compute) |
-| [vitamoo/ui-overlay-encyclopedia.md](../vitamoo/ui-overlay-encyclopedia.md) | Pie shadow/feather math, selection marker, speech bubbles |
-| [virtual-pointer-and-pie-cursors.md](virtual-pointer-and-pie-cursors.md) | Virtual mouse, pie policies, tile cursor autoscroll, MP presence |
-| [map-compositing-and-measurement.md](map-compositing-and-measurement.md) | Software + WebGPU dual path, overlay planes, `HolodeckMeasure`, client upload |
-| [ui-frame-nine-slice.md](ui-frame-nine-slice.md) | Nine-slice frames for tool cursor and window chrome |
-| [simcity-tool-palette-design.md](simcity-tool-palette-design.md) | Totem-pole palette ↔ pie menus; cost/size; MP cursor legend |
-| [piecraft/README.md](piecraft/README.md) | PieCraft, PIE-MENU-MODEL, runtime-editable pie research |
-| [renderer-plugin-roadmap.md](renderer-plugin-roadmap.md) | Micropolis app wiring, software/headless fallbacks, TODO index |
+The tile art is one image, [all.png](../../apps/micropolis/src/lib/images/tilesets/all.png):
+512 pixels wide and 5120 tall, ten tile sets stacked one above the other (Classic, Monochrome,
+Asia, Earth, Future, Medieval, Moon, Snow, Wild West, Motherboard; the list is in
+[tileSets.ts](../../apps/micropolis/src/lib/tileSets.ts)). Tiles are 16 by 16 pixels, 32 to a
+row. A set needs only 30 rows for its 960 tiles but takes 32 rows (512 pixels) in the image, so
+the renderers are told `rowsPerSet: 32` rather than working it out from the tile count. The row
+of a tile in the atlas is `tile / 32 + set * rowsPerSet`.
 
----
+[TileView.svelte](../../apps/micropolis/src/lib/TileView.svelte) owns the map canvas. It calls
+`createMapTileRenderer` from [packages/tile-renderer](../../packages/tile-renderer/), which tries
+backends in order and returns the first that works:
 
-## 1. Shared core + domain packages
+- WebGPU ([WebGPUTileRenderer.ts](../../packages/tile-renderer/src/WebGPUTileRenderer.ts)) is
+  the default. Each frame it uploads the map and mop arrays as two small 16-bit textures and
+  draws one full-screen quad. The fragment shader works out which map cell each screen pixel
+  falls in, looks up the cell's tile number and tile set, and samples that tile from the atlas.
+  Past the map's edge it draws plain dirt, so the view can be centred anywhere. Zoomed far out,
+  it jitters the sample point inside each pixel's footprint from frame to frame, so moving
+  traffic averages out instead of shimmering as moiré.
+- Canvas 2D ([CanvasTileRenderer.ts](../../packages/tile-renderer/src/CanvasTileRenderer.ts)) is
+  the fallback when there is no WebGPU. It renders the visible view on the CPU with
+  `renderMicropolisMapSoftware` from
+  [render-core's software rasterizer](../../packages/render-core/src/raster/software.ts) and
+  copies the pixels to the canvas with `putImageData`. The same rasterizer runs in Node for
+  exports, with no GPU.
+- WebGL 2 ([WebGLTileRenderer.ts](../../packages/tile-renderer/src/WebGLTileRenderer.ts)) uses
+  the same per-pixel lookup as the WebGPU shader. It is not in the default order and is only
+  used when asked for.
 
-**Target package:** [`render-core-package.md`](render-core-package.md) — **`@hyperties/render-core`** holds viewport, schemas, holodeck plugins, and a **WebGPU-native** `HolodeckStage` (no WebGL-shaped compositor API).
+`?renderer=canvas` or `?renderer=webgl` in the URL forces a backend. All three use the same atlas
+layout, including `rowsPerSet`.
 
-| Package | Role |
-|---------|------|
-| **`@hyperties/render-core`** | Shared plumbing; vitamoo + micropolis both depend on it |
-| **`vitamoo`** | Character GPU passes, mesh WGSL, deform/animate — `HolodeckPlugin` |
-| **`@micropolis/micropolis-render`** (TBD) | Map + sprite plugins, tile WGSL |
-| **`@micropolis/tile-renderer`** | **Scaffolding only** — WebGL/Canvas/software export until retired |
+On the WebGPU path, everything over the tiles is drawn in the same render pass, after the tiles:
+SimCity's sprites (train, helicopter, plane, ship, monster, tornado, explosions) and any extra
+layers as textured quads ([overlayGpu.ts](../../packages/tile-renderer/src/overlay/overlayGpu.ts)),
+then the tool cursor as a nine-slice frame around the tiles a tool will change
+([frameGpu.ts](../../packages/tile-renderer/src/overlay/frameGpu.ts)), then the mouse pointers,
+local and remote. On the Canvas and WebGL paths the sprites and cursor are drawn by DOM layers
+over the canvas instead
+([SoftwareSpriteLayer.svelte](../../apps/micropolis/src/lib/sprites/SoftwareSpriteLayer.svelte)).
 
-**WebGPU absolutist rule:** interactive holodeck is WebGPU-only. WebGL/Canvas do not implement `HolodeckStage`; they only rasterize `RenderDescription` for teaching and headless fallback.
+Pie menus are not drawn by the renderer. They are a Svelte component that draws SVG over the
+canvas ([PieMenu.svelte](../../packages/pie/src/PieMenu.svelte)). While a pie is open, TileView
+stops drawing the pointer in WebGPU and the pie draws it on top of itself.
 
-| Package | Today | Target |
-|---------|--------|--------|
-| **`packages/vitamoo`** | `Renderer` — mesh pass, pick MRT, GPU deform, display-list types | Plugs into `HolodeckStage` from render-core |
-| **`packages/tile-renderer`** | `MapViewport`, `WebGPUTileRenderer`, scaffolds | Types move to render-core; map becomes micropolis-render plugin |
+Pan and zoom go through `MapViewport`
+([MapViewport.ts](../../packages/render-core/src/viewport/MapViewport.ts)), which converts
+between screen pixels, map tiles and world pixels (the engine's own coordinates, which sprites
+use). Every backend uses it, so a click maps to the same tile whichever one is drawing.
 
-`@micropolis/tile-renderer` is not a parallel forever-world. It is **scaffolding** until the tile grid is a holodeck layer on the shared stage.
+## What else draws with WebGPU in this repo
 
-WebGL and Canvas tile backends remain **capability fallbacks** for teaching, old browsers, and headless workers without WebGPU — not the compositor model for Sims + Soul City.
+[VitaMoo](../../packages/vitamoo/) plays The Sims 1 characters and their animations in the
+browser ([vitamoo.space](https://vitamoo.space)). Its renderer
+([renderer.ts](../../packages/vitamoo/vitamoo/renderer.ts)) opens its own WebGPU device and draws
+skinned character meshes, with the skinning and animation done in compute shaders. It also
+writes an object ID for every pixel into extra render targets, so `readObjectIdAt(x, y)` can say
+which character or object is under the mouse. [mooshow](../../packages/mooshow/) is the runtime
+around that renderer: camera, stage, picking and input. Its current state is in
+[webgpu-renderer-status.md](../vitamoo/webgpu-renderer-status.md).
 
----
+[packages/render-core](../../packages/render-core/) holds the pieces both sides share:
+`MapViewport`, the render description schema, display list types, pick ID types, the software
+rasterizer, and `HolodeckStage`. "Holodeck" is the name the Sims 1 team gave its layered 2.5D
+renderer, and the code uses it for the shared compositor. `HolodeckStage` exists: it creates a
+WebGPU device on a canvas, keeps a depth buffer and pick render targets, sorts plugins by layer,
+calls each plugin's `render`, and answers `readObjectIdAt` and layout queries from DOM overlays.
+No app draws through it yet. TileView uses `WebGPUTileRenderer` directly, and VitaMoo uses its own
+renderer.
 
-## 2. Holodeck frame graph (z-buffered)
+So today there are two separate WebGPU renderers with two devices: one for the city map, one for
+Sims characters.
 
-One camera (perspective for lots, orthographic for top-down city — see §5), one depth buffer, pick buffers where needed.
+## The plan: one device for everything
 
-```text
-clear (+ optional fadeScreen)
-  → environment (layer sort)
-       terrain (5) → floor grid / tiles (4) → walls (3) → roofs → gap covers
-       → optional: micropolis ortho map (7) as textured ground or instanced cell quads
-  → props / objects (2) — z-buffered sprites or static meshes
-  → characters (1) — skinned meshes + GPU deform
-  → world feedback (highlight / selection uniforms on existing mesh shader)
-  → UI overlay (ui entries, layer 'overlay')
-       pie: resolve scene → desaturate fullscreen quad → feather vignette → shadow → wedges
-       pie center: skinned head-only entry (bone-local, ortho center) — design §3.9, encyclopedia §2
-       floor-grid feedback, editing-tool frame cursor, SimSprite billboards (static entries, depth on)
-       pointer cursors (screen px, local + remote) — see virtual-pointer-and-pie-cursors.md
-  → optional: speech/thought (DOM/canvas on top, or ui entries) — encyclopedia §4
-endFrame → swapchain
-```
+The goal is one WebGPU device per canvas, with one depth buffer, one set of pick targets and one
+frame loop, drawing city maps, Sims lots (terrain, floors, walls, roofs), characters, sprites,
+cursors and pie menus. Clicking a tile, a Sim, a wall or a pie slice would then go through the
+same `readObjectIdAt` call. This matters for [Soul City](soul-city.md), the plan to run
+Micropolis and The Sims together, where a city map and a Sims lot share a screen.
 
-**Pick buffer:** every world draw that must be clickable writes `(idType, objectId, subObjectId)` into the vitamoo MRT pick targets; `readObjectIdAt(x, y)` resolves to catalog, Sim, tile tool, or pie wedge via app-side maps (design §2.3).
+Nothing below this point is built yet unless it says so.
 
-### Object ID types (extend as layers land)
+### Packages
+
+| Package | Today | Planned |
+|---------|-------|---------|
+| [render-core](../../packages/render-core/) | Shared viewport, schemas, pick types, software rasterizer, `HolodeckStage` shell | Runs the display list for every plugin |
+| [vitamoo](../../packages/vitamoo/) | Own WebGPU device; character meshes, GPU skinning, picking | Character drawing becomes a plugin on the shared stage |
+| [mooshow](../../packages/mooshow/) | Character stage, camera, picking, input | Produces character entries for the display list |
+| [tile-renderer](../../packages/tile-renderer/) | The three map backends above, sprite and cursor overlays | WebGPU map shader moves into a map plugin; Canvas and software paths stay as fallbacks |
+| micropolis-render | Does not exist | Map and sprite plugins for the shared stage |
+| [micropolis-engine](../../packages/micropolis-engine/) | The simulator, map and mop arrays, sprite list | Unchanged |
+
+The interactive shared stage will be WebGPU only. Canvas and WebGL will not implement
+`HolodeckStage`. They stay as they are now: ways to draw a map where WebGPU is missing, and the
+software rasterizer for headless export and tests.
+
+### Draw order
+
+One camera per canvas: orthographic and top-down for the city, perspective for a Sims lot. Layer
+numbers are the `HolodeckLayer` values in
+[holodeck/types.ts](../../packages/render-core/src/holodeck/types.ts); lower draws first.
+
+| Layer | Value | What |
+|-------|-------|------|
+| Terrain | 10 | Ground under a lot |
+| Floor | 20 | Floor tiles |
+| Walls | 30 | Walls, then roofs |
+| Micropolis map | 40 | The city tiles, as a ground layer or top-down |
+| Props | 50 | Objects on a lot |
+| Characters | 60 | Skinned Sims |
+| Micropolis sprites | 65 | Train, helicopter, monster, tornado |
+| World feedback | 70 | Hover highlight, selection |
+| Tool cursor | 71 | Nine-slice frame around the tiles a tool will change |
+| Pie menu backdrop | 90 | Dimmed, desaturated scene behind an open pie |
+| Pie menu | 100 | Slices, shadow, head in the centre |
+| HUD | 110 | Screen-space controls |
+| Pointers | 115 | Mouse pointers, local and remote |
+
+Speech and thought bubbles may stay in the DOM or become screen-space entries; see
+[ui-overlay-encyclopedia.md](../vitamoo/ui-overlay-encyclopedia.md).
+
+### Pick IDs
+
+Every clickable draw writes `(idType, objectId, subObjectId)` into the pick targets. The app maps
+the result back to a Sim, an object, a map cell or a pie slice. These values are defined as
+`HolodeckIdType` in [holodeck/types.ts](../../packages/render-core/src/holodeck/types.ts):
 
 | `idType` | Meaning |
 |----------|---------|
-| `0` | None / background |
-| `1` | Character (skinned body mesh index → subObjectId) |
-| `2` | Object / prop |
-| `3` | Wall |
-| `4` | Floor / floor tile |
-| `5` | Terrain |
-| `6` | Plumb-bob / selection marker |
-| `7` | **Micropolis map cell** (tile index + zone bits in app map) |
-| `8` | **Micropolis sprite** (train, plane, monster, tornado — world-pixel space) |
-| `9` | **UI** (pie wedge, toolbar, query affordance) |
+| 0 | Nothing, background |
+| 1 | Character (`subObjectId` is the body mesh) |
+| 2 | Object or prop |
+| 3 | Wall |
+| 4 | Floor tile |
+| 5 | Terrain |
+| 6 | Selection marker (the Sims plumb bob) |
+| 7 | Micropolis map cell |
+| 8 | Micropolis sprite |
+| 9 | UI: pie slice, toolbar, query button |
 
----
+VitaMoo's renderer does not use these numbers yet. It has its own `ObjectIdType` in
+[renderer.ts](../../packages/vitamoo/vitamoo/renderer.ts), with the same kinds numbered 16 to 21
+(character 16 through plumb bob 21); [mooshow](../../packages/mooshow/) currently picks only
+characters and plumb bobs. The two tables have to be merged before both draw on one stage. The map
+renderer does not write pick IDs at all; TileView turns a click into a tile with
+`MapViewport.screenToWorldTile`.
 
-## 3. Display list = plugin contract
+### Plugins and the display list
 
-Vitamoo already defines the unified draw vocabulary in `packages/vitamoo/vitamoo/display-list.ts`:
+A plugin is an object with an `id`, a `layer`, and `render(ctx)`, plus optional `initialize`,
+`resize`, `measure` and `dispose`. That interface exists in
+[holodeck/types.ts](../../packages/render-core/src/holodeck/types.ts). The planned addition is
+`collect()`, which returns display list entries for the stage to draw, instead of each plugin
+encoding its own draws.
 
-| `kind` | Holodeck role |
-|--------|----------------|
-| `static` | Terrain, floor, walls, roofs, props, **micropolis cell quads**, **sprites**, glTF plumb-bobs |
-| `skinned` | Bodies, accessories, **pie-menu center head** |
-| `ui` | Fullscreen desaturate, feather, pie chrome, HUD — ortho / NDC |
-| `frame` | **Nine-slice borders** — editing-tool cursor, window/panel chrome ([ui-frame-nine-slice.md](ui-frame-nine-slice.md)) |
+Display list entries come in four kinds, from VitaMoo's
+[display-list.ts](../../packages/vitamoo/vitamoo/display-list.ts) and render-core's
+[display-list/types.ts](../../packages/render-core/src/display-list/types.ts):
 
-**Layer** (`DisplayListLayer`): `'world'` | `'overlay'` | numeric sort key — e.g. `10` terrain, `20` floor, `30` walls, `40` micropolis-map, `50` objects, `60` characters, `100` pie overlay.
+| `kind` | Used for |
+|--------|----------|
+| `static` | Terrain, floors, walls, roofs, props, map cells, sprites, plumb bobs |
+| `skinned` | Sims bodies and accessories, and the head in the centre of a pie menu |
+| `ui` | Full-screen desaturation, pie slices and shadow, HUD, in screen coordinates |
+| `frame` | Nine-slice borders for the tool cursor and window chrome ([ui-frame-nine-slice.md](ui-frame-nine-slice.md)) |
 
-**Plugin shape (target API on `Renderer` or `HolodeckStage`):**
+Planned plugins, roughly in the order of
+[webgpu-renderer-design.md §4](../vitamoo/webgpu-renderer-design.md#4-implementation-order):
 
-```typescript
-interface HolodeckPlugin {
-  id: string;
-  layer: DisplayListLayer;
-  /** Build or update entries for this frame; may cache GPU textures/meshes. */
-  collect(viewport: HolodeckViewport, frame: FrameState): DisplayListEntry[];
-  dispose?(): void;
-}
-```
+1. Environment: terrain and floors.
+2. Architecture: walls and roofs.
+3. Micropolis map: the map and mop arrays and the tile atlas, reusing the WebGPU tile shader and
+   its uniforms, writing pick type 7.
+4. Micropolis sprites: the engine's sprite list, placed through `MapViewport`.
+5. Characters: VitaMoo's existing character pipeline.
+6. Interaction: hover, selection and click feedback.
+7. Pie menu (below).
+8. Floor grid feedback: grid lines and zone tint over the map.
+9. Speech bubbles.
 
-Built-in plugins (implementation order aligned with [webgpu-renderer-design.md §4](../vitamoo/webgpu-renderer-design.md#4-implementation-order)):
+### The map inside the shared stage
 
-1. **Environment** — terrain + floor (step 4)
-2. **Architecture** — walls + roofs (step 5)
-3. **MicropolisMap** — `mapData` / `mopData` + tile atlas → static quads or single map texture on ground plane (reuses `WebGPUTileRenderer` WGSL / uniform layout)
-4. **MicropolisSprites** — `SimSprite` list, world-pixel anchors via shared viewport
-5. **Characters** — mooshow / vitamoo body pipeline (done)
-6. **Interaction** — highlight/selection/feedback uniforms (step 7)
-7. **PieMenu** — desaturated bg + feather + shadow + head + wedges (step 8; [ui-overlay-encyclopedia.md](../vitamoo/ui-overlay-encyclopedia.md))
-8. **FloorGridFeedback** — overlay grid lines / zone tint on map (static or ui, idType 9)
-9. **SpeechBubbles** — encyclopedia §4 (step 9)
+| Mode | Camera | How the map draws |
+|------|--------|-------------------|
+| City (playing Micropolis) | Orthographic, `MapViewport` pan and zoom | Top-down tile pass, as now |
+| Sims lot | Perspective Sims camera | The map as a ground layer under walls and characters |
+| Catalog preview | Browser or headless Chromium | The same plugins; software raster only where there is no GPU |
 
-`MapScene` / `OverlayPlugin` in `@micropolis/tile-renderer` are a **thin staging API** with the same semantics as holodeck plugins until `HolodeckStage` subsumes them.
+Sprites stay in world pixels, the engine's coordinates, and are converted through
+`MapViewport.worldPixelToScreen`, so they line up with the tiles without being part of the tile
+shader. A shared `HolodeckViewport` type, `MapViewport` plus a 3D camera, is planned so plugins
+get one object for both modes. Plugins that DOM overlays need to line up with answer layout
+queries through `measure()`; see
+[map-compositing-and-measurement.md §3](map-compositing-and-measurement.md#3-holodeck-measurement-api).
 
----
+### Pie menus on the GPU
 
-## 4. Micropolis map inside the holodeck
+The Sims draws its pie menu over a dimmed, desaturated copy of the scene, with the selected Sim's
+animated head in the centre. The plan is to do the same as ordinary display list entries on the
+overlay layers, following
+[webgpu-renderer-design.md §3.9](../vitamoo/webgpu-renderer-design.md#39-pie-menu) and
+[ui-overlay-encyclopedia.md](../vitamoo/ui-overlay-encyclopedia.md):
 
-**Do not** keep a separate WebGPU context for the city and another for Sims.
+1. A full-screen quad that samples the finished scene and desaturates it.
+2. A radial fade at the edge of the menu, with no depth write.
+3. A soft drop shadow under the menu.
+4. The slices, each writing pick type 9.
+5. The Sim's head as a `skinned` entry, centred in the menu.
 
-| Mode | Camera | Map draw |
-|------|--------|----------|
-| **City builder** (Micropolis play) | Orthographic; `MapViewport` pan/zoom | `MicropolisMap` plugin: top-down tile shader pass writing pick type `7` |
-| **Lot view** (Soul City / Soul City) | Perspective Sims camera | Map as **floor layer** under walls/characters; same pick buffer |
-| **Catalog preview** | User’s browser or headless Chromium | **WebGPU holodeck** (same plugins); software raster only when GPU absent |
+Svelte would still handle layout and input; the GPU would draw the pixels and pick IDs. Until
+then pie menus stay as the SVG component described above.
 
-`MapViewport` (`screenToWorldTile`, `worldPixelToScreen`, `worldTileToScreenMatrix`) is the **2D contract** every plugin uses — whether the GPU path is `WebGPUTileRenderer` today or a holodeck `MicropolisMap` plugin tomorrow.
+## 7. Fallback raster (not the product GPU path)
 
-**Sim sprites** live in **world-pixel** space (engine coordinates); plugins convert through `MapViewport.worldPixelToWorldTile` / `worldPixelToScreen` so trains and monsters align with the tile grid without merging into the tile-cell shader.
+In the browser the shared stage is WebGPU. In Node, maps and their software overlays are drawn by
+`renderMicropolisMapSoftware`
+([map-compositing-and-measurement.md](map-compositing-and-measurement.md)), so a server can make
+images without a GPU. Graphics are uploaded from the client only after the user approves them.
 
----
+Where a browser has no WebGPU, the map falls back to Canvas, and other views to a software export
+or a static preview. There will be no WebGL version of the shared stage. Headless Chromium batch
+jobs should use WebGPU in the browser when the machine has a GPU.
 
-## 5. Viewport unification
-
-| Type | Fields | Used by |
-|------|--------|---------|
-| `MapViewport` | 2D pan, zoom, anchor, tile size, map bounds | Pointer → tile, sprite culling, ortho projection matrix |
-| `HolodeckViewport` (target) | `MapViewport` + `Camera` (persp/ortho), screen size, pick readback | All plugins + `Renderer.setCamera` |
-
-One instance per canvas, owned by the stage, passed into every `HolodeckPlugin.collect()`.
-
-**Measurement:** plugins that expose layout to DOM overlays implement `HolodeckMeasurable.measure()`; the stage dispatches `MeasureQuery` by `layerId` / `objectId` / `attachmentId`. See [map-compositing-and-measurement.md §3](map-compositing-and-measurement.md#3-holodeck-measurement-api).
-
----
-
-## 6. Pie menu on WebGPU (not a second compositor)
-
-From [webgpu-renderer-design.md §3.9](../vitamoo/webgpu-renderer-design.md#39-pie-menu) and [ui-overlay-encyclopedia.md](../vitamoo/ui-overlay-encyclopedia.md):
-
-1. **Desaturated scene** — `fadeScreen` / fullscreen quad sampling resolved color with luminance weights (or offscreen copy).
-2. **Feather** — radial alpha vignette (`ui` entry, no depth write).
-3. **Drop shadow** — soft quad under menu disk.
-4. **Wedges** — `ui` meshes or DOM; pick type `9` per wedge.
-5. **Head** — `skinned` entry, head mesh only, centered in menu space (Vitaboy pie-menu behavior).
-
-All of this is **`DisplayListEntry` with `layer: 'overlay'`**, not a separate Svelte canvas compositor — Svelte owns layout/input; vitamoo owns pixels and pick IDs.
-
----
-
-## Fallback raster (not the product GPU path)
-
-**Product path:** browser composes on **WebGPU**; Node composes map + software overlays via `renderMicropolisMapSoftware` ([map-compositing-and-measurement.md](map-compositing-and-measurement.md)). Client uploads **approved** graphics; server does not need a GPU.
-
-When WebGPU is unavailable in the browser: software export or degraded static preview — **not** a maintained WebGL holodeck fallback.
-
-Headless Chromium for batch jobs should prefer WebGPU inside the browser when the worker has GPU access.
-
----
-
-## 8. Implementation phases
+## Phases
 
 | Phase | Work | Status |
 |-------|------|--------|
-| **A** | `MapViewport`, `createMapTileRenderer`, greenfield coordinate names | Done (`packages/tile-renderer`) |
-| **B** | Vitamoo character WebGPU + pick + GPU deform/animate | Done ([webgpu-renderer-status.md](../vitamoo/webgpu-renderer-status.md)) |
-| **C** | `HolodeckStage` + `HolodeckPlugin` + display-list **executor** (sort by layer, dispatch static/skinned/ui) | Not started |
-| **D** | Environment plugin: terrain + floor + **floor grid feedback** | Not started (design §4 steps 4–5) |
-| **E** | `MicropolisMap` plugin — absorb `WebGPUTileRenderer` into vitamoo device | Not started |
-| **F** | `MicropolisSprites`, interaction highlight/selection | Not started |
-| **G** | `PieMenu` plugin (desaturate, feather, shadow, head) | Not started (design §4 step 8) |
-| **H** | Wire `apps/micropolis` `TileView` to `HolodeckStage` instead of standalone tile canvas | Not started |
-| **I** | `apps/vitamoospace` / Soul City lot view — single canvas, full holodeck | In progress (characters); env not started |
+| A | `MapViewport`, `createMapTileRenderer`, WebGPU and Canvas map backends | Done |
+| B | VitaMoo characters on WebGPU, with picking and GPU skinning and animation | Done ([webgpu-renderer-status.md](../vitamoo/webgpu-renderer-status.md)) |
+| C | `HolodeckStage` running display lists: sort by layer, draw `static`, `skinned` and `ui` entries | Stage shell and plugin interface done; display list not started |
+| D | Environment plugin: terrain, floors, floor grid feedback | Not started |
+| E | Micropolis map plugin: move the WebGPU tile shader onto the shared device | Not started |
+| F | Micropolis sprites plugin, hover and selection | Not started (sprites and cursor are drawn today inside `WebGPUTileRenderer`) |
+| G | Pie menu plugin: desaturation, fade, shadow, head | Not started |
+| H | TileView draws through `HolodeckStage` instead of its own tile canvas | Not started |
+| I | [vitamoospace](../../apps/vitamoospace/) lot view on one canvas with everything | Characters in progress; environment not started |
 
----
+When this is done there should be one WebGPU device per interactive canvas, one picking path for
+everything clickable, a pie menu over a desaturated scene with a live head that does not break
+depth order, and city and lot views that share `MapViewport` and differ only in camera and
+plugins.
 
-## 9. Package boundaries (keep)
+## Related documents
 
-- **`vitamoo`** — GPU device, WGSL, meshes, textures, display list, holodeck executor.
-- **`mooshow`** — Character stage, practices, loader; produces skinned display-list entries.
-- **`tile-renderer`** — Map viewport math, tile-layer schema, software raster, transitional `WebGPUTileRenderer` until phase E.
-- **`micropolis-engine`** — WASM sim, `map[][]`, `SimSprite` list (expose enumeration for sprites).
+| Document | About |
+|----------|-------|
+| [webgpu-renderer-design.md](../vitamoo/webgpu-renderer-design.md) | VitaMoo's WebGPU design: layering, object IDs, shaders, display list, implementation order |
+| [webgpu-renderer-status.md](../vitamoo/webgpu-renderer-status.md) | What VitaMoo's renderer does today |
+| [ui-overlay-encyclopedia.md](../vitamoo/ui-overlay-encyclopedia.md) | Pie shadow and fade, selection marker, speech bubbles |
+| [render-core-package.md](render-core-package.md) | What render-core is for |
+| [map-compositing-and-measurement.md](map-compositing-and-measurement.md) | Software and WebGPU paths, overlay layers, layout queries |
+| [renderer-plugin-roadmap.md](renderer-plugin-roadmap.md) | Wiring into the Micropolis app, fallbacks, to-do list |
+| [virtual-pointer-and-pie-cursors.md](virtual-pointer-and-pie-cursors.md) | Drawn pointers, pie behaviour, autoscroll, other players' cursors |
+| [ui-frame-nine-slice.md](ui-frame-nine-slice.md) | Nine-slice frames for the tool cursor and window chrome |
+| [simcity-tool-palette-design.md](simcity-tool-palette-design.md) | The tool palette and tool pie menus |
+| [piecraft/README.md](piecraft/README.md) | Research on pie menus that can be edited while running |
 
----
-
-## 10. Success criteria
-
-- One `Renderer.create(canvas)` per interactive surface.
-- Click on a tile, a Sim, a wall, or a pie wedge → one `readObjectIdAt` path.
-- Pie menu opens with feathered desaturated scene and animated head in the center without breaking depth order.
-- Micropolis play mode and lot view share `MapViewport` math and differ only in camera + plugin set.
-- No duplicate “overlay pass” concepts — only display-list layers and vitamoo fullscreen quads.
-
-This document is the integration bridge; when behavior changes, update [webgpu-renderer-design.md](../vitamoo/webgpu-renderer-design.md) for GPU details and this file for cross-package composition.
+GPU details belong in [webgpu-renderer-design.md](../vitamoo/webgpu-renderer-design.md); how the
+packages fit together belongs here.
