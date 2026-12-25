@@ -9,6 +9,7 @@ export {
     MotionData, BoneData, SkinData, BoneBinding, BlendBinding, Face, CMXFile,
     quatNlerp,
     quatConjugate,
+    quatRotateVec3,
 } from './types.js';
 
 export {

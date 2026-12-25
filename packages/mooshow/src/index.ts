@@ -1,5 +1,5 @@
 export { createMooShowStage, MooShowStage } from './runtime/stage.js';
-export type { StageConfig } from './runtime/stage.js';
+export type { StageConfig, CameraMode } from './runtime/stage.js';
 export type {
     DeformMeshOptions,
     RendererCreateOptions,

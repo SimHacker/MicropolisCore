@@ -23,6 +23,7 @@ import {
     applyPractices,
     skeletonGpuBindingKey,
     findBone,
+    quatRotateVec3,
 } from 'vitamoo';
 import type {
     CharacterPipelineStages,
@@ -40,6 +41,9 @@ import type {
 import { MOO_SHOW_VERTICAL_FOV_DEG } from '../camera-defaults.js';
 
 type ResolvedRenderer = VitaMooRenderer | null;
+
+/** How the camera looks: around the scene, out of a Sim's eyes, or following a Sim. */
+export type CameraMode = { kind: 'orbit' } | { kind: 'eyes'; actor: number } | { kind: 'follow'; actor: number };
 type RendererBackendName = VitaMooRenderer['backend'];
 
 /** `?renderer=` (or `?vitamooRenderer=`) names: webgpu (gpu), webgl (webgl2, gl). */
@@ -648,6 +652,136 @@ export class MooShowStage {
         if (body) body.practices = [];
     }
 
+    // ---------------------------------------------------------------- direct control (pie menus)
+
+    private _menusOn(): boolean {
+        return typeof this.hooks.onMenu === 'function';
+    }
+
+    private _cameraMode: CameraMode = { kind: 'orbit' };
+    /** Eye camera's lean: 0 inside the head, 1 just over the shoulder. */
+    private _eyeLean = 0.15;
+
+    /** Where the orbit camera is: around the scene's centre, in degrees and tenths of a unit. */
+    get cameraOrbit(): { rotY: number; rotX: number; zoom: number } {
+        return { rotY: this.spin.rotY, rotX: this.spin.rotX, zoom: this.spin.zoom };
+    }
+
+    /** Move the orbit camera; any part left out stays. */
+    setCameraOrbit(o: { rotY?: number; rotX?: number; zoom?: number }): void {
+        if (o.rotY !== undefined) this.spin.rotY = ((o.rotY % 360) + 360) % 360;
+        if (o.rotX !== undefined) this.spin.rotX = Math.max(-89, Math.min(89, o.rotX));
+        if (o.zoom !== undefined) this.spin.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, o.zoom));
+        this._emitOrbitViewSync();
+        this._renderFrame();
+    }
+
+    get cameraMode(): CameraMode {
+        return this._cameraMode;
+    }
+
+    /** Orbit the scene, look out of a Sim's eyes, or follow a Sim from behind. */
+    setCameraMode(mode: CameraMode, eyeLean?: number): void {
+        this._cameraMode = mode;
+        if (eyeLean !== undefined) this._eyeLean = Math.max(0, Math.min(1, eyeLean));
+        this._renderFrame();
+    }
+
+    /** A Sim's size: 1 as made. */
+    actorScale(actor: number): number {
+        return this._bodies[actor]?.scale ?? 1;
+    }
+
+    setActorScale(actor: number, scale: number): void {
+        const targets = actor >= 0 ? [this._bodies[actor]] : this._bodies;
+        for (const b of targets) if (b) b.scale = Math.max(0.05, Math.min(20, scale));
+        this._renderFrame();
+    }
+
+    /** Spin a Sim (or everyone, with -1) like a top: degrees a frame, slowing as it goes. */
+    kickSpin(actor: number, degreesPerFrame: number): void {
+        const targets = actor >= 0 ? [this._bodies[actor]] : this._bodies;
+        for (const b of targets) if (b) b.spinVelocity += degreesPerFrame;
+        this._renderFrame();
+    }
+
+    /**
+     * Change a Sim's dance (or everyone's, with -1) by crossfading: the new animation fades in over
+     * `ms` while the ones playing fade out and are dropped when silent.
+     */
+    async crossfadeAnimation(animName: string, actor: number, ms = 400): Promise<void> {
+        const targets = actor >= 0 ? [actor] : this._bodies.map((_, i) => i);
+        const ticks = Math.max(1, ms);
+        await Promise.all(targets.map(async (i) => {
+            const body = this._bodies[i];
+            if (!body?.skeleton) return;
+            const practice = await this.loader._loadAnimation(animName, body.skeleton);
+            if (!practice) return;
+            const now = this._animTime;
+            for (const p of body.practices) p.fadeOut(now, ticks);
+            practice.fadeIn(now, ticks, 1);
+            body.practices.push(practice);
+        }));
+        this._renderFrame();
+    }
+
+    /** The head of a Sim in the world: where it is, and which way it faces. */
+    private _headInWorld(actor: number): { pos: Vec3; forward: Vec3; up: Vec3; scale: number } | null {
+        const body = this._bodies[actor];
+        if (!body?.skeleton) return null;
+        const head = findBone(body.skeleton, 'HEAD');
+        if (!head) return null;
+        const s = body.scale || 1;
+        const dir = ((body.direction || 0) + (body.spinOffset || 0)) * Math.PI / 180;
+        const cosD = Math.cos(dir), sinD = Math.sin(dir);
+        const turn = (v: Vec3): Vec3 => ({ x: v.x * cosD - v.z * sinD, y: v.y, z: v.x * sinD + v.z * cosD });
+        let p: Vec3 = { x: head.worldPosition.x * s, y: head.worldPosition.y * s, z: head.worldPosition.z * s };
+        if (body.top.active) p = applyTopTransform(p, body.top, this._cameraTarget.y);
+        const wp = turn(p);
+        // The head bone's local +z is the way the face looks, and +x is up through the skull, as the
+        // Sims' skeletons have them; without a rotation, the body's facing (+z).
+        const f = head.worldRotation ? quatRotateVec3(head.worldRotation, { x: 0, y: 0, z: 1 }) : { x: 0, y: 0, z: 1 };
+        const u = head.worldRotation ? quatRotateVec3(head.worldRotation, { x: 1, y: 0, z: 0 }) : { x: 0, y: 1, z: 0 };
+        return { pos: { x: wp.x + body.x, y: wp.y, z: wp.z + body.z }, forward: turn(f), up: turn(u), scale: s };
+    }
+
+    /** Where the camera is and what it looks at, this frame. */
+    private _cameraView(): { eye: Vec3; target: Vec3 } {
+        const mode = this._cameraMode;
+        if (mode.kind !== 'orbit') {
+            const h = this._headInWorld(mode.actor);
+            if (h) {
+                const f = h.forward;
+                const flat = Math.hypot(f.x, f.z) || 1;
+                if (mode.kind === 'eyes') {
+                    // The head bone sits at the base of the skull: the eyes are up the skull and just in
+                    // front of the face, so the camera is not inside the head. Leaning moves it back
+                    // and up, over the shoulder. It looks where the face looks, nodding with the dance.
+                    const s = h.scale;
+                    const u = h.up;
+                    const fwd = (0.22 - this._eyeLean * 1.6) * s;
+                    const upBy = (0.32 + this._eyeLean * 0.5) * s;
+                    const eye = { x: h.pos.x + u.x * upBy + f.x * fwd, y: h.pos.y + u.y * upBy + f.y * fwd, z: h.pos.z + u.z * upBy + f.z * fwd };
+                    return { eye, target: { x: eye.x + f.x * 6, y: eye.y + f.y * 6, z: eye.z + f.z * 6 } };
+                }
+                // Follow: behind and above, looking at the head, facing the way the Sim faces.
+                const dist = this.spin.zoom / 25;
+                const eye = { x: h.pos.x - (f.x / flat) * dist, y: h.pos.y + dist * 0.45, z: h.pos.z - (f.z / flat) * dist };
+                return { eye, target: h.pos };
+            }
+            this._cameraMode = { kind: 'orbit' };
+        }
+        const zoom = this.spin.zoom / 10;
+        const rotYRad = this.spin.rotY * Math.PI / 180;
+        const rotXRad = this.spin.rotX * Math.PI / 180;
+        const cosX = Math.cos(rotXRad);
+        const t = this._cameraTarget;
+        return {
+            eye: { x: t.x + Math.sin(rotYRad) * cosX * zoom, y: t.y + Math.sin(rotXRad) * zoom, z: t.z + Math.cos(rotYRad) * cosX * zoom },
+            target: t,
+        };
+    }
+
     async pick(screenX: number, screenY: number): Promise<number> {
         const renderer = await this._getRenderer();
         if (!renderer || this._bodies.length === 0) return -1;
@@ -920,18 +1054,10 @@ export class MooShowStage {
             renderer.clear();
         }
 
-        const zoom = this.spin.zoom / 10;
-        const rotYRad = this.spin.rotY * Math.PI / 180;
-        const rotXRad = this.spin.rotX * Math.PI / 180;
-        const cosX = Math.cos(rotXRad);
-
-        const eyeX = Math.sin(rotYRad) * cosX * zoom;
-        const eyeY = this._cameraTarget.y + Math.sin(rotXRad) * zoom;
-        const eyeZ = Math.cos(rotYRad) * cosX * zoom;
-
-        renderer.setCamera(MOO_SHOW_VERTICAL_FOV_DEG, this.canvas.width / this.canvas.height, 0.01, 100,
-            eyeX, eyeY, eyeZ,
-            this._cameraTarget.x, this._cameraTarget.y, this._cameraTarget.z);
+        const view = this._cameraView();
+        renderer.setCamera(MOO_SHOW_VERTICAL_FOV_DEG, this.canvas.width / this.canvas.height, 0.01, 200,
+            view.eye.x, view.eye.y, view.eye.z,
+            view.target.x, view.target.y, view.target.z);
 
         const deformBackend = effectivePipelineBackend(
             this._characterPipeline.deformation,
@@ -1406,6 +1532,8 @@ export class MooShowStage {
 
             const drawPlumbBob = (bi: number, body: Body) => {
                 if (!body.skeleton) return;
+                // Looking out of this Sim's eyes, its own plumb bob would hang in front of them.
+                if (this._cameraMode.kind === 'eyes' && this._cameraMode.actor === bi) return;
                 const headBone = findBone(body.skeleton, 'HEAD');
                 if (!headBone) return;
                 const bTop = body.top;
@@ -1463,7 +1591,15 @@ export class MooShowStage {
 
         c.addEventListener('mousedown', async (e: MouseEvent) => {
             this.sound.ensureAudio();
-            this.spin.startDrag(e.clientX, e.clientY, e.button, e.shiftKey);
+            const menus = this._menusOn();
+            if (menus && e.button === 2) {
+                e.preventDefault();
+                const actor = await this.pick(e.clientX, e.clientY);
+                this.hooks.onMenu!({ actor, clientX: e.clientX, clientY: e.clientY });
+                return;
+            }
+            // With menus on the right button, the middle button orbits, as the right one did.
+            this.spin.startDrag(e.clientX, e.clientY, menus && e.button === 1 ? 2 : e.button, e.shiftKey);
             c.style.cursor = 'grabbing';
 
             if (e.button === 0 && this._bodies.length > 0) {

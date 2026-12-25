@@ -14,6 +14,11 @@ export interface OrbitViewState {
 
 export interface MooShowHooks {
     onPick?: (actorIndex: number, x: number, y: number) => void;
+    /**
+     * The right button was pressed: open a menu. `actor` is the Sim under the pointer, or -1 for the
+     * background. When given, the right button opens menus and the middle button orbits the camera.
+     */
+    onMenu?: (info: { actor: number; clientX: number; clientY: number }) => void;
     onHover?: (actorIndex: number | null) => void;
     onSelectionChange?: (actorIndex: number | null) => void;
     onHighlight?: (actorIndex: number | null) => void;

@@ -12,6 +12,17 @@
 		ZOOM_MAX,
 	} from 'mooshow';
 	import DebugPanel from './DebugPanel.svelte';
+	import PieMenu from '@hyperties/pie/PieMenu.svelte';
+	import type { Item, Pie } from '@hyperties/pie';
+	import { stagePie, simPie, choose as choosePie } from '$lib/moopies';
+
+	/** The pie open now: right-click the stage or a Sim. */
+	let openPie = $state<{ pie: Pie; at: { x: number; y: number }; actor: number } | null>(null);
+	function onPieChoose(_id: string, item: Item | undefined): void {
+		const p = openPie;
+		openPie = null;
+		if (p && stageRef) void choosePie(stageRef, p.actor, item);
+	}
 	import {
 		ROOT_CONTENT_OPTIONS as DEFAULT_ROOT_CONTENT_OPTIONS,
 		ROOT_TYPE_LOCAL_PATH,
@@ -1110,6 +1121,14 @@
 					assetsBaseUrl,
 					characterPipeline: { animation: 'gpu', deformation: 'gpu' },
 					hooks: {
+						onMenu: ({ actor, clientX, clientY }) => {
+							if (cancelled || !stage) return;
+							openPie = {
+								pie: actor >= 0 ? simPie(stage, actor) : stagePie(stage),
+								at: { x: clientX, y: clientY },
+								actor,
+							};
+						},
 						onOrbitViewChange: (s) => {
 							if (cancelled) return;
 							rotY = Math.round(s.rotY);
@@ -1130,6 +1149,8 @@
 					},
 				});
 				stageRef = stage;
+				// Dev builds: the stage on window, to look at it from the console or a test.
+				if (import.meta.env.DEV) (window as unknown as { __mooStage?: MooShowStage }).__mooStage = stage;
 
 				if (cancelled) {
 					stage.destroy();
@@ -1954,6 +1975,9 @@
 		></button>
 		{/if}
 
+			{#if openPie}
+				<PieMenu pie={openPie.pie} at={openPie.at} pressed onchoose={onPieChoose} oncancel={() => (openPie = null)} />
+			{/if}
 			<div class="viewer">
 				<div class="viewer-stage">
 					<canvas
