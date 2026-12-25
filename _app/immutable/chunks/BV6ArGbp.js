@@ -5,10 +5,10 @@ var __accessCheck = (obj, member, msg) => member.has(obj) || __typeError("Cannot
 var __privateGet = (obj, member, getter) => (__accessCheck(obj, member, "read from private field"), getter ? getter.call(obj) : member.get(obj));
 var __privateAdd = (obj, member, value) => member.has(obj) ? __typeError("Cannot add the same private member more than once") : member instanceof WeakSet ? member.add(obj) : member.set(obj, value);
 var _a, _b, _c, _e2, _t2, _n2, _r, _a2, _o, _s, _i, _d, _e3, _e4, _e5, _f;
-import { b4 as Ee, aY as St, a8 as P, w as j, a9 as O, aw as ie, b5 as Rt } from "./CA2ViqGK.js";
-import { o as He } from "./BDiDAp2H.js";
+import { b4 as Ee, aY as St, a8 as P, w as O, a9 as x, aw as ie, b5 as Rt } from "./CA2ViqGK.js";
+import { o as ze } from "./BDiDAp2H.js";
 const V = [];
-function je(e, t = Ee) {
+function Oe(e, t = Ee) {
   let n = null;
   const r = /* @__PURE__ */ new Set();
   function a(i) {
@@ -40,7 +40,7 @@ class me {
     return JSON.stringify(this.body);
   }
 }
-class Oe {
+class xe {
   constructor(t, n) {
     try {
       new Headers({ location: n });
@@ -99,27 +99,27 @@ function Pt(...e) {
   return (t >>> 0).toString(36);
 }
 new TextEncoder();
-function jt(e) {
+function Ot(e) {
   const t = atob(e), n = new Uint8Array(t.length);
   for (let r = 0; r < t.length; r++) n[r] = t.charCodeAt(r);
   return n;
 }
-const Ot = window.fetch;
-window.fetch = (e, t) => ((e instanceof Request ? e.method : (t == null ? void 0 : t.method) || "GET") !== "GET" && Z.delete(xe(e)), Ot(e, t));
+const xt = window.fetch;
+window.fetch = (e, t) => ((e instanceof Request ? e.method : (t == null ? void 0 : t.method) || "GET") !== "GET" && Z.delete(je(e)), xt(e, t));
 const Z = /* @__PURE__ */ new Map();
 function Nt(e, t) {
-  const n = xe(e, t), r = document.querySelector(n);
+  const n = je(e, t), r = document.querySelector(n);
   if (r == null ? void 0 : r.textContent) {
     r.remove();
     let { body: a, ...c } = JSON.parse(r.textContent);
     const o = r.getAttribute("data-ttl");
-    return o && Z.set(n, { body: a, init: c, ttl: 1e3 * Number(o) }), r.getAttribute("data-b64") !== null && (a = jt(a)), Promise.resolve(new Response(a, c));
+    return o && Z.set(n, { body: a, init: c, ttl: 1e3 * Number(o) }), r.getAttribute("data-b64") !== null && (a = Ot(a)), Promise.resolve(new Response(a, c));
   }
   return window.fetch(e, t);
 }
-function xt(e, t, n) {
+function jt(e, t, n) {
   if (Z.size > 0) {
-    const r = xe(e, n), a = Z.get(r);
+    const r = je(e, n), a = Z.get(r);
     if (a) {
       if (performance.now() < a.ttl && ["default", "force-cache", "only-if-cached", void 0].includes(n == null ? void 0 : n.cache)) return new Response(a.body, a.init);
       Z.delete(r);
@@ -127,7 +127,7 @@ function xt(e, t, n) {
   }
   return window.fetch(t, n);
 }
-function xe(e, t) {
+function je(e, t) {
   let r = `script[data-sveltekit-fetched][data-url=${JSON.stringify(e instanceof Request ? e.url : e)}]`;
   if ((t == null ? void 0 : t.headers) || (t == null ? void 0 : t.body)) {
     const a = [];
@@ -210,14 +210,14 @@ function nt(e, t = JSON.parse) {
   } catch {
   }
 }
-function Ge(e, t, n = JSON.stringify) {
+function He(e, t, n = JSON.stringify) {
   const r = n(t);
   try {
     sessionStorage[e] = r;
   } catch {
   }
 }
-const L = ((_a = globalThis.__sveltekit_1a0bjdd) == null ? void 0 : _a.base) ?? "", Mt = ((_b = globalThis.__sveltekit_1a0bjdd) == null ? void 0 : _b.assets) ?? L ?? "", Vt = "1798235096923", rt = "sveltekit:snapshot", at = "sveltekit:scroll", ot = "sveltekit:states", Ht = "sveltekit:pageurl", G = "sveltekit:history", te = "sveltekit:navigation", q = { tap: 1, hover: 2, viewport: 3, eager: 4, off: -1, false: -1 }, we = location.origin;
+const L = ((_a = globalThis.__sveltekit_p4znx1) == null ? void 0 : _a.base) ?? "", Mt = ((_b = globalThis.__sveltekit_p4znx1) == null ? void 0 : _b.assets) ?? L ?? "", Vt = "1798235886126", rt = "sveltekit:snapshot", at = "sveltekit:scroll", ot = "sveltekit:states", zt = "sveltekit:pageurl", H = "sveltekit:history", te = "sveltekit:navigation", q = { tap: 1, hover: 2, viewport: 3, eager: 4, off: -1, false: -1 }, we = location.origin;
 function st(e) {
   if (e instanceof URL) return e;
   let t = document.baseURI;
@@ -230,10 +230,10 @@ function st(e) {
 function M() {
   return { x: pageXOffset, y: pageYOffset };
 }
-function H(e, t) {
+function z(e, t) {
   return e.getAttribute(`data-sveltekit-${t}`);
 }
-const Ye = { ...q, "": q.hover };
+const Ge = { ...q, "": q.hover };
 function it(e) {
   let t = e.assignedSlot ?? e.parentNode;
   return (t == null ? void 0 : t.nodeType) === 11 && (t = t.host), t;
@@ -258,7 +258,7 @@ function Te(e, t, n) {
 }
 function ce(e) {
   let t = null, n = null, r = null, a = null, c = null, o = null, i = e;
-  for (; i && i !== document.documentElement; ) r === null && (r = H(i, "preload-code")), a === null && (a = H(i, "preload-data")), t === null && (t = H(i, "keepfocus")), n === null && (n = H(i, "noscroll")), c === null && (c = H(i, "reload")), o === null && (o = H(i, "replacestate")), i = it(i);
+  for (; i && i !== document.documentElement; ) r === null && (r = z(i, "preload-code")), a === null && (a = z(i, "preload-data")), t === null && (t = z(i, "keepfocus")), n === null && (n = z(i, "noscroll")), c === null && (c = z(i, "reload")), o === null && (o = z(i, "replacestate")), i = it(i);
   function s(l) {
     switch (l) {
       case "":
@@ -271,10 +271,10 @@ function ce(e) {
         return;
     }
   }
-  return { preload_code: Ye[r ?? "off"], preload_data: Ye[a ?? "off"], keepfocus: s(t), noscroll: s(n), reload: s(c), replace_state: s(o) };
+  return { preload_code: Ge[r ?? "off"], preload_data: Ge[a ?? "off"], keepfocus: s(t), noscroll: s(n), reload: s(c), replace_state: s(o) };
 }
-function Je(e) {
-  const t = je(e);
+function Ye(e) {
+  const t = Oe(e);
   let n = true;
   function r() {
     n = true, t.update((o) => o);
@@ -291,8 +291,8 @@ function Je(e) {
   return { notify: r, set: a, subscribe: c };
 }
 const lt = { v: C };
-function Gt() {
-  const { set: e, subscribe: t } = je(false);
+function Ht() {
+  const { set: e, subscribe: t } = Oe(false);
   let n;
   async function r() {
     clearTimeout(n);
@@ -312,18 +312,18 @@ function ye(e, t, n) {
 }
 function $n(e) {
 }
-function Yt(e) {
+function Gt(e) {
   return Uint8Array.fromBase64(e).buffer;
 }
-function Jt(e) {
+function Yt(e) {
   return Uint8Array.from(Buffer.from(e, "base64")).buffer;
 }
-function Kt(e) {
+function Jt(e) {
   const t = atob(e), n = t.length, r = new Uint8Array(n);
   for (let a = 0; a < n; a++) r[a] = t.charCodeAt(a);
   return r.buffer;
 }
-const Wt = typeof Uint8Array.fromBase64 == "function", zt = typeof process == "object" && ((_c = process.versions) == null ? void 0 : _c.node) !== void 0, Xt = Wt ? Yt : zt ? Jt : Kt, Zt = -1, Qt = -2, en = -3, tn = -4, nn = -5, rn = -6, an = -7;
+const Kt = typeof Uint8Array.fromBase64 == "function", Wt = typeof process == "object" && ((_c = process.versions) == null ? void 0 : _c.node) !== void 0, Xt = Kt ? Gt : Wt ? Yt : Jt, Zt = -1, Qt = -2, en = -3, tn = -4, nn = -5, rn = -6, an = -7;
 function on(e, t) {
   if (typeof e == "number") return c(e, true);
   if (!Array.isArray(e) || e.length === 0) throw new Error("Invalid input");
@@ -479,8 +479,8 @@ function un(e) {
   return e instanceof Ne ? e.text : "Internal Error";
 }
 let R, ne, Re;
-const dn = He.toString().includes("$$") || /function \w+\(\) \{\}/.test(He.toString()), Ke = "a:";
-dn ? (R = { data: {}, form: null, error: null, params: {}, route: { id: null }, state: {}, status: -1, url: new URL(Ke) }, ne = { current: null }, Re = { current: false }) : (R = new (_d = class {
+const dn = ze.toString().includes("$$") || /function \w+\(\) \{\}/.test(ze.toString()), Je = "a:";
+dn ? (R = { data: {}, form: null, error: null, params: {}, route: { id: null }, state: {}, status: -1, url: new URL(Je) }, ne = { current: null }, Re = { current: false }) : (R = new (_d = class {
   constructor() {
     __privateAdd(this, _e2, P({}));
     __privateAdd(this, _t2, P(null));
@@ -489,75 +489,75 @@ dn ? (R = { data: {}, form: null, error: null, params: {}, route: { id: null }, 
     __privateAdd(this, _a2, P({ id: null }));
     __privateAdd(this, _o, P({}));
     __privateAdd(this, _s, P(-1));
-    __privateAdd(this, _i, P(new URL(Ke)));
+    __privateAdd(this, _i, P(new URL(Je)));
   }
   get data() {
-    return j(__privateGet(this, _e2));
+    return O(__privateGet(this, _e2));
   }
   set data(t) {
-    O(__privateGet(this, _e2), t);
+    x(__privateGet(this, _e2), t);
   }
   get form() {
-    return j(__privateGet(this, _t2));
+    return O(__privateGet(this, _t2));
   }
   set form(t) {
-    O(__privateGet(this, _t2), t);
+    x(__privateGet(this, _t2), t);
   }
   get error() {
-    return j(__privateGet(this, _n2));
+    return O(__privateGet(this, _n2));
   }
   set error(t) {
-    O(__privateGet(this, _n2), t);
+    x(__privateGet(this, _n2), t);
   }
   get params() {
-    return j(__privateGet(this, _r));
+    return O(__privateGet(this, _r));
   }
   set params(t) {
-    O(__privateGet(this, _r), t);
+    x(__privateGet(this, _r), t);
   }
   get route() {
-    return j(__privateGet(this, _a2));
+    return O(__privateGet(this, _a2));
   }
   set route(t) {
-    O(__privateGet(this, _a2), t);
+    x(__privateGet(this, _a2), t);
   }
   get state() {
-    return j(__privateGet(this, _o));
+    return O(__privateGet(this, _o));
   }
   set state(t) {
-    O(__privateGet(this, _o), t);
+    x(__privateGet(this, _o), t);
   }
   get status() {
-    return j(__privateGet(this, _s));
+    return O(__privateGet(this, _s));
   }
   set status(t) {
-    O(__privateGet(this, _s), t);
+    x(__privateGet(this, _s), t);
   }
   get url() {
-    return j(__privateGet(this, _i));
+    return O(__privateGet(this, _i));
   }
   set url(t) {
-    O(__privateGet(this, _i), t);
+    x(__privateGet(this, _i), t);
   }
 }, _e2 = new WeakMap(), _t2 = new WeakMap(), _n2 = new WeakMap(), _r = new WeakMap(), _a2 = new WeakMap(), _o = new WeakMap(), _s = new WeakMap(), _i = new WeakMap(), _d)(), ne = new (_e4 = class {
   constructor() {
     __privateAdd(this, _e3, P(null));
   }
   get current() {
-    return j(__privateGet(this, _e3));
+    return O(__privateGet(this, _e3));
   }
   set current(t) {
-    O(__privateGet(this, _e3), t);
+    x(__privateGet(this, _e3), t);
   }
 }, _e3 = new WeakMap(), _e4)(), Re = new (_f = class {
   constructor() {
     __privateAdd(this, _e5, P(false));
   }
   get current() {
-    return j(__privateGet(this, _e5));
+    return O(__privateGet(this, _e5));
   }
   set current(t) {
-    O(__privateGet(this, _e5), t);
+    x(__privateGet(this, _e5), t);
   }
 }, _e5 = new WeakMap(), _f)(), lt.v = () => Re.current = true);
 function hn(e) {
@@ -567,7 +567,7 @@ const pn = "/__data.json", _n = ".html__data.json";
 function gn(e) {
   return e.endsWith(".html") ? e.replace(/\.html$/, _n) : e.replace(/\/$/, "") + pn;
 }
-const We = { spanContext() {
+const Ke = { spanContext() {
   return mn;
 }, setAttribute() {
   return this;
@@ -611,8 +611,8 @@ async function* wn(e) {
   }
 }
 const yn = /* @__PURE__ */ new Set(["icon", "shortcut icon", "apple-touch-icon"]);
-let z = null;
-const D = nt(at) ?? {}, re = nt(rt) ?? {}, $ = { url: Je({}), page: Je({}), navigating: je(null), updated: Gt() };
+let W = null;
+const D = nt(at) ?? {}, re = nt(rt) ?? {}, $ = { url: Ye({}), page: Ye({}), navigating: Oe(null), updated: Ht() };
 function Ce(e) {
   D[e] = M();
 }
@@ -621,7 +621,7 @@ function vn(e, t) {
   for (; D[n]; ) delete D[n], n += 1;
   for (n = t + 1; re[n]; ) delete re[n], n += 1;
 }
-function K(e, t = false) {
+function J(e, t = false) {
   return t ? location.replace(e.href) : location.href = e.href, new Promise(C);
 }
 async function ut() {
@@ -630,7 +630,7 @@ async function ut() {
     e && await e.update();
   }
 }
-let $e, Ue, fe, x, Le, b;
+let $e, Ue, fe, j, Le, b;
 const ue = [], de = [];
 let T = null;
 function he() {
@@ -638,16 +638,16 @@ function he() {
   (_a3 = T == null ? void 0 : T.fork) == null ? void 0 : _a3.then((e) => e == null ? void 0 : e.discard()), T = null;
 }
 const se = /* @__PURE__ */ new Map(), dt = /* @__PURE__ */ new Set(), bn = /* @__PURE__ */ new Set(), Q = /* @__PURE__ */ new Set();
-let w = { branch: [], error: null, url: null }, De = false, pe = false, ze = true, ae = false, X = false, ht = false, Be = false, pt, S, U, F;
+let w = { branch: [], error: null, url: null }, De = false, pe = false, We = true, ae = false, X = false, ht = false, Be = false, pt, S, U, F;
 const ee = /* @__PURE__ */ new Set(), Xe = /* @__PURE__ */ new Map(), Ze = /* @__PURE__ */ new Map();
 async function Fn(e, t, n) {
   var _a3, _b2, _c2, _d2;
-  globalThis.__sveltekit_1a0bjdd && (globalThis.__sveltekit_1a0bjdd.query, globalThis.__sveltekit_1a0bjdd.prerender), document.URL !== location.href && (location.href = location.href), b = e, await ((_b2 = (_a3 = e.hooks).init) == null ? void 0 : _b2.call(_a3)), $e = Ft(e), x = document.documentElement, Le = t, Ue = e.nodes[0], fe = e.nodes[1], Ue(), fe(), S = (_c2 = history.state) == null ? void 0 : _c2[G], U = (_d2 = history.state) == null ? void 0 : _d2[te], S || (S = U = Date.now(), history.replaceState({ ...history.state, [G]: S, [te]: U }, ""));
+  globalThis.__sveltekit_p4znx1 && (globalThis.__sveltekit_p4znx1.query, globalThis.__sveltekit_p4znx1.prerender), document.URL !== location.href && (location.href = location.href), b = e, await ((_b2 = (_a3 = e.hooks).init) == null ? void 0 : _b2.call(_a3)), $e = Ft(e), j = document.documentElement, Le = t, Ue = e.nodes[0], fe = e.nodes[1], Ue(), fe(), S = (_c2 = history.state) == null ? void 0 : _c2[H], U = (_d2 = history.state) == null ? void 0 : _d2[te], S || (S = U = Date.now(), history.replaceState({ ...history.state, [H]: S, [te]: U }, ""));
   const r = D[S];
   function a() {
     r && (history.scrollRestoration = "manual", scrollTo(r.x, r.y));
   }
-  n ? (a(), await jn(Le, n)) : (await Y({ type: "enter", url: st(b.hash ? Nn(new URL(location.href)) : location.href), replace_state: true }), a()), Pn();
+  n ? (a(), await On(Le, n)) : (await G({ type: "enter", url: st(b.hash ? Nn(new URL(location.href)) : location.href), replace_state: true }), a()), Pn();
 }
 function kn() {
   ue.length = 0, Be = false;
@@ -666,11 +666,11 @@ function gt(e) {
   });
 }
 function Qe() {
-  Ce(S), Ge(at, D), _t(U), Ge(rt, re);
+  Ce(S), He(at, D), _t(U), He(rt, re);
 }
 async function En(e, t, n, r) {
   let a, c;
-  t.invalidateAll && he(), await Y({ type: "goto", url: st(e), keepfocus: t.keepFocus, noscroll: t.noScroll, replace_state: t.replaceState, state: t.state, redirect_count: n, nav_token: r, accept: () => {
+  t.invalidateAll && he(), await G({ type: "goto", url: st(e), keepfocus: t.keepFocus, noscroll: t.noScroll, replace_state: t.replaceState, state: t.state, redirect_count: n, nav_token: r, accept: () => {
     if (t.invalidateAll) {
       Be = true, a = /* @__PURE__ */ new Set();
       for (const [o, i] of Xe) for (const s of i.keys()) a.add(oe(o, s));
@@ -732,7 +732,7 @@ async function qe({ loader: e, parent: t, url: n, params: r, route: a, server_da
         s.dependencies.add(f);
       }
     };
-    const h = { tracing: { enabled: false, root: We, current: We }, route: new Proxy(a, { get: (d, p) => (i && (s.route = true), d[p]) }), params: new Proxy(r, { get: (d, p) => (i && s.params.add(p), d[p]) }), data: (c == null ? void 0 : c.data) ?? null, url: Lt(n, () => {
+    const h = { tracing: { enabled: false, root: Ke, current: Ke }, route: new Proxy(a, { get: (d, p) => (i && (s.route = true), d[p]) }), params: new Proxy(r, { get: (d, p) => (i && s.params.add(p), d[p]) }), data: (c == null ? void 0 : c.data) ?? null, url: Lt(n, () => {
       i && (s.url = true);
     }, (d) => {
       i && s.search_params.add(d);
@@ -758,7 +758,7 @@ function wt(e, t, n) {
   let r = e instanceof Request ? e.url : e;
   const a = new URL(r, n);
   a.origin === n.origin && (r = a.href.slice(n.origin.length));
-  const c = pe ? xt(r, a.href, t) : Nt(r, t);
+  const c = pe ? jt(r, a.href, t) : Nt(r, t);
   return { resolved: a, promise: c };
 }
 function et(e, t, n, r, a, c) {
@@ -802,7 +802,7 @@ async function yt({ id: e, invalidating: t, url: n, params: r, route: a, preload
       try {
         u = await kt(n, m);
       } catch (y) {
-        const E = await J(y, { url: n, params: r, route: { id: e } });
+        const E = await Y(y, { url: n, params: r, route: { id: e } });
         return ee.has(c) ? tt({ error: E, url: n, params: r, route: a }) : ve({ status: le(y), error: E, url: n, route: a });
       }
       if (u.type === "redirect") return u;
@@ -828,14 +828,14 @@ async function yt({ id: e, invalidating: t, url: n, params: r, route: a, preload
   for (let m = 0; m < l.length; m += 1) if (l[m]) try {
     I.push(await g[m]);
   } catch (y) {
-    if (y instanceof Oe) return { type: "redirect", location: y.location };
-    if (ee.has(c)) return tt({ error: await J(y, { params: r, url: n, route: { id: a.id } }), url: n, params: r, route: a });
+    if (y instanceof xe) return { type: "redirect", location: y.location };
+    if (ee.has(c)) return tt({ error: await Y(y, { params: r, url: n, route: { id: a.id } }), url: n, params: r, route: a });
     let E = le(y), A;
     if (_ == null ? void 0 : _.includes(y)) E = y.status ?? E, A = y.error;
     else if (y instanceof me) A = y.body;
     else {
-      if (await $.updated.check()) return await ut(), await K(n);
-      A = await J(y, { params: r, url: n, route: { id: a.id } });
+      if (await $.updated.check()) return await ut(), await J(n);
+      A = await Y(y, { params: r, url: n, route: { id: a.id } });
     }
     const v = await Rn(m, I, o);
     return v ? _e({ url: n, params: r, branch: I.slice(0, v.idx).concat(v.node), errors: o, status: E, error: A, route: a }) : await bt(n, { id: a.id }, A, E);
@@ -862,13 +862,13 @@ async function ve({ status: e, error: t, url: n, route: r }) {
     if (i.type !== "data" || i.nodes[0] && i.nodes[0].type !== "data") throw 0;
     c = i.nodes[0] ?? null;
   } catch {
-    (n.origin !== we || n.pathname !== location.pathname || De) && await K(n);
+    (n.origin !== we || n.pathname !== location.pathname || De) && await J(n);
   }
   try {
     const o = await qe({ loader: Ue, url: n, params: a, route: r, parent: () => Promise.resolve({}), server_data_node: Fe(c) }), i = { node: await fe(), loader: fe, universal: null, server: null, data: null };
     return _e({ url: n, params: a, branch: [o, i], status: e, error: t, errors: [], route: null });
   } catch (o) {
-    if (o instanceof Oe) return En(new URL(o.location, location.href), {}, 0);
+    if (o instanceof xe) return En(new URL(o.location, location.href), {}, 0);
     throw o;
   }
 }
@@ -918,7 +918,7 @@ function vt({ url: e, type: t, intent: n, delta: r, event: a, scroll: c }) {
   } };
   return ae || dt.forEach((l) => l(s)), o ? null : i;
 }
-async function Y({ type: e, url: t, popped: n, keepfocus: r, noscroll: a, replace_state: c, state: o = {}, redirect_count: i = 0, nav_token: s = {}, accept: l = C, block: u = C, event: h }) {
+async function G({ type: e, url: t, popped: n, keepfocus: r, noscroll: a, replace_state: c, state: o = {}, redirect_count: i = 0, nav_token: s = {}, accept: l = C, block: u = C, event: h }) {
   var _a3;
   const d = F;
   F = s;
@@ -931,57 +931,57 @@ async function Y({ type: e, url: t, popped: n, keepfocus: r, noscroll: a, replac
   l(), ae = true, pe && f.navigation.type !== "enter" && $.navigating.set(ne.current = f.navigation);
   let g = p && await yt(p);
   if (!g) {
-    if (ye(t, L, b.hash)) return await K(t, c);
-    g = await bt(t, { id: null }, await J(new Ne(404, "Not Found", `Not found: ${t.pathname}`), { url: t, params: {}, route: { id: null } }), 404, c);
+    if (ye(t, L, b.hash)) return await J(t, c);
+    g = await bt(t, { id: null }, await Y(new Ne(404, "Not Found", `Not found: ${t.pathname}`), { url: t, params: {}, route: { id: null } }), 404, c);
   }
   if (t = (p == null ? void 0 : p.url) || t, F !== s) return f.reject(new Error("navigation aborted")), false;
   if (g.type === "redirect") {
     if (i < 20) {
-      await Y({ type: e, url: new URL(g.location, t), popped: n, keepfocus: r, noscroll: a, replace_state: c, state: o, redirect_count: i + 1, nav_token: s }), f.fulfil(void 0);
+      await G({ type: e, url: new URL(g.location, t), popped: n, keepfocus: r, noscroll: a, replace_state: c, state: o, redirect_count: i + 1, nav_token: s }), f.fulfil(void 0);
       return;
     }
-    g = await ve({ status: 500, error: await J(new Error("Redirect loop"), { url: t, params: {}, route: { id: null } }), url: t, route: { id: null } });
-  } else g.props.page.status >= 400 && await $.updated.check() && (await ut(), await K(t, c));
+    g = await ve({ status: 500, error: await Y(new Error("Redirect loop"), { url: t, params: {}, route: { id: null } }), url: t, route: { id: null } });
+  } else g.props.page.status >= 400 && await $.updated.check() && (await ut(), await J(t, c));
   if (kn(), Ce(_), _t(k), g.props.page.url.pathname !== t.pathname && (t.pathname = g.props.page.url.pathname), o = n ? n.state : o, !n) {
-    const v = c ? 0 : 1, N = { [G]: S += v, [te]: U += v, [ot]: o };
+    const v = c ? 0 : 1, N = { [H]: S += v, [te]: U += v, [ot]: o };
     (c ? history.replaceState : history.pushState).call(history, N, "", t), c || vn(S, U);
   }
   const I = p && (T == null ? void 0 : T.id) === p.id ? T.fork : null;
   (T == null ? void 0 : T.fork) && !I && he(), T = null, g.props.page.state = o;
   let m;
   if (pe) {
-    const v = (await Promise.all(Array.from(bn, (W) => W(f.navigation)))).filter((W) => typeof W == "function");
+    const v = (await Promise.all(Array.from(bn, (K) => K(f.navigation)))).filter((K) => typeof K == "function");
     if (v.length > 0) {
-      let W = function() {
+      let K = function() {
         v.forEach((ke) => {
           Q.delete(ke);
         });
       };
-      v.push(W), v.forEach((ke) => {
+      v.push(K), v.forEach((ke) => {
         Q.add(ke);
       });
     }
     const N = f.navigation.to;
     w = { ...g.state, nav: { params: N.params, route: N.route, url: N.url } }, g.props.page && (g.props.page.url = t);
     const B = I && await I;
-    B ? m = B.commit() : (z = null, pt.$set(g.props), z && Object.assign(g.props.page, z), hn(g.props.page), m = (_a3 = Rt) == null ? void 0 : _a3()), ht = true;
+    B ? m = B.commit() : (W = null, pt.$set(g.props), W && Object.assign(g.props.page, W), hn(g.props.page), m = (_a3 = Rt) == null ? void 0 : _a3()), ht = true;
   } else await mt(g, Le, false);
   const { activeElement: y } = document;
   await m, await ie(), await ie();
   let E = null;
-  if (ze) {
+  if (We) {
     const v = n ? n.scroll : a ? M() : null;
     v ? scrollTo(v.x, v.y) : (E = t.hash && document.getElementById(At(t))) ? E.scrollIntoView() : scrollTo(0, 0);
   }
   const A = document.activeElement !== y && document.activeElement !== document.body;
-  !r && !A && On(t, !E), ze = true, g.props.page && (z && Object.assign(g.props.page, z), Object.assign(R, g.props.page)), ae = false, e === "popstate" && gt(U), f.fulfil(void 0), f.navigation.to && (f.navigation.to.scroll = M()), Q.forEach((v) => v(f.navigation)), $.navigating.set(ne.current = null);
+  !r && !A && xn(t, !E), We = true, g.props.page && (W && Object.assign(g.props.page, W), Object.assign(R, g.props.page)), ae = false, e === "popstate" && gt(U), f.fulfil(void 0), f.navigation.to && (f.navigation.to.scroll = M()), Q.forEach((v) => v(f.navigation)), $.navigating.set(ne.current = null);
 }
 async function bt(e, t, n, r, a) {
-  return e.origin === we && e.pathname === location.pathname && !De ? await ve({ status: r, error: n, url: e, route: t }) : await K(e, a);
+  return e.origin === we && e.pathname === location.pathname && !De ? await ve({ status: r, error: n, url: e, route: t }) : await J(e, a);
 }
 function Un() {
   let e, t = { element: void 0, href: void 0 }, n;
-  x.addEventListener("mousemove", (i) => {
+  j.addEventListener("mousemove", (i) => {
     const s = i.target;
     clearTimeout(e), e = setTimeout(() => {
       c(s, q.hover);
@@ -990,12 +990,12 @@ function Un() {
   function r(i) {
     i.defaultPrevented || c(i.composedPath()[0], q.tap);
   }
-  x.addEventListener("mousedown", r), x.addEventListener("touchstart", r, { passive: true });
+  j.addEventListener("mousedown", r), j.addEventListener("touchstart", r, { passive: true });
   const a = new IntersectionObserver((i) => {
     for (const s of i) s.isIntersecting && (Ie(new URL(s.target.href)), a.unobserve(s.target));
   }, { threshold: 0 });
   async function c(i, s) {
-    const l = ct(i, x), u = l === t.element && (l == null ? void 0 : l.href) === t.href && s >= n;
+    const l = ct(i, j), u = l === t.element && (l == null ? void 0 : l.href) === t.href && s >= n;
     if (!l || u) return;
     const { url: h, external: d, download: p } = Te(l, L, b.hash);
     if (d || p) return;
@@ -1009,7 +1009,7 @@ function Un() {
   }
   function o() {
     a.disconnect();
-    for (const i of x.querySelectorAll("a")) {
+    for (const i of j.querySelectorAll("a")) {
       const { url: s, external: l, download: u } = Te(i, L, b.hash);
       if (l || u) continue;
       const h = ce(i);
@@ -1018,7 +1018,7 @@ function Un() {
   }
   Q.add(o), o();
 }
-function J(e, t) {
+function Y(e, t) {
   if (e instanceof me) return e.body;
   const n = le(e), r = un(e);
   return b.hooks.handleError({ error: e, event: t, status: n, message: r }) ?? { message: r };
@@ -1043,9 +1043,9 @@ function Pn() {
     n ? (t.preventDefault(), t.returnValue = "") : history.scrollRestoration = "auto";
   }), addEventListener("visibilitychange", () => {
     document.visibilityState === "hidden" && Qe();
-  }), ((_a3 = navigator.connection) == null ? void 0 : _a3.saveData) || Un(), x.addEventListener("click", async (t) => {
+  }), ((_a3 = navigator.connection) == null ? void 0 : _a3.saveData) || Un(), j.addEventListener("click", async (t) => {
     if (t.button || t.which !== 1 || t.metaKey || t.ctrlKey || t.shiftKey || t.altKey || t.defaultPrevented) return;
-    const n = ct(t.composedPath()[0], x);
+    const n = ct(t.composedPath()[0], j);
     if (!n) return;
     const { url: r, external: a, target: c, download: o } = Te(n, L, b.hash);
     if (!r) return;
@@ -1076,8 +1076,8 @@ function Pn() {
       requestAnimationFrame(() => {
         setTimeout(d, 0);
       }), setTimeout(d, 100);
-    }), await Y({ type: "link", url: r, keepfocus: i.keepfocus, noscroll: i.noscroll, replace_state: i.replace_state ?? r.href === location.href, event: t });
-  }), x.addEventListener("submit", (t) => {
+    }), await G({ type: "link", url: r, keepfocus: i.keepfocus, noscroll: i.noscroll, replace_state: i.replace_state ?? r.href === location.href, event: t });
+  }), j.addEventListener("submit", (t) => {
     if (t.defaultPrevented) return;
     const n = HTMLFormElement.prototype.cloneNode.call(t.target), r = t.submitter;
     if (((r == null ? void 0 : r.formTarget) || n.target) === "_blank" || ((r == null ? void 0 : r.formMethod) || n.method) !== "get") return;
@@ -1087,20 +1087,20 @@ function Pn() {
     if (s.reload) return;
     t.preventDefault(), t.stopPropagation();
     const l = new FormData(i, r);
-    o.search = new URLSearchParams(l).toString(), Y({ type: "form", url: o, keepfocus: s.keepfocus, noscroll: s.noscroll, replace_state: s.replace_state ?? o.href === location.href, event: t });
+    o.search = new URLSearchParams(l).toString(), G({ type: "form", url: o, keepfocus: s.keepfocus, noscroll: s.noscroll, replace_state: s.replace_state ?? o.href === location.href, event: t });
   }), addEventListener("popstate", async (t) => {
     var _a4;
     if (!Pe) {
-      if ((_a4 = t.state) == null ? void 0 : _a4[G]) {
-        const n = t.state[G];
+      if ((_a4 = t.state) == null ? void 0 : _a4[H]) {
+        const n = t.state[H];
         if (F = {}, n === S) return;
-        const r = D[n], a = t.state[ot] ?? {}, c = new URL(t.state[Ht] ?? location.href), o = t.state[te], i = w.url ? Ae(location) === Ae(w.url) : false;
+        const r = D[n], a = t.state[ot] ?? {}, c = new URL(t.state[zt] ?? location.href), o = t.state[te], i = w.url ? Ae(location) === Ae(w.url) : false;
         if (o === U && (ht || i)) {
           a !== R.state && (R.state = a), e(c), D[S] = M(), r && scrollTo(r.x, r.y), S = n;
           return;
         }
         const l = n - S;
-        await Y({ type: "popstate", url: c, popped: { state: a, scroll: r, delta: l }, accept: () => {
+        await G({ type: "popstate", url: c, popped: { state: a, scroll: r, delta: l }, accept: () => {
           S = n, U = o;
         }, block: () => {
           history.go(-l);
@@ -1111,7 +1111,7 @@ function Pn() {
       }
     }
   }), addEventListener("hashchange", () => {
-    X && (X = false, history.replaceState({ ...history.state, [G]: ++S, [te]: U }, "", location.href));
+    X && (X = false, history.replaceState({ ...history.state, [H]: ++S, [te]: U }, "", location.href));
   });
   for (const t of document.querySelectorAll("link")) yn.has(t.rel) && (t.href = t.href);
   addEventListener("pageshow", (t) => {
@@ -1121,7 +1121,7 @@ function Pn() {
     w.url = R.url = t, $.page.set(Ve(R)), $.page.notify();
   }
 }
-async function jn(e, { status: t = 200, error: n, node_ids: r, params: a, route: c, server_route: o, data: i, form: s }) {
+async function On(e, { status: t = 200, error: n, node_ids: r, params: a, route: c, server_route: o, data: i, form: s }) {
   De = true;
   const l = new URL(location.href);
   let u;
@@ -1142,11 +1142,11 @@ async function jn(e, { status: t = 200, error: n, node_ids: r, params: a, route:
     }
     h = await _e({ url: l, params: a, branch: f, status: t, error: n, errors: u == null ? void 0 : u.errors, form: s, route: u ?? null });
   } catch (p) {
-    if (p instanceof Oe) {
-      await K(new URL(p.location, location.href));
+    if (p instanceof xe) {
+      await J(new URL(p.location, location.href));
       return;
     }
-    h = await ve({ status: le(p), error: await J(p, { url: l, params: a, route: c }), url: l, route: c }), e.textContent = "", d = false;
+    h = await ve({ status: le(p), error: await Y(p, { url: l, params: a, route: c }), url: l, route: c }), e.textContent = "", d = false;
   } finally {
   }
   h.props.page && (h.props.page.state = {}), await mt(h, e, d);
@@ -1184,7 +1184,7 @@ function Et(e) {
   return { dependencies: new Set((e == null ? void 0 : e.dependencies) ?? []), params: new Set((e == null ? void 0 : e.params) ?? []), parent: !!(e == null ? void 0 : e.parent), route: !!(e == null ? void 0 : e.route), url: !!(e == null ? void 0 : e.url), search_params: new Set((e == null ? void 0 : e.search_params) ?? []) };
 }
 let Pe = false;
-function On(e, t = true) {
+function xn(e, t = true) {
   const n = document.querySelector("[autofocus]");
   if (n) n.focus();
   else {
