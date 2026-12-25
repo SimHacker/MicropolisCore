@@ -512,6 +512,9 @@
 
 	/** Parameters whose graphs are showing. */
 	let paramGraphs = $state<string[]>([]);
+	/** Parameters whose full controls are open: motion, limits, speed and graph, as Electropaint showed them. */
+	let paramOpen = $state<string[]>([]);
+	const toggleParamOpen = (key: string) => (paramOpen = paramOpen.includes(key) ? paramOpen.filter((k) => k !== key) : [...paramOpen, key]);
 	/** Open a parameter's pie where its name was pressed (left or right button). */
 	function openParamPie(e: PointerEvent | MouseEvent, key: string) {
 		const s = stageRef;
@@ -1662,9 +1665,41 @@
 									<input id={`prodParam-${p.key}`} type="range" min={p.min} max={p.max} step={p.step} value={p.value} title={p.about} aria-label={p.label}
 										onpointerdown={() => st.holdParam(p.key, true)} onpointerup={() => st.holdParam(p.key, false)}
 										oninput={(e) => st.setFormationParam(p.key, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
-									<button type="button" class="bounce-btn" class:on={p.bouncing} aria-pressed={p.bouncing} title={p.bouncing ? `${p.motion}: press to hold it still` : 'Let it bounce between its limits by itself'} onclick={() => st.setParamBouncing(p.key, !p.bouncing)}>{p.motion === 'wrap' ? '↻' : p.motion === 'smooth' ? '∿' : p.motion === 'drift' ? '≈' : '⟲'}</button>
+									<span class="param-btns">
+										<button type="button" class="bounce-btn" class:on={p.bouncing} aria-pressed={p.bouncing} title={p.bouncing ? `${p.motion}: press to hold it still` : 'Let it bounce between its limits by itself'} onclick={() => st.setParamBouncing(p.key, !p.bouncing)}>{p.motion === 'wrap' ? '↻' : p.motion === 'smooth' ? '∿' : p.motion === 'drift' ? '≈' : '⟲'}</button>
+										<button type="button" class="bounce-btn" class:on={paramOpen.includes(p.key)} aria-expanded={paramOpen.includes(p.key)} title="Its full controls: how it moves, its limits, its speed and its graph" onclick={() => toggleParamOpen(p.key)}>⋯</button>
+									</span>
 								</div>
-								{#if paramGraphs.includes(p.key)}
+								{#if paramOpen.includes(p.key)}
+									{@const span = p.max - p.min}
+									{@const fmt = (v: number) => (Math.abs(span) >= 20 ? v.toFixed(0) : v.toFixed(2))}
+									<div class="param-more">
+										<div class="prod-param">
+											<label for={`prodMotion-${p.key}`}>Moves</label>
+											<select id={`prodMotion-${p.key}`} value={p.motion} onchange={(e) => st.setParamMotion(p.key, (e.currentTarget as HTMLSelectElement).value as never)}>
+												{#each st.paramMotions as m (m.id)}<option value={m.id} title={m.about}>{m.label}</option>{/each}
+											</select>
+											<span class="prod-value"></span>
+										</div>
+										<div class="prod-param">
+											<label for={`prodHi-${p.key}`} title="The top limit it moves up to">High</label>
+											<input id={`prodHi-${p.key}`} type="range" min={p.min} max={p.max} step={p.step} value={p.hi} oninput={(e) => st.setParamRange(p.key, p.lo, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+											<span class="prod-value">{fmt(p.hi)}</span>
+										</div>
+										<div class="prod-param">
+											<label for={`prodLo-${p.key}`} title="The bottom limit it moves down to">Low</label>
+											<input id={`prodLo-${p.key}`} type="range" min={p.min} max={p.max} step={p.step} value={p.lo} oninput={(e) => st.setParamRange(p.key, (e.currentTarget as HTMLInputElement).valueAsNumber, p.hi)} />
+											<span class="prod-value">{fmt(p.lo)}</span>
+										</div>
+										<div class="prod-param">
+											<label for={`prodRate-${p.key}`} title="How much of the way between its limits it travels a second">Speed</label>
+											<input id={`prodRate-${p.key}`} type="range" min="-5" max="1.4" step="0.01" value={Math.log(p.rate)} oninput={(e) => st.setParamRate(p.key, Math.exp((e.currentTarget as HTMLInputElement).valueAsNumber))} />
+											<span class="prod-value">{(p.rate * 100).toFixed(p.rate < 0.1 ? 1 : 0)}%/s</span>
+										</div>
+										<ParamGraph stage={st} key={p.key} />
+										<button type="button" class="nav-btn" title="Back to how the formation started it: its first value, still, its whole range, its first speed" onclick={() => st.resetParam(p.key)}>Reset {p.label}</button>
+									</div>
+								{:else if paramGraphs.includes(p.key)}
 									<ParamGraph stage={st} key={p.key} />
 								{/if}
 							{/each}

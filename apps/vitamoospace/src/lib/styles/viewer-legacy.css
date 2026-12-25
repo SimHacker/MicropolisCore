@@ -607,6 +607,37 @@
 	opacity: 0.7;
 }
 
+.vitamoo-legacy .param-btns {
+	display: flex;
+	gap: 2px;
+}
+
+.vitamoo-legacy .param-btns .bounce-btn {
+	min-width: 22px;
+}
+
+.vitamoo-legacy .prod-param:has(.param-btns) {
+	grid-template-columns: 78px 1fr 48px;
+}
+
+/* A parameter's full controls, under it: how it moves, its limits, its speed, its graph. */
+.vitamoo-legacy .param-more {
+	margin: 0 0 6px 10px;
+	padding-left: 6px;
+	border-left: 2px solid var(--accent);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.vitamoo-legacy .param-more select {
+	width: 100%;
+}
+
+.vitamoo-legacy .prod-param:has(.toggle) {
+	grid-template-columns: 84px 1fr 70px;
+}
+
 /* A checkbox and its name: on or off, with the slider beside it only setting how much. */
 .vitamoo-legacy .toggle {
 	display: flex;

@@ -107,7 +107,7 @@ VitaMoo's formation parameters work the same way, with more motions:
 Each has a speed, the fraction of the way between its limits it travels a second, scaled by the
 dance speed, so pausing pauses it.
 
-Pressing a parameter's name opens its pie: Bounce, Wrap, Still, Faster and Slower (pull-outs that
+The ⋯ beside each parameter opens its full controls in place, as Electropaint's panel always showed them: how it moves, its high and low limits, its speed, its graph, and Reset. Pressing a parameter's name opens its pie, the quick way to the same: Bounce, Wrap, Still, Faster and Slower (pull-outs that
 change the speed as you pull), Top and Bottom (pull-outs that move the limits), and More: Smooth,
 Drift, Full range, Reset, and Graph. The graph shows its last eight seconds, with its limits
 shaded. Dragging in it sets the value (up and down, and it holds still while you hold it) and the
