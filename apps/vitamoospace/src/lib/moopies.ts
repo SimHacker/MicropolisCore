@@ -130,9 +130,11 @@ export function stagePie(stage: MooShowStage): Pie {
 		}),
 		mode.kind === 'orbit'
 			? liveNumber({
-				label: 'Tilt', about: 'Look down on them from above', note: 'Pull out to rise higher', step: 30, most: 8,
+				// The angle follows the pull itself, not the last angle: pull less to come back down.
+				// Near the centre looks up at them, the label is level, further out looks down from above.
+				label: 'Tilt', about: 'From looking up at them, through level, to looking down from above', note: 'Pull out to rise, pull back in to come down', step: 30, most: 6,
 				read: () => cam().rotX, apply: (x) => stage.setCameraOrbit({ rotX: x }),
-				value: (x, n) => Math.min(85, x + n * 10), text: (x) => `Tilt ${Math.round(x)}°`,
+				value: (_x, n) => Math.max(-20, Math.min(85, -20 + n * 20)), text: (x) => (Math.abs(x) < 3 ? 'Level' : x < 0 ? `Up ${Math.round(-x)}°` : `Down ${Math.round(x)}°`),
 			})
 			: { label: 'Back out', about: 'Back to the camera around the stage', note: 'Stop looking out of a Sim', action: { camera: 'orbit' } },
 	]);
