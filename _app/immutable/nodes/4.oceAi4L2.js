@@ -1,10 +1,10 @@
-import { a as s, f as r } from "../chunks/BAyo8LJ7.js";
-import { i as te } from "../chunks/BSApA5TW.js";
-import { p as se, s as u, f as re, a as ie, q as le, c as t, $ as ve, r as e, w as a, t as b } from "../chunks/CA9PJL_Y.js";
-import { s as _ } from "../chunks/D2oPMndJ.js";
-import { i as h } from "../chunks/CXdrlzJn.js";
-import { e as B, i as C } from "../chunks/CDYpnzuA.js";
-import { h as ne, s as y } from "../chunks/C7jpQuc8.js";
+import { a as s, f as r } from "../chunks/B2n41Y6H.js";
+import { i as te } from "../chunks/PcqeKypV.js";
+import { p as se, s as u, f as re, a as ie, q as le, c as t, $ as ve, r as e, w as a, t as b } from "../chunks/CA2ViqGK.js";
+import { s as _ } from "../chunks/nlfkhrBh.js";
+import { i as h } from "../chunks/qttXzvwW.js";
+import { e as B, i as C } from "../chunks/98dOq9ol.js";
+import { h as ne, s as y } from "../chunks/D-ZxpiCb.js";
 import { s as oe } from "../chunks/sOBOGnQu.js";
 var ce = r('<meta name="description" content="Index of Micropolis content pages"/>'), pe = r('<p class="svelte-1bueben"> </p>'), ue = r('<p class="svelte-1bueben"> </p>'), be = r('<p class="svelte-1bueben"> </p>'), _e = r('<li class="svelte-1bueben"><div class="section-container svelte-1bueben"><a class="page-link svelte-1bueben"><h2 class="section-header svelte-1bueben"> </h2> <!></a></div></li>'), fe = r('<ul class="sub-sub-page-list svelte-1bueben"></ul>'), me = r('<li class="svelte-1bueben"><div class="section-container svelte-1bueben"><a class="page-link svelte-1bueben"><h2 class="section-header svelte-1bueben"> </h2> <!></a></div> <!></li>'), he = r('<ul class="sub-page-list svelte-1bueben"></ul>'), de = r('<li class="svelte-1bueben"><div class="section-container svelte-1bueben"><a class="page-link svelte-1bueben"><h2 class="section-header svelte-1bueben"> </h2> <!></a></div> <!></li>'), ge = r('<h1>Micropolis Content Pages</h1> <p class="svelte-1bueben">Browse all content pages from the Micropolis Web project.</p> <div class="pages-index svelte-1bueben"><ul class="page-list svelte-1bueben"></ul></div>', 1);
 function We(G, H) {
