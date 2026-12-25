@@ -1333,6 +1333,8 @@
 					id="sidebar-panel-demo"
 					aria-labelledby="sidebar-tab-demo"
 				>
+				<!-- Which demo pack: shown once there is more than one to choose from. -->
+				{#if DEMO_PACKS.length > 1}
 				<details class="demo-submenu" open>
 					<summary class="demo-submenu-title">Content</summary>
 					<div class="demo-submenu-body">
@@ -1354,6 +1356,7 @@
 						</p>
 					</div>
 				</details>
+				{/if}
 
 				<details class="demo-submenu" open>
 					<summary class="demo-submenu-title">Playing scene</summary>
