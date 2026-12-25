@@ -18,6 +18,22 @@ export interface FormationParamDef {
     step: number;
     value: number;
     about: string;
+    /**
+     * A speed (units a second). The stage integrates it into `<key>Phase`, which the formation reads
+     * instead of speed × time, so changing the speed changes how fast the pattern moves from now on
+     * instead of jumping it to where it would be had it always moved at the new speed.
+     */
+    rate?: boolean;
+    /**
+     * Changing it changes who stands where (a row more, a mirror fewer, a new random crowd), so the
+     * crowd reshuffles: Bounce them all leaves it alone, though it can still bounce on its own.
+     */
+    jumpy?: boolean;
+    /**
+     * How far either side of where it is it wanders when bounced gently, as a fraction of its range
+     * (0.15 when not given). Small for a parameter whose small changes move dancers far.
+     */
+    wander?: number;
 }
 
 export interface Place {
@@ -62,12 +78,12 @@ export const FORMATIONS: Formation[] = [
         about: 'Each dancer a golden angle round from the last, further out each time: the seeds of a sunflower',
         params: [
             { key: 'spacing', label: 'Spacing', min: 0.3, max: 2.5, step: 0.05, value: 0.9, about: 'How far apart the dancers stand' },
-            { key: 'angle', label: 'Angle', min: 130, max: 145, step: 0.01, value: GOLDEN_ANGLE, about: 'Degrees between one dancer and the next: 137.5 makes the sunflower; a little off makes arms' },
-            { key: 'spin', label: 'Spin', min: -40, max: 40, step: 1, value: 0, about: 'Degrees a second the whole spiral turns' },
+            { key: 'angle', label: 'Angle', min: 130, max: 145, step: 0.01, value: GOLDEN_ANGLE, wander: 0.07, about: 'Degrees between one dancer and the next: 137.5 makes the sunflower; a little off makes arms' },
+            { key: 'spin', label: 'Spin', min: -40, max: 40, step: 1, value: 0, about: 'Degrees a second the whole spiral turns', rate: true },
             { key: 'outward', label: 'Facing', min: -1, max: 1, step: 0.05, value: 0, about: 'Inward, to the front, or outward' },
         ],
         place(i, n, p, t) {
-            const a = rad(i * p.angle + p.spin * t);
+            const a = rad(i * p.angle + (p.spinPhase ?? 0));
             const r = p.spacing * Math.sqrt(i + 0.5);
             const x = r * Math.sin(a), z = r * Math.cos(a);
             return { x, z, direction: facing(x, z, p.outward, 0), group: Math.floor(Math.sqrt(i)), reach: Math.sqrt((i + 0.5) / Math.max(1, n)) };
@@ -79,8 +95,8 @@ export const FORMATIONS: Formation[] = [
         about: 'Circles inside circles, each turning the other way from the one inside it',
         params: [
             { key: 'gap', label: 'Ring gap', min: 0.8, max: 4, step: 0.05, value: 1.6, about: 'Distance between rings' },
-            { key: 'elbow', label: 'Elbow room', min: 0.6, max: 3, step: 0.05, value: 1.1, about: 'Space between neighbours on a ring' },
-            { key: 'spin', label: 'Spin', min: -60, max: 60, step: 1, value: 12, about: 'Degrees a second; alternate rings turn the other way' },
+            { key: 'elbow', label: 'Elbow room', min: 0.6, max: 3, step: 0.05, value: 1.1, jumpy: true, about: 'Space between neighbours on a ring' },
+            { key: 'spin', label: 'Spin', min: -60, max: 60, step: 1, value: 12, about: 'Degrees a second; alternate rings turn the other way', rate: true },
             { key: 'outward', label: 'Facing', min: -1, max: 1, step: 0.05, value: -1, about: 'Inward, to the front, or outward' },
         ],
         place(i, n, p, t) {
@@ -92,7 +108,7 @@ export const FORMATIONS: Formation[] = [
                 size = Math.max(1, Math.floor((2 * Math.PI * ring * p.gap) / p.elbow));
             }
             const last = n - start < size ? n - start : size;
-            const a = rad(((i - start) / Math.max(1, last)) * 360 + (ring % 2 ? -1 : 1) * p.spin * t);
+            const a = rad(((i - start) / Math.max(1, last)) * 360 + (ring % 2 ? -1 : 1) * (p.spinPhase ?? 0));
             const r = ring * p.gap;
             const x = r * Math.sin(a), z = r * Math.cos(a);
             let rings = 0, s = 0, sz = 1;
@@ -105,7 +121,7 @@ export const FORMATIONS: Formation[] = [
         label: 'Block',
         about: 'Rows and columns, like a marching band',
         params: [
-            { key: 'columns', label: 'Columns', min: 1, max: 40, step: 1, value: 0, about: 'Dancers a row (0 makes it square)' },
+            { key: 'columns', label: 'Columns', min: 1, max: 40, step: 1, value: 0, jumpy: true, about: 'Dancers a row (0 makes it square)' },
             { key: 'spacing', label: 'Spacing', min: 0.6, max: 3, step: 0.05, value: 1.2, about: 'Distance between dancers' },
             { key: 'shear', label: 'Shear', min: -1, max: 1, step: 0.05, value: 0, about: 'Slide each row sideways' },
             { key: 'turn', label: 'Turn', min: -180, max: 180, step: 5, value: 0, about: 'Which way everyone faces' },
@@ -124,7 +140,7 @@ export const FORMATIONS: Formation[] = [
         label: 'Chorus line',
         about: 'Long lines across the stage, bowed into an arc if you like',
         params: [
-            { key: 'lines', label: 'Lines', min: 1, max: 12, step: 1, value: 3, about: 'How many lines' },
+            { key: 'lines', label: 'Lines', min: 1, max: 12, step: 1, value: 3, jumpy: true, about: 'How many lines' },
             { key: 'spacing', label: 'Spacing', min: 0.5, max: 2.5, step: 0.05, value: 0.9, about: 'Shoulder to shoulder distance' },
             { key: 'bow', label: 'Bow', min: -1, max: 1, step: 0.05, value: 0.3, about: 'Straight, or curved toward or away from the front' },
             { key: 'gap', label: 'Line gap', min: 0.8, max: 4, step: 0.05, value: 1.6, about: 'Distance between lines' },
@@ -146,13 +162,13 @@ export const FORMATIONS: Formation[] = [
         params: [
             { key: 'spacing', label: 'Spacing', min: 0.6, max: 3, step: 0.05, value: 1.2, about: 'Distance between dancers' },
             { key: 'height', label: 'Swell', min: 0, max: 4, step: 0.05, value: 1.2, about: 'How far the wave pushes them forward and back' },
-            { key: 'length', label: 'Wavelength', min: 2, max: 30, step: 0.5, value: 9, about: 'Dancers from crest to crest' },
-            { key: 'speed', label: 'Speed', min: -3, max: 3, step: 0.05, value: 1, about: 'How fast the wave travels' },
+            { key: 'length', label: 'Wavelength', min: 2, max: 30, step: 0.5, value: 9, wander: 0.1, about: 'Dancers from crest to crest' },
+            { key: 'speed', label: 'Speed', min: -3, max: 3, step: 0.05, value: 1, about: 'How fast the wave travels', rate: true },
         ],
         place(i, n, p, t) {
             const cols = Math.ceil(Math.sqrt(n));
             const c = i % cols, r = Math.floor(i / cols);
-            const ph = (2 * Math.PI * c) / p.length - p.speed * t;
+            const ph = (2 * Math.PI * c) / p.length - (p.speedPhase ?? 0);
             const x = (c - (cols - 1) / 2) * p.spacing;
             const z = ((Math.ceil(n / cols) - 1) / 2 - r) * p.spacing + p.height * Math.sin(ph);
             return { x, z, direction: deg(Math.atan2(p.height * Math.cos(ph) * 0.4, 1)) * 0.6, group: c, reach: (Math.sin(ph) + 1) / 2 };
@@ -163,10 +179,10 @@ export const FORMATIONS: Formation[] = [
         label: 'Kaleidoscope',
         about: 'One spiral arm, mirrored round the centre like a kaleidoscope seen from above',
         params: [
-            { key: 'folds', label: 'Mirrors', min: 2, max: 12, step: 1, value: 6, about: 'How many times the arm repeats round the circle' },
+            { key: 'folds', label: 'Mirrors', min: 2, max: 12, step: 1, value: 6, jumpy: true, about: 'How many times the arm repeats round the circle' },
             { key: 'spacing', label: 'Spacing', min: 0.15, max: 2, step: 0.05, value: 0.4, about: 'How far apart the dancers stand' },
             { key: 'curl', label: 'Curl', min: -180, max: 180, step: 1, value: 60, about: 'How much each arm curls' },
-            { key: 'spin', label: 'Spin', min: -60, max: 60, step: 1, value: 10, about: 'Degrees a second the pattern turns' },
+            { key: 'spin', label: 'Spin', min: -60, max: 60, step: 1, value: 10, about: 'Degrees a second the pattern turns', rate: true },
         ],
         place(i, n, p, t) {
             const folds = Math.max(2, Math.round(p.folds));
@@ -174,7 +190,7 @@ export const FORMATIONS: Formation[] = [
             const per = Math.ceil(n / folds);
             const u = per > 1 ? k / (per - 1) : 0;
             const mirror = arm % 2 ? -1 : 1;
-            const a = rad((arm * 360) / folds + mirror * p.curl * u + p.spin * t);
+            const a = rad((arm * 360) / folds + mirror * p.curl * u + (p.spinPhase ?? 0));
             const r = (k + 0.6) * p.spacing;
             const x = r * Math.sin(a), z = r * Math.cos(a);
             return { x, z, direction: deg(a) + 90 * mirror, group: arm, reach: u };
@@ -186,7 +202,7 @@ export const FORMATIONS: Formation[] = [
         about: 'Everyone somewhere at random in a circle; change the seed for a new crowd',
         params: [
             { key: 'radius', label: 'Radius', min: 2, max: 40, step: 0.5, value: 10, about: 'How wide the crowd spreads' },
-            { key: 'seed', label: 'Seed', min: 1, max: 999, step: 1, value: 7, about: 'Which random crowd' },
+            { key: 'seed', label: 'Seed', min: 1, max: 999, step: 1, value: 7, jumpy: true, about: 'Which random crowd' },
             { key: 'drift', label: 'Drift', min: 0, max: 2, step: 0.05, value: 0.3, about: 'How much they wander' },
             { key: 'turn', label: 'Turn', min: -180, max: 180, step: 5, value: 0, about: 'Which way everyone faces, on average' },
         ],

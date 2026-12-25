@@ -582,14 +582,14 @@
 }
 
 .vitamoo-legacy .param-name {
-	background: none;
-	border: none;
-	border-bottom: 1px dotted rgba(255, 255, 255, 0.35);
+	background: var(--bg-input);
+	border: 1px solid var(--border);
+	border-radius: 10px;
 	color: var(--text-primary);
-	font-size: 12px;
+	font-size: 11.5px;
 	text-align: left;
-	padding: 1px 0;
-	cursor: context-menu;
+	padding: 1px 6px 1px 4px;
+	cursor: pointer;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -597,6 +597,24 @@
 
 .vitamoo-legacy .param-name.moving {
 	color: var(--accent);
+}
+
+.vitamoo-legacy .param-name:hover {
+	border-color: var(--accent);
+}
+
+.vitamoo-legacy .param-name .pie-mark {
+	opacity: 0.7;
+}
+
+/* A checkbox and its name: on or off, with the slider beside it only setting how much. */
+.vitamoo-legacy .toggle {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	cursor: pointer;
+	white-space: nowrap;
 }
 
 .vitamoo-legacy .sequence-box {

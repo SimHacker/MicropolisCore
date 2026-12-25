@@ -1361,6 +1361,8 @@ export class MooShowStage {
     private _lastProductionTick = 0;
     private _lastProductionNotice = 0;
     private _paramSampleClock = 0;
+    /** Each speed parameter's phase, integrated a frame at a time (see FormationParamDef.rate). */
+    private _paramPhase: Record<string, number> = {};
     /** The sequence choreography's settings. */
     private _sequence: { dances: string[]; rule: SequenceRule; count: number; offset: number } = { dances: [], rule: 'arms', count: 13, offset: 0 };
     private _gamepadButtons: boolean[] = [];
@@ -1477,6 +1479,7 @@ export class MooShowStage {
         if (!this._pool.length) this._pool = this._bodies.slice();
         this._formation = f;
         this._formationParams = f ? liveParams(f) : [];
+        this._paramPhase = {};
         this._paramFocus = 0;
         if (f) this._cameraTarget = { x: 0, y: this._cameraTarget.y, z: 0 };
         this._productionChanged();
@@ -1502,8 +1505,22 @@ export class MooShowStage {
         return this._formationParams.find((x) => x.def.key === key);
     }
 
+    /**
+     * Bounce a parameter gently, or stop it: on, when its limits are still its whole range, they close
+     * in around where it is (its `wander`), so a small swing makes a small change in the crowd.
+     */
     setParamBouncing(key: string, on: boolean): void {
+        const p = this._param(key);
+        if (on && p && p.lo === p.def.min && p.hi === p.def.max) this._gentle(p);
         this.setParamMotion(key, on ? 'bounce' : 'still');
+    }
+
+    /** Close a parameter's limits in around its value, and slow it, for a gentle swing. */
+    private _gentle(p: LiveParam): void {
+        const span = (p.def.max - p.def.min) * (p.def.wander ?? 0.15);
+        p.lo = Math.max(p.def.min, p.value - span);
+        p.hi = Math.min(p.def.max, p.value + span);
+        p.rate = Math.min(p.rate, 0.12);
     }
 
     /** How a parameter moves by itself: still, bounce, wrap, smooth or drift. */
@@ -1565,10 +1582,19 @@ export class MooShowStage {
         return PARAM_MOTIONS;
     }
 
-    /** Every parameter bouncing, or (when any already moves) all still. */
+    /**
+     * Every smooth parameter swinging gently, or (when any already moves) all still. Gently: each
+     * within a little of where it is, easing into its limits, slowly; parameters that reshuffle who
+     * stands where (`jumpy`) are left as they are.
+     */
     toggleBounceAll(): void {
         const any = this._formationParams.some((p) => p.motion !== 'still');
-        for (const p of this._formationParams) this.setParamMotion(p.def.key, any ? 'still' : 'bounce');
+        for (const p of this._formationParams) {
+            if (any) { this.setParamMotion(p.def.key, 'still'); continue; }
+            if (p.def.jumpy) continue;
+            this._gentle(p);
+            this.setParamMotion(p.def.key, 'smooth');
+        }
         this._productionChanged();
     }
 
@@ -1719,8 +1745,15 @@ export class MooShowStage {
         this._dancesChanged();
     }
 
+    /** The parameters as a formation reads them: values, and the speeds' integrated phases. */
+    private _placeValues(): Record<string, number> {
+        const v = paramValues(this._formationParams);
+        for (const [k, ph] of Object.entries(this._paramPhase)) v[`${k}Phase`] = ph;
+        return v;
+    }
+
     private _placeOf(i: number, n: number): Place {
-        return this._formation!.place(i, n, paramValues(this._formationParams), this._formationClock);
+        return this._formation!.place(i, n, this._placeValues(), this._formationClock);
     }
 
     /** Pull back far enough to see everyone, when closer than that. */
@@ -1749,6 +1782,9 @@ export class MooShowStage {
         const live = this._paused ? 0 : this._speedScale;
         this._formationClock += dt * live;
         const bounced = bounceParams(this._formationParams, dt * live);
+        for (const lp of this._formationParams) {
+            if (lp.def.rate) this._paramPhase[lp.def.key] = (this._paramPhase[lp.def.key] ?? 0) + lp.value * dt * live;
+        }
         this._paramSampleClock += dt;
         while (this._paramSampleClock >= PARAM_SAMPLE_SECONDS) {
             this._paramSampleClock -= PARAM_SAMPLE_SECONDS;
@@ -1759,7 +1795,7 @@ export class MooShowStage {
             this._productionChanged();
         }
         const n = this._bodies.length;
-        const p = paramValues(this._formationParams);
+        const p = this._placeValues();
         const k = this._glideSeconds <= 0 ? 1 : 1 - Math.exp((-dt * 3) / this._glideSeconds);
         let moved = false;
         for (let i = 0; i < n; i++) {

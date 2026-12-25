@@ -47,10 +47,10 @@
 	<div class="player" bind:this={box} class:shown={!!view?.current && (view.current.kind === 'youtube' || view.current.kind === 'youtube-list' || view.current.kind === 'bandcamp')}></div>
 	{#if view}
 		{@const t = track(view.current)}
+		{@const name = view.current ? (t ? t.track.title : view.items[view.index]?.label) : 'Nothing playing'}
 		<div class="now">
 			{#if t?.album.cover}<img class="cover" src={t.album.cover} alt="{t.album.title} cover" />{/if}
 			<div class="what">
-				{@const name = view.current ? (t ? t.track.title : view.items[view.index]?.label) : 'Nothing playing'}
 				<div class="title" title={name}>{name}</div>
 				{#if t}<div class="by" title="{t.track.artist}, {t.album.title} ({t.album.year}), track {t.track.track}">{t.track.artist} · <i>{t.album.title}</i> ({t.album.year}) · track {t.track.track}</div>{/if}
 				<!-- The time first, in figures of one width, then the state, on one line that never wraps, so

@@ -1654,11 +1654,11 @@
 										type="button"
 										class="param-name"
 										class:moving={p.bouncing}
-										title={`${p.about}. Press for its pie: bounce, wrap, smooth, drift, speed, limits, graph`}
+										title={`${p.about}. Press for its pie menu: bounce, wrap, smooth, drift, faster, slower, its limits, its graph`}
 										onpointerdown={(e) => openParamPie(e, p.key)}
 										oncontextmenu={(e) => e.preventDefault()}
 										onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); openParamPie(new MouseEvent('click', { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }), p.key); } }}
-									>{p.label}</button>
+									><span class="pie-mark" aria-hidden="true">◔</span> {p.label}</button>
 									<input id={`prodParam-${p.key}`} type="range" min={p.min} max={p.max} step={p.step} value={p.value} title={p.about} aria-label={p.label}
 										onpointerdown={() => st.holdParam(p.key, true)} onpointerup={() => st.holdParam(p.key, false)}
 										oninput={(e) => st.setFormationParam(p.key, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
@@ -1725,13 +1725,13 @@
 							</div>
 						{/if}
 						<div class="prod-param">
-							<button type="button" class="param-name" class:moving={prod.trails.on} aria-pressed={prod.trails.on} title="Do not erase the picture between frames: everyone leaves trails (T)" onclick={() => st.setTrails(!prod?.trails.on)}>Trails {prod.trails.on ? 'on' : 'off'}</button>
-							<input id="prodFade" type="range" min="0" max="0.5" step="0.005" value={prod.trails.fade} aria-label="How fast trails fade" title="How fast the trails fade: 0 never erases" oninput={(e) => st.setTrails(true, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+							<label class="toggle" title="Do not erase the picture between frames: everyone leaves trails (T)"><input type="checkbox" checked={prod.trails.on} onchange={(e) => st.setTrails((e.currentTarget as HTMLInputElement).checked)} /> Trails</label>
+							<input id="prodFade" type="range" min="0" max="0.5" step="0.005" value={prod.trails.fade} aria-label="How fast trails fade" title="How fast the trails fade: 0 never erases" oninput={(e) => st.setTrails(!!prod?.trails.on, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
 							<span class="prod-value">{prod.trails.fade === 0 ? 'never' : `fade ${Math.round(prod.trails.fade * 100)}%`}</span>
 						</div>
 						<div class="prod-param">
-							<button type="button" class="param-name" class:moving={prod.scramble.on} aria-pressed={prod.scramble.on} title="Scramble suits, as in A Scanner Darkly: each selected Sim a different whole character, over and over (H)" onclick={() => void st.setScramble(!prod?.scramble.on)}>Scramble {prod.scramble.on ? 'on' : 'off'}</button>
-							<input type="range" min="1" max="30" step="1" value={prod.scramble.every} aria-label="Frames between scramble-suit changes" title="Frames between changes: 1 is every frame" oninput={(e) => void st.setScramble(true, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+							<label class="toggle" title="Scramble suits, as in A Scanner Darkly: each selected Sim a different whole character, over and over (H)"><input type="checkbox" checked={prod.scramble.on} onchange={(e) => void st.setScramble((e.currentTarget as HTMLInputElement).checked)} /> Scramble</label>
+							<input type="range" min="1" max="30" step="1" value={prod.scramble.every} aria-label="Frames between scramble-suit changes" title="Frames between changes: 1 is every frame" oninput={(e) => void st.setScramble(!!prod?.scramble.on, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
 							<span class="prod-value">{prod.scramble.every === 1 ? 'every frame' : `every ${prod.scramble.every}`}</span>
 						</div>
 						<div class="prod-param">
