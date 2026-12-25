@@ -16,6 +16,7 @@
 import { AudioSource, BandcampSource, YouTubeSource } from './sources.js';
 import { itemFromUrl } from './url.js';
 import type { Album, Item, MusicSource, PlaylistEntry, SourceEvent } from './types.js';
+import { musicAt, type MusicAnalysis, type MusicNow } from './analysis.js';
 
 export type JukeboxState = 'stopped' | 'loading' | 'playing' | 'paused' | 'waiting' | 'offline' | 'failed';
 
@@ -76,6 +77,9 @@ export class Jukebox {
 	private resumeAfterHold = false;
 	private listeners = new Set<(v: JukeboxView) => void>();
 	private history: number[] = [];
+	/** The current piece's analysis, once fetched; fetched ones are kept. */
+	private analysis: MusicAnalysis | null = null;
+	private analyses = new Map<string, Promise<MusicAnalysis | null>>();
 
 	constructor(private host: HTMLElement | null = null) {
 		if (typeof window !== 'undefined') {
@@ -203,6 +207,8 @@ export class Jukebox {
 		this.stillFor = 0;
 		this.lastPos = -1;
 		const item = entry.item;
+		this.analysis = null;
+		if (item.kind === 'track' && item.track.analysis) void this.fetchAnalysis(item.track.analysis, i);
 		if (item.kind === 'page') {
 			window.open(item.url, '_blank', 'noopener');
 			this.note = `${item.title} opened in a tab of its own: it does not play inside another page`;
@@ -230,6 +236,27 @@ export class Jukebox {
 		} catch (err) {
 			this.heard({ type: 'error', message: (err as Error).message, fatal: !navigator.onLine ? false : true });
 		}
+	}
+
+	private fetchAnalysis(url: string, i: number): Promise<MusicAnalysis | null> {
+		let p = this.analyses.get(url);
+		if (!p) {
+			p = fetch(url).then((r) => (r.ok ? (r.json() as Promise<MusicAnalysis>) : null)).catch(() => null);
+			this.analyses.set(url, p);
+		}
+		return p.then((a) => {
+			if (this.index === i) { this.analysis = a; this.changed(); }
+			return a;
+		});
+	}
+
+	/**
+	 * The music now, from the playing piece's analysis: the beat, where in it, the tempo, the bar,
+	 * energy, brightness, density, section. Null when nothing analysed is playing.
+	 */
+	music(): MusicNow | null {
+		if (!this.analysis || this.state !== 'playing') return null;
+		return musicAt(this.analysis, this.source?.position() ?? 0);
 	}
 
 	private sourceFor(item: Item): MusicSource {

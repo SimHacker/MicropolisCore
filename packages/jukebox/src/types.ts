@@ -11,6 +11,8 @@ export interface Track {
 	musicians: { name: string; plays: string }[];
 	note?: string | null;
 	links: { title: string; url: string }[];
+	/** Its analysis (beats, energy, sections), when there is one: a URL to fetch it from. */
+	analysis?: string | null;
 }
 
 export interface Album {

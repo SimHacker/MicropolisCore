@@ -647,6 +647,20 @@
 	font-variant-numeric: tabular-nums;
 }
 
+.vitamoo-legacy .follow-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 8px;
+	align-items: center;
+	font-size: 12px;
+	margin: 2px 0;
+}
+
+.vitamoo-legacy .music-line {
+	font-variant-numeric: tabular-nums;
+	margin: 0;
+}
+
 /* A checkbox and its name: on or off, with the slider beside it only setting how much. */
 .vitamoo-legacy .toggle {
 	display: flex;

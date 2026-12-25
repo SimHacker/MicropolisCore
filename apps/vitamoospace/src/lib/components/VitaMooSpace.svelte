@@ -23,6 +23,7 @@
 	import { vitamooBus, commandStage, Performance } from '$lib/vitamoo-commands';
 	import { installVitaMooPort, linkWindows } from '$lib/vitamoo-port';
 	import JukeboxPanel from '@hyperties/jukebox/JukeboxPanel.svelte';
+	import { sharedJukebox, itemsFromPlaylist, ALBUMS, STARTING_PLAYLIST } from '@hyperties/jukebox';
 	import { stepper, stepSelect } from './stepper';
 
 	/** The pie open now: right-click the stage or a Sim. */
@@ -509,6 +510,42 @@
 			errorMsg = `Could not load that performance: ${(err as Error).message}`;
 		}
 	}
+
+	/**
+	 * Following the music the Jukebox plays, from its analysis: the show's beat locks to the piece's
+	 * own beats, its energy sets how fast everyone dances, and each new section moves to the next
+	 * formation. Each can be turned on and off.
+	 */
+	let followBeat = $state(true);
+	let followEnergy = $state(false);
+	let followSections = $state(false);
+	let musicLine = $state('');
+	$effect(() => {
+		const jb = sharedJukebox(() => itemsFromPlaylist(STARTING_PLAYLIST, ALBUMS));
+		let raf = 0;
+		let lastSection = -1;
+		let lastPiece = '';
+		let speed = 1;
+		const tick = () => {
+			const s = stageRef;
+			const m = jb.music();
+			if (s && m) {
+				const piece = m.analysis.piece;
+				if (piece !== lastPiece) { lastPiece = piece; lastSection = m.section; }
+				const showBpm = s.production.beat.bpm;
+				if (followBeat && m.beatPhase < 0.15 && (!showBpm || Math.abs(m.bpm - showBpm) / m.bpm > 0.03)) s.setBeat(m.bpm);
+				if (followEnergy) {
+					speed += ((0.6 + 0.9 * m.energy) - speed) * 0.05;
+					s.speedScale = speed;
+				}
+				if (followSections && m.section !== lastSection) { lastSection = m.section; s.stepFormation(1); }
+				musicLine = `${Math.round(m.bpm)} bpm · beat ${m.barBeat + 1} · energy ${Math.round(m.energy * 100)}% · section ${m.section + 1}`;
+			} else if (musicLine) musicLine = '';
+			raf = requestAnimationFrame(tick);
+		};
+		raf = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(raf);
+	});
 
 	/** Parameters whose graphs are showing. */
 	let paramGraphs = $state<string[]>([]);
@@ -1775,6 +1812,13 @@
 							<span class="prod-value beat-bpm" title="The show's beat, in beats a minute">{prod.beat.bpm ? `${Math.round(prod.beat.bpm)} bpm` : 'no beat'}</span>
 							<label class="toggle" title="Moving parameters follow the beat: one swing every ½, 1, 2, 4… beats, starting together on the downbeat"><input type="checkbox" checked={prod.beat.lock} onchange={(e) => st.setBeatLock((e.currentTarget as HTMLInputElement).checked)} /> Lock</label>
 						</div>
+						<div class="follow-row" title="Follow the piece the Jukebox is playing, from its analysis (beats, energy, sections)">
+							<span>Follow the music:</span>
+							<label class="toggle"><input type="checkbox" bind:checked={followBeat} /> Beat</label>
+							<label class="toggle"><input type="checkbox" bind:checked={followEnergy} /> Energy</label>
+							<label class="toggle"><input type="checkbox" bind:checked={followSections} /> Sections</label>
+						</div>
+						{#if musicLine}<p class="demo-field-hint music-line">{musicLine}</p>{/if}
 						<div class="prod-param">
 							<label class="toggle" title="Do not erase the picture between frames: everyone leaves trails (T)"><input type="checkbox" checked={prod.trails.on} onchange={(e) => st.setTrails((e.currentTarget as HTMLInputElement).checked)} /> Trails</label>
 							<input id="prodFade" type="range" min="0" max="0.5" step="0.005" value={prod.trails.fade} aria-label="How fast trails fade" title="How fast the trails fade: 0 never erases" oninput={(e) => st.setTrails(!!prod?.trails.on, (e.currentTarget as HTMLInputElement).valueAsNumber)} />

@@ -21,6 +21,7 @@ for root, _, files in sorted(os.walk(MUSIC)):
             'track': t.get('track'), 'year': t.get('year'), 'seconds': t.get('seconds'),
             'audio': t['audio'], 'musicians': t.get('musicians', []), 'note': t.get('note'),
             'links': t.get('links', []),
+            'analysis': (COVER_BASE + rel + '/analysis/' + name[:-4] + '.json') if os.path.exists(os.path.join(root, 'analysis', name[:-4] + '.json')) else None,
         })
     albums.append({
         'id': a['id'], 'title': a['title'], 'artist': a['artist'], 'year': a.get('year'),

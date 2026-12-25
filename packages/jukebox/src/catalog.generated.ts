@@ -71,7 +71,8 @@ export const ALBUMS: Album[] = [
       "title": "The album's credits (PDF)",
       "url": "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf"
      }
-    ]
+    ],
+    "analysis": "https://raw.githubusercontent.com/SimHacker/MicropolisCore/main/content/music/jerry-martin/be-tonal/analysis/01-spider-bite.json"
    },
    {
     "id": "jerry-martin/be-tonal/02-open-doors",
@@ -122,7 +123,8 @@ export const ALBUMS: Album[] = [
       "title": "The album's credits (PDF)",
       "url": "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf"
      }
-    ]
+    ],
+    "analysis": "https://raw.githubusercontent.com/SimHacker/MicropolisCore/main/content/music/jerry-martin/be-tonal/analysis/02-open-doors.json"
    },
    {
     "id": "jerry-martin/be-tonal/03-noise-of-art",
@@ -161,7 +163,8 @@ export const ALBUMS: Album[] = [
       "title": "The album's credits (PDF)",
       "url": "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf"
      }
-    ]
+    ],
+    "analysis": "https://raw.githubusercontent.com/SimHacker/MicropolisCore/main/content/music/jerry-martin/be-tonal/analysis/03-noise-of-art.json"
    },
    {
     "id": "jerry-martin/be-tonal/04-too-funky",
@@ -200,7 +203,8 @@ export const ALBUMS: Album[] = [
       "title": "The album's credits (PDF)",
       "url": "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf"
      }
-    ]
+    ],
+    "analysis": "https://raw.githubusercontent.com/SimHacker/MicropolisCore/main/content/music/jerry-martin/be-tonal/analysis/04-too-funky.json"
    },
    {
     "id": "jerry-martin/be-tonal/05-it-was-such-a-beautiful-life",
@@ -239,7 +243,8 @@ export const ALBUMS: Album[] = [
       "title": "The album's credits (PDF)",
       "url": "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf"
      }
-    ]
+    ],
+    "analysis": "https://raw.githubusercontent.com/SimHacker/MicropolisCore/main/content/music/jerry-martin/be-tonal/analysis/05-it-was-such-a-beautiful-life.json"
    },
    {
     "id": "jerry-martin/be-tonal/06-chill-resolve",
@@ -278,7 +283,8 @@ export const ALBUMS: Album[] = [
       "title": "The album's credits (PDF)",
       "url": "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf"
      }
-    ]
+    ],
+    "analysis": "https://raw.githubusercontent.com/SimHacker/MicropolisCore/main/content/music/jerry-martin/be-tonal/analysis/06-chill-resolve.json"
    },
    {
     "id": "jerry-martin/be-tonal/07-the-couple",
@@ -329,7 +335,8 @@ export const ALBUMS: Album[] = [
       "title": "The album's credits (PDF)",
       "url": "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf"
      }
-    ]
+    ],
+    "analysis": "https://raw.githubusercontent.com/SimHacker/MicropolisCore/main/content/music/jerry-martin/be-tonal/analysis/07-the-couple.json"
    },
    {
     "id": "jerry-martin/be-tonal/08-space-walk",
@@ -380,7 +387,8 @@ export const ALBUMS: Album[] = [
       "title": "The album's credits (PDF)",
       "url": "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf"
      }
-    ]
+    ],
+    "analysis": "https://raw.githubusercontent.com/SimHacker/MicropolisCore/main/content/music/jerry-martin/be-tonal/analysis/08-space-walk.json"
    },
    {
     "id": "jerry-martin/be-tonal/09-unexplored-forest",
@@ -423,7 +431,8 @@ export const ALBUMS: Album[] = [
       "title": "The album's credits (PDF)",
       "url": "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf"
      }
-    ]
+    ],
+    "analysis": "https://raw.githubusercontent.com/SimHacker/MicropolisCore/main/content/music/jerry-martin/be-tonal/analysis/09-unexplored-forest.json"
    },
    {
     "id": "jerry-martin/be-tonal/10-be-tonal",
@@ -474,7 +483,8 @@ export const ALBUMS: Album[] = [
       "title": "The album's credits (PDF)",
       "url": "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf"
      }
-    ]
+    ],
+    "analysis": "https://raw.githubusercontent.com/SimHacker/MicropolisCore/main/content/music/jerry-martin/be-tonal/analysis/10-be-tonal.json"
    }
   ]
  }
