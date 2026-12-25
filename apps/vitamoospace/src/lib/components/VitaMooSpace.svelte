@@ -2631,6 +2631,23 @@
 		display: none;
 	}
 
+	/* A turning arrow, as the Machine Room's outline has: ▸ closed, ▾ open. */
+	.demo-submenu-title::before {
+		content: '▸';
+		display: inline-block;
+		width: 1em;
+		opacity: 0.7;
+		transition: transform 0.12s;
+	}
+
+	.demo-submenu[open] > .demo-submenu-title::before {
+		transform: rotate(90deg);
+	}
+
+	.demo-submenu-title:hover::before {
+		opacity: 1;
+	}
+
 	.demo-submenu-body {
 		display: flex;
 		flex-direction: column;
