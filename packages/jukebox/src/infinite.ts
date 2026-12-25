@@ -27,7 +27,7 @@ export interface InfiniteGraph {
 	beats: number;
 	bar: number[];
 	loudness_db: number[];
-	colours: string[];
+	colors: string[];
 	/** [from beat, to beat, how alike 0 to 1]: play `to` where `from` would have played. */
 	jumps: [number, number, number][];
 	threshold: number;

@@ -61,7 +61,7 @@ export function musicAt(a: MusicAnalysis, t: number): MusicNow {
 	const t0 = a.beats[b] ?? 0;
 	const t1 = a.beats[b + 1] ?? t0 + 60 / (a.tempo.bpm || 120);
 	const span = Math.max(1e-3, t1 - t0);
-	// The tempo here, from the neighbouring beats: a piece that speeds up or slows down is followed.
+	// The tempo here, from the neighboring beats: a piece that speeds up or slows down is followed.
 	const near = a.beats.slice(Math.max(0, b - 4), Math.max(0, b - 4) + 9);
 	const gaps = near.slice(1).map((x, i) => x - near[i]!).sort((x, y) => x - y);
 	const bpm = gaps.length ? 60 / gaps[gaps.length >> 1]! : a.tempo.bpm;

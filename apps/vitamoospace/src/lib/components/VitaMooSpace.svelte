@@ -637,7 +637,7 @@
 	const SEQUENCE_RULES: { id: SequenceRule; label: string; about: string; count: string }[] = [
 		{ id: 'arms', label: 'By arm', about: 'Dancer number modulo the count: in the sunflower, 8, 13 or 21 trace its spiral arms', count: 'Arms' },
 		{ id: 'runs', label: 'In runs', about: 'The count of one dance, then the count of the next', count: 'Run' },
-		{ id: 'bands', label: 'In bands', about: 'Rings from the centre out, the count of them', count: 'Bands' },
+		{ id: 'bands', label: 'In bands', about: 'Rings from the center out, the count of them', count: 'Bands' },
 	];
 
 	/** The production number: how many dance, in what formation, doing what. */
@@ -1395,7 +1395,7 @@
 	}
 
 	onMount(() => {
-		let cancelled = false;
+		let canceled = false;
 		let stage: MooShowStage | null = null;
 		let msgInterval: ReturnType<typeof setInterval> | null = null;
 
@@ -1433,7 +1433,7 @@
 					characterPipeline: { animation: 'gpu', deformation: 'gpu' },
 					hooks: {
 						onMenu: ({ actor, clientX, clientY }) => {
-							if (cancelled || !stage) return;
+							if (canceled || !stage) return;
 							openPie = {
 								pie: actor >= 0 ? simPie(stage, actor) : stagePie(stage),
 								at: { x: clientX, y: clientY },
@@ -1441,7 +1441,7 @@
 							};
 						},
 						onOrbitViewChange: (s) => {
-							if (cancelled) return;
+							if (canceled) return;
 							rotY = Math.round(s.rotY);
 							rotX = Math.round(s.rotX);
 							zoom = Math.round(s.zoom);
@@ -1450,13 +1450,13 @@
 							if (stage) handleKeyAction(stage, action, v);
 						},
 						onProductionChange: () => {
-							if (stage && !cancelled) onProductionChange(stage);
+							if (stage && !canceled) onProductionChange(stage);
 						},
 						onDancesChange: () => {
-							if (stage && !cancelled) syncEditingFromStage(stage);
+							if (stage && !canceled) syncEditingFromStage(stage);
 						},
 						onCameraModeChange: (mode) => {
-							if (cancelled) return;
+							if (canceled) return;
 							cameraKind = mode.kind;
 							cameraSimName = mode.kind === 'orbit' ? '' : stage?.bodies[mode.actor]?.actorName || 'a Sim';
 						},
@@ -1493,17 +1493,17 @@
 					w.__mooPerformance = performanceRec;
 				}
 
-				if (cancelled) {
+				if (canceled) {
 					stage.destroy();
 					return;
 				}
 
 				const initialPack = DEMO_PACKS.find((p) => p.id === packVal) ?? DEMO_PACKS[0];
 				await stage.loadContentIndex(initialPack.indexUrl, (msg) => {
-					if (!cancelled) loadText = msg;
+					if (!canceled) loadText = msg;
 				});
 
-				if (cancelled) {
+				if (canceled) {
 					stage.destroy();
 					return;
 				}
@@ -1511,7 +1511,7 @@
 				await afterPackLoaded(stage);
 				lastGoodPackId = initialPack.id;
 
-				if (cancelled) {
+				if (canceled) {
 					stage.destroy();
 					return;
 				}
@@ -1540,7 +1540,7 @@
 				stage.start();
 			} catch (e) {
 				if (msgInterval) clearInterval(msgInterval);
-				if (!cancelled) {
+				if (!canceled) {
 					errorMsg = e instanceof Error ? e.message : String(e);
 				}
 				stage?.destroy();
@@ -1550,7 +1550,7 @@
 		})();
 
 		return () => {
-			cancelled = true;
+			canceled = true;
 			if (msgInterval) clearInterval(msgInterval);
 			unlink?.();
 			stage?.destroy();
@@ -1899,7 +1899,7 @@
 							<span class="prod-value">{prod.glide.toFixed(1)}s</span>
 						</div>
 						<div class="prod-param">
-							<label for="prodRipple" title="The edge dances behind the centre, so moves ripple outward (U, O)">Ripple</label>
+							<label for="prodRipple" title="The edge dances behind the center, so moves ripple outward (U, O)">Ripple</label>
 							<input id="prodRipple" type="range" min="0" max="1" step="0.025" value={prod.ripple} oninput={(e) => st.setRipple((e.currentTarget as HTMLInputElement).valueAsNumber)} />
 							<span class="prod-value">{Math.round(prod.ripple * 100)}%</span>
 						</div>

@@ -94,7 +94,7 @@ import { RIGS, CONCEPTS, shape, type Rig } from './rigs.js';
 /**
  * How the sequence choreography deals its dances out: by arm (dancer number modulo the count; in
  * the sunflower, 8, 13 or 21 arms trace its spirals), in runs (the count of one dance, then the
- * count of the next), or in bands from the centre out (the count of rings).
+ * count of the next), or in bands from the center out (the count of rings).
  */
 export type SequenceRule = 'arms' | 'runs' | 'bands';
 
@@ -158,7 +158,7 @@ export interface ProductionState {
     choreography: ChoreographyId;
     /** Seconds to glide into place. */
     glide: number;
-    /** Fraction of a dance loop the edge runs behind the centre: a ripple outward. */
+    /** Fraction of a dance loop the edge runs behind the center: a ripple outward. */
     ripple: number;
     /** True while the stage is exactly as its scene placed it. */
     sceneIntact: boolean;
@@ -1234,7 +1234,7 @@ export class MooShowStage {
     /** Eye camera's lean: 0 inside the head, 1 just over the shoulder. */
     private _eyeLean = 0.15;
 
-    /** Where the orbit camera is: around the scene's centre, in degrees and tenths of a unit. */
+    /** Where the orbit camera is: around the scene's center, in degrees and tenths of a unit. */
     get cameraOrbit(): { rotY: number; rotX: number; zoom: number } {
         return { rotY: this.spin.rotY, rotX: this.spin.rotX, zoom: this.spin.zoom };
     }
@@ -1941,7 +1941,7 @@ export class MooShowStage {
         this._productionChanged();
     }
 
-    /** Offset each dancer's place in the loop by its distance from the centre. */
+    /** Offset each dancer's place in the loop by its distance from the center. */
     setRipple(fraction: number): void {
         this._ripple = Math.max(0, Math.min(1, fraction));
         const lead = this._bodies[0]?.practices.find((p) => !p.stopWhenFaded);

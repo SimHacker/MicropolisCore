@@ -1,6 +1,6 @@
 # Music analysis
 
-Analyses an album's audio with [Essentia](https://essentia.upf.edu/) (the Music Technology Group of
+Analyzes an album's audio with [Essentia](https://essentia.upf.edu/) (the Music Technology Group of
 Universitat Pompeu Fabra, Barcelona) into tracks that VitaMoo's dancers and the music engine can
 follow: beats, downbeats and tempo; energy, loudness and brightness curves twice a second; note
 attacks and their density; sections; danceability; key.
@@ -17,7 +17,7 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/music-analysis/requireme
 Be Tonal's ten pieces take about 40 seconds. The Jukebox fetches a piece's analysis when it plays,
 and `jukebox.music()` reads it at the moment the piece is at (`musicAt` in
 [`packages/jukebox/src/analysis.ts`](../../packages/jukebox/src/analysis.ts)): the beat and how far
-into it, the tempo between the neighbouring beats, the beat of the bar, energy, brightness, density,
+into it, the tempo between the neighboring beats, the beat of the bar, energy, brightness, density,
 and the section. VitaMoo's Follow the music uses it.
 
 The tempo is Essentia's estimate, and for jazz it can be double or half the felt tempo (Space Walk and

@@ -184,7 +184,7 @@ panel in Micropolis (Jukebox, beside Sound) and in VitaMoo's sidebar.
   Audio Analysis and Audio Features services are closed to new applications, so we make our own:
   - **Tapped first.** Tap along with a piece once while it plays (VitaMoo's beat tap), and write the
     tempo and the first downbeat into its sidecar.
-  - **Analysed offline** for our own albums: Essentia (the MTG's library, in Python, or essentia.js in
+  - **Analyzed offline** for our own albums: Essentia (the MTG's library, in Python, or essentia.js in
     WebAssembly) over each WAV: `RhythmExtractor2013` for beats and tempo, onsets, loudness and
     energy, danceability, key, and its trained models for mood, arousal and valence; written into the
     sidecars, so playing a piece hands the dancers its beats and moods with no analysis in the page.
@@ -201,7 +201,7 @@ panel in Micropolis (Jukebox, beside Sound) and in VitaMoo's sidebar.
 ## The Welcome city
 
 New players start in the world, not on a form: the game opens on a Welcome city, the word
-"Welcome" (or "Micropolis") drawn in roads and buildings, centred and playing welcome music.
+"Welcome" (or "Micropolis") drawn in roads and buildings, centered and playing welcome music.
 
 - `about.cty` is a placeholder for it; a better one is to be built.
 - The panels at the start are a start stack: new random city (with a preview), the scenarios with

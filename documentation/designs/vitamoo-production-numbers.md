@@ -56,7 +56,7 @@ by one and the end covers the hundreds.
 ### Formation
 
 A formation is a function from (dancer *i*, count *n*, parameters, time) to a place: x, z, facing,
-and two things for choreography: a group (ring, row, arm) and a reach (0 at the centre, 1 at the
+and two things for choreography: a group (ring, row, arm) and a reach (0 at the center, 1 at the
 edge). Each has four parameters, and each parameter can bounce.
 
 | Formation | Parameters | Notes |
@@ -66,7 +66,7 @@ edge). Each has four parameters, and each parameter can bounce.
 | Block | columns, spacing, shear, turn | A marching band |
 | Chorus line | lines, spacing, bow, line gap | Lines across the stage, straight or bowed |
 | Wave | spacing, swell, wavelength, speed | A block whose rows surge forward and back |
-| Kaleidoscope | mirrors, spacing, curl, spin | One curled arm, mirrored round the centre |
+| Kaleidoscope | mirrors, spacing, curl, spin | One curled arm, mirrored round the center |
 | Couples | spacing, partners, twirl, floor spin | A ballroom: dancers 0 and 1, 2 and 3, … face each other in pairs over the floor, twirling round each other |
 | Contra lines | sets, spacing, across, progress | Line dancing: leads in one line, follows facing them, the lines sliding along each other as a contra dance progresses |
 | Square dance | square, between, partners, promenade | Sets of four couples on the sides of a square, side by side, facing in; they promenade round it |
@@ -85,13 +85,13 @@ so a change of formation, count or parameter flows instead of jumping. Formation
 | As they are | Nobody changes dance |
 | In unison | Everyone dances the lead's dance |
 | By group | Each ring, row or arm its own dance, stepping through the list from the lead's |
-| Alternating | Neighbours alternate between the lead's dance and the next |
+| Alternating | Neighbors alternate between the lead's dance and the next |
 | Shuffled | Each dancer a dance at random |
 
 The lead is the selected Sim, or the first when everyone is selected. "Everyone to the next dance"
 (the `.` key, A on a controller) keeps the pattern: in groups, every group moves on one.
 
-Ripple sets how far behind the centre the edge dances, as a fraction of the loop, so a move starts in
+Ripple sets how far behind the center the edge dances, as a fraction of the loop, so a move starts in
 the middle and spreads outward.
 
 ### Moving parameters, after Electropaint
@@ -131,7 +131,7 @@ panel, two taps or more, the last of them a downbeat. With Lock on (it starts on
 parameter swings in time: one swing every ¼, ½, 1, 2, 4, 8 or 16 beats, whichever is nearest its own
 speed, all starting together on the downbeat, and a parameter set moving later joins in. Next: dance
 changes, choreography steps and the walking machine on the beat, and the beat from the music itself:
-each piece's beat and mood tracks in its sidecar, tapped or analysed with Essentia, driving the show
+each piece's beat and mood tracks in its sidecar, tapped or analyzed with Essentia, driving the show
 as the Jukebox plays it (MUSIC.md, "A beat track and a mood track for each piece").
 
 ### Trails
@@ -150,7 +150,7 @@ The Sequence choreography deals a list of dances out over the dancers, by one of
 |---|---|---|
 | By arm | dance number (*i* + offset) mod count, round the list | In the sunflower, dancers whose numbers share a remainder modulo a Fibonacci number (8, 13, 21) line up in spiral arms, so 13 arms with two dances gives two families of spirals |
 | In runs | (*i* + offset) ÷ count, round the list | A bunch of one dance, then a bunch of the next |
-| In bands | the ring of its distance from the centre | Rings of different dances, from the middle out |
+| In bands | the ring of its distance from the center | Rings of different dances, from the middle out |
 
 Two, three or more dances can be in the list, each with ‹ › to change it.
 

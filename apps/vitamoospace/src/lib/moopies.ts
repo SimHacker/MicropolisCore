@@ -3,7 +3,7 @@
  * crowd), right-click a Sim for that Sim's pie (dance, size, spin, see through its eyes).
  *
  * Pull-outs act live: pulling on past a label changes the camera, the speed or a Sim's size as you
- * pull, and letting go keeps it; cancelling puts it back. Dances crossfade in while you point at
+ * pull, and letting go keeps it; canceling puts it back. Dances crossfade in while you point at
  * them, so you can sweep across the dance list and watch the crowd change step under the pointer.
  */
 import { pie, withMore, type Item, type Pie } from '@hyperties/pie';
@@ -27,7 +27,7 @@ function danceNames(stage: MooShowStage): string[] {
 
 /**
  * Dance items for `actor` (-1 for everyone): pointing at one crossfades to it, so a sweep across
- * them is a live audition; cancelling crossfades everyone back to what they were dancing.
+ * them is a live audition; canceling crossfades everyone back to what they were dancing.
  */
 function danceItems(stage: MooShowStage, actor: number): Item[] {
 	const before = dancesNow(stage);
@@ -128,7 +128,7 @@ export function stagePie(stage: MooShowStage): Pie {
 		mode.kind === 'orbit'
 			? liveNumber({
 				// The angle follows the pull itself, not the last angle: pull less to come back down.
-				// Near the centre looks up at them, the label is level, further out looks down from above.
+				// Near the center looks up at them, the label is level, further out looks down from above.
 				label: 'Tilt', about: 'From looking up at them, through level, to looking down from above', note: 'Pull out to rise, pull back in to come down', step: 30, most: 6,
 				read: () => cam().rotX, apply: (x) => stage.setCameraOrbit({ rotX: x }),
 				value: (_x, n) => Math.max(-20, Math.min(85, -20 + n * 20)), text: (x) => (Math.abs(x) < 3 ? 'Level' : x < 0 ? `Up ${Math.round(-x)}°` : `Down ${Math.round(x)}°`),
@@ -154,7 +154,7 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
 	const outfitItems = withMore(outfits, 8);
 	// How far Spin me!, Forward and Turn right were pulled, read when they are chosen.
 	let spin = 0, ahead = 0, around = 0;
-	// Pointing at "My eyes" looks out of them; moving off it, or cancelling, goes back to whatever
+	// Pointing at "My eyes" looks out of them; moving off it, or canceling, goes back to whatever
 	// the camera was doing when the pie opened (which may already be these eyes).
 	const cameraBefore = stage.cameraMode;
 	const chosen = stage.selectionKind === 'some' && stage.isSelected(actor);
@@ -172,7 +172,7 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
 		},
 		{ label: 'Follow me', about: `Follow ${name} from behind`, note: 'A chase camera, at your zoom', action: { camera: 'follow' } },
 		{ label: 'Back to the stage', about: 'The camera around the stage again', note: 'Esc does this too', action: { camera: 'orbit' } },
-		{ label: 'Look at me', about: `Turn the stage camera to look at ${name}`, note: 'Centres the stage on this Sim', action: { lookAt: true } },
+		{ label: 'Look at me', about: `Turn the stage camera to look at ${name}`, note: 'Centers the stage on this Sim', action: { lookAt: true } },
 	]);
 	const move = pie({ count: 4, label: `Move: ${name}`, note: 'Like a Logo turtle;\nY drives with the arrows' }, [
 		{ label: 'Forward', about: `${name} slides forward the way they face`, note: 'Pull out to go further', pull: { step: 30, most: 6, text: (n: number) => `Forward ${n || 1}` }, action: { forward: true }, preview: (n: number | null) => { ahead = n ?? 0; }, onChosen: () => stage.turtleForward(actor, 1.5 * Math.max(1, ahead)) },

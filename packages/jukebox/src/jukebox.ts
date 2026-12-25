@@ -10,7 +10,7 @@
  *   picks up again when it is back. After every piece in the list has failed in a row it stops and
  *   says so, instead of spinning.
  * - The game can interrupt it: `interrupt('pause')` or `interrupt('duck')` returns a release
- *   function; while any interruption holds, the music is paused or quietened, and when the last is
+ *   function; while any interruption holds, the music is paused or quieted, and when the last is
  *   released it comes back as it was (an easter egg's video, a sound that must be heard).
  */
 import { AudioSource, BandcampSource, YouTubeSource } from './sources.js';
@@ -302,7 +302,7 @@ export class Jukebox {
 
 	/**
 	 * The music now, from the playing piece's analysis: the beat, where in it, the tempo, the bar,
-	 * energy, brightness, density, section. Null when nothing analysed is playing.
+	 * energy, brightness, density, section. Null when nothing analyzed is playing.
 	 */
 	music(): MusicNow | null {
 		if (!this.analysis || this.state !== 'playing') return null;

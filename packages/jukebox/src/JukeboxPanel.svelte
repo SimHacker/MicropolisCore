@@ -74,7 +74,7 @@
 				{#if t}<div class="by" title="{t.track.artist}, {t.album.title} ({t.album.year}), track {t.track.track}">{t.track.artist} · <i>{t.album.title}</i> ({t.album.year}) · track {t.track.track}</div>{/if}
 				<!-- The time first, in figures of one width, then the state, on one line that never wraps, so
 				     nothing below moves when the state changes. -->
-				<div class="state" title="{STATE_TEXT[view.state] ?? view.state}{view.interrupted === 'pause' ? ', held by the game' : view.interrupted === 'duck' ? ', quietened by the game' : ''}">
+				<div class="state" title="{STATE_TEXT[view.state] ?? view.state}{view.interrupted === 'pause' ? ', held by the game' : view.interrupted === 'duck' ? ', quieted by the game' : ''}">
 					<span class="clock">{time(view.position)} / {time(view.duration)}</span>
 					· {STATE_TEXT[view.state] ?? view.state}{view.interrupted === 'pause' ? ' (held)' : view.interrupted === 'duck' ? ' (quiet)' : ''}
 				</div>
@@ -194,7 +194,7 @@
 	.note { margin: 0; opacity: 0.8; font-style: italic; }
 	.infinite { display: flex; flex-direction: column; gap: 4px; }
 	.inf-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-	.inf-row label { display: inline-flex; gap: 3px; align-items: center; }
+	.inf-row label { display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; }
 	.inf-more summary { cursor: pointer; opacity: 0.85; }
 	.inf-gloss { margin: 3px 0; opacity: 0.7; font-size: 11px; line-height: 1.35; }
 	.inf-slider { display: grid; grid-template-columns: 104px 1fr; gap: 4px; align-items: center; }

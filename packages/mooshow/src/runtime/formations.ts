@@ -6,7 +6,7 @@
  * Tristram's Electropaint, so a formation keeps moving with nobody touching it. The stage eases each
  * Sim toward its place, so changing formation, count or a parameter glides instead of jumping.
  *
- * Every formation also reports a group (ring, row, arm) and a distance from the centre, 0 to 1, which
+ * Every formation also reports a group (ring, row, arm) and a distance from the center, 0 to 1, which
  * choreography uses to give groups different dances and to send ripples outward.
  */
 
@@ -42,7 +42,7 @@ export interface Place {
     direction: number;
     /** Ring, row or arm: which group the dancer is in, for choreography. */
     group: number;
-    /** 0 at the centre to 1 at the edge. */
+    /** 0 at the center to 1 at the edge. */
     reach: number;
 }
 
@@ -108,12 +108,12 @@ export const FORMATIONS: Formation[] = [
         about: 'Circles inside circles, each turning the other way from the one inside it',
         params: [
             { key: 'gap', label: 'Ring gap', min: 0.8, max: 4, step: 0.05, value: 1.6, about: 'Distance between rings' },
-            { key: 'elbow', label: 'Elbow room', min: 0.6, max: 3, step: 0.05, value: 1.1, jumpy: true, about: 'Space between neighbours on a ring' },
+            { key: 'elbow', label: 'Elbow room', min: 0.6, max: 3, step: 0.05, value: 1.1, jumpy: true, about: 'Space between neighbors on a ring' },
             { key: 'spin', label: 'Spin', min: -60, max: 60, step: 1, value: 12, about: 'Degrees a second; alternate rings turn the other way', rate: true },
             { key: 'outward', label: 'Facing', min: -1, max: 1, step: 0.05, value: -1, about: 'Inward, to the front, or outward' },
         ],
         place(i, n, p, t) {
-            // Ring k holds about 2πk·gap/elbow dancers; the centre holds one.
+            // Ring k holds about 2πk·gap/elbow dancers; the center holds one.
             let ring = 0, start = 0, size = 1;
             while (i >= start + size) {
                 start += size;
@@ -171,7 +171,7 @@ export const FORMATIONS: Formation[] = [
     {
         id: 'wave',
         label: 'Wave',
-        about: 'A block whose rows rise and fall in a travelling wave across the floor',
+        about: 'A block whose rows rise and fall in a traveling wave across the floor',
         params: [
             { key: 'spacing', label: 'Spacing', min: 0.6, max: 3, step: 0.05, value: 1.2, about: 'Distance between dancers' },
             { key: 'height', label: 'Swell', min: 0, max: 4, step: 0.05, value: 1.2, about: 'How far the wave pushes them forward and back' },
@@ -190,7 +190,7 @@ export const FORMATIONS: Formation[] = [
     {
         id: 'kaleidoscope',
         label: 'Kaleidoscope',
-        about: 'One spiral arm, mirrored round the centre like a kaleidoscope seen from above',
+        about: 'One spiral arm, mirrored round the center like a kaleidoscope seen from above',
         params: [
             { key: 'folds', label: 'Mirrors', min: 2, max: 12, step: 1, value: 6, jumpy: true, about: 'How many times the arm repeats round the circle' },
             { key: 'spacing', label: 'Spacing', min: 0.15, max: 2, step: 0.05, value: 0.4, about: 'How far apart the dancers stand' },
@@ -232,7 +232,7 @@ export const FORMATIONS: Formation[] = [
         about: 'Line dancing: leads in one line, follows facing them in the other, and the lines slide along each other as a contra dance progresses',
         params: [
             { key: 'sets', label: 'Sets', min: 1, max: 8, step: 1, value: 1, jumpy: true, about: 'How many pairs of lines' },
-            { key: 'spacing', label: 'Spacing', min: 0.6, max: 2.5, step: 0.05, value: 1, about: 'Distance between neighbours in a line' },
+            { key: 'spacing', label: 'Spacing', min: 0.6, max: 2.5, step: 0.05, value: 1, about: 'Distance between neighbors in a line' },
             { key: 'gap', label: 'Across', min: 0.6, max: 4, step: 0.05, value: 1.6, about: 'Distance between the facing lines' },
             { key: 'slide', label: 'Progress', min: -1.5, max: 1.5, step: 0.05, value: 0, about: 'Places a second the lines slide along each other', rate: true },
         ],
@@ -269,7 +269,7 @@ export const FORMATIONS: Formation[] = [
             const cz = ((Math.ceil(squares / cols) - 1) / 2 - Math.floor(sq / cols)) * (p.size + p.spacing);
             const a = rad(side * 90 + (p.promenadePhase ?? 0));
             const r = p.size / 2;
-            // The couple stands side by side on their side of the square, both facing its centre.
+            // The couple stands side by side on their side of the square, both facing its center.
             const sx = Math.cos(a), sz = -Math.sin(a);
             const off = (i % 2 === 0 ? -1 : 1) * p.gap / 2;
             const x = cx + r * Math.sin(a) + sx * off, z = cz + r * Math.cos(a) + sz * off;
@@ -300,9 +300,9 @@ export const FORMATIONS: Formation[] = [
         about: 'Two facing lines with an aisle between them, and one couple at a time dancing down the aisle, then the next, as at a wedding',
         params: [
             { key: 'aisle', label: 'Aisle', min: 1, max: 6, step: 0.05, value: 3.4, about: 'How wide the aisle is' },
-            { key: 'spacing', label: 'Spacing', min: 0.6, max: 2, step: 0.05, value: 0.9, about: 'Distance between neighbours in a line' },
+            { key: 'spacing', label: 'Spacing', min: 0.6, max: 2, step: 0.05, value: 0.9, about: 'Distance between neighbors in a line' },
             { key: 'speed', label: 'Down the aisle', min: 0, max: 1, step: 0.01, value: 0.15, about: 'Couples a second: how fast each couple travels the aisle', rate: true },
-            { key: 'gap', label: 'Partners', min: 0.3, max: 1.5, step: 0.05, value: 0.7, about: 'How far apart the travelling partners are' },
+            { key: 'gap', label: 'Partners', min: 0.3, max: 1.5, step: 0.05, value: 0.7, about: 'How far apart the traveling partners are' },
         ],
         place(i, n, p) {
             const pairs = Math.max(1, Math.ceil(n / 2));
@@ -485,7 +485,7 @@ export const CHOREOGRAPHIES: { id: ChoreographyId; label: string; about: string 
     { id: 'keep', label: 'As they are', about: 'Everyone keeps dancing what they dance now' },
     { id: 'unison', label: 'In unison', about: 'Everyone the same dance' },
     { id: 'groups', label: 'By group', about: 'Each ring, row or arm its own dance' },
-    { id: 'alternate', label: 'Alternating', about: 'Neighbours take turns between dances' },
+    { id: 'alternate', label: 'Alternating', about: 'Neighbors take turns between dances' },
     { id: 'shuffle', label: 'Shuffled', about: 'Each dancer a dance at random' },
-    { id: 'sequence', label: 'Sequence', about: 'A list of dances dealt out by spiral arm, in runs, or in bands from the centre' },
+    { id: 'sequence', label: 'Sequence', about: 'A list of dances dealt out by spiral arm, in runs, or in bands from the center' },
 ];

@@ -1,4 +1,4 @@
-"""Analyse an album's audio with Essentia into tracks the dancers and the music engine can follow.
+"""Analyze an album's audio with Essentia into tracks the dancers and the music engine can follow.
 
 The audio stays out of git: point this at the folder of WAVs (or MP3s) on your own disk. What it
 writes is checked in, one JSON file per piece, in the album's analysis/ folder under content/music:
@@ -18,7 +18,7 @@ writes is checked in, one JSON file per piece, in the album's analysis/ folder u
                beat's timbre (MFCCs), harmony (HPCP chroma) and loudness, and the jumps: pairs of
                beats that sound alike, at the same place in the bar, with what came before them
                alike too, so the music can leave one and carry on from the other without a seam.
-               Each beat also has a colour from its timbre, to draw the map.
+               Each beat also has a color from its timbre, to draw the map.
 
   python3 tools/music-analysis/analyze.py <audio-dir> <album-dir-in-content/music>
   python3 tools/music-analysis/analyze.py ~/Music/BeTonal-wavs content/music/jerry-martin/be-tonal
@@ -129,25 +129,25 @@ def infinite(audio, beats, downbeats):
     back = [jp for jp in jumps if jp[1] < jp[0]]
     last = max((jp[0] for jp in back), default=None)
 
-    # A colour per beat from its timbre: the first three principal components, to 0..255.
+    # A color per beat from its timbre: the first three principal components, to 0..255.
     u, sv, vt = np.linalg.svd(tz - tz.mean(0), full_matrices=False)
     pcs = tz @ vt[:3].T
     lo, hi = np.percentile(pcs, 3, axis=0), np.percentile(pcs, 97, axis=0)
     rgb = np.clip((pcs - lo) / np.where(hi > lo, hi - lo, 1), 0, 1)
-    colours = ['#%02x%02x%02x' % tuple(int(60 + 195 * c) for c in row) for row in rgb]
+    colors = ['#%02x%02x%02x' % tuple(int(60 + 195 * c) for c in row) for row in rgb]
 
     return {
         'beats': n,
         'bar': bar,
         'loudness_db': [round(float(x), 1) for x in loud],
-        'colours': colours,
+        'colors': colors,
         'jumps': jumps,
         'threshold': round(threshold, 4),
         'last_jump_back': last,
     }
 
 
-def analyse(path):
+def analyze(path):
     audio = es.MonoLoader(filename=path, sampleRate=SR)()
     seconds = len(audio) / SR
 
@@ -240,7 +240,7 @@ def main():
             print('no sidecar for', name)
             continue
         path = os.path.join(audio_dir, name)
-        a = analyse(path)
+        a = analyze(path)
         doc = {
             'format': 'music-analysis', 'version': 1, 'piece': slug,
             'made_by': f'Essentia {essentia.__version__}, tools/music-analysis/analyze.py',
