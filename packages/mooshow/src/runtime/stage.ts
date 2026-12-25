@@ -44,6 +44,10 @@ type ResolvedRenderer = VitaMooRenderer | null;
 
 /** How the camera looks: around the scene, out of a Sim's eyes, or following a Sim. */
 export type CameraMode = { kind: 'orbit' } | { kind: 'eyes'; actor: number } | { kind: 'follow'; actor: number };
+
+function sameCameraMode(a: CameraMode, b: CameraMode): boolean {
+    return a.kind === b.kind && (a.kind === 'orbit' || (b.kind !== 'orbit' && a.actor === b.actor));
+}
 type RendererBackendName = VitaMooRenderer['backend'];
 
 /** `?renderer=` (or `?vitamooRenderer=`) names: webgpu (gpu), webgl (webgl2, gl). */
@@ -57,6 +61,9 @@ function rendererFromUrl(): RendererBackendName | null {
     }
 }
 type RendererWithDebug = NonNullable<ResolvedRenderer> & { setDebugSlice(mode: number): void };
+
+/** Dances fading out at once on one Sim, during a crossfade; any more and the quietest stop. */
+const MAX_FADING_PRACTICES = 2;
 
 const SPEED_KEY_SLIDER: Record<string, number> = {
     '1': 25,
@@ -682,9 +689,71 @@ export class MooShowStage {
 
     /** Orbit the scene, look out of a Sim's eyes, or follow a Sim from behind. */
     setCameraMode(mode: CameraMode, eyeLean?: number): void {
+        const before = this._cameraMode;
         this._cameraMode = mode;
         if (eyeLean !== undefined) this._eyeLean = Math.max(0, Math.min(1, eyeLean));
+        if (!sameCameraMode(before, mode)) this.hooks.onCameraModeChange?.(mode);
         this._renderFrame();
+    }
+
+    /**
+     * The performance keys: camera, size, spin and copy, for playing the stage live to music.
+     * They act on the selected Sim, or everyone when All persons is selected; none of them loses
+     * anything (Escape, backslash, and pressing V or F again put things back). True when the key was one of them.
+     */
+    private _performanceKey(e: KeyboardEvent): boolean {
+        const n = this._bodies.length;
+        const sel = this._selectedActor;
+        const who = sel >= 0 && sel < n ? sel : -1;
+        const one = who >= 0 ? who : 0;
+        const mode = this._cameraMode;
+        switch (e.key) {
+            case 'Escape':
+                if (mode.kind === 'orbit') return false;
+                this.setCameraMode({ kind: 'orbit' });
+                (document.activeElement as HTMLElement | null)?.blur?.();
+                return true;
+            case 'v': case 'V':
+                if (n === 0) return true;
+                if (mode.kind === 'eyes' && mode.actor === one) this.setCameraMode({ kind: 'orbit' });
+                else this.setCameraMode({ kind: 'eyes', actor: one }, e.shiftKey ? 0.6 : 0.15);
+                return true;
+            case 'f': case 'F':
+                if (n === 0) return true;
+                if (mode.kind === 'follow' && mode.actor === one) this.setCameraMode({ kind: 'orbit' });
+                else this.setCameraMode({ kind: 'follow', actor: one });
+                return true;
+            case 'c': case 'C': {
+                const dance = this.danceOf(one);
+                if (dance) void this.crossfadeAnimation(dance, -1, 500);
+                return true;
+            }
+            case 'r': case 'R':
+                this.kickSpin(who, e.shiftKey ? -12 : 12);
+                return true;
+            case ']':
+                this.setActorScale(who, this.actorScale(one) * 1.15);
+                return true;
+            case '[':
+                this.setActorScale(who, this.actorScale(one) / 1.15);
+                return true;
+            case '\\':
+                this.setActorScale(who, 1);
+                return true;
+            case 'ArrowUp': case 'ArrowDown':
+                if (!e.shiftKey) return false;
+                this.setCameraOrbit({ rotX: Math.max(-20, Math.min(85, this.spin.rotX + (e.key === 'ArrowUp' ? 5 : -5))) });
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** What the Sim `actor` dances, or is crossfading into: its newest layer not fading out. */
+    danceOf(actor: number): string | null {
+        const ps = this._bodies[actor]?.practices ?? [];
+        for (let i = ps.length - 1; i >= 0; i--) if (!ps[i].stopWhenFaded) return ps[i].skill?.name ?? null;
+        return ps[ps.length - 1]?.skill?.name ?? null;
     }
 
     /** A Sim's size: 1 as made. */
@@ -718,10 +787,20 @@ export class MooShowStage {
             const practice = await this.loader._loadAnimation(animName, body.skeleton);
             if (!practice) return;
             const now = this._animTime;
-            for (const p of body.practices) p.fadeOut(now, ticks);
+            // Fade out only what is still playing at full strength. Restarting the fade of a dance
+            // already on its way out kept it from ever reaching silence, so sweeping across a pie's
+            // dances piled up two dozen layers a Sim and dropped Stadium from 120 to 80 frames a
+            // second. And keep at most two on their way out: the quietest go at once.
+            for (const p of body.practices) if (!p.stopWhenFaded) p.fadeOut(now, ticks);
+            const leaving = body.practices.filter((p) => p.stopWhenFaded).sort((x, y) => y.weight - x.weight);
+            if (leaving.length > MAX_FADING_PRACTICES) {
+                const drop = new Set(leaving.slice(MAX_FADING_PRACTICES));
+                body.practices = body.practices.filter((p) => !drop.has(p));
+            }
             practice.fadeIn(now, ticks, 1);
             body.practices.push(practice);
         }));
+        this.hooks.onDancesChange?.();
         this._renderFrame();
     }
 
@@ -770,7 +849,9 @@ export class MooShowStage {
                 const eye = { x: h.pos.x - (f.x / flat) * dist, y: h.pos.y + dist * 0.45, z: h.pos.z - (f.z / flat) * dist };
                 return { eye, target: h.pos };
             }
+            // The Sim it was on is gone (a new scene, fewer Sims): back to the stage, and say so.
             this._cameraMode = { kind: 'orbit' };
+            this.hooks.onCameraModeChange?.(this._cameraMode);
         }
         const zoom = this.spin.zoom / 10;
         const rotYRad = this.spin.rotY * Math.PI / 180;
@@ -1792,7 +1873,18 @@ export class MooShowStage {
         };
 
         window.addEventListener('keydown', (e: KeyboardEvent) => {
-            if (isInputFocused()) return;
+            // An open pie menu takes its keys first (Escape cancels it, arrows step it).
+            if (e.defaultPrevented || isInputFocused()) return;
+            // A focused button or tab takes Space and Enter for itself (the sidebar's ‹ › steppers
+            // repeat on them); every other key still reaches the stage, so a performer can keep a
+            // button focused and play the stage from the keyboard.
+            const focusTag = document.activeElement?.tagName;
+            if ((e.key === ' ' || e.key === 'Enter') && (focusTag === 'BUTTON' || focusTag === 'SUMMARY')) return;
+
+            if (!e.ctrlKey && !e.metaKey && !e.altKey && this._performanceKey(e)) {
+                e.preventDefault();
+                return;
+            }
 
             if (!e.ctrlKey && !e.metaKey && !e.altKey) {
                 const sliderVal = SPEED_KEY_SLIDER[e.key];

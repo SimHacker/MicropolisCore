@@ -26,6 +26,10 @@ export interface MooShowHooks {
     onSceneIdChange?: (sceneId: string | null) => void;
     onAnimationTick?: (time: number) => void;
     onKeyAction?: (action: KeyAction, value?: number) => void;
+    /** Some Sims changed dance (a crossfade began): the host can show what they dance now. */
+    onDancesChange?: () => void;
+    /** The camera moved between orbiting the stage, looking out of a Sim's eyes, and following a Sim. */
+    onCameraModeChange?: (mode: { kind: 'orbit' } | { kind: 'eyes'; actor: number } | { kind: 'follow'; actor: number }) => void;
     /** Canvas / wheel / drag changed stage orbit (sync sliders in the host UI). */
     onOrbitViewChange?: (state: OrbitViewState) => void;
 }

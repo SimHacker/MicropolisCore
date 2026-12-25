@@ -14,12 +14,9 @@ function danceLabel(name: string): string {
 	return name.replace(/^(adult|ross|child|c2o|a2o|xskill)-/i, '').replace(/-/g, ' ');
 }
 
-/** What each body is dancing now: the loudest layer's skill. */
+/** What each body dances, or is crossfading into. */
 function dancesNow(stage: MooShowStage): (string | null)[] {
-	return stage.bodies.map((b) => {
-		const loudest = [...b.practices].sort((x, y) => (y.weight ?? 1) - (x.weight ?? 1))[0];
-		return loudest?.skill?.name ?? null;
-	});
+	return stage.bodies.map((_, i) => stage.danceOf(i));
 }
 
 /** The dances a pie offers: every skill the content has, those that loop first. */
@@ -152,6 +149,9 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
 	}));
 	const outfitItems = withMore(outfits, 8);
 	let spin = 0;
+	// Pointing at "My eyes" looks out of them; moving off it, or cancelling, goes back to whatever
+	// the camera was doing when the pie opened (which may already be these eyes).
+	const cameraBefore = stage.cameraMode;
 	return pie({ count: 8, label: name, note: 'Pull out past a label to do more of it' }, [
 		{ label: 'Dance', about: `Change ${name}'s dance`, note: 'Sweep across the dances to audition them', submenu: dancePie(stage, actor, `${name} dances`) },
 		{
@@ -159,7 +159,7 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
 			pull: { step: 40, most: 4, smooth: true, text: (n: number) => (n <= 1 ? 'My eyes' : 'Over my shoulder') },
 			action: { camera: 'eyes' },
 			preview: (n: number | null) => {
-				if (n === null) stage.setCameraMode({ kind: 'orbit' });
+				if (n === null) stage.setCameraMode(cameraBefore);
 				else stage.setCameraMode({ kind: 'eyes', actor }, Math.max(0, n - 1) / 3);
 			},
 		},

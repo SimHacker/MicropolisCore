@@ -15,6 +15,7 @@
 	import PieMenu from '@hyperties/pie/PieMenu.svelte';
 	import type { Item, Pie } from '@hyperties/pie';
 	import { stagePie, simPie, choose as choosePie } from '$lib/moopies';
+	import { stepper, stepSelect } from './stepper';
 
 	/** The pie open now: right-click the stage or a Sim. */
 	let openPie = $state<{ pie: Pie; at: { x: number; y: number }; actor: number } | null>(null);
@@ -181,9 +182,13 @@
 		});
 	}
 
-	function activeSkillName(body: { practices?: { skill?: { name?: string } }[] }): string | undefined {
-		const p = body.practices?.[0];
-		return p?.skill?.name;
+	/** The dance a Sim is doing, or crossfading into: its newest layer that is not fading out. */
+	function activeSkillName(body: {
+		practices?: { skill?: { name?: string }; stopWhenFaded?: boolean }[];
+	}): string | undefined {
+		const ps = body.practices ?? [];
+		for (let i = ps.length - 1; i >= 0; i--) if (!ps[i].stopWhenFaded) return ps[i].skill?.name;
+		return ps[ps.length - 1]?.skill?.name;
 	}
 
 	function matchSkillValue(want: string, options: string[]): string {
@@ -374,6 +379,9 @@
 
 	let pauseLabel = $state('Pause');
 	let pauseActive = $state(false);
+	/** Where the camera is: around the stage, out of a Sim's eyes, or following one. */
+	let cameraKind = $state<'orbit' | 'eyes' | 'follow'>('orbit');
+	let cameraSimName = $state('');
 
 	let stageRef = $state<MooShowStage | null>(null);
 	let filesApiError = $state<string | null>(null);
@@ -1151,6 +1159,14 @@
 						onKeyAction: (action, v) => {
 							if (stage) handleKeyAction(stage, action, v);
 						},
+						onDancesChange: () => {
+							if (stage && !cancelled) syncEditingFromStage(stage);
+						},
+						onCameraModeChange: (mode) => {
+							if (cancelled) return;
+							cameraKind = mode.kind;
+							cameraSimName = mode.kind === 'orbit' ? '' : stage?.bodies[mode.actor]?.actorName || 'a Sim';
+						},
 						onSelectionChange: () => {
 							if (!stage) return;
 							const bodies = stage.bodies;
@@ -1356,7 +1372,9 @@
 					<summary class="demo-submenu-title">Content</summary>
 					<div class="demo-submenu-body">
 						<label class="demo-field-label" for="selPack">Demo pack</label>
-						<select
+						<div class="select-step">
+							<button type="button" class="step-btn" id="selPackPrev" title="Previous demo pack (hold Space or Enter to run through)" aria-label="Previous demo pack" disabled={!uiReady || packBusy} use:stepper={() => stepSelect('selPack', -1)}>&lsaquo;</button>
+<select
 							id="selPack"
 							bind:value={packVal}
 							disabled={!uiReady || packBusy}
@@ -1366,6 +1384,8 @@
 								<option value={p.id}>{p.label}</option>
 							{/each}
 						</select>
+							<button type="button" class="step-btn" id="selPackNext" title="Next demo pack (hold Space or Enter to run through)" aria-label="Next demo pack" disabled={!uiReady || packBusy} use:stepper={() => stepSelect('selPack', 1)}>&rsaquo;</button>
+						</div>
 						<p class="demo-field-hint">
 							Exchange JSON lists playing scenes and templates; <code>assetIndexRef</code> loads mesh
 							lists. Pure glTF and other 3D interchanges are separate files referenced from the
@@ -1378,7 +1398,9 @@
 				<details class="demo-submenu" open>
 					<summary class="demo-submenu-title">Playing scene</summary>
 					<div class="demo-submenu-body">
-					<select
+					<div class="select-step">
+						<button type="button" class="step-btn" id="btnScenePrev" title="Previous playing scene (hold Space or Enter to run through)" aria-label="Previous playing scene" disabled={!uiReady || packBusy} use:stepper={() => { if (stageRef) void stepScene(stageRef, -1); }}>&lsaquo;</button>
+						<select
 						id="selScene"
 						bind:value={sceneVal}
 						disabled={!uiReady || packBusy}
@@ -1388,23 +1410,7 @@
 							<option value={String(i)}>{sc.name}</option>
 						{/each}
 					</select>
-					<div class="nav-row">
-						<button
-							type="button"
-							class="nav-btn"
-							id="btnScenePrev"
-							title="Previous playing scene"
-							aria-label="Previous playing scene"
-							onclick={() => stageRef && stepScene(stageRef, -1)}>&larr; Prev</button
-						>
-						<button
-							type="button"
-							class="nav-btn"
-							id="btnSceneNext"
-							title="Next playing scene"
-							aria-label="Next playing scene"
-							onclick={() => stageRef && stepScene(stageRef, 1)}>Next &rarr;</button
-						>
+						<button type="button" class="step-btn" id="btnSceneNext" title="Next playing scene (hold Space or Enter to run through)" aria-label="Next playing scene" disabled={!uiReady || packBusy} use:stepper={() => { if (stageRef) void stepScene(stageRef, 1); }}>&rsaquo;</button>
 					</div>
 					</div>
 				</details>
@@ -1412,7 +1418,9 @@
 				<details class="demo-submenu" id="actorGroup" class:hide-actor={!showActorGroup} open>
 					<summary class="demo-submenu-title">Person</summary>
 					<div class="demo-submenu-body">
-					<select
+					<div class="select-step">
+						<button type="button" class="step-btn" id="btnActorPrev" title="Previous person (hold Space or Enter to run through)" aria-label="Previous person" disabled={!uiReady || packBusy} use:stepper={() => { if (stageRef) void stepActor(stageRef, -1); }}>&lsaquo;</button>
+						<select
 						id="selActor"
 						bind:value={actorSelValue}
 						disabled={!uiReady || packBusy}
@@ -1422,23 +1430,7 @@
 							<option value={opt.value}>{opt.label}</option>
 						{/each}
 					</select>
-					<div class="nav-row">
-						<button
-							type="button"
-							class="nav-btn"
-							id="btnActorPrev"
-							title="Previous person"
-							aria-label="Previous person"
-							onclick={() => stageRef && stepActor(stageRef, -1)}>&larr; Prev</button
-						>
-						<button
-							type="button"
-							class="nav-btn"
-							id="btnActorNext"
-							title="Next person"
-							aria-label="Next person"
-							onclick={() => stageRef && stepActor(stageRef, 1)}>Next &rarr;</button
-						>
+						<button type="button" class="step-btn" id="btnActorNext" title="Next person (hold Space or Enter to run through)" aria-label="Next person" disabled={!uiReady || packBusy} use:stepper={() => { if (stageRef) void stepActor(stageRef, 1); }}>&rsaquo;</button>
 					</div>
 					</div>
 				</details>
@@ -1446,7 +1438,9 @@
 				<details class="demo-submenu" open>
 					<summary class="demo-submenu-title">Template</summary>
 					<div class="demo-submenu-body">
-					<select
+					<div class="select-step">
+						<button type="button" class="step-btn" id="btnCharacterPrev" title="Previous template (hold Space or Enter to run through)" aria-label="Previous template" disabled={!uiReady || packBusy} use:stepper={() => { if (stageRef) void stepCharacter(stageRef, -1); }}>&lsaquo;</button>
+						<select
 						id="selCharacter"
 						bind:value={charSelValue}
 						disabled={!uiReady || packBusy}
@@ -1457,23 +1451,7 @@
 							<option value={String(i)}>{c.name}</option>
 						{/each}
 					</select>
-					<div class="nav-row">
-						<button
-							type="button"
-							class="nav-btn"
-							id="btnCharacterPrev"
-							title="Previous template"
-							aria-label="Previous template"
-							onclick={() => stageRef && stepCharacter(stageRef, -1)}>&larr; Prev</button
-						>
-						<button
-							type="button"
-							class="nav-btn"
-							id="btnCharacterNext"
-							title="Next template"
-							aria-label="Next template"
-							onclick={() => stageRef && stepCharacter(stageRef, 1)}>Next &rarr;</button
-						>
+						<button type="button" class="step-btn" id="btnCharacterNext" title="Next template (hold Space or Enter to run through)" aria-label="Next template" disabled={!uiReady || packBusy} use:stepper={() => { if (stageRef) void stepCharacter(stageRef, 1); }}>&rsaquo;</button>
 					</div>
 					</div>
 				</details>
@@ -1481,7 +1459,9 @@
 				<details class="demo-submenu" open>
 					<summary class="demo-submenu-title">Skill</summary>
 					<div class="demo-submenu-body">
-					<select
+					<div class="select-step">
+						<button type="button" class="step-btn" id="btnAnimPrev" title="Previous skill (hold Space or Enter to run through)" aria-label="Previous skill" disabled={!uiReady || packBusy} use:stepper={() => { if (stageRef) void stepAnimation(stageRef, -1); }}>&lsaquo;</button>
+						<select
 						id="selAnim"
 						bind:value={animSelValue}
 						disabled={!uiReady || packBusy}
@@ -1492,23 +1472,7 @@
 							<option value={a}>{a}</option>
 						{/each}
 					</select>
-					<div class="nav-row">
-						<button
-							type="button"
-							class="nav-btn"
-							id="btnAnimPrev"
-							title="Previous skill"
-							aria-label="Previous skill"
-							onclick={() => stageRef && stepAnimation(stageRef, -1)}>&larr; Prev</button
-						>
-						<button
-							type="button"
-							class="nav-btn"
-							id="btnAnimNext"
-							title="Next skill"
-							aria-label="Next skill"
-							onclick={() => stageRef && stepAnimation(stageRef, 1)}>Next &rarr;</button
-						>
+						<button type="button" class="step-btn" id="btnAnimNext" title="Next skill (hold Space or Enter to run through)" aria-label="Next skill" disabled={!uiReady || packBusy} use:stepper={() => { if (stageRef) void stepAnimation(stageRef, 1); }}>&rsaquo;</button>
 					</div>
 					</div>
 				</details>
@@ -1844,20 +1808,30 @@
 					{/if}
 					<div class="catalog-filters">
 						<label class="demo-field-label" for="catalogRootSelect">Catalog root</label>
-						<select id="catalogRootSelect" bind:value={catalogRootId} disabled={catalogBusy}>
+						<div class="select-step">
+							<button type="button" class="step-btn" id="catalogRootSelectPrev" title="Previous catalog root (hold Space or Enter to run through)" aria-label="Previous catalog root" disabled={catalogBusy} use:stepper={() => stepSelect('catalogRootSelect', -1)}>&lsaquo;</button>
+<select id="catalogRootSelect" bind:value={catalogRootId} disabled={catalogBusy}>
 							<option value="all">All roots</option>
 							{#each scanRoots as root (root.id)}
 								<option value={root.id}>{root.name}</option>
 							{/each}
 						</select>
+							<button type="button" class="step-btn" id="catalogRootSelectNext" title="Next catalog root (hold Space or Enter to run through)" aria-label="Next catalog root" disabled={catalogBusy} use:stepper={() => stepSelect('catalogRootSelect', 1)}>&rsaquo;</button>
+						</div>
 						<label class="demo-field-label" for="catalogKindSelect">Catalog row kind</label>
-						<select id="catalogKindSelect" bind:value={catalogKind} disabled={catalogBusy}>
+						<div class="select-step">
+							<button type="button" class="step-btn" id="catalogKindSelectPrev" title="Previous kind (hold Space or Enter to run through)" aria-label="Previous kind" disabled={catalogBusy} use:stepper={() => stepSelect('catalogKindSelect', -1)}>&lsaquo;</button>
+<select id="catalogKindSelect" bind:value={catalogKind} disabled={catalogBusy}>
 							{#each CATALOG_KIND_OPTIONS as option (option.value)}
 								<option value={option.value}>{option.label}</option>
 							{/each}
 						</select>
+							<button type="button" class="step-btn" id="catalogKindSelectNext" title="Next kind (hold Space or Enter to run through)" aria-label="Next kind" disabled={catalogBusy} use:stepper={() => stepSelect('catalogKindSelect', 1)}>&rsaquo;</button>
+						</div>
 						<label class="demo-field-label" for="catalogObjectKindSelect">Object kind</label>
-						<select
+						<div class="select-step">
+							<button type="button" class="step-btn" id="catalogObjectKindSelectPrev" title="Previous object kind (hold Space or Enter to run through)" aria-label="Previous object kind" disabled={catalogBusy || !catalogKindSupportsObjectKindFilter()} use:stepper={() => stepSelect('catalogObjectKindSelect', -1)}>&lsaquo;</button>
+<select
 							id="catalogObjectKindSelect"
 							bind:value={catalogObjectKind}
 							disabled={catalogBusy || !catalogKindSupportsObjectKindFilter()}
@@ -1867,6 +1841,8 @@
 								<option value={option}>{option}</option>
 							{/each}
 						</select>
+							<button type="button" class="step-btn" id="catalogObjectKindSelectNext" title="Next object kind (hold Space or Enter to run through)" aria-label="Next object kind" disabled={catalogBusy || !catalogKindSupportsObjectKindFilter()} use:stepper={() => stepSelect('catalogObjectKindSelect', 1)}>&rsaquo;</button>
+						</div>
 						<label class="demo-field-label" for="catalogTextInput">Catalog text filter</label>
 						<input
 							id="catalogTextInput"
@@ -1960,9 +1936,18 @@
 							<tr><td><kbd>S</kbd> <kbd>W</kbd></td><td>next / previous template</td></tr>
 							<tr><td><kbd>E</kbd> <kbd>Q</kbd></td><td>next / previous skill</td></tr>
 							<tr><td><kbd>Space</kbd></td><td>next person (<kbd>Shift</kbd> = previous)</td></tr>
+							<tr><td>‹ ›</td><td>Beside each list: step through it, wrapping at the ends. Focus one and hold <kbd>Space</kbd> or <kbd>Enter</kbd> to run through the list</td></tr>
+							<tr><th colspan="2">Perform (selected person, or everyone)</th></tr>
+							<tr><td><kbd>V</kbd></td><td>Look out of their eyes (<kbd>Shift</kbd> = over the shoulder); again to come back</td></tr>
+							<tr><td><kbd>F</kbd></td><td>Follow them from behind; again to come back</td></tr>
+							<tr><td><kbd>Esc</kbd></td><td>Back to the camera around the stage</td></tr>
+							<tr><td><kbd>C</kbd></td><td>Everyone copies their dance</td></tr>
+							<tr><td><kbd>R</kbd></td><td>Spin like a top (<kbd>Shift</kbd> = the other way)</td></tr>
+							<tr><td><kbd>]</kbd> <kbd>[</kbd> <kbd>\</kbd></td><td>Bigger · smaller · back to normal size</td></tr>
 							<tr><th colspan="2">Spin and zoom</th></tr>
 							<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Spin (hold = faster)</td></tr>
 							<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Zoom in / out</td></tr>
+							<tr><td><kbd>Shift</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Tilt: look down from above, or up at them</td></tr>
 							<tr><td>Drag</td><td>Spin person + zoom</td></tr>
 							<tr><td>Right drag</td><td>Orbit stage</td></tr>
 							<tr><td>Click</td><td>Select person (background = All persons)</td></tr>
@@ -2013,6 +1998,17 @@
 						id="viewport"
 						aria-label="Playing scene viewport"
 					></canvas>
+					{#if cameraKind !== 'orbit'}
+						<div class="camera-back">
+							<span class="camera-back-where">{cameraKind === 'eyes' ? `Looking out of ${cameraSimName}'s eyes` : `Following ${cameraSimName}`}</span>
+							<button
+								type="button"
+								class="camera-back-btn"
+								title="Back to the camera around the stage (Esc)"
+								onclick={() => stageRef?.setCameraMode({ kind: 'orbit' })}
+							>Back to the stage <kbd>Esc</kbd></button>
+						</div>
+					{/if}
 				</div>
 				{#if !bottomBarCollapsed}
 				<div class="viewer-footer-toolbar">

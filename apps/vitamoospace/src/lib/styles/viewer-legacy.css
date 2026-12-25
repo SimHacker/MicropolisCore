@@ -461,6 +461,82 @@
 	outline: 1px solid var(--accent);
 }
 
+.vitamoo-legacy .select-step {
+	display: flex;
+	gap: 4px;
+	align-items: stretch;
+}
+
+.vitamoo-legacy .select-step select {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+}
+
+.vitamoo-legacy .step-btn {
+	flex: 0 0 auto;
+	min-width: 30px;
+	background: var(--bg-input);
+	color: var(--text-primary);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.vitamoo-legacy .step-btn:hover:not(:disabled),
+.vitamoo-legacy .step-btn:focus-visible {
+	border-color: var(--accent);
+	color: var(--accent);
+	outline: none;
+}
+
+.vitamoo-legacy .step-btn:active:not(:disabled) {
+	background: var(--accent);
+	color: var(--bg-primary);
+}
+
+.vitamoo-legacy .step-btn:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.vitamoo-legacy .camera-back {
+	position: absolute;
+	top: 10px;
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 8px 6px 12px;
+	background: rgba(0, 0, 0, 0.6);
+	border: 1px solid var(--border);
+	border-radius: 18px;
+	color: var(--text-primary);
+	font-size: 13px;
+	z-index: 5;
+}
+
+.vitamoo-legacy .camera-back-btn {
+	background: var(--accent);
+	color: var(--bg-primary);
+	border: none;
+	border-radius: 14px;
+	padding: 5px 12px;
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.vitamoo-legacy .camera-back-btn kbd {
+	font-size: 11px;
+	opacity: 0.8;
+	margin-left: 4px;
+}
+
 .vitamoo-legacy .nav-row {
 	display: flex;
 	gap: 4px;
