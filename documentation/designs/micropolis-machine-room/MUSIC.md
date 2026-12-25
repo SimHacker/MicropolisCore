@@ -150,7 +150,7 @@ Everyone hears everyone's building.
 
 Beside the music the city makes, recorded music: pieces by composers who agree to share them, and
 any page a player wants to play from. Built as [`@hyperties/jukebox`](../../../packages/jukebox/), a
-panel in Micropolis (Jukebox, beside Sound) and in VitaMoo's sidebar.
+panel in Micropolis (Infinite Jukebox, beside Sound) and in VitaMoo's sidebar.
 
 - **Our music.** Jerry Martin's album *Be Tonal* (2024): he gave permission by email on 25 December
   2026 to use anything from it. The MP3s are on hyperties.org under `/packs/music/` (put there by
@@ -197,6 +197,64 @@ panel in Micropolis (Jukebox, beside Sound) and in VitaMoo's sidebar.
 - **Still to come:** one piece per city (a city's sidecar naming its music, and
   `content/micropolis/cities/music.yml` for the bundled ones); playlists of players' own, kept; the
   Jukebox on the command bus, so scripts and the city can drive it.
+
+## The Infinite Jukebox
+
+Named for [Paul Lamere's Infinite Jukebox](https://musicmachinery.com/2012/11/12/the-infinite-jukebox/)
+(2012), which played a song forever by jumping between beats that sound alike, using
+[The Echo Nest](https://en.wikipedia.org/wiki/The_Echo_Nest)'s analysis (the work of Tristan Jehan,
+Brian Whitman and their colleagues). Ours does the same with our own analysis. The ∞ button in the
+Jukebox panel turns it on.
+
+- **The jumps are found offline.** [`analyze.py`](../../../tools/music-analysis/analyze.py) measures
+  every beat's timbre (MFCCs), harmony (HPCP chroma) and loudness. Two beats can stand in for each
+  other when all three are close, they fall at the same place in the bar, and the beats before them
+  are close too, so the way into the jump sounds as it would have. The closest 6% of such pairs are
+  kept, at most four from each beat, at least eight beats apart. Each beat also gets a color from its
+  timbre (its first three principal components), for the map. A piece of Be Tonal has 1,300 to 2,600
+  jumps. They are checked in with the rest of the analysis.
+- **It plays through Web Audio.** [`infinite.ts`](../../../packages/jukebox/src/infinite.ts) decodes
+  the MP3 once into an AudioBuffer (hyperties.org sends CORS headers on `/packs/music` for this) and
+  schedules it 2.5 seconds ahead. One stretch of audio plays until a jump; the next stretch starts
+  exactly on the beat, crossfaded over 8 milliseconds. Its position is the place in the song, so the
+  heads-up display and the dancers follow the jumps.
+- **It chooses like a Sim.** At each beat every choice (carry on, or each jump from here) gets a score
+  from rules, each with a strength: *stay* (carry on as the piece goes); *jump* (more the longer since
+  the last jump, more for a closer match); *novelty* (land somewhere not heard lately); *mood* (head
+  for the energy, brightness or danceability asked for, looking 16 beats ahead on each path). Noise
+  is added to every score, and one of the best few is picked at random, weighted by score, as The
+  Sims picks among its best advertised actions. All of these are sliders under *How it chooses*.
+- **Guided by mood.** Set a target energy, brightness or danceability, and it heads for the parts of
+  the piece that are like it, staying there while the target holds and shifting when it changes.
+- **As long as asked.** Forever, or a length; once that much has played it stops jumping and plays on
+  to the piece's own ending. Playing forever, it always takes a jump back near the end.
+- **The map** ([`InfiniteMap.svelte`](../../../packages/jukebox/src/InfiniteMap.svelte)) is drawn as
+  Lamere's was: the beats round a circle, colored by timbre, each beat's best jump as an arc, the beat
+  playing lit, the jumps open from it brighter, the last jump taken in green. Click a beat to go there.
+
+### Next: jukeboxes between jukeboxes (to design)
+
+One piece's jumps are routes within a room. An album's pieces, each with its own map, can be joined
+by routes between rooms: points where one piece can hand over to another as a good DJ would, beat
+matched and crossfaded.
+
+- **Finding the crossings.** The same per-beat features, compared across pieces, with tempo and key
+  taken into account: a crossing needs beats alike in timbre and harmony, keys that sit well together
+  (the same, relative, or a fifth apart), and tempos close enough to stretch one to the other over the
+  crossfade, which takes Web Audio's playback rate, or a time-stretch for larger gaps. Phrase
+  boundaries (every 8 or 16 bars) are the best places to cross.
+- **A field of cloverleafs.** The album becomes one graph: each piece a loop of beats with its own
+  jumps, and crossings between them like interchanges between highways. The same chooser drives
+  around it, with a rule for wanting to change pieces, and the mood target pulling toward the piece
+  and the part of it that fits.
+- **Maps of maps.** The album's map draws each piece as its own circle, and the crossings as arcs
+  between circles.
+- **ECG over the topology.** The graph is a simplicial complex: the pieces' parts as regions, the
+  jumps and crossings as their joins. [ECG](https://hyperties.org/read/ecg/toward-a-blend-you-can-push/)
+  navigation over it means asking for a direction ("more exciting", "calmer") and letting the chooser
+  find the route, within a piece or across to another, and the dancers' rigs and concepts steering by
+  the same coordinates (see the
+  [production numbers design](../vitamoo-production-numbers.md#a-song-as-a-manifold-to-design)).
 
 ## The Welcome city
 

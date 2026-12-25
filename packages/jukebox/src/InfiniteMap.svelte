@@ -65,8 +65,8 @@
 			if (pairs.has(k)) continue;
 			pairs.add(k);
 			const grad = g.createLinearGradient(geo.c + geo.rIn * Math.cos(geo.ang(i)), geo.c + geo.rIn * Math.sin(geo.ang(i)), geo.c + geo.rIn * Math.cos(geo.ang(j)), geo.c + geo.rIn * Math.sin(geo.ang(j)));
-			grad.addColorStop(0, rgba(graph.colors[i] ?? '#888888', 0.25 + 0.45 * q));
-			grad.addColorStop(1, rgba(graph.colors[j] ?? '#888888', 0.25 + 0.45 * q));
+			grad.addColorStop(0, rgba(graph.colors?.[i] ?? '#888888', 0.25 + 0.45 * q));
+			grad.addColorStop(1, rgba(graph.colors?.[j] ?? '#888888', 0.25 + 0.45 * q));
 			g.strokeStyle = grad;
 			arc(g, geo, i, j);
 		}
@@ -77,13 +77,24 @@
 			g.arc(geo.c, geo.c, geo.rOut, a - step / 2, a + step / 2 + 0.002);
 			g.arc(geo.c, geo.c, geo.rIn, a + step / 2 + 0.002, a - step / 2, true);
 			g.closePath();
-			g.fillStyle = graph.colors[i] ?? '#888';
+			g.fillStyle = graph.colors?.[i] ?? '#888';
 			g.fill();
 		}
 	}
 
+	let failed = '';
 	function frame() {
 		raf = requestAnimationFrame(frame);
+		try {
+			draw();
+		} catch (err) {
+			// Said once per kind of failure, not sixty times a second.
+			const msg = (err as Error).message;
+			if (msg !== failed) { failed = msg; console.error('Infinite Jukebox map:', err); }
+		}
+	}
+
+	function draw() {
 		if (!canvas) return;
 		const g = canvas.getContext('2d');
 		if (!g) return;
@@ -101,7 +112,7 @@
 			g.fillText(source ? 'No map for this piece' : 'Play one of our pieces', s / 2, s / 2);
 			return;
 		}
-		const key = `${st.beatTimes.length}:${st.graph.jumps.length}:${st.graph.colors[0]}:${s}:${dpr}`;
+		const key = `${st.beatTimes.length}:${st.graph.jumps.length}:${st.graph.colors?.[0]}:${s}:${dpr}`;
 		if (key !== baseKey || !base) { drawBase(st, s, dpr); baseKey = key; }
 		g.drawImage(base!, 0, 0);
 		g.scale(dpr, dpr);
