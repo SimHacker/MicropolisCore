@@ -1,0 +1,23 @@
+# Sidecar for 10-be-tonal.mp3: what the Jukebox shows while it plays.
+id: jerry-martin/be-tonal/10-be-tonal
+title: "Be Tonal"
+artist: Jerry Martin
+album: Be Tonal
+album_ref: ALBUM.yml
+track: 10
+tracks: 10
+year: 2024
+seconds: 401.2
+audio: https://hyperties.org/packs/music/jerry-martin/be-tonal/10-be-tonal.mp3
+cover: cover.jpg
+musicians:
+  - { name: "Eddie Ramirez", plays: "trumpet" }
+  - { name: "Marc Russo", plays: "sax" }
+  - { name: "Abou Diarrassouba", plays: "drums" }
+  - { name: "Richard De Graffenreid", plays: "percussion" }
+  - { name: "Jerry Martin", plays: "electric guitar, virtual instruments" }
+links:
+  - { title: "Buy Be Tonal from Jerry Martin (MP3, FLAC, WAV)", url: "https://boombamboom.com/be-tonal-get/" }
+  - { title: "Jerry Martin Music", url: "https://jerrymartinmusic.com/" }
+  - { title: "BoomBamBoom, Jerry's music outlet", url: "https://boombamboom.com/" }
+  - { title: "The album's credits (PDF)", url: "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf" }

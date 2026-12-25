@@ -845,7 +845,8 @@ export class MooShowStage {
             }
         }
         await Promise.all(s.dancers.slice(0, this._bodies.length).map((d, i) =>
-            d.dance && d.dance !== this.danceOf(i) ? this.crossfadeAnimation(d.dance, i, 1) : Promise.resolve()));
+            d.dance && d.dance !== this.danceOf(i) ? this._crossfadeQuiet(d.dance, [i], 1) : Promise.resolve()));
+        this._dancesChanged();
         s.dancers.slice(0, this._bodies.length).forEach((d, i) => {
             const b = this._bodies[i];
             b.scale = d.scale;
@@ -932,6 +933,34 @@ export class MooShowStage {
             b.meshes = suit.map((p) => ({ mesh: p.mesh, boneMap, texture: p.texture }));
         }
         return true;
+    }
+
+    // ---- Panning the view across the screen ----
+
+    private _pan: { x: number; y: number; moved: boolean } | null = null;
+
+    /**
+     * Move the view by (dx, dy) pixels in the screen's own plane: what was under the pointer stays
+     * under it. The orbit camera's target moves along the camera's right and up.
+     */
+    panScreen(dx: number, dy: number): void {
+        const r = this.canvas.getBoundingClientRect();
+        const { eye, target } = this._cameraView();
+        let fx = target.x - eye.x, fy = target.y - eye.y, fz = target.z - eye.z;
+        const dist = Math.hypot(fx, fy, fz) || 1;
+        fx /= dist; fy /= dist; fz /= dist;
+        let rx = -fz, rz = fx;
+        const rl = Math.hypot(rx, rz) || 1;
+        rx /= rl; rz /= rl;
+        const ux = -rz * fy, uy = rz * fx - rx * fz, uz = rx * fy;
+        const perPixel = (2 * dist * Math.tan((MOO_SHOW_VERTICAL_FOV_DEG / 2) * Math.PI / 180)) / (r.height || 1);
+        const t = this._cameraTarget;
+        this._cameraTarget = {
+            x: t.x - (rx * dx - ux * dy) * perPixel,
+            y: t.y + uy * dy * perPixel,
+            z: t.z - (rz * dx - uz * dy) * perPixel,
+        };
+        this._renderFrame();
     }
 
     // ---- Sliding Sims across the floor ----
@@ -1628,7 +1657,8 @@ export class MooShowStage {
             list.push(i);
             byDance.set(d, list);
         }
-        await Promise.all([...byDance].flatMap(([d, list]) => list.map((i) => this.crossfadeAnimation(d, i, 400))));
+        await Promise.all([...byDance].map(([d, list]) => this._crossfadeQuiet(d, list, 400)));
+        this._dancesChanged();
         if (this._ripple > 0) this.setRipple(this._ripple);
     }
 
@@ -1671,10 +1701,13 @@ export class MooShowStage {
             return;
         }
         const n = this._bodies.length;
-        await Promise.all(this._bodies.map((_, i) => {
+        const byDance = new Map<string, number[]>();
+        this._bodies.forEach((_, i) => {
             const d = this._danceFor(i, this._formation ? this._placeOf(i, n) : { x: 0, z: 0, direction: 0, group: i % 4, reach: 0 }, dances, next);
-            return d ? this.crossfadeAnimation(d, i, 400) : Promise.resolve();
-        }));
+            if (d) byDance.set(d, [...(byDance.get(d) ?? []), i]);
+        });
+        await Promise.all([...byDance].map(([d, list]) => this._crossfadeQuiet(d, list, 400)));
+        this._dancesChanged();
     }
 
     private _placeOf(i: number, n: number): Place {
@@ -1862,7 +1895,16 @@ export class MooShowStage {
      * `ms` while the ones playing fade out and are dropped when silent.
      */
     async crossfadeAnimation(animName: string, actor: number, ms = 400): Promise<void> {
-        const targets = actor >= 0 ? [actor] : this.selection;
+        await this._crossfadeQuiet(animName, actor >= 0 ? [actor] : this.selection, ms);
+        this.hooks.onDancesChange?.();
+        this._renderFrame();
+    }
+
+    /**
+     * Crossfade Sims `targets` into `animName`, telling nobody and drawing nothing: a choreography
+     * changes hundreds of Sims at once, then says so once (`_dancesChanged`).
+     */
+    private async _crossfadeQuiet(animName: string, targets: number[], ms = 400): Promise<void> {
         const ticks = Math.max(1, ms);
         await Promise.all(targets.map(async (i) => {
             const body = this._bodies[i];
@@ -1884,6 +1926,9 @@ export class MooShowStage {
             practice.scale = body.tempo ?? 1;
             body.practices.push(practice);
         }));
+    }
+
+    private _dancesChanged(): void {
         this.hooks.onDancesChange?.();
         this._renderFrame();
     }
@@ -2256,7 +2301,7 @@ export class MooShowStage {
         }
 
         const view = this._cameraView();
-        renderer.setCamera(MOO_SHOW_VERTICAL_FOV_DEG, this.canvas.width / this.canvas.height, 0.01, 200,
+        renderer.setCamera(MOO_SHOW_VERTICAL_FOV_DEG, this.canvas.width / this.canvas.height, 0.01, 800,
             view.eye.x, view.eye.y, view.eye.z,
             view.target.x, view.target.y, view.target.z);
 
@@ -2844,8 +2889,17 @@ export class MooShowStage {
                 this.hooks.onMenu!({ actor, clientX: e.clientX, clientY: e.clientY });
                 return;
             }
-            // With menus on the right button, the middle button orbits, as the right one did.
-            this.spin.startDrag(e.clientX, e.clientY, menus && e.button === 1 ? 2 : e.button, e.shiftKey);
+            // Shift and the left button pans the view across the screen; a Shift-click that does not
+            // move adds the Sim under it to the selection or takes it out, when the button comes up.
+            if (e.button === 0 && e.shiftKey) {
+                this._pan = { x: e.clientX, y: e.clientY, moved: false };
+                c.style.cursor = 'move';
+                e.preventDefault();
+                return;
+            }
+            // With menus on the right button, the middle button orbits, as the right one did; so does
+            // Alt with the left button, for a mouse or trackpad without a middle button.
+            this.spin.startDrag(e.clientX, e.clientY, (menus && e.button === 1) || (e.button === 0 && e.altKey) ? 2 : e.button, false);
             c.style.cursor = 'grabbing';
 
             if (e.button === 0 && this._bodies.length > 0) {
@@ -2918,6 +2972,16 @@ export class MooShowStage {
         });
 
         window.addEventListener('mousemove', (e: MouseEvent) => {
+            if (this._pan) {
+                const dx = e.clientX - this._pan.x, dy = e.clientY - this._pan.y;
+                if (Math.abs(dx) + Math.abs(dy) > 3) this._pan.moved = true;
+                if (this._pan.moved) {
+                    this._pan.x = e.clientX;
+                    this._pan.y = e.clientY;
+                    this.panScreen(dx, dy);
+                }
+                return;
+            }
             if (!this.spin.isDragging) return;
             const { spinDelta, zoomDelta, tiltDelta, isOrbit } = this.spin.drag(e.clientX, e.clientY);
 
@@ -2935,7 +2999,10 @@ export class MooShowStage {
             this._renderFrame();
         });
 
-        window.addEventListener('mouseup', () => {
+        window.addEventListener('mouseup', (e: MouseEvent) => {
+            const pan = this._pan;
+            this._pan = null;
+            if (pan && !pan.moved) void this.pick(e.clientX, e.clientY).then((i) => { if (i >= 0) this._via().toggleSelected(i); });
             this.spin.endDrag();
             c.style.cursor = 'grab';
         });

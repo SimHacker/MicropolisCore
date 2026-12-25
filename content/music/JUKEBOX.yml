@@ -1,0 +1,6 @@
+# The Jukebox's starting playlist (@hyperties/jukebox reads it as JSON at build time, through
+# packages/jukebox/src/default-playlist.ts). Entries are albums of ours (their tracks play in turn
+# or at random), single URLs (an MP3, a YouTube video), or YouTube playlists. Players add their own.
+name: Starting playlist
+entries:
+  - { album: jerry-martin/be-tonal }

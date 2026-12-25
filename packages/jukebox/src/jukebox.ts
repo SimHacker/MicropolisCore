@@ -1,0 +1,390 @@
+/**
+ * The Jukebox: a list of pieces, played in turn or at random, through whichever source suits each
+ * (sources.ts), with the player in charge.
+ *
+ * - Automatic: when a piece ends, the next one starts. Off, the Jukebox stops at the end of each
+ *   piece, and plays only what the player asks for; on again, it carries on from where it is.
+ * - It keeps going: a piece that stalls (playing, but its clock not moving) is tried again from where
+ *   it was, then skipped; a network error is retried with a growing wait; a piece that cannot play
+ *   (gone, or not allowed to be embedded) is skipped. When the browser goes offline it waits, and
+ *   picks up again when it is back. After every piece in the list has failed in a row it stops and
+ *   says so, instead of spinning.
+ * - The game can interrupt it: `interrupt('pause')` or `interrupt('duck')` returns a release
+ *   function; while any interruption holds, the music is paused or quietened, and when the last is
+ *   released it comes back as it was (an easter egg's video, a sound that must be heard).
+ */
+import { AudioSource, BandcampSource, YouTubeSource } from './sources.js';
+import { itemFromUrl } from './url.js';
+import type { Album, Item, MusicSource, PlaylistEntry, SourceEvent } from './types.js';
+
+export type JukeboxState = 'stopped' | 'loading' | 'playing' | 'paused' | 'waiting' | 'offline' | 'failed';
+
+export interface JukeboxView {
+	state: JukeboxState;
+	automatic: boolean;
+	shuffle: boolean;
+	index: number;
+	items: { item: Item; on: boolean; label: string }[];
+	current: Item | null;
+	position: number;
+	duration: number;
+	volume: number;
+	/** What the Jukebox last had to say: why it skipped or stopped. */
+	note: string;
+	/** Being held paused or quiet by the game. */
+	interrupted: 'pause' | 'duck' | null;
+	/** The current piece needs the player's own hand (Bandcamp's player). */
+	manual: boolean;
+}
+
+const STALL_SECONDS = 15;
+const DUCK = 0.15;
+
+export function itemLabel(item: Item): string {
+	return item.kind === 'track' ? `${item.track.title} · ${item.track.artist}` : item.title;
+}
+
+export function itemsFromPlaylist(entries: PlaylistEntry[], albums: Album[]): Item[] {
+	const out: Item[] = [];
+	for (const e of entries) {
+		if ('album' in e) {
+			const a = albums.find((x) => x.id === e.album);
+			if (a) for (const t of a.tracks) out.push({ kind: 'track', track: t, album: a });
+		} else out.push(itemFromUrl(e.url, e.title));
+	}
+	return out;
+}
+
+export class Jukebox {
+	private items: { item: Item; on: boolean }[] = [];
+	private index = -1;
+	private state: JukeboxState = 'stopped';
+	private automatic = true;
+	private shuffle = false;
+	private volume = 0.8;
+	private note = '';
+	private sources: Partial<Record<'audio' | 'youtube' | 'bandcamp', MusicSource>> = {};
+	private source: MusicSource | null = null;
+	private offSource: (() => void) | null = null;
+	private failures = 0;
+	private retries = 0;
+	private lastPos = -1;
+	private stillFor = 0;
+	private watchdog: ReturnType<typeof setInterval> | null = null;
+	private holds = new Map<number, 'pause' | 'duck'>();
+	private holdId = 0;
+	private resumeAfterHold = false;
+	private listeners = new Set<(v: JukeboxView) => void>();
+	private history: number[] = [];
+
+	constructor(private host: HTMLElement | null = null) {
+		if (typeof window !== 'undefined') {
+			window.addEventListener('offline', this.wentOffline);
+			window.addEventListener('online', this.cameOnline);
+		}
+		this.watchdog = setInterval(() => this.watch(), 1000);
+	}
+
+	/** Where video players (YouTube, Bandcamp) are shown. */
+	setHost(el: HTMLElement | null): void {
+		this.host = el;
+	}
+
+	setItems(items: Item[]): void {
+		this.items = items.map((item) => ({ item, on: true }));
+		this.index = -1;
+		this.changed();
+	}
+
+	add(item: Item, playNow = false): void {
+		this.items.push({ item, on: true });
+		if (playNow) void this.playAt(this.items.length - 1);
+		else this.changed();
+	}
+
+	addUrl(url: string, playNow = true): void {
+		this.add(itemFromUrl(url), playNow);
+	}
+
+	remove(i: number): void {
+		if (i === this.index) this.stop();
+		this.items.splice(i, 1);
+		if (this.index > i) this.index--;
+		this.changed();
+	}
+
+	setOn(i: number, on: boolean): void {
+		const it = this.items[i];
+		if (it) it.on = on;
+		this.changed();
+	}
+
+	setAutomatic(on: boolean): void {
+		this.automatic = on;
+		this.note = on ? 'Automatic: on to the next piece by itself' : 'Manual: stops at the end of each piece';
+		this.changed();
+	}
+
+	setShuffle(on: boolean): void {
+		this.shuffle = on;
+		this.changed();
+	}
+
+	setVolume(v: number): void {
+		this.volume = Math.max(0, Math.min(1, v));
+		this.applyVolume();
+		this.changed();
+	}
+
+	/** Play: the current piece, or the first (or a random one) when none. */
+	play(): void {
+		if (this.holds.size) { this.resumeAfterHold = true; this.changed(); return; }
+		if (this.index < 0 || !this.source) { void this.next(); return; }
+		if (this.state === 'failed') this.failures = 0;
+		this.source.play();
+	}
+
+	pause(): void {
+		this.resumeAfterHold = false;
+		this.source?.pause();
+		if (this.source && !this.source.controllable) this.setState('paused');
+	}
+
+	toggle(): void {
+		if (this.state === 'playing' || this.state === 'loading' || this.state === 'waiting') this.pause();
+		else this.play();
+	}
+
+	stop(): void {
+		this.source?.pause();
+		this.setState('stopped');
+	}
+
+	/** On to the next piece: the next one checked, or a random one when shuffling. */
+	async next(): Promise<void> {
+		if (this.source?.nextWithin?.()) return;
+		const n = this.pick(1);
+		if (n < 0) { this.note = 'Nothing to play: check some pieces'; this.setState('stopped'); return; }
+		await this.playAt(n);
+	}
+
+	async prev(): Promise<void> {
+		if (this.source && this.source.position() > 4) { await this.playAt(this.index); return; }
+		const back = this.history.pop();
+		if (back !== undefined && back !== this.index) { await this.playAt(back, false); return; }
+		const n = this.pick(-1);
+		if (n >= 0) await this.playAt(n, false);
+	}
+
+	private pick(dir: 1 | -1): number {
+		const on = this.items.map((x, i) => (x.on ? i : -1)).filter((i) => i >= 0);
+		if (!on.length) return -1;
+		if (this.shuffle && dir > 0) {
+			const others = on.filter((i) => i !== this.index);
+			const pool = others.length ? others : on;
+			return pool[Math.floor(Math.random() * pool.length)]!;
+		}
+		const n = this.items.length;
+		for (let k = 1; k <= n; k++) {
+			const i = (((this.index + dir * k) % n) + n) % n;
+			if (this.items[i]!.on) return i;
+		}
+		return -1;
+	}
+
+	/** Play piece `i` from `startAt` seconds. */
+	async playAt(i: number, remember = true, startAt = 0): Promise<void> {
+		const entry = this.items[i];
+		if (!entry) return;
+		if (remember && this.index >= 0 && this.index !== i) this.history.push(this.index);
+		if (this.history.length > 100) this.history.shift();
+		this.index = i;
+		this.retries = 0;
+		this.stillFor = 0;
+		this.lastPos = -1;
+		const item = entry.item;
+		if (item.kind === 'page') {
+			window.open(item.url, '_blank', 'noopener');
+			this.note = `${item.title} opened in a tab of its own: it does not play inside another page`;
+			this.setState('paused');
+			return;
+		}
+		const src = this.sourceFor(item);
+		if (src !== this.source) {
+			this.source?.pause();
+			this.offSource?.();
+			this.source = src;
+			this.offSource = src.on((e) => this.heard(e));
+		}
+		this.setState('loading');
+		try {
+			await src.load(item, startAt);
+			this.applyVolume();
+			if (!src.controllable) {
+				this.note = 'Press play in the player below. The Jukebox cannot start or stop it, so it waits for you to choose the next piece.';
+				this.setState('paused');
+				return;
+			}
+			if (this.holds.size) { this.resumeAfterHold = true; src.pause(); this.setState('paused'); return; }
+			src.play();
+		} catch (err) {
+			this.heard({ type: 'error', message: (err as Error).message, fatal: !navigator.onLine ? false : true });
+		}
+	}
+
+	private sourceFor(item: Item): MusicSource {
+		const kind = item.kind === 'track' || item.kind === 'audio' ? 'audio' : item.kind === 'bandcamp' ? 'bandcamp' : 'youtube';
+		let s = this.sources[kind];
+		if (!s) {
+			const host = this.host ?? document.createElement('div');
+			s = kind === 'audio' ? new AudioSource() : kind === 'bandcamp' ? new BandcampSource(host) : new YouTubeSource(host);
+			this.sources[kind] = s;
+		}
+		return s;
+	}
+
+	private heard(e: SourceEvent): void {
+		switch (e.type) {
+			case 'playing':
+				this.failures = 0;
+				this.retries = 0;
+				this.note = '';
+				this.setState('playing');
+				break;
+			case 'paused':
+				if (this.state !== 'stopped') this.setState('paused');
+				break;
+			case 'waiting':
+				this.setState(navigator.onLine ? 'waiting' : 'offline');
+				break;
+			case 'ended':
+				if (this.automatic && !this.holds.size) void this.next();
+				else this.setState('stopped');
+				break;
+			case 'error':
+				void this.recover(e.message, e.fatal);
+				break;
+		}
+	}
+
+	/** Try again, or skip, after an error; stop when every piece has failed in a row. */
+	private async recover(message: string, fatal: boolean): Promise<void> {
+		if (!navigator.onLine) { this.note = 'Offline: the music carries on when the network is back'; this.setState('offline'); return; }
+		const label = this.items[this.index] ? itemLabel(this.items[this.index]!.item) : 'the piece';
+		if (!fatal && this.retries < 3) {
+			this.retries++;
+			const wait = 1000 * 2 ** this.retries;
+			this.note = `${label}: ${message}; trying again in ${wait / 1000} s`;
+			this.setState('waiting');
+			const at = this.source?.position() ?? 0;
+			const i = this.index;
+			setTimeout(() => { if (this.index === i && this.state === 'waiting') void this.playAt(i, false, at); }, wait);
+			return;
+		}
+		this.failures++;
+		const playable = this.items.filter((x) => x.on).length;
+		if (this.failures >= Math.max(1, playable)) {
+			this.note = `Stopped: none of the pieces would play (last: ${label}, ${message})`;
+			this.setState('failed');
+			return;
+		}
+		this.note = `Skipped ${label}: ${message}`;
+		if (this.automatic) await this.next();
+		else this.setState('stopped');
+	}
+
+	/** Every second: a piece that says it plays but whose clock has not moved is stuck. */
+	private watch(): void {
+		if (this.state !== 'playing' && this.state !== 'waiting') { this.stillFor = 0; return; }
+		const pos = this.source?.position() ?? 0;
+		if (Math.abs(pos - this.lastPos) < 0.05) this.stillFor++;
+		else this.stillFor = 0;
+		this.lastPos = pos;
+		if (this.stillFor >= STALL_SECONDS) {
+			this.stillFor = 0;
+			void this.recover(`stuck for ${STALL_SECONDS} s`, this.retries >= 2);
+		}
+		this.changed();
+	}
+
+	private wentOffline = (): void => {
+		if (this.state === 'playing' || this.state === 'waiting' || this.state === 'loading') {
+			this.note = 'Offline: the music carries on when the network is back';
+			this.setState('offline');
+		}
+	};
+
+	private cameOnline = (): void => {
+		if (this.state === 'offline' && this.index >= 0) {
+			this.note = 'Back online';
+			void this.playAt(this.index, false, this.source?.position() ?? 0);
+		}
+	};
+
+	/**
+	 * Hold the music for the game: 'pause' stops it, 'duck' turns it down. Returns the release; when
+	 * the last hold is released the music comes back as it was.
+	 */
+	interrupt(mode: 'pause' | 'duck' = 'pause'): () => void {
+		const id = ++this.holdId;
+		const wasPlaying = this.state === 'playing' || this.state === 'loading' || this.state === 'waiting';
+		if (!this.holds.size) this.resumeAfterHold = wasPlaying;
+		this.holds.set(id, mode);
+		if (mode === 'pause') this.source?.pause();
+		this.applyVolume();
+		this.changed();
+		return () => {
+			if (!this.holds.delete(id)) return;
+			this.applyVolume();
+			if (!this.holds.size && this.resumeAfterHold) this.source?.play();
+			this.changed();
+		};
+	}
+
+	private applyVolume(): void {
+		const ducked = [...this.holds.values()].includes('duck');
+		this.source?.setVolume(ducked ? this.volume * DUCK : this.volume);
+	}
+
+	private setState(s: JukeboxState): void {
+		this.state = s;
+		this.changed();
+	}
+
+	get view(): JukeboxView {
+		const holds = [...this.holds.values()];
+		return {
+			state: this.state,
+			automatic: this.automatic,
+			shuffle: this.shuffle,
+			index: this.index,
+			items: this.items.map((x) => ({ item: x.item, on: x.on, label: itemLabel(x.item) })),
+			current: this.items[this.index]?.item ?? null,
+			position: this.source?.position() ?? 0,
+			duration: this.source?.duration() || (this.items[this.index]?.item.kind === 'track' ? (this.items[this.index]!.item as { track: { seconds?: number } }).track.seconds ?? 0 : 0),
+			volume: this.volume,
+			note: this.note,
+			interrupted: holds.includes('pause') ? 'pause' : holds.length ? 'duck' : null,
+			manual: !!this.source && !this.source.controllable,
+		};
+	}
+
+	subscribe(fn: (v: JukeboxView) => void): () => void {
+		this.listeners.add(fn);
+		fn(this.view);
+		return () => this.listeners.delete(fn);
+	}
+
+	private changed(): void {
+		const v = this.view;
+		for (const fn of this.listeners) fn(v);
+	}
+
+	destroy(): void {
+		if (this.watchdog) clearInterval(this.watchdog);
+		window.removeEventListener('offline', this.wentOffline);
+		window.removeEventListener('online', this.cameOnline);
+		for (const s of Object.values(this.sources)) s?.destroy();
+		this.listeners.clear();
+	}
+}

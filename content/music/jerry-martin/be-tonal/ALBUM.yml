@@ -1,0 +1,40 @@
+# Be Tonal, by Jerry Martin: the album, for the Jukebox.
+# The audio is not in git: the MP3s are on hyperties.org at https://hyperties.org/packs/music/jerry-martin/be-tonal/ (put there by WWSFF
+# packages/cabinet/scripts/music-packs-upload.sh from the WAVs Jerry sent). Each track has a sidecar
+# beside this file, NN-slug.yml, with its credits, copied beside its MP3 on the server too.
+id: jerry-martin/be-tonal
+title: Be Tonal
+artist: Jerry Martin
+year: 2024
+genre: jazz fusion
+cover: cover.jpg
+cover_credit: "From the album's credits sheet, boombamboom.com"
+audio_base: https://hyperties.org/packs/music/jerry-martin/be-tonal/
+permission: |
+  Jerry Martin gave permission by email on 25 December 2026 to use anything from Be Tonal; it was a
+  personal project of his. No license is named yet. The Jukebox credits him and every musician, and
+  links to where the album is sold.
+about: |
+  Jerry Martin was the audio director and lead composer at Maxis from 1996 to 2004: the music of The
+  Sims and its expansions, SimCity 3000, SimCity 4, SimCopter, SimTunes and SimPark. Before that he
+  wrote jazz for television commercials, and after it founded Jerry Martin Music. Be Tonal is his own
+  album of 2024: ten jazz pieces made with Marc Russo and Rock Hendricks on saxophone, Eddie Ramirez
+  on trumpet, John R. Burr on piano, Abou Diarrassouba on drums, Richard Harrington on sarod and
+  Richard De Graffenreid on percussion, with Jerry on guitar, bass and virtual instruments.
+links:
+  - { title: "Buy Be Tonal from Jerry Martin (MP3, FLAC, WAV)", url: "https://boombamboom.com/be-tonal-get/" }
+  - { title: "Jerry Martin Music", url: "https://jerrymartinmusic.com/" }
+  - { title: "BoomBamBoom", url: "https://boombamboom.com/" }
+  - { title: "Jerry Martin on Wikipedia", url: "https://en.wikipedia.org/wiki/Jerry_Martin_(composer)" }
+  - { title: "Jerry Martin on MusicBrainz", url: "https://musicbrainz.org/artist/a5f1a171-993c-4f51-b860-062f920806fd" }
+tracks:
+  - 01-spider-bite.yml
+  - 02-open-doors.yml
+  - 03-noise-of-art.yml
+  - 04-too-funky.yml
+  - 05-it-was-such-a-beautiful-life.yml
+  - 06-chill-resolve.yml
+  - 07-the-couple.yml
+  - 08-space-walk.yml
+  - 09-unexplored-forest.yml
+  - 10-be-tonal.yml

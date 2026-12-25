@@ -164,7 +164,7 @@ export const FORMATIONS: Formation[] = [
         about: 'One spiral arm, mirrored round the centre like a kaleidoscope seen from above',
         params: [
             { key: 'folds', label: 'Mirrors', min: 2, max: 12, step: 1, value: 6, about: 'How many times the arm repeats round the circle' },
-            { key: 'spacing', label: 'Spacing', min: 0.3, max: 2, step: 0.05, value: 0.8, about: 'How far apart the dancers stand' },
+            { key: 'spacing', label: 'Spacing', min: 0.15, max: 2, step: 0.05, value: 0.4, about: 'How far apart the dancers stand' },
             { key: 'curl', label: 'Curl', min: -180, max: 180, step: 1, value: 60, about: 'How much each arm curls' },
             { key: 'spin', label: 'Spin', min: -60, max: 60, step: 1, value: 10, about: 'Degrees a second the pattern turns' },
         ],
@@ -175,7 +175,7 @@ export const FORMATIONS: Formation[] = [
             const u = per > 1 ? k / (per - 1) : 0;
             const mirror = arm % 2 ? -1 : 1;
             const a = rad((arm * 360) / folds + mirror * p.curl * u + p.spin * t);
-            const r = (k + 1) * p.spacing;
+            const r = (k + 0.6) * p.spacing;
             const x = r * Math.sin(a), z = r * Math.cos(a);
             return { x, z, direction: deg(a) + 90 * mirror, group: arm, reach: u };
         },

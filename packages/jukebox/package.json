@@ -1,0 +1,35 @@
+{
+  "name": "@hyperties/jukebox",
+  "license": "MIT",
+  "version": "0.1.0",
+  "description": "The Jukebox: recorded music with its credits, from our own albums (MP3s with sidecars), YouTube videos and playlists, Bandcamp and audio URLs, behind one player contract; plays in turn or at random, keeps going through network trouble, gives the player control, and lets the game interrupt it.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "svelte": "./src/JukeboxPanel.svelte",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./JukeboxPanel.svelte": {
+      "svelte": "./src/JukeboxPanel.svelte",
+      "default": "./src/JukeboxPanel.svelte"
+    }
+  },
+  "files": ["dist", "src"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "catalog": "python3 scripts/catalog.py",
+    "clean": "rm -rf dist",
+    "test": "vitest run"
+  },
+  "peerDependencies": { "svelte": "^5" },
+  "peerDependenciesMeta": { "svelte": { "optional": true } },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

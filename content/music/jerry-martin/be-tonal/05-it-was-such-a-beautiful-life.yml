@@ -1,0 +1,20 @@
+# Sidecar for 05-it-was-such-a-beautiful-life.mp3: what the Jukebox shows while it plays.
+id: jerry-martin/be-tonal/05-it-was-such-a-beautiful-life
+title: "It Was Such A Beautiful Life"
+artist: Jerry Martin
+album: Be Tonal
+album_ref: ALBUM.yml
+track: 5
+tracks: 10
+year: 2024
+seconds: 304.4
+audio: https://hyperties.org/packs/music/jerry-martin/be-tonal/05-it-was-such-a-beautiful-life.mp3
+cover: cover.jpg
+musicians:
+  - { name: "Eddie Ramirez", plays: "trumpet" }
+  - { name: "Jerry Martin", plays: "virtual instruments" }
+links:
+  - { title: "Buy Be Tonal from Jerry Martin (MP3, FLAC, WAV)", url: "https://boombamboom.com/be-tonal-get/" }
+  - { title: "Jerry Martin Music", url: "https://jerrymartinmusic.com/" }
+  - { title: "BoomBamBoom, Jerry's music outlet", url: "https://boombamboom.com/" }
+  - { title: "The album's credits (PDF)", url: "https://boombamboom.com/wp-content/uploads/2024/04/Be-Tonal-Credits.pdf" }

@@ -2412,7 +2412,8 @@
 							<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Zoom in / out</td></tr>
 							<tr><td><kbd>Shift</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Tilt: look down from above, or up at them</td></tr>
 							<tr><td>Drag</td><td>Spin person + zoom</td></tr>
-							<tr><td>Right drag</td><td>Orbit stage</td></tr>
+							<tr><td>Middle drag, <kbd>Alt</kbd>+drag</td><td>Orbit stage</td></tr>
+							<tr><td><kbd>Shift</kbd>+drag</td><td>Pan the view across the screen (a Shift-click without moving selects)</td></tr>
 							<tr><td>Click</td><td>Select person (background = All persons)</td></tr>
 							<tr><td>Scroll</td><td>Zoom</td></tr>
 							<tr><th colspan="2">Speed</th></tr>

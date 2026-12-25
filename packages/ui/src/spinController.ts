@@ -4,7 +4,7 @@ const VELOCITY_SMOOTHING = 0.3;
 
 /** Closest and farthest the camera may be, in tenths of a unit: far enough to fit a stadium crowd. */
 export const ZOOM_MIN = 15;
-export const ZOOM_MAX = 1000;
+export const ZOOM_MAX = 2500;
 
 export class SpinController {
     rotationVelocity = 0;
