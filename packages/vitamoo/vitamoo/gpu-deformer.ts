@@ -15,6 +15,7 @@ import type { CachedMeshGpuData } from './gpu-mesh-cache.js';
 import type { PipelineBuffer } from '@hyperties/render-core/webgpu';
 import type { GpuInstrumentationCallbacks } from '@hyperties/render-core/webgpu';
 import type { GpuUniformPool } from '@hyperties/render-core/webgpu';
+import { BindGroupCache } from '@hyperties/render-core/webgpu';
 
 const DEFORM_TRANSFORM_WGSL = `
 // Bone transforms: flat array<f32>, 8 floats per bone (px py pz rx ry rz rw pad).
@@ -188,6 +189,7 @@ fn blendMain(@builtin(global_invocation_id) gid: vec3u) {
 
 export class GpuDeformer {
     private device: GPUDevice;
+    private readonly bindGroups = new BindGroupCache();
     private transformPipeline: GPUComputePipeline;
     private blendPipeline: GPUComputePipeline;
     private transformBindGroupLayout: GPUBindGroupLayout;
@@ -251,17 +253,18 @@ export class GpuDeformer {
         const tp = new Uint32Array([cached.boundVertexCount, cached.vertexCount, cached.boneBindingCount, 0]);
         device.queue.writeBuffer(transformParams, 0, tp);
 
-        const transformBG = device.createBindGroup({
-            layout: this.transformBindGroupLayout,
-            entries: [
-                { binding: 0, resource: { buffer: cached.restPositions } },
-                { binding: 1, resource: { buffer: cached.restNormals } },
-                { binding: 2, resource: { buffer: boneTransformBuffer } },
-                { binding: 3, resource: { buffer: cached.boneBindings } },
-                { binding: 4, resource: { buffer: deformedOutput } },
-                { binding: 5, resource: { buffer: transformParams } },
-            ],
-        });
+        const transformBG = this.bindGroups.get(transformParams, [cached, boneTransformBuffer, deformedOutput], () =>
+            device.createBindGroup({
+                layout: this.transformBindGroupLayout,
+                entries: [
+                    { binding: 0, resource: { buffer: cached.restPositions } },
+                    { binding: 1, resource: { buffer: cached.restNormals } },
+                    { binding: 2, resource: { buffer: boneTransformBuffer } },
+                    { binding: 3, resource: { buffer: cached.boneBindings } },
+                    { binding: 4, resource: { buffer: deformedOutput } },
+                    { binding: 5, resource: { buffer: transformParams } },
+                ],
+            }));
 
         const transformPass = encoder.beginComputePass();
         transformPass.setPipeline(this.transformPipeline);
@@ -274,14 +277,15 @@ export class GpuDeformer {
             const bp = new Uint32Array([cached.boundVertexCount, cached.vertexCount, cached.blendBindingCount, 0]);
             device.queue.writeBuffer(blendParams, 0, bp);
 
-            const blendBG = device.createBindGroup({
-                layout: this.blendBindGroupLayout,
-                entries: [
-                    { binding: 0, resource: { buffer: cached.blendBindings } },
-                    { binding: 1, resource: { buffer: deformedOutput } },
-                    { binding: 2, resource: { buffer: blendParams } },
-                ],
-            });
+            const blendBG = this.bindGroups.get(blendParams, [cached, deformedOutput], () =>
+                device.createBindGroup({
+                    layout: this.blendBindGroupLayout,
+                    entries: [
+                        { binding: 0, resource: { buffer: cached.blendBindings } },
+                        { binding: 1, resource: { buffer: deformedOutput } },
+                        { binding: 2, resource: { buffer: blendParams } },
+                    ],
+                }));
 
             const blendPass = encoder.beginComputePass();
             blendPass.setPipeline(this.blendPipeline);

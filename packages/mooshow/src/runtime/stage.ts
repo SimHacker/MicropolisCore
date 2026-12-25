@@ -70,7 +70,7 @@ import { defaultHooks } from '../hooks/defaults.js';
 import { ContentLoader } from './content-loader.js';
 import type { ContentIndex, CharacterDef, SceneDef } from './content-loader.js';
 import type { Body, Vec3 } from './types.js';
-import { SpinController } from '@hyperties/ui';
+import { SpinController, ZOOM_MIN, ZOOM_MAX } from '@hyperties/ui';
 import { tickTopPhysics, applyTopTransform, applyTopRotation, topPhysicsToPreRotation, TOP_MAX_TILT } from '../interaction/top-physics.js';
 import { SoundEngine } from '../audio/sound-engine.js';
 
@@ -512,6 +512,13 @@ export class MooShowStage {
             for (const b of newBodies) { cx += b.x; cz += b.z; }
             cx /= newBodies.length; cz /= newBodies.length;
             this._cameraTarget = { x: cx, y: 2.5, z: cz };
+            // Pull back far enough to see the whole cast, when the camera is closer than that; a small
+            // cast keeps the view it has.
+            let radius = 0;
+            for (const b of newBodies) radius = Math.max(radius, Math.hypot(b.x - cx, b.z - cz));
+            const halfFov = (MOO_SHOW_VERTICAL_FOV_DEG / 2) * Math.PI / 180;
+            const fit = ((radius + 2) / Math.tan(halfFov)) * 10;
+            if (fit > this.spin.zoom) this.spin.zoom = Math.min(ZOOM_MAX, Math.ceil(fit));
         }
 
         this.hooks.onSceneIdChange?.(this._activeSceneId);
@@ -756,7 +763,7 @@ export class MooShowStage {
 
         if (this._keysHeld.up || this._keysHeld.down) {
             const zoomDelta = this._keysHeld.down ? 1.5 : -1.5;
-            this.spin.zoom = Math.max(15, Math.min(400, this.spin.zoom + zoomDelta));
+            this.spin.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.spin.zoom + zoomDelta));
             this._emitOrbitViewSync();
             needsRender = true;
         }
@@ -1531,7 +1538,7 @@ export class MooShowStage {
                 if (this.spin.rotY < 0) this.spin.rotY += 360;
             }
 
-            this.spin.zoom = Math.max(15, Math.min(400, this.spin.zoom + zoomDelta));
+            this.spin.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.spin.zoom + zoomDelta));
             this.spin.rotX = Math.max(-89, Math.min(89, this.spin.rotX + tiltDelta));
             this._emitOrbitViewSync();
             this._renderFrame();

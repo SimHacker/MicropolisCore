@@ -8,6 +8,8 @@
 		type CharacterDef,
 		type SceneDef,
 		type KeyAction,
+		ZOOM_MIN,
+		ZOOM_MAX,
 	} from 'mooshow';
 	import DebugPanel from './DebugPanel.svelte';
 	import {
@@ -2019,8 +2021,8 @@
 							>Zoom <input
 								type="range"
 								id="zoom"
-								min="15"
-								max="400"
+								min={ZOOM_MIN}
+								max={ZOOM_MAX}
 								value={zoom}
 								aria-label="Zoom view"
 								oninput={onZoomRangeInput}

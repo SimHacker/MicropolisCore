@@ -12,6 +12,8 @@
 
 /// <reference types="@webgpu/types" />
 
+import { BindGroupCache } from '@hyperties/render-core/webgpu';
+
 import type { GpuInstrumentationCallbacks } from '@hyperties/render-core/webgpu';
 import type { GpuUniformPool } from '@hyperties/render-core/webgpu';
 
@@ -123,6 +125,7 @@ export function worldTransformIdentity(vertexCount: number): WorldTransformParam
 }
 
 export class GpuWorldTransform {
+    private readonly bindGroups = new BindGroupCache();
     private device: GPUDevice;
     private pipeline: GPUComputePipeline;
     private bindGroupLayout: GPUBindGroupLayout;
@@ -180,13 +183,14 @@ export class GpuWorldTransform {
         dv.setUint32(76, 0, true);
         device.queue.writeBuffer(paramsBuffer, 0, data);
 
-        const bindGroup = device.createBindGroup({
-            layout: this.bindGroupLayout,
-            entries: [
-                { binding: 0, resource: { buffer: deformedBuffer } },
-                { binding: 1, resource: { buffer: paramsBuffer } },
-            ],
-        });
+        const bindGroup = this.bindGroups.get(paramsBuffer, [deformedBuffer], () =>
+            device.createBindGroup({
+                layout: this.bindGroupLayout,
+                entries: [
+                    { binding: 0, resource: { buffer: deformedBuffer } },
+                    { binding: 1, resource: { buffer: paramsBuffer } },
+                ],
+            }));
 
         const pass = encoder.beginComputePass();
         pass.setPipeline(this.pipeline);

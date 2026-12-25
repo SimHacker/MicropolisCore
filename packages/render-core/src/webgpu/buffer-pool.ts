@@ -9,11 +9,12 @@
 /// <reference types="@webgpu/types" />
 
 /**
- * A pool this big in one frame means a great many draws, or a frame that never ends (no
- * resetFrame): said on the console at 4096 buffers and at each doubling after.
+ * A pool this big in one frame means a frame that never ends (no resetFrame), or far more draws
+ * than any scene has: a 256-Sim stadium takes about 4,000 compute uniforms. Said on the console at
+ * 32,768 buffers and at each doubling after.
  */
 function warnGrowth(label: string, size: number): void {
-    if (size >= 4096 && (size & (size - 1)) === 0) {
+    if (size >= 32768 && (size & (size - 1)) === 0) {
         console.warn(`[GpuPool] ${label}: ${size} buffers in one frame; is resetFrame called each frame?`);
     }
 }
@@ -108,4 +109,33 @@ export class GpuVertexBufferPool {
             usage: this.usage,
         });
     }
+}
+
+/**
+ * Bind groups kept between frames. Pool buffers come back in the same order every frame, so a draw
+ * or dispatch usually binds exactly what it bound last frame: the bind group made then is used
+ * again, keyed by one of its buffers, and made anew only when anything it binds is different.
+ * Making bind groups by the thousand each frame costs more than the work they bind.
+ */
+export class BindGroupCache {
+    private entries = new WeakMap<object, { deps: readonly unknown[]; group: GPUBindGroup }>();
+
+    get(key: object, deps: readonly unknown[], make: () => GPUBindGroup): GPUBindGroup {
+        const hit = this.entries.get(key);
+        if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => d === deps[i])) return hit.group;
+        const group = make();
+        this.entries.set(key, { deps, group });
+        return group;
+    }
+}
+
+/** One view per texture, made once: createView each draw is garbage every frame. */
+const textureViews = new WeakMap<GPUTexture, GPUTextureView>();
+export function textureView(texture: GPUTexture): GPUTextureView {
+    let view = textureViews.get(texture);
+    if (!view) {
+        view = texture.createView();
+        textureViews.set(texture, view);
+    }
+    return view;
 }

@@ -1,5 +1,5 @@
 export { MONTH_NAMES, dateGhosts, stepsBetween, type DateGhosts } from './afterimage';
-export { SpinController } from './spinController';
+export { SpinController, ZOOM_MIN, ZOOM_MAX } from './spinController';
 export * from './keyPanRamp';
 export * from './input/types';
 export { VirtualPointerController } from './input/VirtualPointerController';

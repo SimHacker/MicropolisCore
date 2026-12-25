@@ -910,6 +910,3934 @@
           "skill": "a2o-approve"
         }
       ]
+    },
+    {
+      "id": "block-party",
+      "name": "Block Party",
+      "cast": [
+        {
+          "id": "person-block-party-0",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Bubba Sprocket",
+          "position": {
+            "x": 0.76,
+            "z": 0.0
+          },
+          "direction": 0,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-block-party-1",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Muffy Crumpet",
+          "position": {
+            "x": -0.97,
+            "z": 0.89
+          },
+          "direction": 137,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-block-party-2",
+          "characterTemplateId": "deb",
+          "actorLabel": "Chip Jellybean",
+          "position": {
+            "x": 0.15,
+            "z": -1.69
+          },
+          "direction": 274,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-block-party-3",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Tawny Twinkletoes",
+          "position": {
+            "x": 1.22,
+            "z": 1.59
+          },
+          "direction": 51,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-block-party-4",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Lance Fizzwhistle",
+          "position": {
+            "x": -2.24,
+            "z": -0.4
+          },
+          "direction": 188,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-block-party-5",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Bunny Wigglesworth",
+          "position": {
+            "x": 2.12,
+            "z": -1.35
+          },
+          "direction": 325,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-block-party-6",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Biff Gumbo",
+          "position": {
+            "x": -0.71,
+            "z": 2.64
+          },
+          "direction": 102,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-block-party-7",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Candy Bumbleby",
+          "position": {
+            "x": -1.35,
+            "z": -2.61
+          },
+          "direction": 239,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-block-party-8",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Rex Doodlebug",
+          "position": {
+            "x": 2.94,
+            "z": 1.07
+          },
+          "direction": 16,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-block-party-9",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Dottie Puddingham",
+          "position": {
+            "x": -3.05,
+            "z": 1.26
+          },
+          "direction": 153,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-block-party-10",
+          "characterTemplateId": "peg",
+          "actorLabel": "Skip McNoodle",
+          "position": {
+            "x": 1.47,
+            "z": -3.15
+          },
+          "direction": 290,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-block-party-11",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Trixie Snorkel",
+          "position": {
+            "x": 1.09,
+            "z": 3.47
+          },
+          "direction": 67,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-block-party-12",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Duke Noodleman",
+          "position": {
+            "x": -3.28,
+            "z": -1.9
+          },
+          "direction": 204,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-block-party-13",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Peaches Waffleton",
+          "position": {
+            "x": 3.85,
+            "z": -0.85
+          },
+          "direction": 341,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-block-party-14",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Moose Pickles",
+          "position": {
+            "x": -2.35,
+            "z": 3.34
+          },
+          "direction": 118,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-block-party-15",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Ginger Kerfuffle",
+          "position": {
+            "x": -0.54,
+            "z": -4.19
+          },
+          "direction": 255,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-block-party-16",
+          "characterTemplateId": "deb",
+          "actorLabel": "Spike Sprocket",
+          "position": {
+            "x": 3.33,
+            "z": 2.81
+          },
+          "direction": 32,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-block-party-17",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Honey Crumpet",
+          "position": {
+            "x": -4.48,
+            "z": 0.19
+          },
+          "direction": 169,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-block-party-18",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Buzz Jellybean",
+          "position": {
+            "x": 3.27,
+            "z": -3.25
+          },
+          "direction": 306,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-block-party-19",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Pixie Twinkletoes",
+          "position": {
+            "x": -0.22,
+            "z": 4.73
+          },
+          "direction": 83,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-block-party-20",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Bubba Crumpet",
+          "position": {
+            "x": -3.11,
+            "z": -3.73
+          },
+          "direction": 220,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-block-party-21",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Muffy Jellybean",
+          "position": {
+            "x": 4.93,
+            "z": 0.66
+          },
+          "direction": 357,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-block-party-22",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Chip Twinkletoes",
+          "position": {
+            "x": -4.17,
+            "z": 2.9
+          },
+          "direction": 134,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-block-party-23",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Tawny Fizzwhistle",
+          "position": {
+            "x": 1.14,
+            "z": -5.07
+          },
+          "direction": 271,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-block-party-24",
+          "characterTemplateId": "peg",
+          "actorLabel": "Lance Wigglesworth",
+          "position": {
+            "x": 2.64,
+            "z": 4.6
+          },
+          "direction": 48,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-block-party-25",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Bunny Gumbo",
+          "position": {
+            "x": -5.16,
+            "z": -1.65
+          },
+          "direction": 185,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-block-party-26",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Biff Bumbleby",
+          "position": {
+            "x": 5.01,
+            "z": -2.31
+          },
+          "direction": 322,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-block-party-27",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Candy Doodlebug",
+          "position": {
+            "x": -2.17,
+            "z": 5.19
+          },
+          "direction": 99,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-block-party-28",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Rex Puddingham",
+          "position": {
+            "x": -1.94,
+            "z": -5.38
+          },
+          "direction": 236,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-block-party-29",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Dottie McNoodle",
+          "position": {
+            "x": 5.15,
+            "z": 2.71
+          },
+          "direction": 13,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-block-party-30",
+          "characterTemplateId": "deb",
+          "actorLabel": "Skip Snorkel",
+          "position": {
+            "x": -5.72,
+            "z": 1.51
+          },
+          "direction": 150,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-block-party-31",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Trixie Noodleman",
+          "position": {
+            "x": 3.25,
+            "z": -5.06
+          },
+          "direction": 287,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-block-party-32",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Duke Waffleton",
+          "position": {
+            "x": 1.04,
+            "z": 6.02
+          },
+          "direction": 64,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-block-party-33",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Peaches Pickles",
+          "position": {
+            "x": -4.91,
+            "z": -3.8
+          },
+          "direction": 201,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-block-party-34",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Moose Kerfuffle",
+          "position": {
+            "x": 6.27,
+            "z": -0.52
+          },
+          "direction": 338,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-block-party-35",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Ginger Sprocket",
+          "position": {
+            "x": -4.34,
+            "z": 4.69
+          },
+          "direction": 115,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-block-party-36",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Spike Crumpet",
+          "position": {
+            "x": 0.03,
+            "z": -6.48
+          },
+          "direction": 252,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-block-party-37",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Honey Jellybean",
+          "position": {
+            "x": 4.41,
+            "z": 4.86
+          },
+          "direction": 29,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-block-party-38",
+          "characterTemplateId": "peg",
+          "actorLabel": "Buzz Twinkletoes",
+          "position": {
+            "x": -6.62,
+            "z": -0.61
+          },
+          "direction": 166,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-block-party-39",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Pixie Fizzwhistle",
+          "position": {
+            "x": 5.37,
+            "z": -4.07
+          },
+          "direction": 303,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-block-party-40",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Bubba Jellybean",
+          "position": {
+            "x": -1.22,
+            "z": 6.71
+          },
+          "direction": 80,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-block-party-41",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Muffy Twinkletoes",
+          "position": {
+            "x": -3.68,
+            "z": -5.84
+          },
+          "direction": 217,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-block-party-42",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Chip Fizzwhistle",
+          "position": {
+            "x": 6.74,
+            "z": 1.85
+          },
+          "direction": 354,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-block-party-43",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Tawny Wigglesworth",
+          "position": {
+            "x": -6.29,
+            "z": 3.23
+          },
+          "direction": 131,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-block-party-44",
+          "characterTemplateId": "deb",
+          "actorLabel": "Lance Gumbo",
+          "position": {
+            "x": 2.49,
+            "z": -6.7
+          },
+          "direction": 268,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-block-party-45",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Bunny Bumbleby",
+          "position": {
+            "x": 2.73,
+            "z": 6.7
+          },
+          "direction": 45,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-block-party-46",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Biff Doodlebug",
+          "position": {
+            "x": -6.61,
+            "z": -3.13
+          },
+          "direction": 182,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-block-party-47",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Candy Puddingham",
+          "position": {
+            "x": 7.06,
+            "z": -2.18
+          },
+          "direction": 319,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-block-party-48",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Rex McNoodle",
+          "position": {
+            "x": -3.77,
+            "z": 6.44
+          },
+          "direction": 96,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-block-party-49",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Dottie Snorkel",
+          "position": {
+            "x": -1.58,
+            "z": -7.37
+          },
+          "direction": 233,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-block-party-50",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Skip Noodleman",
+          "position": {
+            "x": 6.21,
+            "z": 4.41
+          },
+          "direction": 10,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-block-party-51",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Trixie Waffleton",
+          "position": {
+            "x": -7.63,
+            "z": 0.95
+          },
+          "direction": 147,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-block-party-52",
+          "characterTemplateId": "peg",
+          "actorLabel": "Duke Pickles",
+          "position": {
+            "x": 5.03,
+            "z": -5.91
+          },
+          "direction": 284,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-block-party-53",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Peaches Kerfuffle",
+          "position": {
+            "x": 0.29,
+            "z": 7.84
+          },
+          "direction": 61,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-block-party-54",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Moose Sprocket",
+          "position": {
+            "x": -5.55,
+            "z": -5.64
+          },
+          "direction": 198,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-block-party-55",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Ginger Crumpet",
+          "position": {
+            "x": 7.98,
+            "z": 0.41
+          },
+          "direction": 335,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-block-party-56",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Spike Jellybean",
+          "position": {
+            "x": -6.21,
+            "z": 5.13
+          },
+          "direction": 112,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-block-party-57",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Honey Twinkletoes",
+          "position": {
+            "x": 1.12,
+            "z": -8.05
+          },
+          "direction": 249,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-block-party-58",
+          "characterTemplateId": "deb",
+          "actorLabel": "Buzz Fizzwhistle",
+          "position": {
+            "x": 4.65,
+            "z": 6.75
+          },
+          "direction": 26,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-block-party-59",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Pixie Wigglesworth",
+          "position": {
+            "x": -8.06,
+            "z": -1.85
+          },
+          "direction": 163,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-block-party-60",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Bubba Twinkletoes",
+          "position": {
+            "x": 7.25,
+            "z": -4.11
+          },
+          "direction": 300,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-block-party-61",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Muffy Fizzwhistle",
+          "position": {
+            "x": -2.59,
+            "z": 8.0
+          },
+          "direction": 77,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-block-party-62",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Chip Wigglesworth",
+          "position": {
+            "x": -3.52,
+            "z": -7.71
+          },
+          "direction": 214,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-block-party-63",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Tawny Gumbo",
+          "position": {
+            "x": 7.86,
+            "z": 3.34
+          },
+          "direction": 351,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-block-party-64",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Lance Bumbleby",
+          "position": {
+            "x": -8.12,
+            "z": 2.87
+          },
+          "direction": 128,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-block-party-65",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Bunny Doodlebug",
+          "position": {
+            "x": 4.07,
+            "z": -7.66
+          },
+          "direction": 265,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-block-party-66",
+          "characterTemplateId": "peg",
+          "actorLabel": "Biff Puddingham",
+          "position": {
+            "x": 2.19,
+            "z": 8.46
+          },
+          "direction": 42,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-block-party-67",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Candy McNoodle",
+          "position": {
+            "x": -7.38,
+            "z": -4.8
+          },
+          "direction": 179,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-block-party-68",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Rex Snorkel",
+          "position": {
+            "x": 8.75,
+            "z": -1.46
+          },
+          "direction": 316,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-block-party-69",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Dottie Noodleman",
+          "position": {
+            "x": -5.51,
+            "z": 7.04
+          },
+          "direction": 93,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-block-party-70",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Skip Waffleton",
+          "position": {
+            "x": -0.7,
+            "z": -8.97
+          },
+          "direction": 230,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-block-party-71",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Trixie Pickles",
+          "position": {
+            "x": 6.62,
+            "z": 6.19
+          },
+          "direction": 7,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-block-party-72",
+          "characterTemplateId": "deb",
+          "actorLabel": "Duke Kerfuffle",
+          "position": {
+            "x": -9.13,
+            "z": -0.09
+          },
+          "direction": 144,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-block-party-73",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Peaches Sprocket",
+          "position": {
+            "x": 6.84,
+            "z": -6.14
+          },
+          "direction": 281,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-block-party-74",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Moose Crumpet",
+          "position": {
+            "x": -0.9,
+            "z": 9.21
+          },
+          "direction": 58,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-block-party-75",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Ginger Jellybean",
+          "position": {
+            "x": -5.59,
+            "z": -7.45
+          },
+          "direction": 195,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-block-party-76",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Spike Twinkletoes",
+          "position": {
+            "x": 9.22,
+            "z": 1.72
+          },
+          "direction": 332,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-block-party-77",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Honey Fizzwhistle",
+          "position": {
+            "x": -8.01,
+            "z": 4.99
+          },
+          "direction": 109,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-block-party-78",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Buzz Wigglesworth",
+          "position": {
+            "x": 2.55,
+            "z": -9.15
+          },
+          "direction": 246,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-block-party-79",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Pixie Gumbo",
+          "position": {
+            "x": 4.32,
+            "z": 8.52
+          },
+          "direction": 23,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-block-party-80",
+          "characterTemplateId": "peg",
+          "actorLabel": "Bubba Fizzwhistle",
+          "position": {
+            "x": -9.0,
+            "z": -3.39
+          },
+          "direction": 160,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-block-party-81",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Muffy Wigglesworth",
+          "position": {
+            "x": 8.98,
+            "z": -3.61
+          },
+          "direction": 297,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-block-party-82",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Chip Gumbo",
+          "position": {
+            "x": -4.21,
+            "z": 8.78
+          },
+          "direction": 74,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-block-party-83",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Tawny Bumbleby",
+          "position": {
+            "x": -2.84,
+            "z": -9.37
+          },
+          "direction": 211,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-block-party-84",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Lance Doodlebug",
+          "position": {
+            "x": 8.48,
+            "z": 5.02
+          },
+          "direction": 348,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-block-party-85",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Bunny Puddingham",
+          "position": {
+            "x": -9.7,
+            "z": 2.03
+          },
+          "direction": 125,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-block-party-86",
+          "characterTemplateId": "deb",
+          "actorLabel": "Biff McNoodle",
+          "position": {
+            "x": 5.81,
+            "z": -8.1
+          },
+          "direction": 262,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-block-party-87",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Candy Snorkel",
+          "position": {
+            "x": 1.19,
+            "z": 9.96
+          },
+          "direction": 39,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-block-party-88",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Rex Noodleman",
+          "position": {
+            "x": -7.65,
+            "z": -6.57
+          },
+          "direction": 176,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-block-party-89",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Dottie Waffleton",
+          "position": {
+            "x": 10.14,
+            "z": -0.32
+          },
+          "direction": 313,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-block-party-90",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Skip Pickles",
+          "position": {
+            "x": -7.3,
+            "z": 7.12
+          },
+          "direction": 90,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-block-party-91",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Trixie Kerfuffle",
+          "position": {
+            "x": 0.57,
+            "z": -10.24
+          },
+          "direction": 227,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-block-party-92",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Duke Sprocket",
+          "position": {
+            "x": 6.53,
+            "z": 7.98
+          },
+          "direction": 4,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-block-party-93",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Peaches Crumpet",
+          "position": {
+            "x": -10.26,
+            "z": -1.48
+          },
+          "direction": 141,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-block-party-94",
+          "characterTemplateId": "peg",
+          "actorLabel": "Moose Jellybean",
+          "position": {
+            "x": 8.61,
+            "z": -5.87
+          },
+          "direction": 278,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-block-party-95",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Ginger Twinkletoes",
+          "position": {
+            "x": -2.4,
+            "z": 10.2
+          },
+          "direction": 55,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-block-party-96",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Spike Fizzwhistle",
+          "position": {
+            "x": -5.15,
+            "z": -9.19
+          },
+          "direction": 192,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-block-party-97",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Honey Wigglesworth",
+          "position": {
+            "x": 10.05,
+            "z": 3.32
+          },
+          "direction": 329,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-block-party-98",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Buzz Gumbo",
+          "position": {
+            "x": -9.7,
+            "z": 4.37
+          },
+          "direction": 106,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-block-party-99",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Pixie Bumbleby",
+          "position": {
+            "x": 4.22,
+            "z": -9.82
+          },
+          "direction": 243,
+          "skill": "a2o-test-animation3"
+        }
+      ]
+    },
+    {
+      "id": "stadium",
+      "name": "Stadium",
+      "cast": [
+        {
+          "id": "person-stadium-0",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Bubba Sprocket",
+          "position": {
+            "x": 0.76,
+            "z": 0.0
+          },
+          "direction": 0,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-1",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Muffy Crumpet",
+          "position": {
+            "x": -0.97,
+            "z": 0.89
+          },
+          "direction": 137,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-2",
+          "characterTemplateId": "deb",
+          "actorLabel": "Chip Jellybean",
+          "position": {
+            "x": 0.15,
+            "z": -1.69
+          },
+          "direction": 274,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-3",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Tawny Twinkletoes",
+          "position": {
+            "x": 1.22,
+            "z": 1.59
+          },
+          "direction": 51,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-4",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Lance Fizzwhistle",
+          "position": {
+            "x": -2.24,
+            "z": -0.4
+          },
+          "direction": 188,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-5",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Bunny Wigglesworth",
+          "position": {
+            "x": 2.12,
+            "z": -1.35
+          },
+          "direction": 325,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-6",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Biff Gumbo",
+          "position": {
+            "x": -0.71,
+            "z": 2.64
+          },
+          "direction": 102,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-7",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Candy Bumbleby",
+          "position": {
+            "x": -1.35,
+            "z": -2.61
+          },
+          "direction": 239,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-8",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Rex Doodlebug",
+          "position": {
+            "x": 2.94,
+            "z": 1.07
+          },
+          "direction": 16,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-9",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Dottie Puddingham",
+          "position": {
+            "x": -3.05,
+            "z": 1.26
+          },
+          "direction": 153,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-10",
+          "characterTemplateId": "peg",
+          "actorLabel": "Skip McNoodle",
+          "position": {
+            "x": 1.47,
+            "z": -3.15
+          },
+          "direction": 290,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-11",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Trixie Snorkel",
+          "position": {
+            "x": 1.09,
+            "z": 3.47
+          },
+          "direction": 67,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-12",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Duke Noodleman",
+          "position": {
+            "x": -3.28,
+            "z": -1.9
+          },
+          "direction": 204,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-13",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Peaches Waffleton",
+          "position": {
+            "x": 3.85,
+            "z": -0.85
+          },
+          "direction": 341,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-14",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Moose Pickles",
+          "position": {
+            "x": -2.35,
+            "z": 3.34
+          },
+          "direction": 118,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-15",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Ginger Kerfuffle",
+          "position": {
+            "x": -0.54,
+            "z": -4.19
+          },
+          "direction": 255,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-16",
+          "characterTemplateId": "deb",
+          "actorLabel": "Spike Sprocket",
+          "position": {
+            "x": 3.33,
+            "z": 2.81
+          },
+          "direction": 32,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-17",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Honey Crumpet",
+          "position": {
+            "x": -4.48,
+            "z": 0.19
+          },
+          "direction": 169,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-18",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Buzz Jellybean",
+          "position": {
+            "x": 3.27,
+            "z": -3.25
+          },
+          "direction": 306,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-19",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Pixie Twinkletoes",
+          "position": {
+            "x": -0.22,
+            "z": 4.73
+          },
+          "direction": 83,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-20",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Bubba Crumpet",
+          "position": {
+            "x": -3.11,
+            "z": -3.73
+          },
+          "direction": 220,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-21",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Muffy Jellybean",
+          "position": {
+            "x": 4.93,
+            "z": 0.66
+          },
+          "direction": 357,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-22",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Chip Twinkletoes",
+          "position": {
+            "x": -4.17,
+            "z": 2.9
+          },
+          "direction": 134,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-23",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Tawny Fizzwhistle",
+          "position": {
+            "x": 1.14,
+            "z": -5.07
+          },
+          "direction": 271,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-24",
+          "characterTemplateId": "peg",
+          "actorLabel": "Lance Wigglesworth",
+          "position": {
+            "x": 2.64,
+            "z": 4.6
+          },
+          "direction": 48,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-25",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Bunny Gumbo",
+          "position": {
+            "x": -5.16,
+            "z": -1.65
+          },
+          "direction": 185,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-26",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Biff Bumbleby",
+          "position": {
+            "x": 5.01,
+            "z": -2.31
+          },
+          "direction": 322,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-27",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Candy Doodlebug",
+          "position": {
+            "x": -2.17,
+            "z": 5.19
+          },
+          "direction": 99,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-28",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Rex Puddingham",
+          "position": {
+            "x": -1.94,
+            "z": -5.38
+          },
+          "direction": 236,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-29",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Dottie McNoodle",
+          "position": {
+            "x": 5.15,
+            "z": 2.71
+          },
+          "direction": 13,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-30",
+          "characterTemplateId": "deb",
+          "actorLabel": "Skip Snorkel",
+          "position": {
+            "x": -5.72,
+            "z": 1.51
+          },
+          "direction": 150,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-31",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Trixie Noodleman",
+          "position": {
+            "x": 3.25,
+            "z": -5.06
+          },
+          "direction": 287,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-32",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Duke Waffleton",
+          "position": {
+            "x": 1.04,
+            "z": 6.02
+          },
+          "direction": 64,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-33",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Peaches Pickles",
+          "position": {
+            "x": -4.91,
+            "z": -3.8
+          },
+          "direction": 201,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-34",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Moose Kerfuffle",
+          "position": {
+            "x": 6.27,
+            "z": -0.52
+          },
+          "direction": 338,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-35",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Ginger Sprocket",
+          "position": {
+            "x": -4.34,
+            "z": 4.69
+          },
+          "direction": 115,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-36",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Spike Crumpet",
+          "position": {
+            "x": 0.03,
+            "z": -6.48
+          },
+          "direction": 252,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-37",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Honey Jellybean",
+          "position": {
+            "x": 4.41,
+            "z": 4.86
+          },
+          "direction": 29,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-38",
+          "characterTemplateId": "peg",
+          "actorLabel": "Buzz Twinkletoes",
+          "position": {
+            "x": -6.62,
+            "z": -0.61
+          },
+          "direction": 166,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-39",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Pixie Fizzwhistle",
+          "position": {
+            "x": 5.37,
+            "z": -4.07
+          },
+          "direction": 303,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-40",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Bubba Jellybean",
+          "position": {
+            "x": -1.22,
+            "z": 6.71
+          },
+          "direction": 80,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-41",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Muffy Twinkletoes",
+          "position": {
+            "x": -3.68,
+            "z": -5.84
+          },
+          "direction": 217,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-42",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Chip Fizzwhistle",
+          "position": {
+            "x": 6.74,
+            "z": 1.85
+          },
+          "direction": 354,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-43",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Tawny Wigglesworth",
+          "position": {
+            "x": -6.29,
+            "z": 3.23
+          },
+          "direction": 131,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-44",
+          "characterTemplateId": "deb",
+          "actorLabel": "Lance Gumbo",
+          "position": {
+            "x": 2.49,
+            "z": -6.7
+          },
+          "direction": 268,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-45",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Bunny Bumbleby",
+          "position": {
+            "x": 2.73,
+            "z": 6.7
+          },
+          "direction": 45,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-46",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Biff Doodlebug",
+          "position": {
+            "x": -6.61,
+            "z": -3.13
+          },
+          "direction": 182,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-47",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Candy Puddingham",
+          "position": {
+            "x": 7.06,
+            "z": -2.18
+          },
+          "direction": 319,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-48",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Rex McNoodle",
+          "position": {
+            "x": -3.77,
+            "z": 6.44
+          },
+          "direction": 96,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-49",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Dottie Snorkel",
+          "position": {
+            "x": -1.58,
+            "z": -7.37
+          },
+          "direction": 233,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-50",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Skip Noodleman",
+          "position": {
+            "x": 6.21,
+            "z": 4.41
+          },
+          "direction": 10,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-51",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Trixie Waffleton",
+          "position": {
+            "x": -7.63,
+            "z": 0.95
+          },
+          "direction": 147,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-52",
+          "characterTemplateId": "peg",
+          "actorLabel": "Duke Pickles",
+          "position": {
+            "x": 5.03,
+            "z": -5.91
+          },
+          "direction": 284,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-53",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Peaches Kerfuffle",
+          "position": {
+            "x": 0.29,
+            "z": 7.84
+          },
+          "direction": 61,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-54",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Moose Sprocket",
+          "position": {
+            "x": -5.55,
+            "z": -5.64
+          },
+          "direction": 198,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-55",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Ginger Crumpet",
+          "position": {
+            "x": 7.98,
+            "z": 0.41
+          },
+          "direction": 335,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-56",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Spike Jellybean",
+          "position": {
+            "x": -6.21,
+            "z": 5.13
+          },
+          "direction": 112,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-57",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Honey Twinkletoes",
+          "position": {
+            "x": 1.12,
+            "z": -8.05
+          },
+          "direction": 249,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-58",
+          "characterTemplateId": "deb",
+          "actorLabel": "Buzz Fizzwhistle",
+          "position": {
+            "x": 4.65,
+            "z": 6.75
+          },
+          "direction": 26,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-59",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Pixie Wigglesworth",
+          "position": {
+            "x": -8.06,
+            "z": -1.85
+          },
+          "direction": 163,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-60",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Bubba Twinkletoes",
+          "position": {
+            "x": 7.25,
+            "z": -4.11
+          },
+          "direction": 300,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-61",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Muffy Fizzwhistle",
+          "position": {
+            "x": -2.59,
+            "z": 8.0
+          },
+          "direction": 77,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-62",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Chip Wigglesworth",
+          "position": {
+            "x": -3.52,
+            "z": -7.71
+          },
+          "direction": 214,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-63",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Tawny Gumbo",
+          "position": {
+            "x": 7.86,
+            "z": 3.34
+          },
+          "direction": 351,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-64",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Lance Bumbleby",
+          "position": {
+            "x": -8.12,
+            "z": 2.87
+          },
+          "direction": 128,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-65",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Bunny Doodlebug",
+          "position": {
+            "x": 4.07,
+            "z": -7.66
+          },
+          "direction": 265,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-66",
+          "characterTemplateId": "peg",
+          "actorLabel": "Biff Puddingham",
+          "position": {
+            "x": 2.19,
+            "z": 8.46
+          },
+          "direction": 42,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-67",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Candy McNoodle",
+          "position": {
+            "x": -7.38,
+            "z": -4.8
+          },
+          "direction": 179,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-68",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Rex Snorkel",
+          "position": {
+            "x": 8.75,
+            "z": -1.46
+          },
+          "direction": 316,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-69",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Dottie Noodleman",
+          "position": {
+            "x": -5.51,
+            "z": 7.04
+          },
+          "direction": 93,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-70",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Skip Waffleton",
+          "position": {
+            "x": -0.7,
+            "z": -8.97
+          },
+          "direction": 230,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-71",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Trixie Pickles",
+          "position": {
+            "x": 6.62,
+            "z": 6.19
+          },
+          "direction": 7,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-72",
+          "characterTemplateId": "deb",
+          "actorLabel": "Duke Kerfuffle",
+          "position": {
+            "x": -9.13,
+            "z": -0.09
+          },
+          "direction": 144,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-73",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Peaches Sprocket",
+          "position": {
+            "x": 6.84,
+            "z": -6.14
+          },
+          "direction": 281,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-74",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Moose Crumpet",
+          "position": {
+            "x": -0.9,
+            "z": 9.21
+          },
+          "direction": 58,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-75",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Ginger Jellybean",
+          "position": {
+            "x": -5.59,
+            "z": -7.45
+          },
+          "direction": 195,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-76",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Spike Twinkletoes",
+          "position": {
+            "x": 9.22,
+            "z": 1.72
+          },
+          "direction": 332,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-77",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Honey Fizzwhistle",
+          "position": {
+            "x": -8.01,
+            "z": 4.99
+          },
+          "direction": 109,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-78",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Buzz Wigglesworth",
+          "position": {
+            "x": 2.55,
+            "z": -9.15
+          },
+          "direction": 246,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-79",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Pixie Gumbo",
+          "position": {
+            "x": 4.32,
+            "z": 8.52
+          },
+          "direction": 23,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-80",
+          "characterTemplateId": "peg",
+          "actorLabel": "Bubba Fizzwhistle",
+          "position": {
+            "x": -9.0,
+            "z": -3.39
+          },
+          "direction": 160,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-81",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Muffy Wigglesworth",
+          "position": {
+            "x": 8.98,
+            "z": -3.61
+          },
+          "direction": 297,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-82",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Chip Gumbo",
+          "position": {
+            "x": -4.21,
+            "z": 8.78
+          },
+          "direction": 74,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-83",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Tawny Bumbleby",
+          "position": {
+            "x": -2.84,
+            "z": -9.37
+          },
+          "direction": 211,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-84",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Lance Doodlebug",
+          "position": {
+            "x": 8.48,
+            "z": 5.02
+          },
+          "direction": 348,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-85",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Bunny Puddingham",
+          "position": {
+            "x": -9.7,
+            "z": 2.03
+          },
+          "direction": 125,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-86",
+          "characterTemplateId": "deb",
+          "actorLabel": "Biff McNoodle",
+          "position": {
+            "x": 5.81,
+            "z": -8.1
+          },
+          "direction": 262,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-87",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Candy Snorkel",
+          "position": {
+            "x": 1.19,
+            "z": 9.96
+          },
+          "direction": 39,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-88",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Rex Noodleman",
+          "position": {
+            "x": -7.65,
+            "z": -6.57
+          },
+          "direction": 176,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-89",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Dottie Waffleton",
+          "position": {
+            "x": 10.14,
+            "z": -0.32
+          },
+          "direction": 313,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-90",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Skip Pickles",
+          "position": {
+            "x": -7.3,
+            "z": 7.12
+          },
+          "direction": 90,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-91",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Trixie Kerfuffle",
+          "position": {
+            "x": 0.57,
+            "z": -10.24
+          },
+          "direction": 227,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-92",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Duke Sprocket",
+          "position": {
+            "x": 6.53,
+            "z": 7.98
+          },
+          "direction": 4,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-93",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Peaches Crumpet",
+          "position": {
+            "x": -10.26,
+            "z": -1.48
+          },
+          "direction": 141,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-94",
+          "characterTemplateId": "peg",
+          "actorLabel": "Moose Jellybean",
+          "position": {
+            "x": 8.61,
+            "z": -5.87
+          },
+          "direction": 278,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-95",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Ginger Twinkletoes",
+          "position": {
+            "x": -2.4,
+            "z": 10.2
+          },
+          "direction": 55,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-96",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Spike Fizzwhistle",
+          "position": {
+            "x": -5.15,
+            "z": -9.19
+          },
+          "direction": 192,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-97",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Honey Wigglesworth",
+          "position": {
+            "x": 10.05,
+            "z": 3.32
+          },
+          "direction": 329,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-98",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Buzz Gumbo",
+          "position": {
+            "x": -9.7,
+            "z": 4.37
+          },
+          "direction": 106,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-99",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Pixie Bumbleby",
+          "position": {
+            "x": 4.22,
+            "z": -9.82
+          },
+          "direction": 243,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-100",
+          "characterTemplateId": "deb",
+          "actorLabel": "Bubba Wigglesworth",
+          "position": {
+            "x": 3.54,
+            "z": 10.15
+          },
+          "direction": 20,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-101",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Muffy Gumbo",
+          "position": {
+            "x": -9.51,
+            "z": -5.12
+          },
+          "direction": 157,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-102",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Chip Bumbleby",
+          "position": {
+            "x": 10.52,
+            "z": -2.66
+          },
+          "direction": 294,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-103",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Tawny Doodlebug",
+          "position": {
+            "x": -5.99,
+            "z": 9.11
+          },
+          "direction": 71,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-104",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Lance Puddingham",
+          "position": {
+            "x": -1.75,
+            "z": -10.82
+          },
+          "direction": 208,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-105",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Bunny McNoodle",
+          "position": {
+            "x": 8.64,
+            "z": 6.83
+          },
+          "direction": 345,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-106",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Biff Snorkel",
+          "position": {
+            "x": -11.03,
+            "z": 0.81
+          },
+          "direction": 122,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-107",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Candy Noodleman",
+          "position": {
+            "x": 7.63,
+            "z": -8.08
+          },
+          "direction": 259,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-108",
+          "characterTemplateId": "peg",
+          "actorLabel": "Rex Waffleton",
+          "position": {
+            "x": -0.16,
+            "z": 11.16
+          },
+          "direction": 36,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-109",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Dottie Pickles",
+          "position": {
+            "x": -7.46,
+            "z": -8.38
+          },
+          "direction": 173,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-110",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Skip Kerfuffle",
+          "position": {
+            "x": 11.21,
+            "z": 1.15
+          },
+          "direction": 310,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-111",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Trixie Sprocket",
+          "position": {
+            "x": -9.08,
+            "z": 6.75
+          },
+          "direction": 87,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-112",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Duke Crumpet",
+          "position": {
+            "x": 2.14,
+            "z": -11.17
+          },
+          "direction": 224,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-113",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Peaches Jellybean",
+          "position": {
+            "x": 5.99,
+            "z": 9.72
+          },
+          "direction": 1,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-114",
+          "characterTemplateId": "deb",
+          "actorLabel": "Moose Twinkletoes",
+          "position": {
+            "x": -11.03,
+            "z": -3.14
+          },
+          "direction": 138,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-115",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Ginger Fizzwhistle",
+          "position": {
+            "x": 10.3,
+            "z": -5.16
+          },
+          "direction": 275,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-116",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Spike Wigglesworth",
+          "position": {
+            "x": -4.13,
+            "z": 10.81
+          },
+          "direction": 52,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-117",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Honey Gumbo",
+          "position": {
+            "x": -4.28,
+            "z": -10.8
+          },
+          "direction": 189,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-118",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Buzz Bumbleby",
+          "position": {
+            "x": 10.5,
+            "z": 5.1
+          },
+          "direction": 326,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-119",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Pixie Doodlebug",
+          "position": {
+            "x": -11.23,
+            "z": 3.34
+          },
+          "direction": 103,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-120",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Bubba Gumbo",
+          "position": {
+            "x": 6.05,
+            "z": -10.09
+          },
+          "direction": 240,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-121",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Muffy Bumbleby",
+          "position": {
+            "x": 2.37,
+            "z": 11.58
+          },
+          "direction": 17,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-122",
+          "characterTemplateId": "peg",
+          "actorLabel": "Chip Doodlebug",
+          "position": {
+            "x": -9.6,
+            "z": -6.96
+          },
+          "direction": 154,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-123",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Tawny Puddingham",
+          "position": {
+            "x": 11.84,
+            "z": -1.36
+          },
+          "direction": 291,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-124",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Lance McNoodle",
+          "position": {
+            "x": -7.84,
+            "z": 9.03
+          },
+          "direction": 68,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-125",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Bunny Snorkel",
+          "position": {
+            "x": -0.32,
+            "z": -12.0
+          },
+          "direction": 205,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-126",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Biff Noodleman",
+          "position": {
+            "x": 8.38,
+            "z": 8.67
+          },
+          "direction": 342,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-127",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Candy Waffleton",
+          "position": {
+            "x": -12.08,
+            "z": -0.74
+          },
+          "direction": 119,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-128",
+          "characterTemplateId": "deb",
+          "actorLabel": "Rex Pickles",
+          "position": {
+            "x": 9.44,
+            "z": -7.65
+          },
+          "direction": 256,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-129",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Dottie Kerfuffle",
+          "position": {
+            "x": -1.8,
+            "z": 12.06
+          },
+          "direction": 33,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-130",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Skip Sprocket",
+          "position": {
+            "x": -6.85,
+            "z": -10.15
+          },
+          "direction": 170,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-131",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Trixie Crumpet",
+          "position": {
+            "x": 11.95,
+            "z": 2.87
+          },
+          "direction": 307,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-132",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Duke Jellybean",
+          "position": {
+            "x": -10.79,
+            "z": 5.98
+          },
+          "direction": 84,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-133",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Peaches Twinkletoes",
+          "position": {
+            "x": 3.94,
+            "z": -11.74
+          },
+          "direction": 221,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-134",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Moose Fizzwhistle",
+          "position": {
+            "x": 5.05,
+            "z": 11.36
+          },
+          "direction": 358,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-135",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Ginger Wigglesworth",
+          "position": {
+            "x": -11.44,
+            "z": -4.99
+          },
+          "direction": 135,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-136",
+          "characterTemplateId": "peg",
+          "actorLabel": "Spike Gumbo",
+          "position": {
+            "x": 11.85,
+            "z": -4.07
+          },
+          "direction": 272,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-137",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Honey Bumbleby",
+          "position": {
+            "x": -6.01,
+            "z": 11.04
+          },
+          "direction": 49,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-138",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Buzz Doodlebug",
+          "position": {
+            "x": -3.04,
+            "z": -12.24
+          },
+          "direction": 186,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-139",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Pixie Puddingham",
+          "position": {
+            "x": 10.55,
+            "z": 7.0
+          },
+          "direction": 323,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-140",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Bubba Bumbleby",
+          "position": {
+            "x": -12.55,
+            "z": 1.97
+          },
+          "direction": 100,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-141",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Muffy Doodlebug",
+          "position": {
+            "x": 7.95,
+            "z": -9.97
+          },
+          "direction": 237,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-142",
+          "characterTemplateId": "deb",
+          "actorLabel": "Chip Puddingham",
+          "position": {
+            "x": 0.87,
+            "z": 12.77
+          },
+          "direction": 14,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-143",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Tawny McNoodle",
+          "position": {
+            "x": -9.3,
+            "z": -8.86
+          },
+          "direction": 151,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-144",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Lance Snorkel",
+          "position": {
+            "x": 12.88,
+            "z": 0.25
+          },
+          "direction": 288,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-145",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Bunny Noodleman",
+          "position": {
+            "x": -9.7,
+            "z": 8.55
+          },
+          "direction": 65,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-146",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Biff Waffleton",
+          "position": {
+            "x": 1.39,
+            "z": -12.9
+          },
+          "direction": 202,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-147",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Candy Pickles",
+          "position": {
+            "x": 7.72,
+            "z": 10.48
+          },
+          "direction": 339,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-148",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Rex Kerfuffle",
+          "position": {
+            "x": -12.82,
+            "z": -2.53
+          },
+          "direction": 116,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-149",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Dottie Sprocket",
+          "position": {
+            "x": 11.19,
+            "z": -6.82
+          },
+          "direction": 253,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-150",
+          "characterTemplateId": "peg",
+          "actorLabel": "Skip Crumpet",
+          "position": {
+            "x": -3.66,
+            "z": 12.63
+          },
+          "direction": 30,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-151",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Trixie Jellybean",
+          "position": {
+            "x": -5.85,
+            "z": -11.83
+          },
+          "direction": 167,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-152",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Duke Twinkletoes",
+          "position": {
+            "x": 12.34,
+            "z": 4.78
+          },
+          "direction": 304,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-153",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Peaches Fizzwhistle",
+          "position": {
+            "x": -12.37,
+            "z": 4.83
+          },
+          "direction": 81,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-154",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Moose Wigglesworth",
+          "position": {
+            "x": 5.88,
+            "z": -11.96
+          },
+          "direction": 218,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-155",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Ginger Gumbo",
+          "position": {
+            "x": 3.75,
+            "z": 12.83
+          },
+          "direction": 355,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-156",
+          "characterTemplateId": "deb",
+          "actorLabel": "Spike Bumbleby",
+          "position": {
+            "x": -11.47,
+            "z": -6.95
+          },
+          "direction": 132,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-157",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Honey Doodlebug",
+          "position": {
+            "x": 13.19,
+            "z": -2.63
+          },
+          "direction": 269,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-158",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Buzz Puddingham",
+          "position": {
+            "x": -7.98,
+            "z": 10.89
+          },
+          "direction": 46,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-159",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Pixie McNoodle",
+          "position": {
+            "x": -1.48,
+            "z": -13.46
+          },
+          "direction": 183,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-160",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Bubba Doodlebug",
+          "position": {
+            "x": 10.21,
+            "z": 8.95
+          },
+          "direction": 320,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-161",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Muffy Puddingham",
+          "position": {
+            "x": -13.62,
+            "z": 0.3
+          },
+          "direction": 97,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-162",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Chip McNoodle",
+          "position": {
+            "x": 9.87,
+            "z": -9.45
+          },
+          "direction": 234,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-163",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Tawny Snorkel",
+          "position": {
+            "x": -0.9,
+            "z": 13.68
+          },
+          "direction": 11,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-164",
+          "characterTemplateId": "peg",
+          "actorLabel": "Lance Noodleman",
+          "position": {
+            "x": -8.6,
+            "z": -10.73
+          },
+          "direction": 148,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-165",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Bunny Waffleton",
+          "position": {
+            "x": 13.63,
+            "z": 2.11
+          },
+          "direction": 285,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-166",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Biff Pickles",
+          "position": {
+            "x": -11.51,
+            "z": 7.68
+          },
+          "direction": 62,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-167",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Candy Kerfuffle",
+          "position": {
+            "x": 3.31,
+            "z": -13.47
+          },
+          "direction": 199,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-168",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Rex Sprocket",
+          "position": {
+            "x": 6.68,
+            "z": 12.21
+          },
+          "direction": 336,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-169",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Dottie Crumpet",
+          "position": {
+            "x": -13.21,
+            "z": -4.5
+          },
+          "direction": 113,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-170",
+          "characterTemplateId": "deb",
+          "actorLabel": "Skip Jellybean",
+          "position": {
+            "x": 12.82,
+            "z": -5.62
+          },
+          "direction": 250,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-171",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Trixie Twinkletoes",
+          "position": {
+            "x": -5.67,
+            "z": 12.84
+          },
+          "direction": 27,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-172",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Duke Fizzwhistle",
+          "position": {
+            "x": -4.51,
+            "z": -13.34
+          },
+          "direction": 164,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-173",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Peaches Wigglesworth",
+          "position": {
+            "x": 12.37,
+            "z": 6.81
+          },
+          "direction": 301,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-174",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Moose Gumbo",
+          "position": {
+            "x": -13.76,
+            "z": 3.34
+          },
+          "direction": 78,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-175",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Ginger Bumbleby",
+          "position": {
+            "x": 7.91,
+            "z": -11.79
+          },
+          "direction": 215,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-176",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Spike Doodlebug",
+          "position": {
+            "x": 2.14,
+            "z": 14.08
+          },
+          "direction": 352,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-177",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Honey Puddingham",
+          "position": {
+            "x": -11.12,
+            "z": -8.96
+          },
+          "direction": 129,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-178",
+          "characterTemplateId": "peg",
+          "actorLabel": "Buzz McNoodle",
+          "position": {
+            "x": 14.29,
+            "z": -0.9
+          },
+          "direction": 266,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-179",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Pixie Snorkel",
+          "position": {
+            "x": -9.96,
+            "z": 10.35
+          },
+          "direction": 43,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-180",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Bubba Puddingham",
+          "position": {
+            "x": 0.35,
+            "z": -14.4
+          },
+          "direction": 180,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-181",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Muffy McNoodle",
+          "position": {
+            "x": 9.49,
+            "z": 10.88
+          },
+          "direction": 317,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-182",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Chip Snorkel",
+          "position": {
+            "x": -14.39,
+            "z": -1.62
+          },
+          "direction": 94,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-183",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Tawny Noodleman",
+          "position": {
+            "x": 11.74,
+            "z": -8.55
+          },
+          "direction": 231,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-184",
+          "characterTemplateId": "deb",
+          "actorLabel": "Lance Waffleton",
+          "position": {
+            "x": -2.89,
+            "z": 14.27
+          },
+          "direction": 8,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-185",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Bunny Pickles",
+          "position": {
+            "x": -7.53,
+            "z": -12.51
+          },
+          "direction": 145,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-186",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Biff Kerfuffle",
+          "position": {
+            "x": 14.04,
+            "z": 4.14
+          },
+          "direction": 282,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-187",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Candy Sprocket",
+          "position": {
+            "x": -13.19,
+            "z": 6.45
+          },
+          "direction": 59,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-188",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Rex Crumpet",
+          "position": {
+            "x": 5.38,
+            "z": -13.7
+          },
+          "direction": 196,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-189",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Dottie Jellybean",
+          "position": {
+            "x": 5.3,
+            "z": 13.77
+          },
+          "direction": 333,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-190",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Skip Twinkletoes",
+          "position": {
+            "x": -13.24,
+            "z": -6.6
+          },
+          "direction": 110,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-191",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Trixie Fizzwhistle",
+          "position": {
+            "x": 14.26,
+            "z": -4.09
+          },
+          "direction": 247,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-192",
+          "characterTemplateId": "peg",
+          "actorLabel": "Duke Wigglesworth",
+          "position": {
+            "x": -7.77,
+            "z": 12.68
+          },
+          "direction": 24,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-193",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Peaches Gumbo",
+          "position": {
+            "x": -2.85,
+            "z": -14.64
+          },
+          "direction": 161,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-194",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Moose Bumbleby",
+          "position": {
+            "x": 12.02,
+            "z": 8.89
+          },
+          "direction": 298,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-195",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Ginger Doodlebug",
+          "position": {
+            "x": -14.91,
+            "z": 1.56
+          },
+          "direction": 75,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-196",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Spike Puddingham",
+          "position": {
+            "x": 9.96,
+            "z": -11.25
+          },
+          "direction": 212,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-197",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Honey McNoodle",
+          "position": {
+            "x": 0.26,
+            "z": 15.06
+          },
+          "direction": 349,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-198",
+          "characterTemplateId": "deb",
+          "actorLabel": "Buzz Snorkel",
+          "position": {
+            "x": -10.39,
+            "z": -10.96
+          },
+          "direction": 126,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-199",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Pixie Noodleman",
+          "position": {
+            "x": 15.1,
+            "z": 1.07
+          },
+          "direction": 263,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-200",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Bubba McNoodle",
+          "position": {
+            "x": -11.89,
+            "z": 9.44
+          },
+          "direction": 40,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-201",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Muffy Snorkel",
+          "position": {
+            "x": 2.4,
+            "z": -15.03
+          },
+          "direction": 177,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-202",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Chip Noodleman",
+          "position": {
+            "x": 8.4,
+            "z": 12.73
+          },
+          "direction": 314,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-203",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Tawny Waffleton",
+          "position": {
+            "x": -14.83,
+            "z": -3.72
+          },
+          "direction": 91,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-204",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Lance Pickles",
+          "position": {
+            "x": 13.48,
+            "z": -7.29
+          },
+          "direction": 228,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-205",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Bunny Kerfuffle",
+          "position": {
+            "x": -5.03,
+            "z": 14.52
+          },
+          "direction": 5,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-206",
+          "characterTemplateId": "peg",
+          "actorLabel": "Biff Sprocket",
+          "position": {
+            "x": -6.12,
+            "z": -14.14
+          },
+          "direction": 142,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-207",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Candy Crumpet",
+          "position": {
+            "x": 14.09,
+            "z": 6.31
+          },
+          "direction": 279,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-208",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Rex Jellybean",
+          "position": {
+            "x": -14.69,
+            "z": 4.88
+          },
+          "direction": 56,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-209",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Dottie Twinkletoes",
+          "position": {
+            "x": 7.55,
+            "z": -13.55
+          },
+          "direction": 193,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-210",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Skip Fizzwhistle",
+          "position": {
+            "x": 3.6,
+            "z": 15.13
+          },
+          "direction": 330,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-211",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Trixie Wigglesworth",
+          "position": {
+            "x": -12.9,
+            "z": -8.75
+          },
+          "direction": 107,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-212",
+          "characterTemplateId": "deb",
+          "actorLabel": "Duke Gumbo",
+          "position": {
+            "x": 15.46,
+            "z": -2.27
+          },
+          "direction": 244,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-213",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Peaches Bumbleby",
+          "position": {
+            "x": -9.89,
+            "z": 12.15
+          },
+          "direction": 21,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-214",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Moose Doodlebug",
+          "position": {
+            "x": -0.91,
+            "z": -15.67
+          },
+          "direction": 158,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-215",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Ginger Puddingham",
+          "position": {
+            "x": 11.29,
+            "z": 10.96
+          },
+          "direction": 295,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-216",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Spike McNoodle",
+          "position": {
+            "x": -15.77,
+            "z": -0.46
+          },
+          "direction": 72,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-217",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Honey Snorkel",
+          "position": {
+            "x": 11.96,
+            "z": -10.33
+          },
+          "direction": 209,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-218",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Buzz Noodleman",
+          "position": {
+            "x": -1.85,
+            "z": 15.74
+          },
+          "direction": 346,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-219",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Pixie Waffleton",
+          "position": {
+            "x": -9.29,
+            "z": -12.88
+          },
+          "direction": 123,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-220",
+          "characterTemplateId": "peg",
+          "actorLabel": "Bubba Snorkel",
+          "position": {
+            "x": 15.59,
+            "z": 3.23
+          },
+          "direction": 260,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-221",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Muffy Noodleman",
+          "position": {
+            "x": -13.71,
+            "z": 8.17
+          },
+          "direction": 37,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-222",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Chip Waffleton",
+          "position": {
+            "x": 4.6,
+            "z": -15.31
+          },
+          "direction": 174,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-223",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Tawny Pickles",
+          "position": {
+            "x": 6.97,
+            "z": 14.43
+          },
+          "direction": 311,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-224",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Lance Kerfuffle",
+          "position": {
+            "x": -14.92,
+            "z": -5.95
+          },
+          "direction": 88,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-225",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Bunny Sprocket",
+          "position": {
+            "x": 15.05,
+            "z": -5.7
+          },
+          "direction": 225,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-226",
+          "characterTemplateId": "deb",
+          "actorLabel": "Biff Crumpet",
+          "position": {
+            "x": -7.26,
+            "z": 14.41
+          },
+          "direction": 2,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-227",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Candy Jellybean",
+          "position": {
+            "x": -4.39,
+            "z": -15.56
+          },
+          "direction": 139,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-228",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Rex Twinkletoes",
+          "position": {
+            "x": 13.78,
+            "z": 8.53
+          },
+          "direction": 276,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-229",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Dottie Fizzwhistle",
+          "position": {
+            "x": -15.96,
+            "z": 3.02
+          },
+          "direction": 53,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-230",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Skip Wigglesworth",
+          "position": {
+            "x": 9.75,
+            "z": -13.03
+          },
+          "direction": 190,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-231",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Trixie Gumbo",
+          "position": {
+            "x": 1.62,
+            "z": 16.23
+          },
+          "direction": 327,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-232",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Duke Bumbleby",
+          "position": {
+            "x": -12.18,
+            "z": -10.89
+          },
+          "direction": 104,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-233",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Peaches Doodlebug",
+          "position": {
+            "x": 16.38,
+            "z": -0.2
+          },
+          "direction": 241,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-234",
+          "characterTemplateId": "peg",
+          "actorLabel": "Moose Puddingham",
+          "position": {
+            "x": -11.97,
+            "z": 11.23
+          },
+          "direction": 18,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-235",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Ginger McNoodle",
+          "position": {
+            "x": 1.24,
+            "z": -16.4
+          },
+          "direction": 155,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-236",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Spike Snorkel",
+          "position": {
+            "x": 10.19,
+            "z": 12.96
+          },
+          "direction": 292,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-237",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Honey Noodleman",
+          "position": {
+            "x": -16.3,
+            "z": -2.68
+          },
+          "direction": 69,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-238",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Buzz Waffleton",
+          "position": {
+            "x": 13.86,
+            "z": -9.05
+          },
+          "direction": 206,
+          "skill": "a2o-idle1"
+        },
+        {
+          "id": "person-stadium-239",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Pixie Pickles",
+          "position": {
+            "x": -4.11,
+            "z": 16.07
+          },
+          "direction": 343,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-240",
+          "characterTemplateId": "deb",
+          "actorLabel": "Bubba Noodleman",
+          "position": {
+            "x": -7.84,
+            "z": -14.66
+          },
+          "direction": 120,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-241",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Muffy Waffleton",
+          "position": {
+            "x": 15.72,
+            "z": 5.53
+          },
+          "direction": 257,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-242",
+          "characterTemplateId": "grandma",
+          "actorLabel": "Chip Pickles",
+          "position": {
+            "x": -15.35,
+            "z": 6.55
+          },
+          "direction": 34,
+          "skill": "a2o-test-animation2"
+        },
+        {
+          "id": "person-stadium-243",
+          "characterTemplateId": "grandpa",
+          "actorLabel": "Tawny Kerfuffle",
+          "position": {
+            "x": 6.91,
+            "z": -15.23
+          },
+          "direction": 171,
+          "skill": "a2o-test-animation3"
+        },
+        {
+          "id": "person-stadium-244",
+          "characterTemplateId": "hipster",
+          "actorLabel": "Lance Sprocket",
+          "position": {
+            "x": 5.21,
+            "z": 15.93
+          },
+          "direction": 308,
+          "skill": "a2o-test-animation4"
+        },
+        {
+          "id": "person-stadium-245",
+          "characterTemplateId": "lizard-king",
+          "actorLabel": "Bunny Crumpet",
+          "position": {
+            "x": -14.63,
+            "z": -8.25
+          },
+          "direction": 85,
+          "skill": "a2o-test-animation5"
+        },
+        {
+          "id": "person-stadium-246",
+          "characterTemplateId": "mercedes",
+          "actorLabel": "Biff Jellybean",
+          "position": {
+            "x": 16.39,
+            "z": -3.81
+          },
+          "direction": 222,
+          "skill": "a2o-test-animation6"
+        },
+        {
+          "id": "person-stadium-247",
+          "characterTemplateId": "mom-ponytail",
+          "actorLabel": "Candy Twinkletoes",
+          "position": {
+            "x": -9.53,
+            "z": 13.91
+          },
+          "direction": 359,
+          "skill": "a2o-walking-frantic-loop"
+        },
+        {
+          "id": "person-stadium-248",
+          "characterTemplateId": "peg",
+          "actorLabel": "Rex Fizzwhistle",
+          "position": {
+            "x": -2.37,
+            "z": -16.73
+          },
+          "direction": 136,
+          "skill": "a2o-walking-loop"
+        },
+        {
+          "id": "person-stadium-249",
+          "characterTemplateId": "ross-bald",
+          "actorLabel": "Dottie Wigglesworth",
+          "position": {
+            "x": 13.08,
+            "z": 10.75
+          },
+          "direction": 273,
+          "skill": "a2o-approve"
+        },
+        {
+          "id": "person-stadium-250",
+          "characterTemplateId": "the-boss",
+          "actorLabel": "Skip Gumbo",
+          "position": {
+            "x": -16.94,
+            "z": 0.91
+          },
+          "direction": 50,
+          "skill": "a2o-dance-inplace-twistloop"
+        },
+        {
+          "id": "person-stadium-251",
+          "characterTemplateId": "the-slob",
+          "actorLabel": "Trixie Bumbleby",
+          "position": {
+            "x": 11.9,
+            "z": -12.14
+          },
+          "direction": 187,
+          "skill": "a2o-energetic1"
+        },
+        {
+          "id": "person-stadium-252",
+          "characterTemplateId": "biker-dude",
+          "actorLabel": "Duke Doodlebug",
+          "position": {
+            "x": -0.58,
+            "z": 17.02
+          },
+          "direction": 324,
+          "skill": "a2o-idle2"
+        },
+        {
+          "id": "person-stadium-253",
+          "characterTemplateId": "dad-fit",
+          "actorLabel": "Peaches Puddingham",
+          "position": {
+            "x": -11.09,
+            "z": -12.97
+          },
+          "direction": 101,
+          "skill": "a2o-idle3"
+        },
+        {
+          "id": "person-stadium-254",
+          "characterTemplateId": "deb",
+          "actorLabel": "Moose McNoodle",
+          "position": {
+            "x": 16.97,
+            "z": 2.08
+          },
+          "direction": 238,
+          "skill": "a2o-test-animation"
+        },
+        {
+          "id": "person-stadium-255",
+          "characterTemplateId": "fat-lady-summer",
+          "actorLabel": "Ginger Snorkel",
+          "position": {
+            "x": -13.95,
+            "z": 9.96
+          },
+          "direction": 15,
+          "skill": "a2o-test-animation2"
+        }
+      ]
     }
   ]
 }

@@ -53,6 +53,21 @@ export function skeletonGpuBindingKey(
     }>,
     boneNameToIndex: ReadonlyMap<string, number>,
 ): string {
+    // Skeletons and their name maps are built once per body and not changed after, so the key is
+    // made once per pair: making it walks every bone, and the stage asks for it every frame.
+    const known = bindingKeys.get(bones);
+    if (known && known.map === boneNameToIndex && known.length === bones.length) return known.key;
+    const key = makeSkeletonGpuBindingKey(bones, boneNameToIndex);
+    bindingKeys.set(bones, { map: boneNameToIndex, length: bones.length, key });
+    return key;
+}
+
+const bindingKeys = new WeakMap<object, { map: ReadonlyMap<string, number>; length: number; key: string }>();
+
+function makeSkeletonGpuBindingKey(
+    bones: Parameters<typeof skeletonGpuBindingKey>[0],
+    boneNameToIndex: ReadonlyMap<string, number>,
+): string {
     const parts: string[] = [`bc:${bones.length}`];
     for (let i = 0; i < bones.length; i++) {
         const b = bones[i];

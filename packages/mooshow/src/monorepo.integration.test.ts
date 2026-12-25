@@ -89,11 +89,11 @@ describe('real content-exchange.json parses through vitamoo schema', () => {
 		expect(() => assertPlayingSceneExchange(raw)).not.toThrow();
 	});
 
-	it('has 14 character templates and 7 scenes', () => {
+	it('has 14 character templates and 9 scenes', () => {
 		const raw = JSON.parse(readFileSync(exchangePath, 'utf8'));
 		assertPlayingSceneExchange(raw);
 		expect(raw.characterTemplates).toHaveLength(14);
-		expect(raw.playingScenes).toHaveLength(7);
+		expect(raw.playingScenes).toHaveLength(9);
 	});
 
 	it('playingSceneById builds an id→scene Map from the demo scenes', () => {

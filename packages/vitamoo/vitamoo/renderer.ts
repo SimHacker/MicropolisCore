@@ -14,7 +14,7 @@ import { GpuSkillCache } from './gpu-skill-cache.js';
 import type { CachedSkillGpuData } from './gpu-skill-cache.js';
 import { GpuWorldTransform } from './gpu-world-transform.js';
 import type { WorldTransformParams } from './gpu-world-transform.js';
-import { GpuUniformPool, GpuVertexBufferPool } from '@hyperties/render-core/webgpu';
+import { GpuUniformPool, GpuVertexBufferPool, BindGroupCache, textureView } from '@hyperties/render-core/webgpu';
 import type {
     GpuInstrumentationCallbacks,
     GpuResourceAllocatedEvent,
@@ -419,6 +419,43 @@ type PickLayerTextures = {
 
 const PICK_READ_BYTES_PER_ROW = 256;
 
+/** See {@link Renderer.createComputeEncoder}: one open compute pass shared by every beginComputePass. */
+function batchComputePasses(encoder: GPUCommandEncoder): GPUCommandEncoder {
+    let open: GPUComputePassEncoder | null = null;
+    const close = () => {
+        open?.end();
+        open = null;
+    };
+    const shared = (): GPUComputePassEncoder => {
+        open ??= encoder.beginComputePass();
+        const pass = open;
+        // The callers' end() leaves the pass open for the next dispatch.
+        return new Proxy(pass, {
+            get(target, prop) {
+                if (prop === 'end') return () => {};
+                const v = Reflect.get(target, prop, target);
+                return typeof v === 'function' ? v.bind(target) : v;
+            },
+        });
+    };
+    return new Proxy(encoder, {
+        get(target, prop) {
+            if (prop === 'beginComputePass') return shared;
+            if (prop === 'finish') return (d?: GPUCommandBufferDescriptor) => {
+                close();
+                return target.finish(d);
+            };
+            const v = Reflect.get(target, prop, target);
+            if (typeof v !== 'function') return v;
+            // Anything else (a buffer copy, a render pass) needs the compute pass ended first.
+            return (...args: unknown[]) => {
+                close();
+                return (v as (...a: unknown[]) => unknown).apply(target, args);
+            };
+        },
+    });
+}
+
 /** Everything mooshow's stage asks of a renderer: {@link Renderer} (WebGPU) and GlRenderer (WebGL 2) both give it. */
 export type VitaMooRenderer = Pick<Renderer,
     | 'clear' | 'fadeScreen' | 'endFrame' | 'setViewport' | 'setCamera' | 'setHighlight' | 'setDebugSlice'
@@ -437,6 +474,7 @@ export type VitaMooRenderer = Pick<Renderer,
 
 export class Renderer {
     readonly backend = 'webgpu' as const;
+    private readonly meshBindGroups = new BindGroupCache();
     /** Called once if the device is lost, so the stage can start another renderer. */
     onFailure: ((why: string) => void) | null = null;
     private static loggedMeshes = new Set<string>();
@@ -893,9 +931,15 @@ export class Renderer {
     getDevice(): GPUDevice { return this.device; }
     getQueue(): GPUQueue { return this.queue; }
 
-    /** Create a command encoder for batching multiple compute passes. */
+    /**
+     * A command encoder for a frame's compute work, that runs every dispatch in one compute pass.
+     * The animator, deformer and world transform each begin and end a pass per dispatch; with 256
+     * Sims that is thousands of passes a frame, each with its own cost. Within one pass WebGPU still
+     * makes every dispatch see what the dispatches before it wrote, so one pass computes the same.
+     * The pass is ended before a buffer copy (pipeline taps) and when the encoder is finished.
+     */
     createComputeEncoder(): GPUCommandEncoder {
-        return this.device.createCommandEncoder();
+        return batchComputePasses(this.device.createCommandEncoder());
     }
 
     /** Submit a batched command encoder after all compute passes are encoded. */
@@ -1472,15 +1516,16 @@ export class Renderer {
         this.queue.writeBuffer(pickUniformBuffer, 0, pickDbg);
 
         const texToUse = texToBind ?? this.dummyTexture;
-        const meshBindGroup = this.device.createBindGroup({
-            layout: this.meshBindGroupLayout,
-            entries: [
-                { binding: 0, resource: { buffer: meshUniformBuffer } },
-                { binding: 1, resource: texToUse.createView() },
-                { binding: 2, resource: this.defaultSampler },
-                { binding: 3, resource: { buffer: pickUniformBuffer } },
-            ],
-        });
+        const meshBindGroup = this.meshBindGroups.get(meshUniformBuffer, [texToUse, pickUniformBuffer, this.defaultSampler], () =>
+            this.device.createBindGroup({
+                layout: this.meshBindGroupLayout,
+                entries: [
+                    { binding: 0, resource: { buffer: meshUniformBuffer } },
+                    { binding: 1, resource: textureView(texToUse) },
+                    { binding: 2, resource: this.defaultSampler },
+                    { binding: 3, resource: { buffer: pickUniformBuffer } },
+                ],
+            }));
 
         const useDual = this.pickTextures != null;
         const meshPipe = useDual
@@ -1690,15 +1735,16 @@ export class Renderer {
         this.queue.writeBuffer(pickUniformBuffer, 0, pickDbg);
 
         const texToUse = texToBind ?? this.dummyTexture;
-        const meshBindGroup = this.device.createBindGroup({
-            layout: this.meshBindGroupLayout,
-            entries: [
-                { binding: 0, resource: { buffer: meshUniformBuffer } },
-                { binding: 1, resource: texToUse.createView() },
-                { binding: 2, resource: this.defaultSampler },
-                { binding: 3, resource: { buffer: pickUniformBuffer } },
-            ],
-        });
+        const meshBindGroup = this.meshBindGroups.get(meshUniformBuffer, [texToUse, pickUniformBuffer, this.defaultSampler], () =>
+            this.device.createBindGroup({
+                layout: this.meshBindGroupLayout,
+                entries: [
+                    { binding: 0, resource: { buffer: meshUniformBuffer } },
+                    { binding: 1, resource: textureView(texToUse) },
+                    { binding: 2, resource: this.defaultSampler },
+                    { binding: 3, resource: { buffer: pickUniformBuffer } },
+                ],
+            }));
 
         const useDual = this.pickTextures != null;
         const meshPipe = useDual
