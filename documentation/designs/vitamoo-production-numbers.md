@@ -203,6 +203,17 @@ dimension, and turning on carries the show into the room chosen: through semanti
 of blends. To build: rooms as data (their corners as mappings), the pie at a slider's end, and the
 crossfade into the next room.
 
+### A song as a manifold (to design)
+
+A song's mapping can be more than one room: a complex shaped like the song. A piece with two parts and
+a bridge is two regions, each with its own topology (one a triangle of three mappings, the other a
+square of four, say), joined across the bridge. The music's sections say which region the show is in;
+the knobs and the concepts move within it; and the bridge is a choice of how to cross: straight across
+an edge the two regions share, by way of a vertex they share, or along a path of its own that the
+bridge's music walks. Different songs, different shapes; the same song can have several, to switch
+between and layer. These are ECG's simplicial complexes put to work: a performer steering through a
+space someone authored for that piece of music.
+
 ## Playing it
 
 Every part has a key, a sidebar control with ‹ › steppers, and a controller binding.
