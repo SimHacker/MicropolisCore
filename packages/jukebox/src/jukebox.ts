@@ -17,6 +17,7 @@ import { AudioSource, BandcampSource, YouTubeSource } from './sources.js';
 import { itemFromUrl } from './url.js';
 import type { Album, Item, MusicSource, PlaylistEntry, SourceEvent } from './types.js';
 import { musicAt, type MusicAnalysis, type MusicNow } from './analysis.js';
+import { InfiniteSource, type InfiniteSettings } from './infinite.js';
 
 export type JukeboxState = 'stopped' | 'loading' | 'playing' | 'paused' | 'waiting' | 'offline' | 'failed';
 
@@ -36,6 +37,10 @@ export interface JukeboxView {
 	interrupted: 'pause' | 'duck' | null;
 	/** The current piece needs the player's own hand (Bandcamp's player). */
 	manual: boolean;
+	/** Our own pieces play through the Infinite Jukebox (infinite.ts), jumping between beats that sound alike. */
+	infinite: boolean;
+	/** Seconds played of the current piece, jumps and all (the same as position without the Infinite Jukebox). */
+	played: number;
 }
 
 const STALL_SECONDS = 15;
@@ -64,7 +69,8 @@ export class Jukebox {
 	private shuffle = false;
 	private volume = 0.8;
 	private note = '';
-	private sources: Partial<Record<'audio' | 'youtube' | 'bandcamp', MusicSource>> = {};
+	private sources: Partial<Record<'audio' | 'youtube' | 'bandcamp' | 'infinite', MusicSource>> = {};
+	private infiniteOn = false;
 	private source: MusicSource | null = null;
 	private offSource: (() => void) | null = null;
 	private failures = 0;
@@ -138,6 +144,55 @@ export class Jukebox {
 		this.volume = Math.max(0, Math.min(1, v));
 		this.applyVolume();
 		this.changed();
+	}
+
+	/**
+	 * The Infinite Jukebox: our own pieces (with an analysis) play through Web Audio and jump between
+	 * beats that sound alike, as long as asked. Turning it on or off starts the current piece again
+	 * from where it is, through the other player.
+	 */
+	setInfinite(on: boolean): void {
+		if (on === this.infiniteOn) return;
+		this.infiniteOn = on;
+		this.note = on ? 'Infinite: our pieces play on, jumping between beats that sound alike' : 'Infinite off: each piece plays straight through';
+		const cur = this.items[this.index]?.item;
+		const wasPlaying = this.state === 'playing' || this.state === 'loading' || this.state === 'waiting';
+		if (cur?.kind === 'track') {
+			const at = this.source?.position() ?? 0;
+			this.source?.pause();
+			if (wasPlaying) void this.playAt(this.index, false, at);
+			else this.changed();
+		} else this.changed();
+	}
+
+	/** The Infinite Jukebox's player, for its map and settings; null until it is first used. */
+	infinite(): InfiniteSource | null {
+		return (this.sources.infinite as InfiniteSource | undefined) ?? null;
+	}
+
+	/** The Infinite Jukebox's settings, made if need be. */
+	infiniteSettings(p?: Partial<InfiniteSettings>): InfiniteSettings {
+		const s = this.infiniteSource();
+		if (p) { s.setSettings(p); this.changed(); }
+		return s.settings;
+	}
+
+	private infiniteSource(): InfiniteSource {
+		let s = this.sources.infinite as InfiniteSource | undefined;
+		if (!s) {
+			s = new InfiniteSource((url) => this.analysisAt(url));
+			this.sources.infinite = s;
+		}
+		return s;
+	}
+
+	private analysisAt(url: string): Promise<MusicAnalysis | null> {
+		let p = this.analyses.get(url);
+		if (!p) {
+			p = fetch(url).then((r) => (r.ok ? (r.json() as Promise<MusicAnalysis>) : null)).catch(() => null);
+			this.analyses.set(url, p);
+		}
+		return p;
 	}
 
 	/** Play: the current piece, or the first (or a random one) when none. */
@@ -239,12 +294,7 @@ export class Jukebox {
 	}
 
 	private fetchAnalysis(url: string, i: number): Promise<MusicAnalysis | null> {
-		let p = this.analyses.get(url);
-		if (!p) {
-			p = fetch(url).then((r) => (r.ok ? (r.json() as Promise<MusicAnalysis>) : null)).catch(() => null);
-			this.analyses.set(url, p);
-		}
-		return p.then((a) => {
+		return this.analysisAt(url).then((a) => {
 			if (this.index === i) { this.analysis = a; this.changed(); }
 			return a;
 		});
@@ -260,6 +310,7 @@ export class Jukebox {
 	}
 
 	private sourceFor(item: Item): MusicSource {
+		if (this.infiniteOn && item.kind === 'track' && item.track.analysis) return this.infiniteSource();
 		const kind = item.kind === 'track' || item.kind === 'audio' ? 'audio' : item.kind === 'bandcamp' ? 'bandcamp' : 'youtube';
 		let s = this.sources[kind];
 		if (!s) {
@@ -399,6 +450,8 @@ export class Jukebox {
 			note: this.note,
 			interrupted: holds.includes('pause') ? 'pause' : holds.length ? 'duck' : null,
 			manual: !!this.source && !this.source.controllable,
+			infinite: this.infiniteOn,
+			played: this.source instanceof InfiniteSource ? this.source.played() : this.source?.position() ?? 0,
 		};
 	}
 

@@ -7,7 +7,8 @@
 	 */
 	import { onMount } from 'svelte';
 	// From the package's build, as the pie menu's component does, so a page compiles only this file.
-	import { Jukebox, itemsFromPlaylist, sharedJukebox, ALBUMS, STARTING_PLAYLIST, type JukeboxView, type Item } from '../dist/index.js';
+	import { Jukebox, itemsFromPlaylist, sharedJukebox, ALBUMS, STARTING_PLAYLIST, type JukeboxView, type Item, type InfiniteSettings } from '../dist/index.js';
+	import InfiniteMap from './InfiniteMap.svelte';
 
 	/** Without a jukebox given, the page's shared one (sharedJukebox), so the game can interrupt it. */
 	let { jukebox = null, compact = false }: { jukebox?: Jukebox | null; compact?: boolean } = $props();
@@ -37,6 +38,24 @@
 		jb.addUrl(url.trim(), true);
 		url = '';
 	}
+	// The Infinite Jukebox's settings, as the panel shows them.
+	let inf = $state<InfiniteSettings | null>(null);
+	function setInf(p: Partial<InfiniteSettings>) {
+		if (!jb) return;
+		inf = structuredClone(jb.infiniteSettings(p));
+	}
+	function moodOn(key: 'energy' | 'brightness' | 'danceability', on: boolean) {
+		setInf({ target: { [key]: on ? 0.5 : null } as InfiniteSettings['target'] });
+	}
+	const RULES: { key: 'stay' | 'jumpiness' | 'novelty' | 'guide' | 'noise'; label: string; about: string }[] = [
+		{ key: 'jumpiness', label: 'Jump', about: 'How strongly it wants to jump: more the longer since the last jump, and more for a closer match' },
+		{ key: 'stay', label: 'Stay', about: 'How strongly it wants to carry on as the piece goes' },
+		{ key: 'novelty', label: 'Novelty', about: 'How strongly it prefers to land somewhere it has not played lately' },
+		{ key: 'guide', label: 'Mood', about: 'How strongly it heads toward the mood set below, looking a few bars ahead on each path' },
+		{ key: 'noise', label: 'Noise', about: 'Randomness added to every choice\'s score, so it never settles into a rut' },
+	];
+	const LENGTHS: [number, string][] = [[0, 'Forever'], [180, '3 min'], [300, '5 min'], [600, '10 min'], [1200, '20 min'], [1800, '30 min'], [3600, '1 hour']];
+
 	const STATE_TEXT: Record<string, string> = {
 		stopped: 'Stopped', loading: 'Loading…', playing: 'Playing', paused: 'Paused', waiting: 'Buffering…', offline: 'Offline', failed: 'Nothing would play',
 	};
@@ -67,10 +86,54 @@
 			<button type="button" class="big" title={playingish(view) ? 'Pause' : 'Play'} onclick={() => jb?.toggle()}>{playingish(view) ? '⏸' : '▶'}</button>
 			<button type="button" title="Next piece" onclick={() => void jb?.next()}>⏭</button>
 			<button type="button" class:on={view.automatic} aria-pressed={view.automatic} title={view.automatic ? 'Automatic: on to the next piece by itself. Press for manual.' : 'Manual: stops at the end of each piece. Press for automatic.'} onclick={() => jb?.setAutomatic(!view?.automatic)}>{view.automatic ? 'Auto' : 'Manual'}</button>
+			<button type="button" class:on={view.infinite} aria-pressed={view.infinite} title={view.infinite ? 'Infinite: our pieces play on as long as you like, jumping between beats that sound alike. Press to play them straight through.' : 'Press for the Infinite Jukebox: our pieces play on as long as you like, jumping between beats that sound alike'} onclick={() => { jb?.setInfinite(!view?.infinite); if (!inf && jb) inf = structuredClone(jb.infiniteSettings()); }}>∞</button>
 			<button type="button" class:on={view.shuffle} aria-pressed={view.shuffle} title={view.shuffle ? 'At random. Press for in turn.' : 'In turn. Press for at random.'} onclick={() => jb?.setShuffle(!view?.shuffle)}>🔀</button>
 			<input type="range" min="0" max="1" step="0.01" value={view.volume} aria-label="Volume" title="Volume" oninput={(e) => jb?.setVolume((e.currentTarget as HTMLInputElement).valueAsNumber)} />
 		</div>
 		{#if view.note}<p class="note">{view.note}</p>{/if}
+
+		{#if view.infinite && view.current?.kind === 'track'}
+			{@const settings = inf ?? jb?.infiniteSettings() ?? null}
+			<div class="infinite">
+				<InfiniteMap source={jb?.infinite() ?? null} size={compact ? 180 : 250} />
+				{#if settings}
+					<div class="inf-row">
+						<label title="How long to play before heading for the piece's own ending">Length
+							<select value={settings.length} onchange={(e) => setInf({ length: Number((e.currentTarget as HTMLSelectElement).value) })}>
+								{#each LENGTHS as [v, l] (v)}<option value={v}>{l}</option>{/each}
+							</select>
+						</label>
+						<label title="Pick at random among the best this many choices, weighted by score (1: always the best)">Best of
+							<select value={settings.dither} onchange={(e) => setInf({ dither: Number((e.currentTarget as HTMLSelectElement).value) })}>
+								{#each [1, 2, 3, 4, 5] as v (v)}<option value={v}>{v}</option>{/each}
+							</select>
+						</label>
+						<label title="Beats to play after a jump before the next">Gap
+							<select value={settings.minBeats} onchange={(e) => setInf({ minBeats: Number((e.currentTarget as HTMLSelectElement).value) })}>
+								{#each [4, 8, 16, 32, 64] as v (v)}<option value={v}>{v}</option>{/each}
+							</select>
+						</label>
+					</div>
+					<details class="inf-more">
+						<summary>How it chooses</summary>
+						<p class="inf-gloss">At every beat each choice, carrying on or one of the jumps from here, gets a score from these rules, each as strong as its slider. Noise is added, and one of the best is picked.</p>
+						{#each RULES as r (r.key)}
+							<label class="inf-slider" title={r.about}><span>{r.label}</span>
+								<input type="range" min="0" max="1" step="0.01" value={settings[r.key]} oninput={(e) => setInf({ [r.key]: (e.currentTarget as HTMLInputElement).valueAsNumber })} />
+							</label>
+						{/each}
+						<p class="inf-gloss">The mood to head for (Essentia's measures of the piece, low to high):</p>
+						{#each [['energy', 'Energy'], ['brightness', 'Brightness'], ['danceability', 'Danceability']] as [key, label] (key)}
+							{@const k = key as 'energy' | 'brightness' | 'danceability'}
+							<label class="inf-slider" title="Head for {label.toLowerCase()} this high; unchecked, any">
+								<span><input type="checkbox" checked={settings.target[k] !== null} onchange={(e) => moodOn(k, (e.currentTarget as HTMLInputElement).checked)} /> {label}</span>
+								<input type="range" min="0" max="1" step="0.01" disabled={settings.target[k] === null} value={settings.target[k] ?? 0.5} oninput={(e) => setInf({ target: { [k]: (e.currentTarget as HTMLInputElement).valueAsNumber } as InfiniteSettings['target'] })} />
+							</label>
+						{/each}
+					</details>
+				{/if}
+			</div>
+		{/if}
 
 
 		{#if t && !compact}
@@ -129,6 +192,13 @@
 	.controls button.on { background: rgba(120, 200, 255, 0.35); }
 	.controls input[type='range'] { flex: 1; min-width: 60px; }
 	.note { margin: 0; opacity: 0.8; font-style: italic; }
+	.infinite { display: flex; flex-direction: column; gap: 4px; }
+	.inf-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+	.inf-row label { display: inline-flex; gap: 3px; align-items: center; }
+	.inf-more summary { cursor: pointer; opacity: 0.85; }
+	.inf-gloss { margin: 3px 0; opacity: 0.7; font-size: 11px; line-height: 1.35; }
+	.inf-slider { display: grid; grid-template-columns: 104px 1fr; gap: 4px; align-items: center; }
+	.inf-slider span { display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; }
 	.tribute { margin: 2px 0 0; opacity: 0.6; font-size: 10.5px; line-height: 1.35; }
 	.tribute a { color: inherit; }
 	.player { display: none; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 4px; overflow: hidden; }

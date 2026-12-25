@@ -16,6 +16,8 @@ export interface MusicAnalysis {
 	sections: number[];
 	danceability: number;
 	key: { key: string; scale: string; strength: number };
+	/** The Infinite Jukebox's beats and jumps (infinite.ts), when the analysis has them. */
+	infinite?: import('./infinite.js').InfiniteGraph | null;
 }
 
 /** The music at one moment: for dancers, lights and a music engine playing along. */
