@@ -16,7 +16,7 @@
  * synthesizer where a token has none, or the synthesizer for everything, in the voice chosen
  * with the shared voice picker (@hyperties/ui VoicePicker). Preferences are kept.
  */
-import { SamplePlayer } from '@hyperties/ui';
+import { SamplePlayer, unlockAudioOnGestures } from '@hyperties/ui';
 import { localVoice, startVoices, utterance, voice } from '@hyperties/ui/voice.svelte.js';
 import { micropolisReactive } from './MicropolisReactive.svelte';
 import type { Item } from '@hyperties/pie';
@@ -244,19 +244,14 @@ export function setSoundPrefs(change: Partial<SoundPrefs>): void {
 export function startSound(): () => void {
 	apply();
 	startVoices();
-	const unlock = () => {
-		player.unlock();
-		voicePlayer.unlock();
-	};
-	addEventListener('pointerdown', unlock, { capture: true });
-	addEventListener('keydown', unlock, { capture: true });
+	// Every gesture that may count as the go-ahead for audio, until it runs (Safari is particular).
+	const stopUnlocking = unlockAudioOnGestures();
 	micropolisReactive.registerSound((_channel, sound) => {
 		// The engine names sounds as the X11 sound server did: ExplosionHigh, Explosion-High, Siren...
 		player.play(sound.replace('-', ''));
 	});
 	return () => {
-		removeEventListener('pointerdown', unlock, { capture: true });
-		removeEventListener('keydown', unlock, { capture: true });
+		stopUnlocking();
 		micropolisReactive.registerSound(null);
 	};
 }

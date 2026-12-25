@@ -3,7 +3,70 @@
  * played at any speed (which is pitch too, as the Tcl/Tk SimCity's sound server's `-speed` was) and
  * volume. Browsers start audio only after a gesture; samples asked for before then are dropped, not
  * queued, so nothing plays late.
+ *
+ * Safari is the strict one: it starts an AudioContext only from some gestures, can leave it
+ * suspended or put it in its own `interrupted` state (another tab or app took the audio), and plays
+ * nothing until a sound has been started from a gesture. So every player shares one context; it is
+ * unlocked from any gesture that might count, with a silent one-sample sound; and a sample asked
+ * for while the context is suspended resumes it and plays, rather than being dropped.
  */
+
+/** One AudioContext for every player: Safari limits how many a page may have. */
+let sharedContext: AudioContext | null = null;
+let unlockedWithSound = false;
+
+function audioContextClass(): typeof AudioContext | undefined {
+	const w = globalThis as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
+	return w.AudioContext ?? w.webkitAudioContext;
+}
+
+/** Make the shared context run, from a user gesture: create it, resume it, and start a silent sound. */
+export function unlockAudio(): AudioContext | null {
+	const Ctx = audioContextClass();
+	if (!Ctx) return null;
+	try {
+		sharedContext ??= new Ctx();
+	} catch (e) {
+		console.warn('[SamplePlayer] could not make an AudioContext:', e);
+		return null;
+	}
+	const ctx = sharedContext;
+	const state = ctx.state as AudioContextState | 'interrupted';
+	if (state === 'suspended' || state === 'interrupted') {
+		ctx.resume().catch((e) => console.warn(`[SamplePlayer] could not resume audio (${state}):`, e));
+	}
+	// WebKit counts audio as started by a gesture only once a sound has been started in one.
+	if (!unlockedWithSound) {
+		try {
+			const silence = ctx.createBufferSource();
+			silence.buffer = ctx.createBuffer(1, 1, 22050);
+			silence.connect(ctx.destination);
+			silence.start(0);
+			unlockedWithSound = true;
+		} catch (e) {
+			console.warn('[SamplePlayer] could not start the silent unlocking sound:', e);
+		}
+	}
+	return ctx;
+}
+
+/** Gestures that may count as a user's go-ahead for audio, in one browser or another. */
+const UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchend', 'keydown'] as const;
+
+/**
+ * Unlock audio on every gesture until the context runs (and again whenever it stops running:
+ * Safari suspends it when another app takes the audio). Returns a function that stops listening.
+ */
+export function unlockAudioOnGestures(target: EventTarget = globalThis): () => void {
+	const onGesture = () => {
+		const state = sharedContext?.state as AudioContextState | 'interrupted' | undefined;
+		if (state !== 'running') unlockAudio();
+	};
+	for (const name of UNLOCK_EVENTS) target.addEventListener(name, onGesture, { capture: true });
+	return () => {
+		for (const name of UNLOCK_EVENTS) target.removeEventListener(name, onGesture, { capture: true });
+	};
+}
 
 export interface PlayOptions {
 	/** Playback rate: 1 as recorded, 1.4 faster and higher, 0.5 slower and lower. */
@@ -18,7 +81,9 @@ export interface PlayOptions {
 }
 
 export class SamplePlayer {
-	private context: AudioContext | null = null;
+	private get context(): AudioContext | null {
+		return sharedContext;
+	}
 	private readonly buffers = new Map<string, Promise<AudioBuffer | null>>();
 	/** Master volume, 0 to 1. */
 	volume = 1;
@@ -38,19 +103,25 @@ export class SamplePlayer {
 
 	/** Starts the audio context; call it from a user gesture (a click or a key). */
 	unlock(): void {
-		if (typeof AudioContext === 'undefined') return;
-		this.context ??= new AudioContext();
-		if (this.context.state === 'suspended') void this.context.resume();
+		unlockAudio();
 	}
 
 	private buffer(name: string): Promise<AudioBuffer | null> {
 		let b = this.buffers.get(name);
 		if (!b) {
 			const ctx = this.context!;
-			b = fetch(this.urlOf(name))
-				.then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-				.then((bytes) => ctx.decodeAudioData(bytes))
-				.catch(() => null);
+			const url = this.urlOf(name);
+			b = fetch(url)
+				.then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
+				// The callback form too: older Safari has no promise from decodeAudioData.
+				.then((bytes) => new Promise<AudioBuffer>((resolve, reject) => {
+					const p = ctx.decodeAudioData(bytes, resolve, reject);
+					if (p && typeof p.then === 'function') p.then(resolve, reject);
+				}))
+				.catch((e) => {
+					console.warn(`[SamplePlayer] sample "${name}" (${url}) did not load or decode; it will be silent:`, e);
+					return null;
+				});
 			this.buffers.set(name, b);
 		}
 		return b;
@@ -61,8 +132,18 @@ export class SamplePlayer {
 	 * the player is off or not unlocked, or a later `cut` sample replaced it.
 	 */
 	play(name: string, options: PlayOptions = {}): Promise<boolean> {
-		if (!this.enabled || !this.context || this.context.state !== 'running') return Promise.resolve(false);
+		if (!this.enabled || !this.context) return Promise.resolve(false);
 		const ctx = this.context;
+		// Suspended (Safari, often) or interrupted: resume, and play once it runs; resume() is allowed
+		// here when play() is called from a gesture, as a pie menu's choice is.
+		const state = ctx.state as AudioContextState | 'interrupted';
+		if (state === 'closed') return Promise.resolve(false);
+		if (state !== 'running') {
+			return ctx.resume().then(
+				() => (ctx.state === 'running' ? this.play(name, options) : false),
+				() => false,
+			);
+		}
 		const asked = options.cut ? ++this.cutAsked : 0;
 		const hushes = this.hushes;
 		if (options.cut) this.stopCut();
