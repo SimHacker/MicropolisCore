@@ -125,7 +125,8 @@
 	.tnote, .perm { opacity: 0.85; }
 	details p { margin: 4px 0; }
 	.list { margin: 0; padding: 0 0 0 4px; list-style: none; max-height: 220px; overflow: auto; }
-	.list li { display: flex; align-items: center; gap: 4px; }
+	.list li { display: flex; align-items: flex-start; gap: 4px; }
+	.list li input[type='checkbox'] { margin-top: 3px; flex: 0 0 auto; }
 	.list li.current .pick { font-weight: 700; color: #7fdcff; }
 	.pick { flex: 1; text-align: left; background: none; border: 0; color: inherit; cursor: pointer; padding: 2px 0; }
 	.x { background: none; border: 0; color: inherit; cursor: pointer; opacity: 0.6; }
