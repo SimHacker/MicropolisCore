@@ -20074,6 +20074,7 @@ let go to keep it`
     return s;
   }
   function Sk(t, e) {
+    var _a2, _b2;
     const n = lo(t.beats, e), r = t.beats[n] ?? 0, s = t.beats[n + 1] ?? r + 60 / (t.tempo.bpm || 120), o = Math.max(1e-3, s - r), l = t.beats.slice(Math.max(0, n - 4), Math.max(0, n - 4) + 9), u = l.slice(1).map((E, R) => E - l[R]).sort((E, R) => E - R), f = u.length ? 60 / u[u.length >> 1] : t.tempo.bpm, h = lo(t.downbeats, r + 1e-3), v = h >= 0 && Math.abs(t.downbeats[h] - r) < 1e-3, g = t.downbeats[h] ?? 0, y = h >= 0 ? Math.max(0, n - lo(t.beats, g + 1e-3)) % 4 : n % 4, k = Math.min(t.curves.energy.length - 1, Math.max(0, Math.floor(e * t.curves.hz))), A = Math.min(t.curves.onset_density.length - 1, Math.max(0, Math.floor(e * t.curves.onset_density_hz))), m = lo(t.sections, e);
     return {
       t: e,
@@ -20085,6 +20086,8 @@ let go to keep it`
       energy: t.curves.energy[k] ?? 0,
       brightness: t.curves.brightness[k] ?? 0,
       density: t.curves.onset_density[A] ?? 0,
+      danceability: ((_b2 = t.curves.danceability) == null ? void 0 : _b2[Math.min((((_a2 = t.curves.danceability) == null ? void 0 : _a2.length) ?? 1) - 1, Math.max(0, Math.floor((e - 4) * (t.curves.danceability_hz ?? 0.5))))]) ?? t.danceability,
+      loudnessDb: t.curves.loudness_db[k] ?? -60,
       section: m + 1,
       sectionTime: e - (t.sections[m] ?? 0),
       analysis: t
@@ -21133,7 +21136,7 @@ links to where the album is sold.`,
       album: "jerry-martin/be-tonal"
     }
   ];
-  var Ok = ne('<img class="cover svelte-197vs7s"/>'), Fk = ne('<div class="by svelte-197vs7s"> <i> </i> </div>'), Nk = ne('<p class="note svelte-197vs7s"> </p>'), Dk = ne("<span><b> </b> </span>"), Bk = ne('<p class="tnote svelte-197vs7s"> </p>'), Uk = ne('<a target="_blank" rel="noopener" class="svelte-197vs7s"> </a>'), $k = ne('<div class="credits"><div class="musicians svelte-197vs7s"></div> <!> <div class="links svelte-197vs7s"></div> <details class="svelte-197vs7s"><summary> </summary> <p class="svelte-197vs7s"> </p> <p class="perm svelte-197vs7s"> </p></details></div>'), Wk = ne('<button type="button" class="x svelte-197vs7s" title="Take it off the list">\xD7</button>'), zk = ne('<li><input type="checkbox" class="svelte-197vs7s"/> <button type="button" class="pick svelte-197vs7s"> </button> <!></li>'), Hk = ne('<div class="now svelte-197vs7s"><!> <div class="what svelte-197vs7s"><div class="title svelte-197vs7s"> </div> <!> <div class="state svelte-197vs7s"><span class="clock svelte-197vs7s"> </span> </div></div></div> <div class="controls svelte-197vs7s"><button type="button" title="Back: the start of this piece, or the one before" class="svelte-197vs7s">\u23EE</button> <button type="button" class="big svelte-197vs7s"> </button> <button type="button" title="Next piece" class="svelte-197vs7s">\u23ED</button> <button type="button"> </button> <button type="button">\u{1F500}</button> <input type="range" min="0" max="1" step="0.01" aria-label="Volume" title="Volume" class="svelte-197vs7s"/></div> <!> <!> <ol class="list svelte-197vs7s"></ol> <form class="add svelte-197vs7s"><input type="url" placeholder="A YouTube video or playlist, a Bandcamp embed, an MP3\u2026" aria-label="Add music by its address" class="svelte-197vs7s"/> <button type="submit">Add</button></form>', 1), Vk = ne("<div><div></div> <!></div>");
+  var Ok = ne('<img class="cover svelte-197vs7s"/>'), Fk = ne('<div class="by svelte-197vs7s"> <i> </i> </div>'), Nk = ne('<p class="note svelte-197vs7s"> </p>'), Dk = ne("<span><b> </b> </span>"), Bk = ne('<p class="tnote svelte-197vs7s"> </p>'), Uk = ne('<a target="_blank" rel="noopener" class="svelte-197vs7s"> </a>'), $k = ne('<div class="credits"><div class="musicians svelte-197vs7s"></div> <!> <div class="links svelte-197vs7s"></div> <details class="svelte-197vs7s"><summary> </summary> <p class="svelte-197vs7s"> </p> <p class="perm svelte-197vs7s"> </p></details></div>'), Wk = ne('<button type="button" class="x svelte-197vs7s" title="Take it off the list">\xD7</button>'), zk = ne('<li><input type="checkbox" class="svelte-197vs7s"/> <button type="button" class="pick svelte-197vs7s"> </button> <!></li>'), Hk = ne(`<div class="now svelte-197vs7s"><!> <div class="what svelte-197vs7s"><div class="title svelte-197vs7s"> </div> <!> <div class="state svelte-197vs7s"><span class="clock svelte-197vs7s"> </span> </div></div></div> <div class="controls svelte-197vs7s"><button type="button" title="Back: the start of this piece, or the one before" class="svelte-197vs7s">\u23EE</button> <button type="button" class="big svelte-197vs7s"> </button> <button type="button" title="Next piece" class="svelte-197vs7s">\u23ED</button> <button type="button"> </button> <button type="button">\u{1F500}</button> <input type="range" min="0" max="1" step="0.01" aria-label="Volume" title="Volume" class="svelte-197vs7s"/></div> <!> <!> <ol class="list svelte-197vs7s"></ol> <form class="add svelte-197vs7s"><input type="url" placeholder="A YouTube video or playlist, a Bandcamp embed, an MP3\u2026" aria-label="Add music by its address" class="svelte-197vs7s"/> <button type="submit">Add</button></form> <p class="tribute svelte-197vs7s">The Infinite Jukebox is named for Paul Lamere's <a href="https://musicmachinery.com/2012/11/12/the-infinite-jukebox/" target="_blank" rel="noopener" class="svelte-197vs7s">Infinite Jukebox</a> (2012), built on The Echo Nest's analysis of music by Tristan Jehan, Brian Whitman and their colleagues.</p>`, 1), Vk = ne("<div><div></div> <!></div>");
   function jk(t, e) {
     _t(e, true);
     let n = At(e, "jukebox", 3, null), r = At(e, "compact", 3, false), s = J(void 0), o = J(null), l = J(""), u = null;
@@ -21292,7 +21295,7 @@ links to where the album is sold.`,
           }), ie("change", De, (We) => u == null ? void 0 : u.setOn(q, We.currentTarget.checked)), ie("click", Ge, () => void (u == null ? void 0 : u.playAt(q))), j(V, Ue);
         }), _(Ne);
         var Oe = x(Ne, 2), it = T(Oe);
-        Lt(it), en(2), _(Oe), fe((V, te, q, Ue) => {
+        Lt(it), en(2), _(Oe), en(2), fe((V, te, q, Ue) => {
           ce(_e2, "title", i(I)), Z(re, i(I)), ce(ee, "title", `${y[i(o).state] ?? i(o).state ?? ""}${i(o).interrupted === "pause" ? ", held by the game" : i(o).interrupted === "duck" ? ", quietened by the game" : ""}`), Z(K, `${V ?? ""} / ${te ?? ""}`), Z(de, ` \xB7 ${y[i(o).state] ?? i(o).state ?? ""}${i(o).interrupted === "pause" ? " (held)" : i(o).interrupted === "duck" ? " (quiet)" : ""}`), ce(ge, "title", q), Z(Y, Ue), ce(xe, "aria-pressed", i(o).automatic), ce(xe, "title", i(o).automatic ? "Automatic: on to the next piece by itself. Press for manual." : "Manual: stops at the end of each piece. Press for automatic."), Me = Ze(xe, 1, "svelte-197vs7s", null, Me, {
             on: i(o).automatic
           }), Z(ue, i(o).automatic ? "Auto" : "Manual"), ce(Fe, "aria-pressed", i(o).shuffle), ce(Fe, "title", i(o).shuffle ? "At random. Press for in turn." : "In turn. Press for at random."), je = Ze(Fe, 1, "svelte-197vs7s", null, je, {
@@ -21804,7 +21807,7 @@ and what people think`,
     },
     jukebox: {
       id: "jukebox",
-      title: "Jukebox",
+      title: "Infinite Jukebox",
       about: "Recorded music: Jerry Martin's Be Tonal, and any YouTube or Bandcamp link",
       body: Yk
     },
