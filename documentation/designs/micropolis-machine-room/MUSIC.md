@@ -177,6 +177,23 @@ panel in Micropolis (Jukebox, beside Sound) and in VitaMoo's sidebar.
 - **The game can interrupt it.** `sharedJukebox().interrupt('pause' | 'duck')` returns a release:
   while held, the music is paused or turned down, and when the last hold is released it comes back as
   it was. For easter eggs' videos and sounds that must be heard.
+- **A beat track and a mood track for each piece** (to do). Each sidecar gains what the dancers can
+  follow: beat times, downbeats and tempo; sections, where the music changes; a loudness and energy
+  curve; and a track of interpretive values (energy, danceability, mood, tension) and events (a drop,
+  a break, a new section). The Echo Nest offered such tracks before Spotify bought it, and Spotify's
+  Audio Analysis and Audio Features services are closed to new applications, so we make our own:
+  - **Tapped first.** Tap along with a piece once while it plays (VitaMoo's beat tap), and write the
+    tempo and the first downbeat into its sidecar.
+  - **Analysed offline** for our own albums: Essentia (the MTG's library, in Python, or essentia.js in
+    WebAssembly) over each WAV: `RhythmExtractor2013` for beats and tempo, onsets, loudness and
+    energy, danceability, key, and its trained models for mood, arousal and valence; written into the
+    sidecars, so playing a piece hands the dancers its beats and moods with no analysis in the page.
+  - **Live**, for music we do not have files for, only where the page can hear it: Meyda or aubio on
+    the audio, once hyperties.org sends cross-origin headers for `/packs/music`. YouTube's audio
+    cannot be read by a page at all, so there the beat stays tapped.
+  - **Mapped to dancing** in VitaMoo: the beat drives the show's beat; sections change formation or
+    choreography; energy drives how far parameters swing; events trigger dance changes, a scramble,
+    a burst of spin. The mappings are themselves parameters, saved with a production.
 - **Still to come:** one piece per city (a city's sidecar naming its music, and
   `content/micropolis/cities/music.yml` for the bundled ones); playlists of players' own, kept; the
   Jukebox on the command bus, so scripts and the city can drive it.

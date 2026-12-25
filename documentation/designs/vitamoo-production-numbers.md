@@ -130,8 +130,9 @@ One tempo for the whole show, tapped from the music: the ; key, or Tap beat in t
 panel, two taps or more, the last of them a downbeat. With Lock on (it starts on), every moving
 parameter swings in time: one swing every ¼, ½, 1, 2, 4, 8 or 16 beats, whichever is nearest its own
 speed, all starting together on the downbeat, and a parameter set moving later joins in. Next: dance
-changes, choreography steps and the walking machine on the beat, and the beat from the music itself
-(the Jukebox's audio, or the Machine Room's music engine) instead of tapped.
+changes, choreography steps and the walking machine on the beat, and the beat from the music itself:
+each piece's beat and mood tracks in its sidecar, tapped or analysed with Essentia, driving the show
+as the Jukebox plays it (MUSIC.md, "A beat track and a mood track for each piece").
 
 ### Trails
 
