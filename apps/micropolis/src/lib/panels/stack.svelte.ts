@@ -31,7 +31,7 @@ const KEY = 'micropolis-stack';
 export const MIN_WIDTH = 220;
 export const MAX_WIDTH = 640;
 
-/** The play page's stack, as the OLPC version tiled its windows: the gauges and graphs open. */
+/** The play page's stack, as the OLPC version tiled its windows: the gauges and graphs open; speed is in the HUD, so its panel starts closed. */
 export function defaultStack(): Stack {
 	return {
 		format: 'micropolis-stack',
@@ -43,7 +43,7 @@ export function defaultStack(): Stack {
 		entries: [
 			{ panel: 'map', open: true },
 			{ panel: 'city', open: false },
-			{ panel: 'speed', open: true },
+			{ panel: 'speed', open: false },
 			{ panel: 'demand', open: false },
 			{ panel: 'graph', open: true },
 			{ panel: 'evaluation', open: false },
