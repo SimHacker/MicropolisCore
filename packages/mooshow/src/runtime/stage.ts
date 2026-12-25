@@ -654,6 +654,128 @@ export class MooShowStage {
         this._renderFrame();
     }
 
+    // ---- Driving Sims like a Logo turtle, and the moonwalk ----
+
+    /** The way a Sim faces, in degrees: its own direction plus any spin. */
+    private _heading(b: Body): number {
+        return (b.direction || 0) + (b.spinOffset || 0);
+    }
+
+    private _leaveFormationForHands(): void {
+        if (this._formation) this.setFormation(null);
+    }
+
+    /** Move a Sim (or the selection) `distance` units the way it faces, as Logo's FORWARD. */
+    turtleForward(actor: number, distance: number): void {
+        this._leaveFormationForHands();
+        for (const b of this._targets(actor)) {
+            const h = this._heading(b) * Math.PI / 180;
+            b.x += Math.sin(h) * distance;
+            b.z += Math.cos(h) * distance;
+        }
+        this._renderFrame();
+    }
+
+    /** Turn a Sim (or the selection) `degrees` to the right (negative left), as Logo's RIGHT. */
+    turtleTurn(actor: number, degrees: number): void {
+        for (const b of this._targets(actor)) b.direction = ((((b.direction || 0) - degrees) % 360) + 360) % 360;
+        this._renderFrame();
+    }
+
+    /** Keep a Sim (or the selection) moving: units a second forward (negative back), degrees a second right. */
+    setDrive(actor: number, speed: number, turn: number): void {
+        if (speed) this._leaveFormationForHands();
+        for (const b of this._targets(actor)) b.drive = speed || turn ? { speed, turn } : undefined;
+        this._renderFrame();
+    }
+
+    /** The walking loop the moonwalk plays forward while the Sim glides back. */
+    private _walkSkill(): string | null {
+        const names = this.skillNames;
+        return names.find((n) => /walk/i.test(n) && /loop/i.test(n) && /frantic/i.test(n))
+            ?? names.find((n) => /walk/i.test(n) && /loop/i.test(n)) ?? null;
+    }
+
+    /**
+     * The moonwalk: the Sim walks forward while gliding backward. On, each target remembers its dance
+     * and walks; off, it goes back to that dance and stops.
+     */
+    moonwalk(actor: number, on: boolean, speed = 1.4): void {
+        const walk = this._walkSkill();
+        const idx = actor >= 0 ? [actor] : this.selection;
+        for (const i of idx) {
+            const b = this._bodies[i];
+            if (!b) continue;
+            if (on) {
+                if (b.moonPrev === undefined) b.moonPrev = this.danceOf(i);
+                if (walk) void this.crossfadeAnimation(walk, i, 200);
+                this._leaveFormationForHands();
+                b.drive = { speed: -Math.abs(speed), turn: b.drive?.turn ?? 0 };
+            } else {
+                const back = b.moonPrev;
+                b.moonPrev = undefined;
+                b.drive = undefined;
+                if (back) void this.crossfadeAnimation(back, i, 250);
+            }
+        }
+        this._renderFrame();
+    }
+
+    /** Move every driven Sim on by `dt` seconds. */
+    private _tickDrive(dt: number): boolean {
+        if (dt <= 0 || this._paused) return false;
+        let moved = false;
+        for (const b of this._bodies) {
+            const d = b.drive;
+            if (!d) continue;
+            b.direction = ((((b.direction || 0) - d.turn * dt) % 360) + 360) % 360;
+            const h = this._heading(b) * Math.PI / 180;
+            b.x += Math.sin(h) * d.speed * dt;
+            b.z += Math.cos(h) * d.speed * dt;
+            moved = true;
+        }
+        return moved;
+    }
+
+    /** Drive mode: the arrow keys drive the selected Sims instead of moving the camera. */
+    private _driveMode = false;
+    private _driveKeys = { up: false, down: false, left: false, right: false, moon: false };
+
+    get driving(): boolean {
+        return this._driveMode;
+    }
+
+    setDriveMode(on: boolean): void {
+        this._driveMode = on;
+        if (!on) {
+            const v = this._via();
+            if (this._driveKeys.moon) v.moonwalk(-1, false);
+            v.setDrive(-1, 0, 0);
+            this._driveKeys = { up: false, down: false, left: false, right: false, moon: false };
+        }
+        this._productionChanged();
+    }
+
+    /** Arrow keys in drive mode, down and up: forward, back, turn; Shift with back is the moonwalk. */
+    private _driveKey(e: KeyboardEvent, down: boolean): boolean {
+        if (!this._driveMode) return false;
+        const k = this._driveKeys;
+        const map: Record<string, keyof typeof k> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+        const which = map[e.key];
+        if (!which) return false;
+        if (down && e.repeat) return true;
+        k[which] = down;
+        const v = this._via();
+        const moon = k.down && e.shiftKey;
+        if (moon !== k.moon) {
+            k.moon = moon;
+            v.moonwalk(-1, moon);
+        }
+        if (!k.moon) v.setDrive(-1, (k.up ? 2.2 : 0) - (k.down ? 1.6 : 0), (k.right ? 120 : 0) - (k.left ? 120 : 0));
+        else v.setDrive(-1, -1.4, (k.right ? 90 : 0) - (k.left ? 90 : 0));
+        return true;
+    }
+
     // ---- Snapshots and the command path ----
 
     private _sceneIndex: number | null = null;
@@ -1162,10 +1284,16 @@ export class MooShowStage {
             case 'o': case 'O': v.setRipple(this._ripple + 0.125); return true;
             case '.': case '>': void v.stepEveryoneDance(1); return true;
             case ',': case '<': void v.stepEveryoneDance(-1); return true;
+            case 'y': case 'Y':
+                this.setDriveMode(!this._driveMode);
+                return true;
             case 'ArrowUp': case 'ArrowDown':
+                if (this._driveKey(e, true)) return true;
                 if (!e.shiftKey) return false;
                 v.setCameraOrbit({ rotX: Math.max(-20, Math.min(85, this.spin.rotX + (e.key === 'ArrowUp' ? 5 : -5))) });
                 return true;
+            case 'ArrowLeft': case 'ArrowRight':
+                return this._driveKey(e, true);
             default:
                 return false;
         }
@@ -1573,8 +1701,9 @@ export class MooShowStage {
         this._lastProductionTick = timestamp;
         const dt = Math.min(0.1, (timestamp - last) / 1000);
         this._pollGamepad(dt);
+        const drove = this._tickDrive(dt * (this._paused ? 0 : 1));
         const f = this._formation;
-        if (!f || !this._bodies.length) return false;
+        if (!f || !this._bodies.length) return drove;
         const live = this._paused ? 0 : this._speedScale;
         this._formationClock += dt * live;
         const bounced = bounceParams(this._formationParams, dt * live);
@@ -2909,6 +3038,7 @@ export class MooShowStage {
         });
 
         window.addEventListener('keyup', (e: KeyboardEvent) => {
+            if (this._driveKey(e, false)) { e.preventDefault(); return; }
             if (e.key === 'ArrowUp') { this._keysHeld.up = false; e.preventDefault(); }
             if (e.key === 'ArrowDown') { this._keysHeld.down = false; e.preventDefault(); }
             if (e.key === 'ArrowLeft') { this._keysHeld.left = false; this._keysHeld.leftStart = 0; e.preventDefault(); }

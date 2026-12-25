@@ -47,6 +47,10 @@ export interface Body {
     scale: number;
     /** How fast this Sim dances, 1 as authored; new dances start at it. */
     tempo?: number;
+    /** Driving like a Logo turtle: units a second forward (negative back), degrees a second turning. */
+    drive?: { speed: number; turn: number };
+    /** The dance to go back to when a moonwalk ends. */
+    moonPrev?: string | null;
     top: TopPhysicsState;
 }
 

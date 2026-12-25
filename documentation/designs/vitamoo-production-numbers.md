@@ -262,6 +262,28 @@ The Performance section records, stops, plays, saves and loads:
 A recording of people, formation, bouncing, choreography, selection, size and trails, played back
 after switching to another scene, ends exactly where the recording ended.
 
+## Driving, and the moonwalk
+
+Y turns on drive mode: the arrow keys drive the selected Sims like Logo turtles, ↑ forward, ↓ back,
+← and → turning, and Shift+↓ is the moonwalk, the walking loop played forward while the Sim glides
+back. Sliding stays, for comedy. As commands, for Snap! and scripts: `turtleForward(actor, n)`,
+`turtleTurn(actor, degrees)`, `setDrive(actor, speed, turn)` and `moonwalk(actor, on)`. Walking
+proper comes with the walking machine.
+
+## Screens: the stage on its own display
+
+Every window of a show stays in step: a command carried out in one is carried out in the others
+(over a BroadcastChannel, [`vitamoo-port.ts`](../../apps/vitamoospace/src/lib/vitamoo-port.ts)), and
+a window that opens copies the show from one already open. The top right of the stage has ☰ (pull
+the panels in or push them away), ⛶ (full screen) and ⧉ (open the stage in a window of its own).
+That window is the stage view, `?view=stage`: the dancers, the pies, and the panels pulled in only
+when wanted. So a performer can put the stage full screen on one display and dance on it with pie
+menus, while the control window on another orchestrates, records, plays back and takes over.
+
+The same file has the port the Machine Room frames VitaMoo through, as it frames Micropolis: take
+and put (a snapshot of the show for the room's shelf), dispatch, commands and state, by message from
+hyperties.org.
+
 ## Next
 
 - **Walking between formations.** A walking machine, like The Sims' routing but better, to move
@@ -273,6 +295,12 @@ after switching to another scene, ends exactly where the recording ended.
   ([the emails](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/alan-kay/sources/2018-05-03-blockropolis-thinkin-things.md)):
   a marching band on a football field, Sims carrying instruments.
 - **Webcam chroma key** behind the dancers.
+- **A composition space with the PDP-7.** The Machine Room's 340 display, its phosphor simulated,
+  projected into the dance view: the Forth turtle graphics demos with video hand tracking,
+  Spacewar!, munching squares; then video feedback through Warpomatic distortion, with the dancers
+  and the phosphor mixed in.
+- **Snap! with VitaMoo plugged in,** as Snap! has Micropolis: an embed module for the Machine
+  Room's Snap! cartridge, and `titan://vitamoo/` for its url blocks.
 - **Warpomatic and cellular automata** over the trails.
 - **Into the Machine Room,** where VitaMoo gets outliners, inspectors and views of its own, and the
   growing set of controls becomes something to explore and learn instead of one long sidebar.

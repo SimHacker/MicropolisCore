@@ -21,6 +21,7 @@
 	import { stagePie, simPie, paramPie, choose as choosePie } from '$lib/moopies';
 	import ParamGraph from './ParamGraph.svelte';
 	import { vitamooBus, commandStage, Performance } from '$lib/vitamoo-commands';
+	import { installVitaMooPort, linkWindows } from '$lib/vitamoo-port';
 	import { stepper, stepSelect } from './stepper';
 
 	/** The pie open now: right-click the stage or a Sim. */
@@ -234,8 +235,25 @@
 	let filesServer = $state(false);
 	const visibleTabs = $derived(filesServer ? SIDEBAR_TAB_ORDER : SIDEBAR_TAB_ORDER.filter((t) => t !== 'roots' && t !== 'catalog'));
 	let sidebarWidth = $state(280);
-	let sidebarCollapsed = $state(false);
-	let bottomBarCollapsed = $state(false);
+	/**
+	 * The stage view (`?view=stage`): the show alone, for a full screen on another display, linked
+	 * to the window that opened it. Its panels pull in from the corner and hide again.
+	 */
+	const stageView = typeof location !== 'undefined' && new URLSearchParams(location.search).get('view') === 'stage';
+	let sidebarCollapsed = $state(stageView);
+	let bottomBarCollapsed = $state(stageView);
+	let fullScreen = $state(false);
+	function toggleFullScreen() {
+		if (document.fullscreenElement) void document.exitFullscreen();
+		else void document.documentElement.requestFullscreen?.();
+	}
+	/** Open the stage view in a window of its own, to drag to another screen and make full screen. */
+	function openStageWindow() {
+		const u = new URL(location.href);
+		u.searchParams.set('view', 'stage');
+		window.open(u.href, 'vitamoo-stage', 'popup,width=1280,height=760');
+	}
+	let unlink: (() => void) | null = null;
 	let sidebarResize = $state<{ startX: number; startW: number } | null>(null);
 
 	function toggleSidebarCollapsed() {
@@ -1396,6 +1414,11 @@
 				}
 				overlayDone = true;
 				uiReady = true;
+				// Ways in from outside: the Machine Room's port, and the other windows of this show.
+				const portOff = installVitaMooPort(bus, raw);
+				const linkOff = linkWindows(bus, raw, () => uiReady);
+				unlink = () => { portOff(); linkOff(); };
+				document.addEventListener('fullscreenchange', () => (fullScreen = !!document.fullscreenElement));
 				setTimeout(() => {
 					loadText = '';
 				}, 500);
@@ -1415,6 +1438,7 @@
 		return () => {
 			cancelled = true;
 			if (msgInterval) clearInterval(msgInterval);
+			unlink?.();
 			stage?.destroy();
 			stageRef = null;
 		};
@@ -2378,6 +2402,8 @@
 							<tr><td><kbd>U</kbd> <kbd>O</kbd></td><td>Less / more ripple outward</td></tr>
 							<tr><td><kbd>T</kbd></td><td>Trails: stop erasing the picture between frames</td></tr>
 							<tr><td><kbd>H</kbd></td><td>Scramble suits: each selected Sim a different character every frame</td></tr>
+							<tr><td><kbd>Y</kbd></td><td>Drive mode: the arrows drive the selected Sims like Logo turtles (↑ forward, ↓ back, ← → turn); <kbd>Shift</kbd>+<kbd>↓</kbd> moonwalks</td></tr>
+							<tr><td>☰ ⛶ ⧉</td><td>Top right of the stage: pull the panels in or out, full screen, and open the stage in a window of its own to put on another screen (every window of the show stays in step)</td></tr>
 							<tr><td><kbd>Shift</kbd>/<kbd>Ctrl</kbd>-click</td><td>Add a Sim to the selection, or take it out</td></tr>
 							<tr><td>A parameter's name</td><td>Press for its pie: bounce, wrap, smooth, drift, faster, slower, top and bottom limits, reset, and its graph (drag in the graph: up and down sets the value, across sets the speed)</td></tr>
 							<tr><td>Game controller</td><td>Left stick: parameter and people · right stick: camera · D-pad: formation and parameter · A next dance · B copy · X eyes · Y follow · bumpers: choreography · Back: bounce · Start: pause</td></tr>
@@ -2435,6 +2461,13 @@
 						id="viewport"
 						aria-label="Playing scene viewport"
 					></canvas>
+					<div class="stage-hud" class:stage-view={stageView}>
+						<button type="button" title={sidebarCollapsed ? 'Pull the panels in' : 'Push the panels away'} aria-label="Panels" onclick={() => (sidebarCollapsed = !sidebarCollapsed)}>☰</button>
+						<button type="button" title={fullScreen ? 'Leave full screen' : 'Full screen'} aria-label="Full screen" onclick={toggleFullScreen}>{fullScreen ? '⤡' : '⛶'}</button>
+						{#if !stageView}
+							<button type="button" title="Open the stage in a window of its own, linked to this one: drag it to another screen and make it full screen" aria-label="Open the stage on another screen" onclick={openStageWindow}>⧉</button>
+						{/if}
+					</div>
 					{#if cameraKind !== 'orbit'}
 						<div class="camera-back">
 							<span class="camera-back-where">{cameraKind === 'eyes' ? `Looking out of ${cameraSimName}'s eyes` : `Following ${cameraSimName}`}</span>
