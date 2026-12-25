@@ -199,9 +199,15 @@ importers:
 
   apps/vitamoospace:
     dependencies:
+      '@hyperties/commands':
+        specifier: workspace:*
+        version: link:../../packages/commands
       '@hyperties/pie':
         specifier: workspace:*
         version: link:../../packages/pie
+      '@hyperties/stream':
+        specifier: workspace:*
+        version: link:../../packages/stream
       mooshow:
         specifier: workspace:*
         version: link:../../packages/mooshow

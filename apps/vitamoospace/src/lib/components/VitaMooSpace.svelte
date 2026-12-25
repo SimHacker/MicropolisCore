@@ -20,6 +20,7 @@
 	import type { Item, Pie } from '@hyperties/pie';
 	import { stagePie, simPie, paramPie, choose as choosePie } from '$lib/moopies';
 	import ParamGraph from './ParamGraph.svelte';
+	import { vitamooBus, commandStage, Performance } from '$lib/vitamoo-commands';
 	import { stepper, stepSelect } from './stepper';
 
 	/** The pie open now: right-click the stage or a Sim. */
@@ -459,6 +460,36 @@
 		const timer = setInterval(() => readDancers(s), 250);
 		return () => clearInterval(timer);
 	});
+
+	/** Recording and playing back performances, on the shared command system. */
+	let performanceRec = $state<Performance | null>(null);
+	let perfTick = $state(0);
+	let perfState = $state<'idle' | 'recording' | 'playing'>('idle');
+	let perfHasStream = $state(false);
+	let perfFileInput: HTMLInputElement | undefined = $state();
+	$effect(() => {
+		// Keep the clock moving on screen while recording or playing.
+		void perfTick;
+		if (perfState === 'idle') return;
+		const t = setInterval(() => (perfTick += 1), 250);
+		return () => clearInterval(t);
+	});
+	function savePerformance() {
+		const p = performanceRec;
+		if (!p?.stream) return;
+		const a = document.createElement('a');
+		a.href = URL.createObjectURL(new Blob([p.save()], { type: 'application/json' }));
+		a.download = `vitamoo-performance-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+	}
+	async function loadPerformance(file: File) {
+		try {
+			performanceRec?.load(await file.text());
+		} catch (err) {
+			errorMsg = `Could not load that performance: ${(err as Error).message}`;
+		}
+	}
 
 	/** Parameters whose graphs are showing. */
 	let paramGraphs = $state<string[]>([]);
@@ -1309,9 +1340,26 @@
 						},
 					},
 				});
-				stageRef = stage;
+				// Every change goes through one command bus (keys and the controller too, through the
+				// stage's commander), so a performance can be recorded and played back.
+				const raw = stage;
+				const bus = vitamooBus(raw);
+				const viaBus = commandStage(bus, raw);
+				raw.commander = viaBus;
+				performanceRec = new Performance(bus, raw, () => {
+					perfTick += 1;
+					perfState = performanceRec?.state ?? 'idle';
+					perfHasStream = !!performanceRec?.stream;
+				});
+				stage = viaBus;
+				stageRef = viaBus;
 				// Dev builds: the stage on window, to look at it from the console or a test.
-				if (import.meta.env.DEV) (window as unknown as { __mooStage?: MooShowStage }).__mooStage = stage;
+				if (import.meta.env.DEV) {
+					const w = window as unknown as { __mooStage?: MooShowStage; __mooBus?: unknown; __mooPerformance?: unknown };
+					w.__mooStage = raw;
+					w.__mooBus = bus;
+					w.__mooPerformance = performanceRec;
+				}
 
 				if (cancelled) {
 					stage.destroy();
@@ -1671,6 +1719,35 @@
 							<input id="prodRipple" type="range" min="0" max="1" step="0.025" value={prod.ripple} oninput={(e) => st.setRipple((e.currentTarget as HTMLInputElement).valueAsNumber)} />
 							<span class="prod-value">{Math.round(prod.ripple * 100)}%</span>
 						</div>
+					</div>
+				</details>
+				{/if}
+
+				{#if performanceRec}
+				{@const rec = performanceRec}
+				{@const _tick = perfTick}
+				<details class="demo-submenu" open>
+					<summary class="demo-submenu-title">Performance{perfState === 'recording' ? ' ● recording' : perfState === 'playing' ? ' ▶ playing' : ''}</summary>
+					<div class="demo-submenu-body">
+						<p class="demo-field-hint">
+							Record what you do (every change goes through one list of commands), then play it back from where it started. Save it as a file to keep or share.
+						</p>
+						<div class="selection-row">
+							{#if perfState === 'recording'}
+								<button type="button" class="chip-btn rec-on" title="Stop recording" onclick={() => rec.stop()}>■ Stop</button>
+							{:else}
+								<button type="button" class="chip-btn" title="Record from now, starting from a snapshot of the show" onclick={() => rec.record()}>● Record</button>
+							{/if}
+							{#if perfState === 'playing'}
+								<button type="button" class="chip-btn" title="Stop playing" onclick={() => rec.stop()}>■ Stop</button>
+							{:else}
+								<button type="button" class="chip-btn" disabled={!perfHasStream || perfState === 'recording'} title="Play the recording from its snapshot" onclick={() => void rec.play()}>▶ Play</button>
+							{/if}
+							<button type="button" class="chip-btn" disabled={!perfHasStream} title="Save the recording as a file" onclick={savePerformance}>Save</button>
+							<button type="button" class="chip-btn" title="Load a recording saved before" onclick={() => perfFileInput?.click()}>Load</button>
+						</div>
+						<input bind:this={perfFileInput} type="file" accept=".json,application/json" hidden onchange={(e) => { const f = (e.currentTarget as HTMLInputElement).files?.[0]; if (f) void loadPerformance(f); }} />
+						<p class="demo-field-hint">{_tick >= 0 ? `${rec.seconds.toFixed(1)} s, ${rec.events} commands` : ''}</p>
 					</div>
 				</details>
 				{/if}

@@ -640,6 +640,17 @@
 	cursor: pointer;
 }
 
+.vitamoo-legacy .chip-btn:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.vitamoo-legacy .chip-btn.rec-on {
+	background: #c0392b;
+	color: #fff;
+	border-color: #c0392b;
+}
+
 .vitamoo-legacy .chip-btn:hover {
 	border-color: var(--accent);
 	color: var(--accent);

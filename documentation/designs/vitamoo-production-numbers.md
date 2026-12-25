@@ -235,17 +235,38 @@ gives everyone their own back. Each character's parts are loaded once and shared
 buffers are kept by body part, not by mesh, so 256 Sims changing every frame use the same 1,024
 buffers and hold 120 frames a second.
 
+## Recording, snapshots and playback
+
+VitaMoo uses the shared command system, [`@hyperties/commands`](../../packages/commands/) and
+[`@hyperties/stream`](../../packages/stream/), described in the Machine Room's
+[EVENTS.md](micropolis-machine-room/EVENTS.md). Every change a person can make is a command on one
+bus, `vitamoo.<method>` for each of the stage's 42 recorded methods (scene, people, formation and
+parameters, choreography and sequences, selection, each dancer's size, tempo, phase, facing and
+place, trails, scramble suits, camera, pause). The sidebar, the pies, the keys and the game controller
+all dispatch through it; the interface holds a stand-in for the stage that turns those method calls
+into commands ([`vitamoo-commands.ts`](../../apps/vitamoospace/src/lib/vitamoo-commands.ts)), and the
+stage's own keys and controller go through the same stand-in. Snap! scripts, the command line, MCP
+and language models can use the same list.
+
+The Performance section records, stops, plays, saves and loads:
+
+- **Record** takes a snapshot of the whole show (`MooShowStage.snapshot`: scene or crowd, formation
+  and every parameter's motion, limits and speed, choreography, trails, scramble suits, camera,
+  selection, and each dancer's character, dance, size, tempo and place), then logs every command in
+  milliseconds with the bus's `CommandLog`.
+- **Play** restores the snapshot and plays the commands back at their times with the stream's
+  `StreamPlayer`, dispatching each again as source `replay` (which is not recorded again).
+- **Save** writes the recording as a stream file, the format the Machine Room's tapes use: the
+  snapshot in `from.snapshot`, then `[ms, "command", "do", id, argsJson, source, actor]` events.
+
+A recording of people, formation, bouncing, choreography, selection, size and trails, played back
+after switching to another scene, ends exactly where the recording ended.
+
 ## Next
 
 - **Walking between formations.** A walking machine, like The Sims' routing but better, to move
   dancers to their new places on foot. New dancers run in and leaving ones run out, or grow from
   nothing and shrink to nothing.
-- **Recording, snapshots and playback,** on the shared command system, `@hyperties/commands` and
-  `@hyperties/stream` (the Machine Room's
-  [EVENTS.md](micropolis-machine-room/EVENTS.md)): every change to a production number becomes a
-  command on the bus, so keys, menus, pies, panels, Snap! scripts and language models all go through
-  one list; the bus's log records a performance in dance time, a snapshot is the production state as
-  one document, and playback dispatches the recording again.
 - **Snap! choreography.** Children script dances in Snap! blocks: formations, sequences and cues on
   the beat. The model is the halftime parade in Edmark's *Thinkin' Things Collection 3*, which Alan
   Kay named as a precursor of block programming

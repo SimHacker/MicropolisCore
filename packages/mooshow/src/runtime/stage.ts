@@ -100,6 +100,25 @@ export type SequenceRule = 'arms' | 'runs' | 'bands';
 /** The most dancers a production number can have. */
 export const MAX_DANCERS = 1024;
 
+/** A whole production as one document (see `MooShowStage.snapshot`). */
+export interface ProductionSnapshot {
+    version: 1;
+    scene: number | null;
+    sceneIntact: boolean;
+    count: number;
+    formation: string | null;
+    params: { key: string; value: number; motion: ParamMotion; lo: number; hi: number; rate: number }[];
+    choreography: ChoreographyId;
+    sequence: { dances: string[]; rule: SequenceRule; count: number; offset: number };
+    glide: number;
+    ripple: number;
+    trails: { on: boolean; fade: number };
+    scramble: { on: boolean; every: number };
+    camera: { mode: CameraMode; orbit: { rotY: number; rotX: number; zoom: number }; speed: number; paused: boolean };
+    selection: { actor: number; group: number[] | null };
+    dancers: { character: string; name: string; dance: string | null; scale: number; tempo: number; x: number; z: number; direction: number }[];
+}
+
 /** What the host shows of the production number. */
 export interface ProductionState {
     /** Dancers on stage, and how many are built (dialing back up to that is instant). */
@@ -574,6 +593,7 @@ export class MooShowStage {
         this._sceneIntact = true;
         this._activeScene = scenes[sceneIndex].name;
         this._activeSceneId = scenes[sceneIndex].id;
+        this._sceneIndex = sceneIndex;
         this._selectedActor = newBodies.length === 1 ? 0 : -1;
 
         if (newBodies.length > 0) {
@@ -631,6 +651,108 @@ export class MooShowStage {
         if (this._pool[actorIndex] === prev) this._pool[actorIndex] = next;
         this.hooks.onSelectionChange?.(this._selectedActor);
         this.sound.simlishGreet(actorIndex, this._bodies);
+        this._renderFrame();
+    }
+
+    // ---- Snapshots and the command path ----
+
+    private _sceneIndex: number | null = null;
+
+    /**
+     * What the keys and the game controller act through. The host can set it to a stand-in for the
+     * stage that sends each change through its command bus (so it is recorded and can be replayed);
+     * without one they act on the stage itself.
+     */
+    commander: MooShowStage | null = null;
+
+    private _via(): MooShowStage {
+        return this.commander ?? this;
+    }
+
+    /**
+     * The whole production as one document: the scene or the crowd, formation and its parameters,
+     * choreography, trails, scramble suits, camera, selection, and each dancer's character, dance,
+     * size, tempo and place. `restore` puts it all back.
+     */
+    snapshot(): ProductionSnapshot {
+        return {
+            version: 1,
+            scene: this._sceneIndex,
+            sceneIntact: this._sceneIntact,
+            count: this._bodies.length,
+            formation: this._formation?.id ?? null,
+            params: this._formationParams.map((p) => ({ key: p.def.key, value: p.value, motion: p.motion, lo: p.lo, hi: p.hi, rate: p.rate })),
+            choreography: this._choreography,
+            sequence: { ...this._sequence, dances: [...this._sequence.dances] },
+            glide: this._glideSeconds,
+            ripple: this._ripple,
+            trails: { on: this._trailMode === 'force', fade: this._trailFade },
+            scramble: this.scramble,
+            camera: { mode: this._cameraMode, orbit: this.cameraOrbit, speed: this._speedScale, paused: this._paused },
+            selection: { actor: this._selectedActor, group: this._group ? [...this._group] : null },
+            dancers: this._bodies.map((b, i) => ({
+                character: b.personData?.name ?? '',
+                name: b.actorName,
+                dance: this.danceOf(i),
+                scale: b.scale ?? 1,
+                tempo: b.tempo ?? 1,
+                x: b.x, z: b.z, direction: b.direction,
+            })),
+        };
+    }
+
+    /** Put a production back as `snapshot` took it. */
+    async restore(s: ProductionSnapshot): Promise<void> {
+        if (!s || s.version !== 1) return;
+        const chars = this.characters;
+        if (s.scene !== null && s.scene !== undefined) await this.setScene(s.scene);
+        if (!s.sceneIntact || s.scene === null) {
+            if (s.count !== this._bodies.length) {
+                // Build the crowd without a formation placing it; the snapshot's places come below.
+                this._formation = null;
+                this._formationParams = [];
+                await this.setCrowdSize(s.count);
+            }
+        }
+        // Each dancer's character, then dance, size, tempo and place.
+        for (let i = 0; i < Math.min(s.dancers.length, this._bodies.length); i++) {
+            const d = s.dancers[i];
+            if (d.character && this._bodies[i].personData?.name !== d.character) {
+                const ci = chars.findIndex((c) => c.name === d.character);
+                if (ci >= 0) await this.replaceActorCharacter(i, ci);
+            }
+        }
+        await Promise.all(s.dancers.slice(0, this._bodies.length).map((d, i) =>
+            d.dance && d.dance !== this.danceOf(i) ? this.crossfadeAnimation(d.dance, i, 1) : Promise.resolve()));
+        s.dancers.slice(0, this._bodies.length).forEach((d, i) => {
+            const b = this._bodies[i];
+            b.scale = d.scale;
+            b.tempo = d.tempo;
+            for (const p of b.practices) p.scale = d.tempo;
+            b.x = d.x; b.z = d.z; b.direction = d.direction;
+        });
+        if (!s.sceneIntact) this._breakScene();
+        const f = s.formation ? FORMATIONS.find((x) => x.id === s.formation) ?? null : null;
+        this._formation = f;
+        this._formationParams = f ? liveParams(f) : [];
+        for (const sp of s.params) {
+            const p = this._param(sp.key);
+            if (p) Object.assign(p, { value: sp.value, motion: sp.motion, lo: sp.lo, hi: sp.hi, rate: sp.rate });
+        }
+        this._choreography = s.choreography;
+        this._sequence = { ...s.sequence, dances: [...s.sequence.dances] };
+        this._glideSeconds = s.glide;
+        this._ripple = s.ripple;
+        this._trailMode = s.trails.on ? 'force' : 'auto';
+        this._trailFade = s.trails.fade;
+        await this.setScramble(s.scramble.on, s.scramble.every);
+        this.setCameraOrbit(s.camera.orbit);
+        this._speedScale = s.camera.speed;
+        if (s.camera.paused !== this._paused) this.togglePause();
+        this.setCameraMode(s.camera.mode);
+        if (s.selection.group) this._setGroup(new Set(s.selection.group));
+        else this.selectActor(s.selection.actor);
+        this._productionChanged();
         this._renderFrame();
     }
 
@@ -968,6 +1090,7 @@ export class MooShowStage {
      * anything (Escape, backslash, and pressing V or F again put things back). True when the key was one of them.
      */
     private _performanceKey(e: KeyboardEvent): boolean {
+        const v = this._via();
         const n = this._bodies.length;
         const sel = this._selectedActor;
         const who = sel >= 0 && sel < n ? sel : -1;
@@ -975,73 +1098,73 @@ export class MooShowStage {
         const mode = this._cameraMode;
         switch (e.key) {
             case 'Escape':
-                if (this._slideActor >= 0) { this.stopSlide(); return true; }
+                if (this._slideActor >= 0) { v.stopSlide(); return true; }
                 if (mode.kind === 'orbit') return false;
-                this.setCameraMode({ kind: 'orbit' });
+                v.setCameraMode({ kind: 'orbit' });
                 (document.activeElement as HTMLElement | null)?.blur?.();
                 return true;
             case 'v': case 'V':
                 if (n === 0) return true;
-                if (mode.kind === 'eyes' && mode.actor === one) this.setCameraMode({ kind: 'orbit' });
-                else this.setCameraMode({ kind: 'eyes', actor: one }, e.shiftKey ? 0.6 : 0.15);
+                if (mode.kind === 'eyes' && mode.actor === one) v.setCameraMode({ kind: 'orbit' });
+                else v.setCameraMode({ kind: 'eyes', actor: one }, e.shiftKey ? 0.6 : 0.15);
                 return true;
             case 'f': case 'F':
                 if (n === 0) return true;
-                if (mode.kind === 'follow' && mode.actor === one) this.setCameraMode({ kind: 'orbit' });
-                else this.setCameraMode({ kind: 'follow', actor: one });
+                if (mode.kind === 'follow' && mode.actor === one) v.setCameraMode({ kind: 'orbit' });
+                else v.setCameraMode({ kind: 'follow', actor: one });
                 return true;
             case 'c': case 'C': {
                 const dance = this.danceOf(one);
-                if (dance) void this.crossfadeAnimation(dance, -1, 500);
+                if (dance) void v.crossfadeAnimation(dance, -1, 500);
                 return true;
             }
             case 'r': case 'R':
-                this.kickSpin(who, e.shiftKey ? -12 : 12);
+                v.kickSpin(who, e.shiftKey ? -12 : 12);
                 return true;
             case ']':
-                this.setActorScale(who, this.actorScale(one) * 1.15);
+                v.setActorScale(who, this.actorScale(one) * 1.15);
                 return true;
             case '[':
-                this.setActorScale(who, this.actorScale(one) / 1.15);
+                v.setActorScale(who, this.actorScale(one) / 1.15);
                 return true;
             case '\\':
-                this.setActorScale(who, 1);
+                v.setActorScale(who, 1);
                 return true;
             // Production numbers: people, formation, its parameters, choreography.
             case '-': case '_': case '=': case '+': {
                 const by = (e.key === '-' || e.key === '_' ? -1 : 1) * (e.shiftKey ? 10 : 1);
-                void this.setCrowdSize((this._growTarget ?? n) + by);
+                void v.setCrowdSize((this._growTarget ?? n) + by);
                 return true;
             }
             case 'g': case 'G':
-                this.stepFormation(e.shiftKey ? -1 : 1);
+                v.stepFormation(e.shiftKey ? -1 : 1);
                 return true;
             case 'b': case 'B':
-                this.toggleBounceAll();
+                v.toggleBounceAll();
                 return true;
             case 't': case 'T':
-                this.setTrails(this._trailMode !== 'force');
+                v.setTrails(this._trailMode !== 'force');
                 return true;
             case 'h': case 'H':
-                void this.setScramble(!this._scramble.on);
+                void v.setScramble(!this._scramble.on);
                 return true;
-            case 'i': case 'I': this.focusParam(-1); return true;
-            case 'k': case 'K': this.focusParam(1); return true;
-            case 'j': case 'J': this.nudgeParam(e.shiftKey ? -0.25 : -1); return true;
-            case 'l': case 'L': this.nudgeParam(e.shiftKey ? 0.25 : 1); return true;
+            case 'i': case 'I': v.focusParam(-1); return true;
+            case 'k': case 'K': v.focusParam(1); return true;
+            case 'j': case 'J': v.nudgeParam(e.shiftKey ? -0.25 : -1); return true;
+            case 'l': case 'L': v.nudgeParam(e.shiftKey ? 0.25 : 1); return true;
             case 'm': case 'M':
-                this.stepChoreography(e.shiftKey ? -1 : 1);
+                v.stepChoreography(e.shiftKey ? -1 : 1);
                 return true;
             case 'x': case 'X':
-                void this.setChoreography('shuffle');
+                void v.setChoreography('shuffle');
                 return true;
-            case 'u': case 'U': this.setRipple(this._ripple - 0.125); return true;
-            case 'o': case 'O': this.setRipple(this._ripple + 0.125); return true;
-            case '.': case '>': void this.stepEveryoneDance(1); return true;
-            case ',': case '<': void this.stepEveryoneDance(-1); return true;
+            case 'u': case 'U': v.setRipple(this._ripple - 0.125); return true;
+            case 'o': case 'O': v.setRipple(this._ripple + 0.125); return true;
+            case '.': case '>': void v.stepEveryoneDance(1); return true;
+            case ',': case '<': void v.stepEveryoneDance(-1); return true;
             case 'ArrowUp': case 'ArrowDown':
                 if (!e.shiftKey) return false;
-                this.setCameraOrbit({ rotX: Math.max(-20, Math.min(85, this.spin.rotX + (e.key === 'ArrowUp' ? 5 : -5))) });
+                v.setCameraOrbit({ rotX: Math.max(-20, Math.min(85, this.spin.rotX + (e.key === 'ArrowUp' ? 5 : -5))) });
                 return true;
             default:
                 return false;
@@ -1489,6 +1612,7 @@ export class MooShowStage {
      * choreography, back bounces every parameter, start pauses, left stick press back to the stage.
      */
     private _pollGamepad(dt: number): void {
+        const v = this._via();
         if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
         const pad = [...navigator.getGamepads()].find((g) => g && g.connected);
         if (!pad) return;
@@ -1497,17 +1621,17 @@ export class MooShowStage {
         const rx = dead(pad.axes[2] ?? 0), ry = dead(pad.axes[3] ?? 0);
         if (lx) {
             const p = this._formationParams[this._paramFocus];
-            if (p) this.setFormationParam(p.def.key, p.value + lx * (p.def.max - p.def.min) * 0.5 * dt);
+            if (p) v.setFormationParam(p.def.key, p.value + lx * (p.def.max - p.def.min) * 0.5 * dt);
         }
         if (ly) {
             this._gamepadCountCarry += -ly * ly * Math.sign(ly) * 60 * dt;
             const whole = Math.trunc(this._gamepadCountCarry);
             if (whole) {
                 this._gamepadCountCarry -= whole;
-                void this.setCrowdSize(Math.max(1, (this._growTarget ?? this._bodies.length) + whole));
+                void v.setCrowdSize(Math.max(1, (this._growTarget ?? this._bodies.length) + whole));
             }
         }
-        if (rx || ry) this.setCameraOrbit({ rotY: this.spin.rotY + rx * 120 * dt, rotX: this.spin.rotX + ry * 60 * dt });
+        if (rx || ry) v.setCameraOrbit({ rotY: this.spin.rotY + rx * 120 * dt, rotX: this.spin.rotX + ry * 60 * dt });
         const pressed = (i: number) => {
             const now = !!pad.buttons[i]?.pressed;
             const was = this._gamepadButtons[i] ?? false;
@@ -1516,19 +1640,19 @@ export class MooShowStage {
         };
         const one = this._selectedActor >= 0 ? this._selectedActor : 0;
         const mode = this._cameraMode;
-        if (pressed(0)) void this.stepEveryoneDance(1);
-        if (pressed(1)) { const d = this.danceOf(one); if (d) void this.crossfadeAnimation(d, -1, 500); }
-        if (pressed(2)) this.setCameraMode(mode.kind === 'eyes' && mode.actor === one ? { kind: 'orbit' } : { kind: 'eyes', actor: one });
-        if (pressed(3)) this.setCameraMode(mode.kind === 'follow' && mode.actor === one ? { kind: 'orbit' } : { kind: 'follow', actor: one });
-        if (pressed(4)) this.stepChoreography(-1);
-        if (pressed(5)) this.stepChoreography(1);
-        if (pressed(8)) this.toggleBounceAll();
-        if (pressed(9)) this.togglePause();
-        if (pressed(10)) this.setCameraMode({ kind: 'orbit' });
-        if (pressed(12)) this.focusParam(-1);
-        if (pressed(13)) this.focusParam(1);
-        if (pressed(14)) this.stepFormation(-1);
-        if (pressed(15)) this.stepFormation(1);
+        if (pressed(0)) void v.stepEveryoneDance(1);
+        if (pressed(1)) { const d = this.danceOf(one); if (d) void v.crossfadeAnimation(d, -1, 500); }
+        if (pressed(2)) v.setCameraMode(mode.kind === 'eyes' && mode.actor === one ? { kind: 'orbit' } : { kind: 'eyes', actor: one });
+        if (pressed(3)) v.setCameraMode(mode.kind === 'follow' && mode.actor === one ? { kind: 'orbit' } : { kind: 'follow', actor: one });
+        if (pressed(4)) v.stepChoreography(-1);
+        if (pressed(5)) v.stepChoreography(1);
+        if (pressed(8)) v.toggleBounceAll();
+        if (pressed(9)) v.togglePause();
+        if (pressed(10)) v.setCameraMode({ kind: 'orbit' });
+        if (pressed(12)) v.focusParam(-1);
+        if (pressed(13)) v.focusParam(1);
+        if (pressed(14)) v.stepFormation(-1);
+        if (pressed(15)) v.stepFormation(1);
     }
 
     // ---- One Sim's settings, or everyone's (actor -1): the land between the menus ----
@@ -2626,16 +2750,20 @@ export class MooShowStage {
                             });
                         }
                     }
+                    const v = this._via();
                     if (picked >= 0 && (e.shiftKey || e.ctrlKey || e.metaKey)) {
                         // Shift- or Ctrl-click adds a Sim to the selection or takes it out.
-                        this.toggleSelected(picked);
+                        v.toggleSelected(picked);
                     } else if (this._slideActor >= 0) {
-                        this._slideActor = -1;
+                        // Put the slid Sims down where they are, as one recorded change.
+                        const movers = this.isSelected(this._slideActor) ? this.selection : [this._slideActor];
+                        this.stopSlide();
+                        for (const i of movers) { const b = this._bodies[i]; if (b) v.setActorPosition(i, b.x, b.z); }
                     } else if (picked >= 0) {
-                        this.selectActor(picked);
+                        v.selectActor(picked);
                         this.hooks.onPick?.(picked, e.clientX, e.clientY);
                     } else if (this._bodies.length > 1 && !(e.shiftKey || e.ctrlKey || e.metaKey)) {
-                        this.selectAll();
+                        v.selectAll();
                     }
                 } else if (this._bodies.length > 1) {
                     this.selectActor(-1);
@@ -2760,7 +2888,7 @@ export class MooShowStage {
                     let idx = this._selectedActor + dir;
                     if (idx >= this._bodies.length) idx = minIdx;
                     if (idx < minIdx) idx = this._bodies.length - 1;
-                    this.selectActor(idx);
+                    this._via().selectActor(idx);
                 }
                 e.preventDefault();
             }

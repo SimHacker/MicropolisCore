@@ -13,7 +13,9 @@
     "prebuild": "pnpm --filter vitamoo build"
   },
   "dependencies": {
+    "@hyperties/commands": "workspace:*",
     "@hyperties/pie": "workspace:*",
+    "@hyperties/stream": "workspace:*",
     "mooshow": "workspace:*",
     "vitamoo": "workspace:*"
   },
