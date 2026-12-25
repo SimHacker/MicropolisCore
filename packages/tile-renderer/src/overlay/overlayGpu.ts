@@ -11,6 +11,7 @@
  */
 
 import type { Rgba } from './cursorGeometry';
+import { warnSheetFailed } from '../diagnostics';
 
 export interface Quad {
 	/** Destination in device pixels, before turning. */
@@ -266,7 +267,10 @@ export class OverlayGpu {
 				this.upload(url, width, height, data);
 				this.onSheetLoaded?.();
 			})
-			.catch(() => this.sheets.set(url, 'failed'));
+			.catch((error) => {
+				warnSheetFailed('WebGPUTileRenderer', url, error);
+				this.sheets.set(url, 'failed');
+			});
 		return 'loading';
 	}
 }

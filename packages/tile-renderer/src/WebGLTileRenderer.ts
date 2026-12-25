@@ -1,6 +1,7 @@
 import { TileRenderer, type ResolvedTileLayerSpec, type TileLayerSource } from './TileRenderer';
 import { loadSheetPixels, type Quad } from './overlay/overlayGpu';
 import type { FrameDraw } from './overlay/frameGpu';
+import { ErrorTally, warnSheetFailed } from './diagnostics';
 import {
 	cursorUnit,
 	defaultMapOverlays,
@@ -309,6 +310,28 @@ class WebGLTileRenderer extends TileRenderer<WebGL2RenderingContext> {
 	private sheets = new Map<string, Sheet>();
 	private tileImages: Array<ImageBitmap | null> = [];
 	private lost = false;
+	/** Why this renderer can no longer draw (a lost context that did not come back), or null. */
+	failure: string | null = null;
+	/** Called once, when `failure` is first set, so the page can move to another renderer. */
+	onFailure: ((message: string) => void) | null = null;
+	private readonly errors = new ErrorTally('[WebGLTileRenderer]');
+	private destroyed = false;
+	private framesSinceErrorCheck = 0;
+	private lostTimer: ReturnType<typeof setTimeout> | null = null;
+
+	private fail(message: string): void {
+		if (this.failure !== null || this.destroyed) return;
+		this.failure = message;
+		console.error(`[WebGLTileRenderer] giving up: ${message}`);
+		this.onFailure?.(message);
+	}
+
+	/** Let go of the context: after a failure, when the page moves to another renderer. */
+	destroy(): void {
+		this.destroyed = true;
+		if (this.lostTimer) clearTimeout(this.lostTimer);
+		this.gl?.getExtension('WEBGL_lose_context')?.loseContext();
+	}
 
 	async initialize(
 		canvas: HTMLCanvasElement,
@@ -332,12 +355,24 @@ class WebGLTileRenderer extends TileRenderer<WebGL2RenderingContext> {
 		canvas.addEventListener('webglcontextlost', (event) => {
 			event.preventDefault();
 			this.lost = true;
+			if (this.destroyed) return;
+			console.warn('[WebGLTileRenderer] WebGL context lost; waiting for the browser to give it back');
+			// A context that does not come back soon is not coming back.
+			this.lostTimer = setTimeout(() => this.fail('WebGL context lost and not restored within 5 seconds'), 5000);
 		});
 		canvas.addEventListener('webglcontextrestored', () => {
-			this.lost = false;
-			this.sheets = new Map();
-			this.createResources();
-			this.onNeedsRender?.();
+			if (this.lostTimer) clearTimeout(this.lostTimer);
+			this.lostTimer = null;
+			if (this.destroyed) return;
+			console.warn('[WebGLTileRenderer] WebGL context restored; making its textures and shaders again');
+			try {
+				this.lost = false;
+				this.sheets = new Map();
+				this.createResources();
+				this.onNeedsRender?.();
+			} catch (e) {
+				this.fail(`could not start again after the context came back: ${e instanceof Error ? e.message : String(e)}`);
+			}
 		});
 	}
 
@@ -356,7 +391,7 @@ class WebGLTileRenderer extends TileRenderer<WebGL2RenderingContext> {
 		if (!gl || !this.canvas || !this.tileProgram || !this.mapTexture || !this.mopTexture) {
 			throw new Error('WebGLTileRenderer is not initialized.');
 		}
-		if (this.lost || gl.isContextLost()) return;
+		if (this.lost || this.destroyed || this.failure !== null || gl.isContextLost()) return;
 		const tileLayer = this.tileLayersGl[this.tileLayer] ?? this.tileLayersGl.find((layer): layer is TileLayerGl => layer !== null);
 		if (!tileLayer) throw new Error('WebGLTileRenderer requires at least one tile texture.');
 
@@ -407,6 +442,14 @@ class WebGLTileRenderer extends TileRenderer<WebGL2RenderingContext> {
 		this.drawFrames(tileCursorFrames(o, this, seconds), W, H, seconds);
 		this.drawQuads(pointerLayerRects(o, this), W, H);
 		gl.bindVertexArray(null);
+		// Now and then, ask whether WebGL refused anything: getError waits for the GPU, so not every frame.
+		if (++this.framesSinceErrorCheck >= 120) {
+			this.framesSinceErrorCheck = 0;
+			for (let e = gl.getError(), n = 0; e !== gl.NO_ERROR && n < 8; e = gl.getError(), n++) {
+				if (e === gl.CONTEXT_LOST_WEBGL) break;
+				this.errors.report(`WebGL error 0x${e.toString(16)} while drawing`);
+			}
+		}
 	}
 
 	private createResources(): void {
@@ -533,7 +576,10 @@ class WebGLTileRenderer extends TileRenderer<WebGL2RenderingContext> {
 				this.sheets.set(url, { texture: createRgbaTexture(this.gl, new Uint8Array(data.buffer, data.byteOffset, data.byteLength), width, height), width, height });
 				this.onNeedsRender?.();
 			})
-			.catch(() => this.sheets.set(url, 'failed'));
+			.catch((error) => {
+				warnSheetFailed('WebGLTileRenderer', url, error);
+				this.sheets.set(url, 'failed');
+			});
 		return 'loading';
 	}
 }

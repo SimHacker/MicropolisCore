@@ -15,6 +15,7 @@
   import {
     createMapTileRenderer,
     DEFAULT_PREFER,
+    ErrorTally,
     WebGPUTileRenderer,
     WebGLTileRenderer,
     CanvasTileRenderer,
@@ -77,6 +78,11 @@
   let tileSet: number = 0;
 
   let canvasGL: HTMLCanvasElement | null = $state.raw(null);
+  const renderErrors = new ErrorTally('TileView.svelte:');
+
+  /** The backend `?renderer=` asked for, to use with no fallback; null for the default chain. */
+  let forcedRenderer: MapTileRendererBackend | null = null;
+
   /** Why there is no map, when no renderer could start: shown over the map. */
   let rendererProblem = $state<string | null>(null);
 
@@ -88,6 +94,12 @@
       case 'canvas2d': case 'canvas': case '2d': return 'canvas';
       default: return null;
     }
+  }
+
+  /** The wheel zooms the map, so its listener must be able to stop the page scrolling: not passive. */
+  function wheelNotPassive(node: HTMLCanvasElement) {
+    node.addEventListener('wheel', onwheel, { passive: false });
+    return { destroy: () => node.removeEventListener('wheel', onwheel) };
   }
 
   /** Counts up to put a fresh canvas in, when a renderer that took the last one failed to start. */
@@ -393,6 +405,116 @@
     }
   });
 
+  /**
+   * Start the first of `backends` that will start, each on a fresh canvas after the first, since a
+   * canvas gives out one kind of context only. A browser may offer a backend that then fails to
+   * start (WebGPU with no adapter, a shader the driver refuses); each failure is logged.
+   */
+  async function startRenderer(backends: MapTileRendererBackend[]): Promise<{ renderer: TileRenderer<unknown>; backend: MapTileRendererBackend; webglContext: WebGL2RenderingContext | null } | null> {
+    const eng = micropolisSimulator?.micropolisengine;
+    if (!eng || !micropolisSimulator) return null;
+    let remaining = [...backends];
+    while (remaining.length && canvasGL) {
+      const created = createMapTileRenderer(canvasGL, { prefer: remaining });
+      if (created == null) {
+        console.warn(`TileView.svelte: this browser offers none of ${remaining.join(', ')}`);
+        break;
+      }
+      try {
+        await created.renderer.initialize(
+          canvasGL,
+          created.context,
+          micropolisSimulator.mapData!,
+          micropolisSimulator.mopData!,
+          eng.WORLD_W,
+          eng.WORLD_H,
+          tileWidth,
+          tileHeight,
+          tileLayers);
+        return { renderer: created.renderer, backend: created.backend, webglContext: created.webglContext };
+      } catch (e) {
+        const next = remaining.slice(remaining.indexOf(created.backend) + 1);
+        console.warn(`TileView.svelte: the ${created.backend} renderer did not start${next.length ? `, trying ${next[0]}` : ''}:`, e);
+        (created.renderer as { destroy?: () => void }).destroy?.();
+        remaining = next;
+        canvasGeneration += 1;
+        await tick();
+      }
+    }
+    return null;
+  }
+
+  /** Make `renderer` the one drawing the map, and listen for it failing. */
+  function adoptRenderer(renderer: TileRenderer<unknown>, backend: MapTileRendererBackend, webglContext: WebGL2RenderingContext | null): void {
+    tileRenderer = renderer;
+    rendererBackend = backend;
+    ctxGL = webglContext;
+    console.log(`TileView.svelte: using ${backend} tile renderer`);
+    rendererInfo.backend = backend;
+    rendererInfo.forced = forcedRenderer !== null;
+    // Zoomed all the way out the city is a postage stamp: one device pixel a tile.
+    renderer.zoomMin = 1 / 64;
+    const layers = overlayRenderer(renderer);
+    if (layers) layers.onNeedsRender = () => render();
+    if (renderer instanceof WebGPUTileRenderer || renderer instanceof WebGLTileRenderer) {
+      renderer.onFailure = (message) => void failOver(renderer, backend, message);
+      if (renderer.failure !== null) void failOver(renderer, backend, renderer.failure);
+    }
+    // Commands from outside (MCP, the framing page, a replay) find the simulator and view as a click does.
+    if (micropolisSimulator) commandBus.setDefaultContext({ simulator: micropolisSimulator, tileRenderer: renderer });
+    // Dev builds: the renderer and the view on window, to look at them from the console or a test.
+    if (import.meta.env.DEV) {
+      const w = window as unknown as { micropolisRenderer?: TileRenderer<unknown>; micropolisSetView?: typeof setView; micropolisGpu?: TileRenderer<unknown> };
+      w.micropolisRenderer = renderer;
+      w.micropolisSetView = setView;
+      w.micropolisGpu = renderer;
+    }
+  }
+
+  let failingOver = false;
+  /**
+   * A renderer that was drawing has failed (WebGPU refused something, or lost its device; WebGL lost
+   * its context for good): move to the next backend on a fresh canvas, keeping the view. With
+   * `?renderer=` there is no next one, and the failure is shown over the map.
+   */
+  async function failOver(failed: TileRenderer<unknown>, backend: MapTileRendererBackend, why: string): Promise<void> {
+    if (failingOver || failed !== tileRenderer) return;
+    failingOver = true;
+    try {
+      const view = getView();
+      const layer = failed.tileLayer;
+      renderReady = false;
+      tileRenderer = null;
+      (failed as { destroy?: () => void }).destroy?.();
+      const next = forcedRenderer ? [] : DEFAULT_PREFER.slice(DEFAULT_PREFER.indexOf(backend) + 1);
+      console.warn(`TileView.svelte: the ${backend} renderer failed (${why})${next.length ? `; moving to ${next[0]}` : ''}`);
+      if (!next.length) {
+        rendererProblem = `The ${backend} renderer stopped working: ${why}`;
+        return;
+      }
+      canvasGeneration += 1;
+      await tick();
+      const started = await startRenderer(next);
+      if (!started) {
+        rendererProblem = `The ${backend} renderer stopped working, and no other would start. (${why})`;
+        console.error(`TileView.svelte: no renderer would start after ${backend} failed`);
+        return;
+      }
+      adoptRenderer(started.renderer, started.backend, started.webglContext);
+      started.renderer.tileLayer = layer;
+      if (view) {
+        started.renderer.zoomTo(view.zoom);
+        started.renderer.panTo(view.panX, view.panY);
+      }
+      renderReady = true;
+      resizeCanvas();
+      render();
+      refocusCanvas();
+    } finally {
+      failingOver = false;
+    }
+  }
+
   export async function initialize(micropolisSimulator_: MicropolisSimulator): Promise<void> {
     console.log("TileView.svelte: initialize:", "micropolisSimulator:", micropolisSimulator_);
   
@@ -419,6 +541,7 @@
     // same tiles, sprites, tool cursors and pointer. For testing, `?renderer=webgpu`, `webgl` or
     // `canvas2d` uses that one only, with no fallback, and says so if this browser can't run it.
     const forced = rendererFromUrl(new URLSearchParams(location.search).get('renderer'));
+    forcedRenderer = forced;
     const prefer: MapTileRendererBackend[] = forced ? [forced] : DEFAULT_PREFER;
     const params = new URLSearchParams(location.search);
     /** A switch from the URL: `?name` or `?name=1` on, `?name=0` or `?name=off` off, absent its default. */
@@ -435,37 +558,8 @@
     const eng = micropolisSimulator.micropolisengine;
     if (!eng) return;
 
-    // A browser may offer a backend that then fails to start (WebGPU with no adapter, a shader the
-    // driver refuses): then the next one, on a fresh canvas, since a canvas gives out one kind of
-    // context only.
-    let renderer: TileRenderer<unknown> | null = null;
-    let remaining = [...prefer];
-    while (remaining.length && canvasGL) {
-      const created = createMapTileRenderer(canvasGL, { prefer: remaining });
-      if (created == null) break;
-      try {
-        await created.renderer.initialize(
-          canvasGL,
-          created.context,
-          micropolisSimulator.mapData!,
-          micropolisSimulator.mopData!,
-          eng.WORLD_W,
-          eng.WORLD_H,
-          tileWidth,
-          tileHeight,
-          tileLayers);
-        renderer = created.renderer;
-        rendererBackend = created.backend;
-        ctxGL = created.webglContext;
-        break;
-      } catch (e) {
-        console.warn(`TileView.svelte: the ${created.backend} renderer did not start, trying the next:`, e);
-        remaining = remaining.slice(remaining.indexOf(created.backend) + 1);
-        canvasGeneration += 1;
-        await tick();
-      }
-    }
-    if (!renderer || !canvasGL) {
+    const started = await startRenderer(prefer);
+    if (!started || !canvasGL) {
       const why = forced
         ? `?renderer=${forced} was asked for, and this browser can't run it.`
         : 'This browser offers none of WebGPU, WebGL 2 or a 2D canvas.';
@@ -473,50 +567,21 @@
       rendererProblem = why;
       return;
     }
-    console.log(`TileView.svelte: using ${rendererBackend} tile renderer`);
-    rendererInfo.backend = rendererBackend;
-    rendererInfo.forced = forced !== null;
-
-    tileRenderer = renderer;
-    // Zoomed all the way out the city is a postage stamp: one device pixel a tile.
-    renderer.zoomMin = 1 / 64;
-    showGpuPointer = wantGpuPointer && overlayRenderer(renderer) !== null;
-    const drawsLayers = overlayRenderer(renderer);
-    if (drawsLayers) drawsLayers.onNeedsRender = () => render();
-    // Dev builds: the renderer and the view on window, to look at them from the console or a test.
+    adoptRenderer(started.renderer, started.backend, started.webglContext);
+    showGpuPointer = wantGpuPointer && overlayRenderer(started.renderer) !== null;
     if (import.meta.env.DEV) {
-      const w = window as unknown as { micropolisRenderer?: TileRenderer<unknown>; micropolisSetView?: typeof setView };
-      w.micropolisRenderer = renderer as TileRenderer<unknown>;
-      w.micropolisSetView = setView;
+      (window as unknown as { micropolisSetRemoteCursors?: typeof setRemoteCursors }).micropolisSetRemoteCursors = setRemoteCursors;
     }
-    // Commands from outside (MCP, the framing page, a replay) find the simulator and view as a click does.
-    commandBus.setDefaultContext({ simulator: micropolisSimulator, tileRenderer: renderer });
-    if (renderer instanceof WebGPUTileRenderer) {
-      // If the GPU's layers fail, the system's pointer comes back, so the map is never without one.
-      const onGpuFailure = (message: string) => {
-        console.warn(`TileView.svelte: WebGPU failed, showing the system pointer: ${message}`);
-        showGpuPointer = false;
-        render();
-      };
-      renderer.onFailure = onGpuFailure;
-      if (renderer.failure !== null) onGpuFailure(renderer.failure);
-      // Dev builds: the renderer on window, to look at its layers from the console or a test.
-      if (import.meta.env.DEV) {
-        const w = window as unknown as { micropolisGpu?: WebGPUTileRenderer; micropolisSetRemoteCursors?: typeof setRemoteCursors };
-        w.micropolisGpu = renderer;
-        w.micropolisSetRemoteCursors = setRemoteCursors;
-      }
-      // `?ghost`: a pretend second player beside the map's centre, to see several cursors at once.
-      if (ghost) {
-        const cx = Math.floor(eng.WORLD_W / 2), cy = Math.floor(eng.WORLD_H / 2);
-        remoteCursors = [{ tileX: cx + 3, tileY: cy - 1, tilesW: 3, tilesH: 3, tool: 'res', playerColor: [1, 0.5, 0, 1] }];
-      }
+    // `?ghost`: a pretend second player beside the map's centre, to see several cursors at once.
+    if (ghost) {
+      const cx = Math.floor(eng.WORLD_W / 2), cy = Math.floor(eng.WORLD_H / 2);
+      remoteCursors = [{ tileX: cx + 3, tileY: cy - 1, tilesW: 3, tilesH: 3, tool: 'res', playerColor: [1, 0.5, 0, 1] }];
     }
     renderReady = true;
 
-    tileRenderer.panTo(eng.WORLD_W * 0.5, eng.WORLD_H * 0.5);
-    tileRenderer.zoomTo(1.0);
-    tileRenderer.tileLayer = 0;
+    started.renderer.panTo(eng.WORLD_W * 0.5, eng.WORLD_H * 0.5);
+    started.renderer.zoomTo(1.0);
+    started.renderer.tileLayer = 0;
 
     micropolisSimulator.setTileSet(savedTileSet());
 
@@ -531,9 +596,6 @@
       }
     });
 
-    if (typeof window != "undefined") {
-      canvasGL.addEventListener('wheel', onwheel, {passive: false});
-    }
 
     isMounted = true;
     initialized = true;
@@ -608,7 +670,8 @@
         });
       }
     } catch (e) {
-      console.warn('TileView.svelte: render failed:', e);
+      // Said once per distinct failure, then with a count: a frame that fails fails every frame.
+      renderErrors.report(`render failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
@@ -1262,6 +1325,7 @@
 
 {#key canvasGeneration}
 <canvas
+  use:wheelNotPassive
   class="tileview-canvas"
   bind:this={canvasGL}
   tabindex="0"

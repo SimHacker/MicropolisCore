@@ -7,6 +7,7 @@ export {
 } from './TileRenderer.js';
 export { CanvasTileRenderer } from './CanvasTileRenderer.js';
 export { WebGLTileRenderer, WEBGL_CONTEXT_OPTIONS } from './WebGLTileRenderer.js';
+export { ErrorTally, warnSheetFailed } from './diagnostics.js';
 export { WebGPUTileRenderer } from './WebGPUTileRenderer.js';
 export { OverlayGpu, keyOutBackground, type Quad, type QuadLayer, type SpriteDraw } from './overlay/overlayGpu.js';
 export * from './overlay/cursorGeometry.js';

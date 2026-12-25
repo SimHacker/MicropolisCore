@@ -9,6 +9,7 @@
 import type { Rgba } from './cursorGeometry';
 import type { FrameDraw } from './frameGpu';
 import { loadSheetPixels, type Quad } from './overlayGpu';
+import { warnSheetFailed } from '../diagnostics';
 
 type Sheet = HTMLCanvasElement | 'loading' | 'failed';
 
@@ -126,7 +127,10 @@ export class OverlayCanvas {
 				this.sheets.set(url, canvas);
 				this.onSheetLoaded?.();
 			})
-			.catch(() => this.sheets.set(url, 'failed'));
+			.catch((error) => {
+				warnSheetFailed('CanvasTileRenderer', url, error);
+				this.sheets.set(url, 'failed');
+			});
 		return 'loading';
 	}
 }

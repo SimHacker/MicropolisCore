@@ -3,6 +3,7 @@
 import { TileRenderer, type ResolvedTileLayerSpec, type TileLayerSource } from './TileRenderer';
 import { OverlayGpu } from './overlay/overlayGpu';
 import { FrameGpu } from './overlay/frameGpu';
+import { ErrorTally } from './diagnostics';
 import {
 	cursorUnit,
 	defaultMapOverlays,
@@ -62,10 +63,26 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 	overlays: MapOverlays = defaultMapOverlays();
 	/** Called when something loaded late (a sprite sheet) and the frame should be drawn again. */
 	onNeedsRender: (() => void) | null = null;
-	/** The first WebGPU error this device reported, or null while all is well. */
+	/** Why this renderer can no longer be trusted to draw (an error from WebGPU, the device lost), or null. */
 	failure: string | null = null;
-	/** Called once, on the first WebGPU error, so the page can stop relying on the GPU's layers. */
+	/** Called once, when `failure` is first set, so the page can move to another renderer. */
 	onFailure: ((message: string) => void) | null = null;
+	private readonly errors = new ErrorTally('[WebGPUTileRenderer]');
+	/** Set by destroy(), so losing the device on purpose is not a failure. */
+	private destroyed = false;
+
+	private fail(message: string): void {
+		if (this.failure !== null || this.destroyed) return;
+		this.failure = message;
+		console.error(`[WebGPUTileRenderer] giving up: ${message}`);
+		this.onFailure?.(message);
+	}
+
+	/** Let go of the GPU: after a failure, when the page moves to another renderer. */
+	destroy(): void {
+		this.destroyed = true;
+		this.device?.destroy();
+	}
 
 	async initialize(
 		canvas: HTMLCanvasElement,
@@ -88,11 +105,24 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		if (!adapter) throw new Error('WebGPU adapter unavailable.');
 
 		this.device = await adapter.requestDevice();
-		this.device.addEventListener('uncapturederror', (event) => {
-			if (this.failure !== null) return;
-			this.failure = (event as GPUUncapturedErrorEvent).error.message || 'WebGPU error';
-			this.onFailure?.(this.failure);
+		const device = this.device;
+		// Every error WebGPU reports is logged. One is enough to stop trusting this renderer: a pipeline
+		// or a command it refuses makes WebGPU drop whole frames, and the map freezes or loses layers.
+		device.addEventListener('uncapturederror', (event) => {
+			const error = (event as GPUUncapturedErrorEvent).error;
+			const message = `${error.constructor?.name ?? 'GPUError'}: ${error.message || '(no message)'}`;
+			this.errors.report(message);
+			this.fail(message);
 		});
+		void device.lost.then((info) => {
+			if (this.destroyed) return;
+			console.error(`[WebGPUTileRenderer] device lost (${info.reason}): ${info.message}`);
+			this.fail(`device lost (${info.reason}): ${info.message}`);
+		});
+		// What goes wrong while starting is caught here and makes initialize throw, so the page starts
+		// another renderer instead.
+		device.pushErrorScope('out-of-memory');
+		device.pushErrorScope('validation');
 		this.presentationFormat = gpu.getPreferredCanvasFormat();
 		this.context = context;
 		this.context.configure({
@@ -112,12 +142,21 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		this.frameGpu = new FrameGpu(this.device, this.presentationFormat);
 		this.overlayGpu.onSheetLoaded = () => this.onNeedsRender?.();
 		this.tileLayersGpu = await Promise.all(this.tileLayers.map((layer) => (layer.url ? this.loadTileLayer(layer) : null)));
+		const validation = await device.popErrorScope();
+		const memory = await device.popErrorScope();
+		const startError = validation ?? memory;
+		if (startError) {
+			this.destroy();
+			throw new Error(`WebGPU refused the renderer while starting: ${startError.message}`);
+		}
 	}
 
 	render(): void {
 		if (!this.canvas || !this.context || !this.device || !this.pipeline || !this.uniformBuffer || !this.mapTexture || !this.mopTexture) {
 			throw new Error('WebGPUTileRenderer is not initialized.');
 		}
+		// Given up on (see `failure`): the page is moving to another renderer.
+		if (this.failure !== null || this.destroyed) return;
 
 		const tileLayerGpu = this.tileLayersGpu[this.tileLayer] ?? this.tileLayersGpu.find((layer): layer is TileLayerGpu => layer !== null);
 		if (!tileLayerGpu) throw new Error('WebGPUTileRenderer requires at least one tile texture.');
