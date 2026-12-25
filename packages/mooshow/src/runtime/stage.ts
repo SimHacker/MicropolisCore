@@ -982,6 +982,39 @@ export class MooShowStage {
     }
 
     /** Body `bi`'s own buffer for its deformed copy of `mesh`, made or grown as needed. */
+    /** Scratch for a character's packed bones on the WebGL path, grown as skeletons need. */
+    private _glBones = new Float32Array(0);
+
+    /** Hand GlRenderer one character's bones and placement; the binding to skin its meshes by, or null to deform them on the CPU. */
+    private _beginGlSkinnedBody(renderer: GlRenderer, body: Body, cosD: number, sinD: number): GpuMeshBoneBindContext | null {
+        const skeleton = body.skeleton!;
+        const floats = skeleton.length * BONE_TRANSFORM_FLOATS;
+        if (this._glBones.length < floats) this._glBones = new Float32Array(floats);
+        packBoneTransforms(skeleton, this._glBones);
+        if (!body.boneNameToIndex) {
+            body.boneNameToIndex = new Map(skeleton.map((b, i) => [b.name, i]));
+        }
+        const pre = topPhysicsToPreRotation(body.top, this._cameraTarget.y);
+        const ok = renderer.beginSkinnedBody(this._glBones, skeleton.length, {
+            bodyRotCos: cosD,
+            bodyRotSin: sinD,
+            bodyX: body.x,
+            bodyZ: body.z,
+            preActive: pre.active,
+            pivotY: pre.pivotY,
+            preTransX: pre.transX,
+            preTransZ: pre.transZ,
+            preRotation: pre.rotation,
+            scale: body.scale,
+            vertexCount: 0,
+        });
+        if (!ok) return null;
+        return {
+            cacheKey: skeletonGpuBindingKey(skeleton, body.boneNameToIndex),
+            boneNameToSkeletonIndex: body.boneNameToIndex,
+        };
+    }
+
     private _deformedOutputFor(renderer: VitaMooRenderer, bi: number, mesh: MeshData, bind: GpuMeshBoneBindContext): GPUBuffer {
         let byMesh = this._deformedOutputBuffers.get(bi);
         if (!byMesh) {
@@ -1033,7 +1066,8 @@ export class MooShowStage {
         for (const w of gpuStageFallbackWarnings(this._characterPipeline, this._gpuCapsCache)) {
             this._logPipelineFallbackOnce(w, w);
         }
-        const validateThisFrame = this._pipelineValidation.enabled &&
+        // One validation at a time: its tap buffers stay mapped until it has read them.
+        const validateThisFrame = this._pipelineValidation.enabled && !this._validationPending &&
             (++this._validationFrameCounter % Math.max(1, this._pipelineValidation.everyNFrames)) === 0;
         const tapAnim = validateThisFrame && this._pipelineValidation.compareAnimation;
         const tapDeform = validateThisFrame && this._pipelineValidation.compareDeformation;
@@ -1369,17 +1403,22 @@ export class MooShowStage {
             const sinD = Math.sin(bodyDir);
             const gpuDeformedBuffers = gpuDeformedByBody.get(bi) ?? [];
             const gpuMeshBoneBind = gpuMeshBoneBindByBody.get(bi);
+            // WebGL skins in its vertex shader: the bones once a character, then each mesh from
+            // vertex data it keeps (any mesh it cannot take is deformed below, on the CPU).
+            const glRenderer = renderer instanceof GlRenderer ? renderer : null;
+            const glSkin = glRenderer && body.skeleton
+                ? this._beginGlSkinnedBody(glRenderer, body, cosD, sinD)
+                : null;
 
             let meshIndex = 0;
             for (const { mesh, boneMap, texture } of body.meshes) {
                 try {
                     const gpuDeformedBuffer = gpuDeformedBuffers[meshIndex] ?? null;
+                    const id = { type: ObjectIdType.CHARACTER, objectId: bi, subObjectId: meshIndex };
                     if (gpuDeformedBuffer && gpuMeshBoneBind) {
-                        renderer.drawMeshFromGpuDeformed(mesh, gpuDeformedBuffer, texture || null, {
-                            type: ObjectIdType.CHARACTER,
-                            objectId: bi,
-                            subObjectId: meshIndex,
-                        }, gpuMeshBoneBind);
+                        renderer.drawMeshFromGpuDeformed(mesh, gpuDeformedBuffer, texture || null, id, gpuMeshBoneBind);
+                    } else if (glRenderer && glSkin && glRenderer.drawSkinnedMesh(mesh, glSkin.boneNameToSkeletonIndex, glSkin.cacheKey, texture || null, id)) {
+                        // drawn by the vertex shader
                     } else {
                         let verts: any[];
                         let norms: any[];
@@ -1430,83 +1469,24 @@ export class MooShowStage {
             }
         }
 
+        // The CPU reference is taken now, on the frame the GPU computed; the GPU's results are read
+        // back after the frame is submitted, since reading waits on the GPU and later frames move
+        // the skeletons on meanwhile.
+        let validation: (() => Promise<void>) | null = null;
         if (tapAnim || tapDeform) {
-            this._lastValidation.frame = this._validationFrameCounter;
-            this._lastValidation.anim = null;
-            this._lastValidation.deform = null;
-            const structured: ValidationSnapshot = {
-                frame: this._validationFrameCounter,
-                animation: [],
-                deformation: [],
-            };
-            this._lastValidationStructured = structured;
-            const shouldThrow = this._pipelineValidation.throwOnMismatch;
-
-            for (let bi = 0; bi < this._bodies.length; bi++) {
-                const body = this._bodies[bi];
-                if (!body.skeleton) continue;
-
-                if (tapAnim) {
-                    const gpuData = await renderer.readbackTap(`bones-${bi}`);
-                    if (gpuData) {
-                        const cmp = compareBoneTransforms(body.skeleton, gpuData, this._pipelineValidation.maxAbsError);
-                        const msg = cmp.posExceedCount > 0 || cmp.rotExceedCount > 0
-                            ? `body${bi}: pos ${cmp.posExceedCount}/${cmp.boneCount} rot ${cmp.rotExceedCount}/${cmp.boneCount} maxP=${cmp.posMaxErr.toExponential(2)} maxR=${cmp.rotMaxErr.toExponential(2)}`
-                            : `body${bi}: OK maxP=${cmp.posMaxErr.toExponential(2)} maxR=${cmp.rotMaxErr.toExponential(2)}`;
-                        this._lastValidation.anim = msg;
-                        const animOk = cmp.posExceedCount === 0 && cmp.rotExceedCount === 0;
-                        structured.animation.push({
-                            bodyIndex: bi,
-                            boneCount: cmp.boneCount,
-                            posMaxErr: cmp.posMaxErr,
-                            rotMaxErr: cmp.rotMaxErr,
-                            posExceedCount: cmp.posExceedCount,
-                            rotExceedCount: cmp.rotExceedCount,
-                            ok: animOk,
-                        });
-                        if (!animOk) {
-                            console.warn(`[tap:anim] ${msg}`);
-                            if (shouldThrow) throw new Error(`[tap:anim] ${msg}`);
-                        } else if (this._verbose) {
-                            console.log(`[tap:anim] ${msg}`);
-                        }
-                    }
-                }
-
-                if (tapDeform) {
-                    let mi = 0;
-                    for (const { mesh, boneMap } of body.meshes) {
-                        const gpuData = await renderer.readbackTap(`deform-${bi}-${mi}`);
-                        if (gpuData) {
-                            const deformed = deformMesh(mesh, body.skeleton!, boneMap, { verbose: false });
-                            const cmp = compareDeformedVertices(deformed.vertices, deformed.normals, gpuData, this._pipelineValidation.maxAbsError);
-                            const msg = cmp.posExceedCount > 0 || cmp.normExceedCount > 0
-                                ? `body${bi}/${mesh.name}: pos ${cmp.posExceedCount}/${cmp.vertexCount} norm ${cmp.normExceedCount}/${cmp.vertexCount} maxP=${cmp.posMaxErr.toExponential(2)} maxN=${cmp.normMaxErr.toExponential(2)}`
-                                : `body${bi}/${mesh.name}: OK maxP=${cmp.posMaxErr.toExponential(2)} maxN=${cmp.normMaxErr.toExponential(2)}`;
-                            this._lastValidation.deform = msg;
-                            const deformOk = cmp.posExceedCount === 0 && cmp.normExceedCount === 0;
-                            structured.deformation.push({
-                                bodyIndex: bi,
-                                meshIndex: mi,
-                                meshName: mesh.name,
-                                vertexCount: cmp.vertexCount,
-                                posMaxErr: cmp.posMaxErr,
-                                normMaxErr: cmp.normMaxErr,
-                                posExceedCount: cmp.posExceedCount,
-                                normExceedCount: cmp.normExceedCount,
-                                ok: deformOk,
-                            });
-                            if (!deformOk) {
-                                console.warn(`[tap:deform] ${msg}`);
-                                if (shouldThrow) throw new Error(`[tap:deform] ${msg}`);
-                            } else if (this._verbose) {
-                                console.log(`[tap:deform] ${msg}`);
-                            }
-                        }
-                        mi++;
-                    }
-                }
-            }
+            const refs = this._bodies.map((body) => {
+                if (!body.skeleton) return null;
+                const bones = body.skeleton.map((b) => ({
+                    name: b.name,
+                    worldPosition: { ...b.worldPosition },
+                    worldRotation: { ...b.worldRotation },
+                }));
+                const deformed = tapDeform
+                    ? body.meshes.map(({ mesh, boneMap }) => ({ mesh, ...deformMesh(mesh, body.skeleton!, boneMap, { verbose: false }) }))
+                    : [];
+                return { bones, deformed };
+            });
+            validation = () => this._compareValidationTaps(renderer, refs, tapAnim, tapDeform);
         }
 
         if (this._bodies.length > 0) {
@@ -1572,7 +1552,104 @@ export class MooShowStage {
 
         renderer.endFrame();
 
-        // Deformed output buffers are persistent in the mesh cache — nothing to destroy per frame.
+        if (validation) {
+            this._validationPending = true;
+            try {
+                await validation();
+            } finally {
+                this._validationPending = false;
+            }
+        }
+    }
+
+    private _validationPending = false;
+
+    /** Read back one validation frame's GPU taps and compare them with the CPU reference taken on that frame. */
+    private async _compareValidationTaps(
+        renderer: VitaMooRenderer,
+        refs: ReadonlyArray<{
+            bones: { worldPosition: Vec3; worldRotation: { x: number; y: number; z: number; w: number } }[];
+            deformed: { mesh: MeshData; vertices: Vec3[]; normals: Vec3[] }[];
+        } | null>,
+        tapAnim: boolean,
+        tapDeform: boolean,
+    ): Promise<void> {
+        this._lastValidation.frame = this._validationFrameCounter;
+        this._lastValidation.anim = null;
+        this._lastValidation.deform = null;
+        const structured: ValidationSnapshot = {
+            frame: this._validationFrameCounter,
+            animation: [],
+            deformation: [],
+        };
+        this._lastValidationStructured = structured;
+        const shouldThrow = this._pipelineValidation.throwOnMismatch;
+
+        for (let bi = 0; bi < refs.length; bi++) {
+            const ref = refs[bi];
+            if (!ref) continue;
+
+            if (tapAnim) {
+                const gpuData = await renderer.readbackTap(`bones-${bi}`);
+                if (gpuData) {
+                    const cmp = compareBoneTransforms(ref.bones, gpuData, this._pipelineValidation.maxAbsError);
+                    const msg = cmp.posExceedCount > 0 || cmp.rotExceedCount > 0
+                        ? `body${bi}: pos ${cmp.posExceedCount}/${cmp.boneCount} rot ${cmp.rotExceedCount}/${cmp.boneCount} maxP=${cmp.posMaxErr.toExponential(2)} maxR=${cmp.rotMaxErr.toExponential(2)}`
+                        : `body${bi}: OK maxP=${cmp.posMaxErr.toExponential(2)} maxR=${cmp.rotMaxErr.toExponential(2)}`;
+                    this._lastValidation.anim = msg;
+                    const animOk = cmp.posExceedCount === 0 && cmp.rotExceedCount === 0;
+                    structured.animation.push({
+                        bodyIndex: bi,
+                        boneCount: cmp.boneCount,
+                        posMaxErr: cmp.posMaxErr,
+                        rotMaxErr: cmp.rotMaxErr,
+                        posExceedCount: cmp.posExceedCount,
+                        rotExceedCount: cmp.rotExceedCount,
+                        ok: animOk,
+                    });
+                    if (!animOk) {
+                        console.warn(`[tap:anim] ${msg}`);
+                        if (shouldThrow) throw new Error(`[tap:anim] ${msg}`);
+                    } else if (this._verbose) {
+                        console.log(`[tap:anim] ${msg}`);
+                    }
+                }
+            }
+
+            if (tapDeform) {
+                let mi = 0;
+                for (const deformed of ref.deformed) {
+                    const mesh = deformed.mesh;
+                    const gpuData = await renderer.readbackTap(`deform-${bi}-${mi}`);
+                    if (gpuData) {
+                        const cmp = compareDeformedVertices(deformed.vertices, deformed.normals, gpuData, this._pipelineValidation.maxAbsError);
+                        const msg = cmp.posExceedCount > 0 || cmp.normExceedCount > 0
+                            ? `body${bi}/${mesh.name}: pos ${cmp.posExceedCount}/${cmp.vertexCount} norm ${cmp.normExceedCount}/${cmp.vertexCount} maxP=${cmp.posMaxErr.toExponential(2)} maxN=${cmp.normMaxErr.toExponential(2)}`
+                            : `body${bi}/${mesh.name}: OK maxP=${cmp.posMaxErr.toExponential(2)} maxN=${cmp.normMaxErr.toExponential(2)}`;
+                        this._lastValidation.deform = msg;
+                        const deformOk = cmp.posExceedCount === 0 && cmp.normExceedCount === 0;
+                        structured.deformation.push({
+                            bodyIndex: bi,
+                            meshIndex: mi,
+                            meshName: mesh.name,
+                            vertexCount: cmp.vertexCount,
+                            posMaxErr: cmp.posMaxErr,
+                            normMaxErr: cmp.normMaxErr,
+                            posExceedCount: cmp.posExceedCount,
+                            normExceedCount: cmp.normExceedCount,
+                            ok: deformOk,
+                        });
+                        if (!deformOk) {
+                            console.warn(`[tap:deform] ${msg}`);
+                            if (shouldThrow) throw new Error(`[tap:deform] ${msg}`);
+                        } else if (this._verbose) {
+                            console.log(`[tap:deform] ${msg}`);
+                        }
+                    }
+                    mi++;
+                }
+            }
+        }
     }
 
     private _computeCameraTarget(skeleton: any[] | null): void {

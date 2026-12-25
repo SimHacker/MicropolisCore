@@ -3,13 +3,18 @@
 // It draws what renderer.ts draws, by the same rules: the same mesh shading and debug views, the
 // same plumb-bob, the same fade quad, and the same three pick layers (id type, object id, sub-object
 // id) beside the colour, so picking works too. WebGL 2 has no compute shaders, so it does not
-// animate or deform on the GPU: its caps say so, and mooshow does those on the CPU and hands it
-// finished vertices. Everything is drawn into an offscreen framebuffer with four colour layers (as
+// animate on the GPU, and its caps say it does not deform there either. It skins in its vertex
+// shader instead: mooshow animates a character on the CPU, hands it the bones once
+// (beginSkinnedBody), and each mesh is drawn from vertex data uploaded once (drawSkinnedMesh), with
+// the same bone, blend and world transform as the WebGPU deform kernel. A mesh that shader cannot
+// take (more than one blend on a vertex, or a skeleton with more bones than the uniforms hold) is
+// deformed on the CPU and handed over as finished vertices (drawMesh). Everything is drawn into an offscreen framebuffer with four colour layers (as
 // the WebGPU pass has four targets) and the colour layer is copied to the canvas at the end of the
 // frame; the pick layers stay for readObjectIdAt.
 
 import type { MeshData, Vec3, Quat } from './types.js';
 import type { GpuCharacterPipelineCaps } from './character-pipeline.js';
+import type { WorldTransformParams } from './gpu-world-transform.js';
 import type { RendererCreateOptions, TextureHandle, ObjectIdType as ObjectIdTypeT, VitaMooRenderer } from './renderer.js';
 import { ObjectIdType, MESH_FRAGMENT_DEBUG_MODE_MAX } from './renderer.js';
 import { decodeTextureImage } from '@hyperties/render-core/webgpu';
@@ -30,6 +35,71 @@ void main() {
     v_texCoord = a_texCoord;
     v_normal = a_normal;
 }`;
+
+// The WebGPU deform kernel (gpu-deformer.ts) as a vertex shader: the vertex's bone, at most one
+// blend from a blended vertex on another bone, then the world transform. Bones are two vec4s each,
+// packBoneTransforms' 8 floats (px py pz rx | ry rz rw pad).
+function skinVertexShader(maxBones: number): string {
+    return /* glsl */ `#version 300 es
+precision highp float;
+uniform mat4 u_projection;
+uniform mat4 u_modelView;
+uniform vec4 u_bones[${2 * maxBones}];
+uniform vec4 u_body;        // cos, sin, x, z of the body's direction and position
+uniform vec4 u_pre;         // pre-rotation on (0/1), pivot y, translate x, translate z
+uniform mat3 u_preRot;      // row-major rows in columns: applied as v * u_preRot
+uniform float u_scale;
+layout(location = 0) in vec3 a_position;
+layout(location = 1) in vec3 a_normal;
+layout(location = 2) in vec2 a_texCoord;
+layout(location = 3) in float a_bone;
+layout(location = 4) in vec3 a_blendPosition;
+layout(location = 5) in vec3 a_blendNormal;
+layout(location = 6) in float a_blendBone;
+layout(location = 7) in float a_blendWeight;
+out vec2 v_texCoord;
+out vec3 v_normal;
+// q v q*, as CPU quatRotateVec3, in closed form (exact for any q).
+vec3 quatRotate(vec4 q, vec3 v) {
+    return (q.w * q.w - dot(q.xyz, q.xyz)) * v + 2.0 * dot(q.xyz, v) * q.xyz + 2.0 * q.w * cross(q.xyz, v);
+}
+void skin(float bone, vec3 p, vec3 n, out vec3 op, out vec3 on) {
+    if (bone < 0.0) { op = p; on = n; return; }
+    int b = int(bone) * 2;
+    vec4 a = u_bones[b];
+    vec4 c = u_bones[b + 1];
+    vec4 q = vec4(a.w, c.x, c.y, c.z);
+    op = a.xyz + quatRotate(q, p);
+    on = quatRotate(q, n);
+}
+void main() {
+    vec3 p, n;
+    skin(a_bone, a_position, a_normal, p, n);
+    float w = a_blendWeight;
+    if (w > 0.0) {
+        vec3 bp, bn;
+        skin(a_blendBone, a_blendPosition, a_blendNormal, bp, bn);
+        if (w >= 1.0) { p = bp; n = bn; }
+        else { p = (1.0 - w) * p + w * bp; n = normalize((1.0 - w) * n + w * bn); }
+    }
+    if (u_pre.x != 0.0) {
+        vec3 rel = vec3(p.x, p.y - u_pre.y, p.z);
+        vec3 r = rel * u_preRot;
+        p = vec3(r.x + u_pre.z, r.y + u_pre.y, r.z + u_pre.w);
+        n = n * u_preRot;
+    }
+    p *= u_scale;
+    float cs = u_body.x, sn = u_body.y;
+    p = vec3(p.x * cs - p.z * sn + u_body.z, p.y, p.x * sn + p.z * cs + u_body.w);
+    n = vec3(n.x * cs - n.z * sn, n.y, n.x * sn + n.z * cs);
+    gl_Position = u_projection * u_modelView * vec4(p, 1.0);
+    v_texCoord = a_texCoord;
+    v_normal = n;
+}`;
+}
+
+/** Floats a vertex of a skinned mesh's static data: position 3, normal 3, uv 2, bone, blend position 3, blend normal 3, blend bone, blend weight. */
+const SKIN_VERTEX_FLOATS = 17;
 
 // renderer.ts's fragmentMain, branch for branch.
 const MESH_FS = /* glsl */ `#version 300 es
@@ -178,6 +248,12 @@ export class GlRenderer implements VitaMooRenderer {
 
     private gl!: WebGL2RenderingContext;
     private meshProgram!: Program;
+    private skinProgram!: Program;
+    /** Bones the skinning shader's uniforms hold. */
+    private maxSkinBones = 0;
+    /** Static skinning data a mesh draws from, per bone naming; null where the shader cannot take the mesh. */
+    private skinMeshes = new WeakMap<MeshData, Map<string, { vao: WebGLVertexArrayObject; buffer: WebGLBuffer; count: number; type: number } | null>>();
+    private skinBody: { boneCount: number } | null = null;
     private quadProgram!: Program;
     private meshVao!: WebGLVertexArrayObject;
     private quadVao!: WebGLVertexArrayObject;
@@ -243,6 +319,8 @@ export class GlRenderer implements VitaMooRenderer {
             console.warn('[GlRenderer] WebGL context restored; making shaders, buffers and textures again');
             try {
                 this.indexBuffers = new WeakMap();
+                this.skinMeshes = new WeakMap();
+                this.skinBody = null;
                 this.createResources();
                 for (const t of this.textures) {
                     t.texture = null;
@@ -271,6 +349,10 @@ export class GlRenderer implements VitaMooRenderer {
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
         this.meshProgram = this.program(MESH_VS, MESH_FS);
+        // Two vec4 a bone, leaving room for the shader's other uniforms (WebGL 2 promises 256 vectors).
+        const vectors = gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) as number;
+        this.maxSkinBones = Math.max(0, Math.min(128, Math.floor((vectors - 24) / 2)));
+        this.skinProgram = this.program(skinVertexShader(this.maxSkinBones), MESH_FS);
         this.quadProgram = this.program(QUAD_VS, QUAD_FS);
         this.vertexBuffer = gl.createBuffer()!;
         this.meshVao = gl.createVertexArray()!;
@@ -579,7 +661,23 @@ export class GlRenderer implements VitaMooRenderer {
             interleaved[o + 6] = uv.x;
             interleaved[o + 7] = uv.y;
         }
-        const p = this.meshProgram;
+        this.useMeshState(this.meshProgram, glTex, objectId);
+        gl.bindVertexArray(this.meshVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, interleaved, gl.STREAM_DRAW);
+        const ib = this.indexBufferFor(mesh, vertexCount);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib.buffer);
+        gl.drawElements(gl.TRIANGLES, ib.count, ib.type, 0);
+        gl.bindVertexArray(null);
+    }
+
+    /** Everything a mesh draw sets but its vertices: the program, uniforms, texture and fixed-function state. */
+    private useMeshState(
+        p: Program,
+        glTex: WebGLTexture | null,
+        objectId?: { type: ObjectIdTypeT; objectId: number; subObjectId?: number },
+    ): void {
+        const gl = this.gl;
         gl.useProgram(p.program);
         gl.uniformMatrix4fv(p.u.u_projection, false, this.proj);
         gl.uniformMatrix4fv(p.u.u_modelView, false, this.modelView);
@@ -613,13 +711,159 @@ export class GlRenderer implements VitaMooRenderer {
         } else {
             gl.disable(gl.CULL_FACE);
         }
-        gl.bindVertexArray(this.meshVao);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, interleaved, gl.STREAM_DRAW);
+    }
+
+    /**
+     * Start drawing a character skinned in the vertex shader: its bones (packBoneTransforms' 8
+     * floats a bone) and where it stands. False when the skeleton has more bones than the shader
+     * holds: deform it on the CPU and use drawMesh.
+     */
+    beginSkinnedBody(bones: Float32Array, boneCount: number, world: WorldTransformParams): boolean {
+        this.skinBody = null;
+        if (this.lost || boneCount > this.maxSkinBones) return false;
+        if (!this.inPass && !this.beginPass(null)) return false;
+        const gl = this.gl;
+        const p = this.skinProgram;
+        gl.useProgram(p.program);
+        gl.uniform4fv(p.u['u_bones[0]'], bones, 0, boneCount * 8);
+        gl.uniform4f(p.u.u_body, world.bodyRotCos, world.bodyRotSin, world.bodyX, world.bodyZ);
+        gl.uniform4f(p.u.u_pre, world.preActive ? 1 : 0, world.pivotY, world.preTransX, world.preTransZ);
+        // Row-major rows uploaded as columns, so the shader's v * m multiplies by the rows.
+        gl.uniformMatrix3fv(p.u.u_preRot, false, world.preRotation as unknown as Float32List);
+        gl.uniform1f(p.u.u_scale, world.scale);
+        this.skinBody = { boneCount };
+        return true;
+    }
+
+    /**
+     * Draw one mesh of the character begun with beginSkinnedBody. False when the shader cannot
+     * take this mesh: deform it on the CPU and use drawMesh.
+     */
+    drawSkinnedMesh(
+        mesh: MeshData,
+        boneNameToSkeletonIndex: ReadonlyMap<string, number>,
+        bindKey: string,
+        texture: TextureHandle | null = null,
+        objectId?: { type: ObjectIdTypeT; objectId: number; subObjectId?: number },
+    ): boolean {
+        if (!this.skinBody || this.lost) return false;
+        const skin = this.skinMeshFor(mesh, boneNameToSkeletonIndex, bindKey, this.skinBody.boneCount);
+        if (!skin) return false;
+        const gl = this.gl;
+        const glTex = isGlTexture(texture) ? texture.texture : null;
+        if (texture != null && !isGlTexture(texture)) {
+            this.reportError(`drawSkinnedMesh "${mesh.name}": not a WebGL texture handle; drawn untextured`);
+        }
+        this.useMeshState(this.skinProgram, glTex, objectId);
+        gl.bindVertexArray(skin.vao);
+        gl.drawElements(gl.TRIANGLES, skin.count, skin.type, 0);
+        gl.bindVertexArray(null);
+        return true;
+    }
+
+    /**
+     * A mesh's static skinning data and its vertex array, made on first use. Null (and said once)
+     * where the shader cannot reproduce CPU deformMesh: more than one blend on a vertex, a blend onto
+     * a blended vertex, or a bone outside the skeleton.
+     */
+    private skinMeshFor(
+        mesh: MeshData,
+        boneNameToSkeletonIndex: ReadonlyMap<string, number>,
+        bindKey: string,
+        boneCount: number,
+    ): { vao: WebGLVertexArrayObject; buffer: WebGLBuffer; count: number; type: number } | null {
+        let byKey = this.skinMeshes.get(mesh);
+        if (!byKey) this.skinMeshes.set(mesh, byKey = new Map());
+        const known = byKey.get(bindKey);
+        if (known !== undefined) return known;
+        const refuse = (why: string) => {
+            console.warn(`[GlRenderer] "${mesh.name}" is deformed on the CPU: ${why}`);
+            byKey!.set(bindKey, null);
+            return null;
+        };
+        const vertexCount = mesh.vertices.length;
+        const bound = mesh.uvs.length;
+        // Each vertex's bone, as CPU deformMesh assigns it: later bindings win, a binding whose bone
+        // the skeleton lacks is skipped (its vertices stay at rest).
+        const boneOf = new Float32Array(vertexCount).fill(-1);
+        for (const b of mesh.boneBindings) {
+            const name = mesh.boneNames[b.boneIndex];
+            const bi = name === undefined ? undefined : boneNameToSkeletonIndex.get(name);
+            if (bi === undefined) continue;
+            if (bi >= boneCount) return refuse(`bone ${bi} is outside its ${boneCount}-bone skeleton`);
+            for (let k = 0; k < b.vertexCount; k++) if (b.firstVertex + k < vertexCount) boneOf[b.firstVertex + k] = bi;
+            for (let k = 0; k < b.blendedVertexCount; k++) {
+                const vi = bound + b.firstBlendedVertex + k;
+                if (vi < vertexCount) boneOf[vi] = bi;
+            }
+        }
+        const blendInto = new Int32Array(vertexCount).fill(-1);
+        for (let i = 0; i < mesh.blendBindings.length; i++) {
+            const bl = mesh.blendBindings[i];
+            const src = bound + i;
+            const dest = bl.otherVertexIndex;
+            if (!(bl.weight > 0) || src >= vertexCount || dest >= vertexCount) continue;
+            if (dest >= bound) return refuse('a blend lands on a blended vertex');
+            if (blendInto[dest] >= 0) return refuse('a vertex takes more than one blend');
+            blendInto[dest] = i;
+        }
+        const data = new Float32Array(vertexCount * SKIN_VERTEX_FLOATS);
+        const put = (o: number, v: Vec3 | undefined, fallback: Vec3) => {
+            const x = v ?? fallback;
+            data[o] = x.x; data[o + 1] = x.y; data[o + 2] = x.z;
+        };
+        const zero = { x: 0, y: 0, z: 0 };
+        const up = { x: 0, y: 1, z: 0 };
+        for (let vi = 0; vi < vertexCount; vi++) {
+            const o = vi * SKIN_VERTEX_FLOATS;
+            const v = mesh.vertices[vi];
+            const n = mesh.normals[vi];
+            // A vertex without a position or normal is left at rest, as the CPU leaves it.
+            const skinned = v !== undefined && n !== undefined;
+            put(o, v, zero);
+            put(o + 3, n, up);
+            const uv = meshVertexUv(mesh, vi);
+            data[o + 6] = uv.x;
+            data[o + 7] = uv.y;
+            data[o + 8] = skinned ? boneOf[vi] : -1;
+            const i = blendInto[vi];
+            if (i >= 0 && skinned) {
+                const src = bound + i;
+                const sv = mesh.vertices[src];
+                const sn = mesh.normals[src];
+                if (sv !== undefined && sn !== undefined) {
+                    put(o + 9, sv, zero);
+                    put(o + 12, sn, up);
+                    data[o + 15] = boneOf[src];
+                    data[o + 16] = mesh.blendBindings[i].weight;
+                }
+            }
+        }
+        const gl = this.gl;
+        const buffer = gl.createBuffer()!;
+        const vao = gl.createVertexArray()!;
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        const stride = SKIN_VERTEX_FLOATS * 4;
+        const attrib = (loc: number, size: number, offset: number) => {
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, offset * 4);
+        };
+        attrib(0, 3, 0);
+        attrib(1, 3, 3);
+        attrib(2, 2, 6);
+        attrib(3, 1, 8);
+        attrib(4, 3, 9);
+        attrib(5, 3, 12);
+        attrib(6, 1, 15);
+        attrib(7, 1, 16);
         const ib = this.indexBufferFor(mesh, vertexCount);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib.buffer);
-        gl.drawElements(gl.TRIANGLES, ib.count, ib.type, 0);
         gl.bindVertexArray(null);
+        const entry = { vao, buffer, count: ib.count, type: ib.type };
+        byKey.set(bindKey, entry);
+        return entry;
     }
 
     drawDiamond(
