@@ -23,7 +23,8 @@
 	import { vitamooBus, commandStage, Performance } from '$lib/vitamoo-commands';
 	import { installVitaMooPort, linkWindows } from '$lib/vitamoo-port';
 	import JukeboxPanel from '@hyperties/jukebox/JukeboxPanel.svelte';
-	import { sharedJukebox, itemsFromPlaylist, ALBUMS, STARTING_PLAYLIST } from '@hyperties/jukebox';
+	import { sharedJukebox, itemsFromPlaylist, ALBUMS, STARTING_PLAYLIST, type MusicNow } from '@hyperties/jukebox';
+	import MusicHud from './MusicHud.svelte';
 	import { stepper, stepSelect } from './stepper';
 
 	/** The pie open now: right-click the stage or a Sim. */
@@ -532,6 +533,11 @@
 		mappings = { ...mappings, [playingPiece]: { weights: s.rigTargets(), concepts } };
 		localStorage.setItem(MAPPINGS_KEY, JSON.stringify(mappings));
 	}
+	function forgetMappingFor(piece: string) {
+		const { [piece]: _, ...rest } = mappings;
+		mappings = rest;
+		localStorage.setItem(MAPPINGS_KEY, JSON.stringify(mappings));
+	}
 	function forgetMapping() {
 		const { [playingPiece]: _, ...rest } = mappings;
 		mappings = rest;
@@ -545,6 +551,11 @@
 		for (const [k, v] of Object.entries(m.concepts)) s.setValue(`concept.${k}`, v);
 	}
 	let musicLine = $state('');
+	/** The analysis heads-up display over the stage: on or off, kept in this browser. */
+	let musicHud = $state(typeof localStorage !== 'undefined' && localStorage.getItem('vitamoo-music-hud') === 'on');
+	$effect(() => { localStorage.setItem('vitamoo-music-hud', musicHud ? 'on' : 'off'); });
+	let hudMusic = $state<MusicNow | null>(null);
+	let hudMeta = $state({ title: '', artist: '', album: '', year: undefined as number | undefined });
 	$effect(() => {
 		const jb = sharedJukebox(() => itemsFromPlaylist(STARTING_PLAYLIST, ALBUMS));
 		let raf = 0;
@@ -565,13 +576,19 @@
 				}
 				if (followSections && m.section !== lastSection) { lastSection = m.section; s.stepFormation(1); }
 				musicLine = `${Math.round(m.bpm)} bpm · beat ${m.barBeat + 1} · energy ${Math.round(m.energy * 100)}% · section ${m.section + 1}`;
+				if (musicHud) {
+					const cur = jb.view.current;
+					hudMusic = m;
+					if (cur?.kind === 'track' && hudMeta.title !== cur.track.title) hudMeta = { title: cur.track.title, artist: cur.track.artist, album: cur.album.title, year: cur.album.year };
+				}
 				// The music's live values, for rigs to read (music.energy, beat.phase, …).
 				s.setInputs({
 					'music.energy': m.energy, 'music.brightness': m.brightness, 'music.density': m.density,
-					'music.beatPhase': m.beatPhase, 'music.barPhase': (m.barBeat + m.beatPhase) / 4, 'music.section': m.section,
+					'music.danceability': m.danceability / 2, 'music.beatPhase': m.beatPhase, 'music.barPhase': (m.barBeat + m.beatPhase) / 4, 'music.section': m.section,
 				});
 			} else {
 				if (musicLine) musicLine = '';
+				if (hudMusic) hudMusic = null;
 				s?.setInputs(null);
 			}
 			raf = requestAnimationFrame(tick);
@@ -1863,6 +1880,7 @@
 							<label class="toggle"><input type="checkbox" bind:checked={followBeat} /> Beat</label>
 							<label class="toggle"><input type="checkbox" bind:checked={followEnergy} /> Energy</label>
 							<label class="toggle"><input type="checkbox" bind:checked={followSections} /> Sections</label>
+							<label class="toggle" title="Show the playing song's analysis over the stage: beats, energy, brightness, density, section"><input type="checkbox" bind:checked={musicHud} /> Analysis HUD</label>
 						</div>
 						{#if musicLine}<p class="demo-field-hint music-line">{musicLine}</p>{/if}
 						<div class="prod-param">
@@ -1945,13 +1963,7 @@
 								<button type="button" class="bounce-btn" title="Its pie: how it moves, its limits, its speed, tap the beat, its graph" onpointerdown={(e) => openParamPie(e, c.key)}>◔</button>
 							</div>
 						{/each}
-						{#if playingPiece}
-							<div class="selection-row">
-								<button type="button" class="chip-btn" title="Keep these rig weights and concept positions for {playingPiece}; they come back when it plays" onclick={keepMapping}>{mappings[playingPiece] ? 'Keep again' : 'Keep these rigs for this song'}</button>
-								{#if mappings[playingPiece]}<button type="button" class="chip-btn" title="Forget this song's mapping" onclick={forgetMapping}>Forget</button>{/if}
-							</div>
-							<p class="demo-field-hint">{mappings[playingPiece] ? 'This song has its own mapping: it fades in when the song starts.' : 'Playing a song without a mapping of its own.'}</p>
-						{/if}
+
 						<label class="toggle"><input type="checkbox" bind:checked={showValues} /> Show every value</label>
 						{#if showValues}
 							<table class="files-table values-table">
@@ -1967,8 +1979,37 @@
 				</details>
 				{/if}
 
+				{#if stageRef}
+				{@const st = stageRef}
 				<details class="demo-submenu">
-					<summary class="demo-submenu-title">Jukebox</summary>
+					<summary class="demo-submenu-title">Song mappings</summary>
+					<div class="demo-submenu-body">
+						<p class="demo-field-hint">
+							A song's mapping is the rigs' weights and the concepts' positions for it. Kept here, it fades in whenever the song starts. Set the Rigs while a song plays, then Keep.
+						</p>
+						<table class="files-table mappings-table">
+							<tbody>
+								{#each ALBUMS.flatMap((a) => a.tracks) as tr (tr.id)}
+									{@const piece = tr.id.split('/').pop() ?? tr.id}
+									{@const kept = mappings[piece]}
+									<tr class:playing={piece === playingPiece}>
+										<td title={kept ? Object.entries(kept.weights).filter(([, w]) => w > 0).map(([k, w]) => `${k} ${Math.round(w * 100)}%`).join(', ') || 'every rig off' : 'no mapping of its own'}>{piece === playingPiece ? '▶ ' : ''}{tr.title}{kept ? ' ●' : ''}</td>
+										<td class="map-btns">
+											<button type="button" class="step-btn" title="Play {tr.title}" onclick={() => { const jb = sharedJukebox(() => itemsFromPlaylist(STARTING_PLAYLIST, ALBUMS)); const i = jb.view.items.findIndex((x) => x.item.kind === 'track' && x.item.track.id === tr.id); if (i >= 0) void jb.playAt(i); }}>▶</button>
+											<button type="button" class="step-btn" disabled={piece !== playingPiece} title="Keep the rigs and concepts as they are now for {tr.title}" onclick={keepMapping}>Keep</button>
+											<button type="button" class="step-btn" disabled={!kept} title="Fade to {tr.title}'s mapping now" onclick={() => applyMapping(st, piece)}>Apply</button>
+											<button type="button" class="step-btn" disabled={!kept} title="Forget {tr.title}'s mapping" onclick={() => forgetMappingFor(piece)}>×</button>
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				</details>
+				{/if}
+
+				<details class="demo-submenu">
+					<summary class="demo-submenu-title">Infinite Jukebox</summary>
 					<div class="demo-submenu-body">
 						<JukeboxPanel />
 					</div>
@@ -2664,11 +2705,15 @@
 					></canvas>
 					<div class="stage-hud" class:stage-view={stageView}>
 						<button type="button" title={sidebarCollapsed ? 'Pull the panels in' : 'Push the panels away'} aria-label="Panels" onclick={() => (sidebarCollapsed = !sidebarCollapsed)}>☰</button>
+						<button type="button" class:on={musicHud} title={musicHud ? 'Hide the music analysis' : 'Show the playing song\'s analysis: beats, energy, brightness, density, section'} aria-label="Music analysis" aria-pressed={musicHud} onclick={() => (musicHud = !musicHud)}>♫</button>
 						<button type="button" title={fullScreen ? 'Leave full screen' : 'Full screen'} aria-label="Full screen" onclick={toggleFullScreen}>{fullScreen ? '⤡' : '⛶'}</button>
 						{#if !stageView}
 							<button type="button" title="Open the stage in a window of its own, linked to this one: drag it to another screen and make it full screen" aria-label="Open the stage on another screen" onclick={openStageWindow}>⧉</button>
 						{/if}
 					</div>
+					{#if musicHud}
+						<MusicHud m={hudMusic} title={hudMeta.title} artist={hudMeta.artist} album={hudMeta.album} year={hudMeta.year} />
+					{/if}
 					{#if cameraKind !== 'orbit'}
 						<div class="camera-back">
 							<span class="camera-back-where">{cameraKind === 'eyes' ? `Looking out of ${cameraSimName}'s eyes` : `Following ${cameraSimName}`}</span>

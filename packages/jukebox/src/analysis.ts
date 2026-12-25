@@ -11,7 +11,7 @@ export interface MusicAnalysis {
 	tempo: { bpm: number; confidence: number };
 	beats: number[];
 	downbeats: number[];
-	curves: { hz: number; energy: number[]; loudness_db: number[]; brightness: number[]; onset_density: number[]; onset_density_hz: number };
+	curves: { hz: number; energy: number[]; loudness_db: number[]; brightness: number[]; onset_density: number[]; onset_density_hz: number; danceability?: number[]; danceability_hz?: number };
 	onsets: number[];
 	sections: number[];
 	danceability: number;
@@ -34,6 +34,10 @@ export interface MusicNow {
 	brightness: number;
 	/** Note attacks a second, near now. */
 	density: number;
+	/** Essentia's danceability over the last few seconds (0 to about 3; the piece's own in `analysis.danceability`). */
+	danceability: number;
+	/** Loudness in decibels, near now. */
+	loudnessDb: number;
 	/** Which section (0-based), and seconds since it began. */
 	section: number;
 	sectionTime: number;
@@ -76,6 +80,8 @@ export function musicAt(a: MusicAnalysis, t: number): MusicNow {
 		energy: a.curves.energy[i] ?? 0,
 		brightness: a.curves.brightness[i] ?? 0,
 		density: a.curves.onset_density[j] ?? 0,
+		danceability: a.curves.danceability?.[Math.min((a.curves.danceability?.length ?? 1) - 1, Math.max(0, Math.floor((t - 4) * (a.curves.danceability_hz ?? 0.5))))] ?? a.danceability,
+		loudnessDb: a.curves.loudness_db[i] ?? -60,
 		section: s + 1,
 		sectionTime: t - (a.sections[s] ?? 0),
 		analysis: a,

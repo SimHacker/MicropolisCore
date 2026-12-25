@@ -104,6 +104,11 @@
 			<input type="url" placeholder="A YouTube video or playlist, a Bandcamp embed, an MP3…" bind:value={url} aria-label="Add music by its address" />
 			<button type="submit">Add</button>
 		</form>
+		<p class="tribute">
+			The Infinite Jukebox is named for Paul Lamere's
+			<a href="https://musicmachinery.com/2012/11/12/the-infinite-jukebox/" target="_blank" rel="noopener">Infinite Jukebox</a>
+			(2012), built on The Echo Nest's analysis of music by Tristan Jehan, Brian Whitman and their colleagues.
+		</p>
 	{/if}
 </div>
 
@@ -124,6 +129,8 @@
 	.controls button.on { background: rgba(120, 200, 255, 0.35); }
 	.controls input[type='range'] { flex: 1; min-width: 60px; }
 	.note { margin: 0; opacity: 0.8; font-style: italic; }
+	.tribute { margin: 2px 0 0; opacity: 0.6; font-size: 10.5px; line-height: 1.35; }
+	.tribute a { color: inherit; }
 	.player { display: none; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 4px; overflow: hidden; }
 	.player.shown { display: block; }
 	.musicians { display: flex; flex-wrap: wrap; gap: 4px 10px; }

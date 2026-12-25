@@ -11,7 +11,8 @@ writes is checked in, one JSON file per piece, in the album's analysis/ folder u
   brightness   spectral centroid, twice a second, 0 to 1 over the piece
   onsets       every note attack, in seconds, and a density curve (attacks a second)
   sections     where the music changes, in seconds (BIC segmentation of MFCCs)
-  danceability Essentia's measure (0 to about 3)
+  danceability Essentia's measure (0 to about 3), for the whole piece and as a curve: over an
+               eight-second window, every two seconds
   key          key, scale and how sure
 
   python3 tools/music-analysis/analyze.py <audio-dir> <album-dir-in-content/music>
@@ -88,7 +89,12 @@ def analyse(path):
     cuts = es.SBic(cpw=1.5, inc1=60, inc2=20, minLength=40, size1=300, size2=200)(feats)
     sections = sorted({round(float(c) * 1024 / SR, 2) for c in cuts if 5 < float(c) * 1024 / SR < seconds - 5})
 
-    dance, _ = es.Danceability(sampleRate=SR)(audio)
+    dance_alg = es.Danceability(sampleRate=SR)
+    dance, _ = dance_alg(audio)
+    win, step = 8 * SR, 2 * SR
+    dance_curve = []
+    for start in range(0, max(1, len(audio) - win + 1), step):
+        dance_curve.append(round(float(dance_alg(audio[start:start + win])[0]), 3))
     key, scale, strength = es.KeyExtractor(sampleRate=SR)(audio)
 
     return {
@@ -103,6 +109,9 @@ def analyse(path):
             'brightness': norm(bright),
             'onset_density': [round(float(d), 2) for d in density],
             'onset_density_hz': 0.5,
+            'danceability': dance_curve,
+            'danceability_hz': 0.5,
+            'danceability_window_seconds': 8,
         },
         'onsets': [round(o, 3) for o in onsets],
         'onset_rate': round(float(onset_rate), 2),

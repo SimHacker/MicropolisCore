@@ -701,6 +701,98 @@
 	min-width: 0;
 }
 
+/* The music analysis heads-up display, bottom left of the stage. */
+.vitamoo-legacy .music-hud {
+	position: absolute;
+	left: 12px;
+	bottom: 12px;
+	width: 220px;
+	padding: 8px 10px;
+	background: rgba(0, 0, 0, 0.55);
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 8px;
+	color: var(--text-primary);
+	font-size: 11px;
+	z-index: 5;
+	pointer-events: none;
+}
+
+.vitamoo-legacy .hud-title {
+	font-weight: 700;
+	font-size: 13px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vitamoo-legacy .hud-sub {
+	opacity: 0.8;
+	font-variant-numeric: tabular-nums;
+	margin-bottom: 4px;
+}
+
+.vitamoo-legacy .hud-beats {
+	display: flex;
+	gap: 6px;
+	margin: 4px 0 6px;
+}
+
+.vitamoo-legacy .hud-beat {
+	width: 14px;
+	height: 14px;
+	border-radius: 7px;
+	background: var(--accent);
+}
+
+.vitamoo-legacy .hud-beat.down {
+	background: #ffd166;
+}
+
+.vitamoo-legacy .hud-meter {
+	position: relative;
+	display: grid;
+	grid-template-columns: 90px 1fr;
+	align-items: center;
+	gap: 6px;
+	margin: 2px 0;
+}
+
+.vitamoo-legacy .hud-meter i {
+	display: block;
+	height: 6px;
+	border-radius: 3px;
+	background: linear-gradient(90deg, var(--accent), #ffd166);
+	transition: width 0.1s linear;
+}
+
+.vitamoo-legacy .hud-mark {
+	display: none;
+}
+
+.vitamoo-legacy .stage-hud button.on {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.vitamoo-legacy .mappings-table {
+	font-size: 11px;
+}
+
+.vitamoo-legacy .mappings-table tr.playing td {
+	color: var(--accent);
+}
+
+.vitamoo-legacy .map-btns {
+	white-space: nowrap;
+	text-align: right;
+}
+
+.vitamoo-legacy .map-btns .step-btn {
+	min-width: 0;
+	font-size: 11px;
+	padding: 1px 4px;
+}
+
 /* A checkbox and its name: on or off, with the slider beside it only setting how much. */
 .vitamoo-legacy .toggle {
 	display: flex;
