@@ -22,7 +22,7 @@
 **Fallbacks (exception paths, not the product model):**
 
 - **Software raster** (`render/software`) — **first-class, maintained in lockstep** with WebGPU for map + **sprites** + overlay planes marked `software: true`. Node **print-this-city**, CI, OG images, iconic thumbnails. Sprites are **required**, not optional — see [map-compositing-and-measurement.md §2.4](map-compositing-and-measurement.md#24-sprites--required-on-software-print-iconic-maps-overviews).
-- **WebGL legacy** — **frozen**; not in default renderer chain; must not constrain greenfield work. Optional **clean-slate WebGL rewrite** later (WebGPU + software as references). See [map-compositing-and-measurement.md §1.1](map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional).
+- **WebGL 2** — the WebGPU tile renderer's shaders in GLSL, second in the default renderer chain; it follows WebGPU and does not constrain it. See [map-compositing-and-measurement.md §1.1](map-compositing-and-measurement.md#11-webgl-2--follows-webgpu).
 - **Canvas** — delegates to software (same pixels as Node).
 
 Design APIs assume **interactive compositor = WebGPU in the tab**; **authoritative batch compositor = software** for registered overlay layers. Server stores client-uploaded previews after approval; it does not mirror the full WGSL pipeline.
@@ -54,7 +54,7 @@ You are right to reject a **thick API that pretends WebGPU is WebGL**.
 WebGL and Canvas in `@micropolis/tile-renderer` — **legacy / fallback only** (see §1.1 in map-compositing doc):
 
 - `MicropolisMapRenderDescription` → RGBA via **software** (definitive Node path)
-- `WebGLTileRenderer` — **frozen**; opt-in via `prefer: ['webgl']`; not default chain
+- `WebGLTileRenderer` — WebGPU's shaders in GLSL; second in the default chain (`webgpu` → `webgl` → `canvas`)
 - `CanvasTileRenderer` — software delegate; default fallback when WebGPU unavailable
 
 They do **not** implement `HolodeckStage`, pick buffers, display-list execution, or `HolodeckMeasure`.

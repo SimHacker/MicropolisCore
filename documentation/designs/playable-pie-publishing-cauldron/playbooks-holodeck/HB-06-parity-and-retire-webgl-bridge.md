@@ -1,7 +1,8 @@
 # HB-06 — Parity gate + retire WebGL bridge
 
-> **🟡 Skeleton.** Outline + open questions. The **gate** that flips holodeck to default and
-> removes the frozen WebGL bridge from the app. Do not execute until HB-01..05 ✅ and OQ-6 resolved.
+> **🟡 Skeleton.** Outline + open questions. The **gate** that flips holodeck to default.
+> `WebGLTileRenderer` (the WebGPU shaders in GLSL) stays as the fallback for browsers without
+> WebGPU. Do not execute until HB-01..05 ✅ and OQ-6 resolved.
 
 ## Navigation
 
@@ -9,17 +10,16 @@
   [HB-03](HB-03-editing-tool-cursor-plugin.md), [HB-04](HB-04-measure-driven-dom-chrome.md),
   [HB-05](HB-05-pick-buffer-query-tool.md).
 - **Unlocks:** sprite compositor, MOP overlays, vote preview (§5) on a single greenfield path.
-- **Related:** [map-compositing §1.1](../../map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional) (WebGL policy).
+- **Related:** [map-compositing §1.1](../../map-compositing-and-measurement.md#11-webgl-2--follows-webgpu) (WebGL policy).
 - **Design source:**
-  [map-compositing §1.1](../../map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional),
+  [map-compositing §1.1](../../map-compositing-and-measurement.md#11-webgl-2--follows-webgpu),
   [renderer-plugin-roadmap § TODO 7–8](../../renderer-plugin-roadmap.md#todo-ordered).
 
 ## Scope
 
-Prove **pixel + UX parity** between the holodeck path and the WebGL bridge (and software), flip the
-`TileView` default backend to `holodeck`, and **remove the `WebGLTileRenderer` instantiation from
-the app** (`TileView`). The frozen class may remain in `@micropolis/tile-renderer` (opt-in only)
-or be deleted entirely once nothing references it — that call is part of this PB.
+Prove **pixel + UX parity** between the holodeck path and the tile renderers (and software), and
+flip the `TileView` default backend to `holodeck`. `WebGLTileRenderer` and `CanvasTileRenderer`
+stay as fallbacks for browsers without WebGPU.
 
 ## Risk profile
 
@@ -38,11 +38,9 @@ or merely unwire `WebGLTileRenderer`.
 
 ## Context
 
-- Default `createMapTileRenderer` chain is already `['webgpu','canvas']`; the **app** is the last
-  place hard-using the WebGL bridge ([code-anchors § anchor-tile-renderer](../wisdom/code-anchors.md#anchor-tile-renderer),
+- Default `createMapTileRenderer` chain is `['webgpu','webgl','canvas']` ([code-anchors § anchor-tile-renderer](../wisdom/code-anchors.md#anchor-tile-renderer),
   [§ anchor-tileview](../wisdom/code-anchors.md#anchor-tileview)).
-- Greenfield policy: WebGL is frozen, off the default chain; a clean-slate WebGL rewrite is a
-  separate optional future ([§1.1](../../map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional)).
+- WebGL 2 follows WebGPU ([§1.1](../../map-compositing-and-measurement.md#11-webgl-2--follows-webgpu)).
 
 ## Steps (outline — expand at LADLE)
 
@@ -78,6 +76,6 @@ a one-line default change.
 
 ## See also
 
-- [map-compositing §1.1](../../map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional) — frozen-WebGL + clean-slate-later policy.
+- [map-compositing §1.1](../../map-compositing-and-measurement.md#11-webgl-2--follows-webgpu) — WebGL 2 follows WebGPU.
 - [HOLODECK-CUTOVER-ATLAS.md](../HOLODECK-CUTOVER-ATLAS.md) — batch overview + open questions.
 - After this: sprite compositor + vote preview (§5) ladles.

@@ -14,11 +14,10 @@ Interactive holodeck and server-side map generation share **one data model** (`R
 | **Software** (`renderMicropolisMapSoftware`) | Node, CI, `/render` routes, thumbnails without a browser GPU | **Definitive reference** for map + composable overlay planes |
 | **WebGPU** (`HolodeckStage` + plugins) | Browser tab (and headless Chromium when batch jobs need GPU) | **Definitive interactive** path — WYSIWYG with what the user sees |
 
-**WebGL is not on the greenfield path.** Legacy `WebGLTileRenderer` in `@micropolis/tile-renderer` is
-**frozen** — do not extend it for overlays, sprites, measure APIs, or holodeck features. It must
-not block or constrain new work. See §1.1.
+**WebGL 2** (`WebGLTileRenderer`) is the WebGPU tile renderer's shaders in GLSL, for browsers
+without WebGPU. It follows WebGPU; it does not define behaviour. See §1.1.
 
-**Canvas** (`CanvasTileRenderer`) delegates to software — same pixels as Node (CPU fallback when WebGPU unavailable).
+**Canvas** (`CanvasTileRenderer`) delegates to software — same pixels as Node (CPU fallback when neither WebGPU nor WebGL 2 is available).
 
 ```text
                     RenderDescription + overlay buffers
@@ -36,28 +35,18 @@ not block or constrain new work. See §1.1.
 
 **Economics:** the server validates JSON, stores approved uploads, and runs **software** renders for feeds, OG images, and batch jobs. The **client GPU** does preview, editing, voting UI, and rich compositing at ~$0 marginal cost; uploads happen only after user approval ([render-core-package.md §0](render-core-package.md#0-client-gpu-first-browser-composes-server-describes)).
 
-### 1.1 WebGL — frozen legacy, not a constraint; clean-slate later optional
+### 1.1 WebGL 2 — follows WebGPU
 
-During **greenfield development**, only **software** + **WebGPU (holodeck)** define behavior.
-New features (sprites, MOP overlays, cursors, measure protocol, whiteboard, vote preview,
-§3.5 collaborative tools) are implemented there first — **never** ported to legacy WebGL.
+Only **software** + **WebGPU** define behaviour. New features (sprites, MOP overlays, cursors,
+measure protocol, whiteboard, vote preview, §3.5 collaborative tools) are built there first.
 
-| Status | What |
-|--------|------|
-| **Now** | `WebGLTileRenderer` frozen; removed from `createMapTileRenderer()` default chain (`webgpu` → `canvas`/software). `TileView` may still call it directly until playable holodeck cutover — that is a **temporary bridge**, not the architecture. |
-| **Greenfield** | Holodeck plugins + software compositor are the only maintained rasterizers. |
-| **Later (optional)** | **Clean-slate WebGL** reimplementation — new code aligned to `RenderDescription`, reusing WebGPU + software as reference implementations. Not a port of the old 897-line renderer. |
-| **Never** | Keeping legacy WebGL in sync with every new overlay “so WebGL users don’t fall behind.” |
-
-```text
-  GREENFIELD (maintained)              LEGACY (frozen)           FUTURE (optional)
-  ───────────────────────              ───────────────           ─────────────────
-  software (Node/print)                WebGLTileRenderer         WebGL v2 (rewrite)
-  HolodeckStage + plugins              TileView bridge today     from spec + references
-```
-
-Whiteboard, vote preview (§5), and collaborative tools (§3.5) land on **software + WebGPU** only.
-A future WebGL tier, if built, would **retro-implement** those specs — not drive them.
+`WebGLTileRenderer` is the WebGPU tile renderer's shaders ported to GLSL: the tile shader, the
+quads ([overlayGpu.ts](../../packages/tile-renderer/src/overlay/overlayGpu.ts)) and the frames
+([frameGpu.ts](../../packages/tile-renderer/src/overlay/frameGpu.ts)), drawn in the same order from
+the same numbers ([mapOverlays.ts](../../packages/tile-renderer/src/overlay/mapOverlays.ts)). It is
+second in `createMapTileRenderer()`'s default chain (`webgpu` → `webgl` → `canvas`), for browsers
+without WebGPU. A change to a WebGPU shader in the tile renderer is made to its GLSL twin too, and
+the two are compared pixel for pixel in Chromium (`?renderer=webgpu` and `?renderer=webgl`).
 
 ---
 
@@ -486,7 +475,7 @@ cursor **pixels** follow only after the vertical slice definition of done ([micr
 | **3** | After playable | Generalized **MOP overlay** schema + software pass + WebGPU tint pass |
 | **4** | After playable | **Sprite layer — software required** (`renderMicropolisMapSoftware` + WebGPU plugin); overview/print profiles |
 | **5** | Later | Whiteboard layer, vote preview (§5), §3.5 collaborative tools — software + WebGPU only |
-| **6** | Optional later | Clean-slate WebGL tier (rewrite from spec; not legacy port); remove frozen `WebGLTileRenderer` when holodeck + software cover all export paths |
+| **6** | Done | WebGL 2 tier: the WebGPU tile renderer's shaders in GLSL (`WebGLTileRenderer`), second in the default chain |
 
 ---
 
@@ -609,8 +598,7 @@ Historical behaviors to preserve or exceed:
 - **Print this city** and iconic thumbnails include sprites; overview mode legible at low zoom.
 - Browser composes the **same** overlay stack on WebGPU; pixel tests agree on fixed fixtures for software-backed layers.
 - `stage.measure()` / `measureRead` / `measurePatch` return stable screen rects for tool cursor inner/outer and tile picks.
-- WebGL legacy code is **not** updated for new features; greenfield = software + WebGPU only.
-- Optional future: clean-slate WebGL rewrite aligned to `RenderDescription` (not maintaining old renderer).
+- New features are built in software + WebGPU first; the WebGL 2 renderer's GLSL follows each WebGPU tile-renderer shader change.
 - Client renders rich previews; server stores **approved** uploads — not a render farm.
 
 ---
@@ -627,5 +615,5 @@ Historical behaviors to preserve or exceed:
 | Cursor coordinator | `packages/ui/src/input/CursorLayer.svelte` (`@hyperties/ui`) |
 | `HolodeckPlugin` | `packages/render-core/src/holodeck/types.ts` |
 | `MapViewport` | `packages/render-core/src/viewport/MapViewport.ts` |
-| Legacy WebGL path (frozen) | `packages/tile-renderer/src/WebGLTileRenderer.ts` — bridge only; no new features |
+| WebGL 2 path | `packages/tile-renderer/src/WebGLTileRenderer.ts` — the WebGPU shaders in GLSL |
 | `/render` route | `apps/micropolis/src/routes/render/` |

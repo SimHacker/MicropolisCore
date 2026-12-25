@@ -9,6 +9,15 @@
 	import { GAME_LEVELS, OPTIONS } from '$lib/options';
 	import { TILE_SETS, saveTileSet } from '$lib/tileSets';
 	import { resetInterface, resetOptions } from '$lib/settingsReset';
+	import { RENDERER_LABELS, RENDERER_PARAMS, rendererInfo, type RendererName } from '$lib/rendererInfo.svelte';
+
+	/** This page's address with `?renderer=` set to `name`, or taken away for the best available. */
+	function rendererUrl(name: RendererName | null): string {
+		const url = new URL(location.href);
+		if (name) url.searchParams.set('renderer', RENDERER_PARAMS[name]);
+		else url.searchParams.delete('renderer');
+		return url.toString();
+	}
 
 	/** The city's options to their starting values, and the tile set to Classic. */
 	function onResetOptions() {
@@ -86,6 +95,26 @@
 	</section>
 
 	<section class="group">
+		<h3 class="group-title">Map drawing</h3>
+		<div class="indent">
+			<p class="renderer-now">
+				{#if rendererInfo.backend}
+					Drawn with {RENDERER_LABELS[rendererInfo.backend]}{rendererInfo.forced ? ', as the address asks' : ', the best this browser offers'}.
+				{:else}
+					Not drawn yet.
+				{/if}
+			</p>
+			<p class="renderer-try">Try another in a new tab; this city stays here.</p>
+			<div class="renderer-links">
+				<a href={rendererUrl(null)} target="_blank" rel="noopener" title="WebGPU, else WebGL 2, else Canvas 2D">Best</a>
+				{#each Object.keys(RENDERER_LABELS) as RendererName[] as name (name)}
+					<a href={rendererUrl(name)} target="_blank" rel="noopener" title={`?renderer=${RENDERER_PARAMS[name]}: ${RENDERER_LABELS[name]} only, no fallback`}>{RENDERER_LABELS[name]}</a>
+				{/each}
+			</div>
+		</div>
+	</section>
+
+	<section class="group">
 		<h3 class="group-title">Start fresh</h3>
 		<div class="indent resets">
 			<button type="button" onclick={onResetOptions} title="The options above to their starting values, and the tile set to Classic; the level stays">Reset Options</button>
@@ -95,6 +124,18 @@
 </div>
 
 <style>
+	.renderer-now,
+	.renderer-try {
+		margin: 0 0 0.3rem;
+	}
+	.renderer-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 0.9rem;
+	}
+	.renderer-links a {
+		color: inherit;
+	}
 	.resets {
 		display: flex;
 		flex-wrap: wrap;

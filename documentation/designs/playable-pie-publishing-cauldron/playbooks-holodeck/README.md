@@ -11,7 +11,7 @@ One landable PR per playbook (same 11-section empathic template as batch 1).
 > literal steps. An expanded HB drops the "skeleton" banner and gets `[AUTO]`/`[HUMAN]` step tags.
 
 > **Greenfield rule.** Everything here targets **software + WebGPU only**. Never extend the frozen
-> `WebGLTileRenderer` ([§1.1](../../map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional)).
+> `WebGLTileRenderer` ([§1.1](../../map-compositing-and-measurement.md#11-webgl-2--follows-webgpu)).
 
 ## Dispatch order
 

@@ -29,31 +29,35 @@ backends in order and returns the first that works:
   Past the map's edge it draws plain dirt, so the view can be centred anywhere. Zoomed far out,
   it jitters the sample point inside each pixel's footprint from frame to frame, so moving
   traffic averages out instead of shimmering as moiré.
+- WebGL 2 ([WebGLTileRenderer.ts](../../packages/tile-renderer/src/WebGLTileRenderer.ts)) is next,
+  for browsers without WebGPU (Safari before 26, for one). Its shaders are the WebGPU shaders in
+  GLSL, line for line: tiles, quads and frames, drawn in the same order on one canvas, so it draws
+  the same pixels as WebGPU.
 - Canvas 2D ([CanvasTileRenderer.ts](../../packages/tile-renderer/src/CanvasTileRenderer.ts)) is
-  the fallback when there is no WebGPU. It renders the visible view on the CPU with
+  last, for browsers with neither. It renders the visible view on the CPU with
   `renderMicropolisMapSoftware` from
-  [render-core's software rasterizer](../../packages/render-core/src/raster/software.ts) and
-  copies the pixels to the canvas with `putImageData`. The same rasterizer runs in Node for
-  exports, with no GPU.
-- WebGL 2 ([WebGLTileRenderer.ts](../../packages/tile-renderer/src/WebGLTileRenderer.ts)) uses
-  the same per-pixel lookup as the WebGPU shader. It is not in the default order and is only
-  used when asked for.
+  [render-core's software rasterizer](../../packages/render-core/src/raster/software.ts), keeps
+  the result, and renders it again only when the map or the view changes. The same rasterizer
+  runs in Node for exports, with no GPU.
 
-`?renderer=canvas` or `?renderer=webgl` in the URL forces a backend. All three use the same atlas
+A browser may offer a backend that then fails to start, such as WebGPU with no adapter. TileView
+then tries the next one on a fresh canvas, since a canvas gives out one kind of context only.
+`?renderer=webgl` (or `canvas`, `webgpu`) in the URL puts one first. All three use the same atlas
 layout, including `rowsPerSet`.
 
-On the WebGPU path, everything over the tiles is drawn in the same render pass, after the tiles:
+Every backend draws the layers over the tiles itself, after the tiles, from the same numbers
+([mapOverlays.ts](../../packages/tile-renderer/src/overlay/mapOverlays.ts)):
 SimCity's sprites (train, helicopter, plane, ship, monster, tornado, explosions) and any extra
 layers as textured quads ([overlayGpu.ts](../../packages/tile-renderer/src/overlay/overlayGpu.ts)),
 then the tool cursor as a nine-slice frame around the tiles a tool will change
 ([frameGpu.ts](../../packages/tile-renderer/src/overlay/frameGpu.ts)), then the mouse pointers,
-local and remote. On the Canvas and WebGL paths the sprites and cursor are drawn by DOM layers
-over the canvas instead
-([SoftwareSpriteLayer.svelte](../../apps/micropolis/src/lib/sprites/SoftwareSpriteLayer.svelte)).
+local and remote. WebGL draws them with the same shaders in GLSL; Canvas 2D paints them with
+[overlayCanvas.ts](../../packages/tile-renderer/src/overlay/overlayCanvas.ts), which decides
+each pixel of a frame as the frame shader does.
 
 Pie menus are not drawn by the renderer. They are a Svelte component that draws SVG over the
 canvas ([PieMenu.svelte](../../packages/pie/src/PieMenu.svelte)). While a pie is open, TileView
-stops drawing the pointer in WebGPU and the pie draws it on top of itself.
+stops drawing the pointer in the renderer and the pie draws it on top of itself.
 
 Pan and zoom go through `MapViewport`
 ([MapViewport.ts](../../packages/render-core/src/viewport/MapViewport.ts)), which converts

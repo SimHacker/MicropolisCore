@@ -1,900 +1,613 @@
-// WebGLTileRenderer — LEGACY / FROZEN. Not in createMapTileRenderer default chain.
-// Do not extend for overlays, sprites, measure API, or holodeck features.
-// Greenfield: software + WebGPU holodeck. Optional clean-slate WebGL rewrite later.
-// @see documentation/designs/map-compositing-and-measurement.md §1.1
-
 import { TileRenderer, type ResolvedTileLayerSpec, type TileLayerSource } from './TileRenderer';
-
+import { loadSheetPixels, type Quad } from './overlay/overlayGpu';
+import type { FrameDraw } from './overlay/frameGpu';
+import {
+	cursorUnit,
+	defaultMapOverlays,
+	overlaysAnimating,
+	pointerLayerRects,
+	tileCursorFrames,
+	type MapOverlays,
+} from './overlay/mapOverlays';
 
 /**
- * WebGLTileRenderer is a concrete implementation of the TileRenderer abstract class.
- * It specializes in rendering tile maps using WebGL. This class manages the WebGL
- * context, textures, and shaders required to draw the map onto a canvas element.
- *
- * The WebGLTileRenderer assumes that tiles are square and can be panned and zoomed.
- * Panning is anchored at the center of the canvas, and the map can be interactively
- * navigated by dragging and zooming.
- *
- * Upon initialization, a texture for the tiles is loaded from a provided URL. The
- * rendering context and initial state are set up. The map can then be rendered onto
- * the canvas by invoking the render method.
- * 
+ * The map drawn with WebGL 2, for browsers without WebGPU (Safari before 26, older Firefox, some
+ * Linux and Android set-ups). It is the WebGPU renderer in GLSL: the same tile shader (bare
+ * ground past the map's edge, the zoomed-out dither against moiré, tile sets from the mop), the
+ * same quads for sprites and pointers, the same frames for tool cursors, drawn in the same
+ * order on one canvas. Both renderers take the same numbers and draw the same pixels.
  */
 
-interface ShaderUniformLocations {
-    tileSourceStride: WebGLUniformLocation | null;
-    tileSetInfo: WebGLUniformLocation | null;
-    tileAtlasRect: WebGLUniformLocation | null;
-    tilePolicy: WebGLUniformLocation | null;
-    tileRotateLayer:  WebGLUniformLocation | null;
-    tiles: (WebGLUniformLocation | null)[] | null;
-    mapSize: WebGLUniformLocation | null;
-    map: WebGLUniformLocation | null;
-    mop: WebGLUniformLocation | null;
+/** Two numbers in [0, 1) from a pixel and a frame (PCG3D, Jarzynski and Olano 2020). */
+const HASH2 = /* glsl */ `
+vec2 hash2(uvec3 seed) {
+	uvec3 v = seed * 1664525u + 1013904223u;
+	v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+	v ^= v >> uvec3(16u);
+	v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+	return vec2(v.xy) / 4294967296.0;
+}`;
+
+const TILE_VS = /* glsl */ `#version 300 es
+precision highp float;
+uniform vec4 u_screen;
+uniform vec4 u_map;
+uniform vec4 u_params;
+out vec2 v_screenTile;
+void main() {
+	vec2 positions[6] = vec2[6](
+		vec2(-1.0,  1.0), vec2( 1.0,  1.0), vec2(-1.0, -1.0),
+		vec2( 1.0,  1.0), vec2(-1.0, -1.0), vec2( 1.0, -1.0));
+	vec2 position = positions[gl_VertexID];
+	float px = u_screen.z * u_map.z;
+	float py = u_screen.w * u_map.w;
+	float z = u_params.x;
+	float worldX = (px + (position.x * u_screen.x * 0.5 / z)) / u_map.z;
+	float worldY = (py - (position.y * u_screen.y * 0.5 / z)) / u_map.w;
+	gl_Position = vec4(position, 0.0, 1.0);
+	v_screenTile = vec2(worldX, worldY);
+}`;
+
+const TILE_FS = /* glsl */ `#version 300 es
+precision highp float;
+precision highp int;
+precision highp usampler2D;
+uniform vec4 u_screen;
+uniform vec4 u_map;
+uniform vec4 u_atlas;
+uniform vec4 u_sets;
+uniform vec4 u_atlasRect;
+uniform vec4 u_policy;
+uniform vec4 u_params;
+uniform usampler2D u_mapTexture;
+uniform usampler2D u_mopTexture;
+uniform sampler2D u_tiles;
+in vec2 v_screenTile;
+out vec4 outColor;
+${HASH2}
+void main() {
+	// As the WebGPU renderer's shader: see its comments.
+	float footprint = 1.0 / (u_params.x * u_map.z);
+	float texelsPerPixel = footprint * u_atlas.x;
+	float ditherAmount = u_params.z * footprint * smoothstep(0.75, 1.5, texelsPerPixel);
+	vec2 pixel = vec2(gl_FragCoord.x, u_screen.y - gl_FragCoord.y);
+	uvec3 seed = uvec3(uvec2(pixel), uint(u_params.w));
+	vec2 screenTile = v_screenTile + (hash2(seed) - vec2(0.5)) * ditherAmount;
+	vec2 tileCoord = floor(screenTile);
+	bool outside = tileCoord.x < 0.0 || tileCoord.y < 0.0 || tileCoord.x >= u_map.x || tileCoord.y >= u_map.y;
+	ivec2 mapCoord = ivec2(clamp(int(tileCoord.y), 0, int(u_map.y) - 1), clamp(int(tileCoord.x), 0, int(u_map.x) - 1));
+	int cellValue = outside ? 0 : int(texelFetch(u_mapTexture, mapCoord, 0).x);
+	int mopValue = outside ? 0 : int(texelFetch(u_mopTexture, mapCoord, 0).x);
+	int tileSet = mopValue & 0xff;
+	int tilesPerRow = int(u_sets.x);
+	int tilesPerSet = int(u_sets.y);
+	int rowsPerSet = int(u_sets.z);
+	int setsPerTexture = int(u_sets.w);
+	int tileCount = int(u_policy.x);
+	bool wrapTiles = u_policy.y > 0.5;
+	int rawTileValue = ((cellValue & 0x03ff) + int(u_params.y) + (10 * tilesPerSet)) % tilesPerSet;
+	int mapTileValue = wrapTiles ? rawTileValue % tileCount : clamp(rawTileValue, 0, tileCount - 1);
+	int tileValue = outside ? 0 : mapTileValue;
+	int tileCol = tileValue % tilesPerRow;
+	int tileRow = (tileValue / tilesPerRow) + ((tileSet % setsPerTexture) * rowsPerSet);
+	vec2 positionInTile = outside ? vec2(0.5) : fract(screenTile);
+	vec2 tilePixel = u_atlasRect.xy + vec2(float(tileCol), float(tileRow)) * u_atlas.zw + positionInTile * u_atlas.xy;
+	vec2 tileUv = tilePixel / vec2(textureSize(u_tiles, 0));
+	outColor = textureLod(u_tiles, tileUv, 0.0);
+}`;
+
+const QUAD_VS = /* glsl */ `#version 300 es
+precision highp float;
+uniform vec4 u_size;
+uniform sampler2D u_sheet;
+layout(location = 0) in vec4 a_dest;
+layout(location = 1) in vec4 a_src;
+layout(location = 2) in vec4 a_color;
+layout(location = 3) in vec4 a_color2;
+layout(location = 4) in vec4 a_dash;
+layout(location = 5) in vec4 a_xform;
+out vec2 v_uv;
+out vec2 v_local;
+out vec4 v_color;
+out vec4 v_color2;
+out vec4 v_dash;
+out float v_opacity;
+void main() {
+	vec2 corners[6] = vec2[6](
+		vec2(0.0, 0.0), vec2(1.0, 0.0), vec2(0.0, 1.0),
+		vec2(1.0, 0.0), vec2(1.0, 1.0), vec2(0.0, 1.0));
+	vec2 c = corners[gl_VertexID];
+	vec2 local = a_dest.xy + c * a_dest.zw;
+	vec2 d = local - a_xform.zw;
+	float cs = cos(a_xform.y);
+	float sn = sin(a_xform.y);
+	vec2 p = a_xform.zw + vec2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+	gl_Position = vec4(p.x / u_size.x * 2.0 - 1.0, 1.0 - p.y / u_size.y * 2.0, 0.0, 1.0);
+	v_uv = (a_src.xy + c * a_src.zw) / vec2(textureSize(u_sheet, 0));
+	v_local = local;
+	v_color = a_color;
+	v_color2 = a_color2;
+	v_dash = a_dash;
+	v_opacity = a_xform.x;
+}`;
+
+const QUAD_FS = /* glsl */ `#version 300 es
+precision highp float;
+uniform sampler2D u_sheet;
+in vec2 v_uv;
+in vec2 v_local;
+in vec4 v_color;
+in vec4 v_color2;
+in vec4 v_dash;
+in float v_opacity;
+out vec4 outColor;
+void main() {
+	vec4 c = v_color;
+	if (v_dash.x > 0.0) {
+		float along = v_dash.y > 0.5 ? v_local.y : v_local.x;
+		float k = floor((along - v_dash.z + v_dash.w) / v_dash.x);
+		if (k - 2.0 * floor(k / 2.0) > 0.5) { c = v_color2; }
+	}
+	vec4 t = textureLod(u_sheet, v_uv, 0.0) * c;
+	float a = t.a * v_opacity;
+	outColor = vec4(t.rgb * a, a);
+}`;
+
+const FRAME_VS = /* glsl */ `#version 300 es
+precision highp float;
+uniform vec4 u_size;
+layout(location = 0) in vec4 a_box;
+layout(location = 1) in vec4 a_widths;
+layout(location = 2) in vec4 a_innerTL;
+layout(location = 3) in vec4 a_innerBR;
+layout(location = 4) in vec4 a_code1;
+layout(location = 5) in vec4 a_code2;
+layout(location = 6) in vec4 a_outerTL;
+layout(location = 7) in vec4 a_outerBR;
+layout(location = 8) in vec4 a_params;
+flat out vec4 v_box;
+flat out vec4 v_widths;
+flat out vec4 v_innerTL;
+flat out vec4 v_innerBR;
+flat out vec4 v_code1;
+flat out vec4 v_code2;
+flat out vec4 v_outerTL;
+flat out vec4 v_outerBR;
+flat out vec4 v_params;
+void main() {
+	vec2 corners[6] = vec2[6](
+		vec2(0.0, 0.0), vec2(1.0, 0.0), vec2(0.0, 1.0),
+		vec2(1.0, 0.0), vec2(1.0, 1.0), vec2(0.0, 1.0));
+	float w = a_widths.x + a_widths.y + a_widths.z;
+	vec2 p = mix(a_box.xy - vec2(w), a_box.zw + vec2(w), corners[gl_VertexID]);
+	gl_Position = vec4(p.x / u_size.x * 2.0 - 1.0, 1.0 - p.y / u_size.y * 2.0, 0.0, 1.0);
+	v_box = a_box; v_widths = a_widths;
+	v_innerTL = a_innerTL; v_innerBR = a_innerBR;
+	v_code1 = a_code1; v_code2 = a_code2;
+	v_outerTL = a_outerTL; v_outerBR = a_outerBR;
+	v_params = a_params;
+}`;
+
+const FRAME_FS = /* glsl */ `#version 300 es
+precision highp float;
+uniform vec4 u_size;
+flat in vec4 v_box;
+flat in vec4 v_widths;
+flat in vec4 v_innerTL;
+flat in vec4 v_innerBR;
+flat in vec4 v_code1;
+flat in vec4 v_code2;
+flat in vec4 v_outerTL;
+flat in vec4 v_outerBR;
+flat in vec4 v_params;
+out vec4 outColor;
+void main() {
+	// As frameGpu.ts's shader: pixel centres from the top left.
+	vec2 p = vec2(gl_FragCoord.x, u_size.y - gl_FragCoord.y);
+	float l = v_box.x; float t = v_box.y; float r = v_box.z; float b = v_box.w;
+	float d = floor(max(max(l - p.x, p.x - r), max(t - p.y, p.y - b)));
+	float wi = v_widths.x; float wc = v_widths.y; float wo = v_widths.z;
+	if (d < 0.0 || d >= wi + wc + wo) { discard; }
+	bool top = p.y < t;
+	bool bottom = p.y > b;
+	bool left = !top && !bottom && p.x < l;
+	bool topLeft = top || left;
+	vec4 c;
+	if (d < wi) {
+		c = topLeft ? v_innerTL : v_innerBR;
+	} else if (d < wi + wc) {
+		c = v_code1;
+		float dash = v_widths.w;
+		if (dash > 0.0) {
+			float o = wi + wc;
+			float L = l - o; float T = t - o; float R = r + o; float B = b + o;
+			float W = R - L; float H = B - T;
+			float s;
+			if (top) { s = p.x - L; }
+			else if (!left && !bottom) { s = W + (p.y - T); }
+			else if (bottom) { s = W + H + (R - p.x); }
+			else { s = 2.0 * W + H + (B - p.y); }
+			float k = floor((s - v_params.x * u_size.z) / dash);
+			if (k - 2.0 * floor(k / 2.0) > 0.5) { c = v_code2; }
+		}
+	} else {
+		c = topLeft ? v_outerTL : v_outerBR;
+	}
+	outColor = vec4(c.rgb * c.a, c.a);
+}`;
+
+const QUAD_FLOATS = 24;
+const FRAME_FLOATS = 36;
+const WHITE = [1, 1, 1, 1] as const;
+const SOLID = '';
+
+type TileSetInfo = {
+	tilesPerRow: number;
+	tilesPerSet: number;
+	rowsPerSet: number;
+	setsPerTexture: number;
+	tileCount: number;
 };
 
-interface ShaderAttributeLocations {
-    position: GLint;
-    screenTile: GLint;
+type TileLayerGl = {
+	layer: ResolvedTileLayerSpec;
+	texture: WebGLTexture;
+	width: number;
+	height: number;
+	info: TileSetInfo;
 };
 
-interface ShaderProgramInfo {
-    program: WebGLProgram;
-    attributeLocations: ShaderAttributeLocations;
-    uniformLocations: ShaderUniformLocations;
+type Sheet = { texture: WebGLTexture; width: number; height: number } | 'loading' | 'failed';
+
+type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };
+
+function tileSetInfoForLayer(layer: ResolvedTileLayerSpec, textureWidth: number, textureHeight: number): TileSetInfo {
+	const atlasWidth = layer.atlasWidth ?? textureWidth - layer.atlasX;
+	const atlasHeight = layer.atlasHeight ?? textureHeight - layer.atlasY;
+	const tilesPerRow = Math.max(1, Math.floor(atlasWidth / layer.strideX));
+	const defaultRowsPerSet = Math.max(1, Math.floor(atlasHeight / layer.strideY));
+	const maxTilesInAtlas = tilesPerRow * defaultRowsPerSet;
+	const tileCount = layer.tileCount ?? maxTilesInAtlas;
+	const tilesPerSet = layer.tilesPerSet ?? tileCount;
+	const rowsPerSet = layer.rowsPerSet ?? Math.max(1, Math.ceil(tilesPerSet / tilesPerRow));
+	const setsPerTexture = Math.max(1, Math.floor(atlasHeight / (rowsPerSet * layer.strideY)));
+	return { tilesPerRow, tilesPerSet, rowsPerSet, setsPerTexture, tileCount };
 }
 
-
-interface BufferInfo {
-    position: WebGLBuffer | null;
-    screenTile: WebGLBuffer | null;
-    indices: WebGLBuffer | null;
-}
-
-function tileSetInfoForLayer(layer: ResolvedTileLayerSpec | undefined, textureWidth: number, textureHeight: number) {
-    const strideX = layer?.strideX ?? layer?.tileWidth ?? 16;
-    const strideY = layer?.strideY ?? layer?.tileHeight ?? 16;
-    const atlasWidth = layer?.atlasWidth ?? textureWidth - (layer?.atlasX ?? 0);
-    const atlasHeight = layer?.atlasHeight ?? textureHeight - (layer?.atlasY ?? 0);
-    const tilesPerRow = Math.max(1, Math.floor(atlasWidth / strideX));
-    const defaultRowsPerSet = Math.max(1, Math.floor(atlasHeight / strideY));
-    const maxTilesInAtlas = tilesPerRow * defaultRowsPerSet;
-    const tileCount = layer?.tileCount ?? maxTilesInAtlas;
-    const tilesPerSet = layer?.tilesPerSet ?? tileCount;
-    const rowsPerSet = layer?.rowsPerSet ?? Math.max(1, Math.ceil(tilesPerSet / tilesPerRow));
-    const setsPerTexture = Math.max(1, Math.floor(atlasHeight / (rowsPerSet * strideY)));
-    return { tilesPerRow, tilesPerSet, rowsPerSet, setsPerTexture, tileCount };
-}
-
-function samplingMode(layer: ResolvedTileLayerSpec): number {
-    return layer.sampling === 'pixel' || layer.sampling === 'nearest' ? 0 : 1;
-}
-
+/** The context options the WebGL renderer wants: an opaque canvas, no smoothing of edges. */
+export const WEBGL_CONTEXT_OPTIONS: WebGLContextAttributes = {
+	alpha: false,
+	antialias: false,
+	depth: false,
+	stencil: false,
+	premultipliedAlpha: true,
+	preserveDrawingBuffer: false,
+	powerPreference: 'high-performance',
+};
 
 class WebGLTileRenderer extends TileRenderer<WebGL2RenderingContext> {
-
-    /**
-     * A WebGLTexture object that represent the texture containing all the tiles.
-     * The texture is loaded from image data and is used by the WebGL context to render
-     * the tile graphics.
-     */
-    private tilesTextures: (WebGLTexture | null)[] | null = null;
-
-    /**
-     * A WebGLTexture object that represent the tiles of the map.
-     * The texture is loaded from tile data and is used by the WebGL context to render
-     * the tile graphics.
-     */
-    private mapTexture: WebGLTexture | null = null;
-    private mopTexture: WebGLTexture | null = null;
-
-    /**
-     * The width of the tiles texture in pixels.
-     */
-    private tilesWidth: number = 0;
-
-    /**
-     * The height of the tiles texture in pixels.
-     */
-    private tilesHeight: number = 0;
-    private tileSetInfos: Array<{ tilesPerRow: number; tilesPerSet: number; rowsPerSet: number; setsPerTexture: number; tileCount: number }> = [];
-
-    /**
-     * Stores information about the WebGL program that compiles and links the vertex and
-     * fragment shaders. The program info includes references to the compiled shaders and
-     * is used during rendering to apply the shaders to the rendered tiles.
-     */
-    private tileProgramInfo: ShaderProgramInfo | null = null; // Replace with appropriate type once defined
-
-    /**
-     * Holds the buffer information for vertex attributes. The tile buffer is used to store
-     * vertices, texture coordinates, and other per-vertex data necessary for rendering the tiles.
-     */
-    private tileBufferInfo: BufferInfo | null = null; // Replace with appropriate type once defined
-
-    /**
-     * Array of screen tile texture map coordinates.
-     * */
-    private screenTileArray: Float32Array = new Float32Array([
-        0.0,  0.0, // First triangle
-        1.0,  0.0,
-        0.0,  1.0,
-        0.0,  1.0, // Second triangle
-        1.0,  0.0,
-        1.0,  1.0,
-    ]);
-
-    public tileLayerCount = 8;
-
-    constructor() {
-        super();
-    }
-
-    private textureMagFilter(layer?: ResolvedTileLayerSpec): number {
-        if (!this.context) return 0;
-        return layer?.sampling === 'linear' || layer?.sampling === 'mipmap'
-            ? this.context.LINEAR
-            : this.context.NEAREST;
-    }
-
-    private textureMinFilter(layer?: ResolvedTileLayerSpec): number {
-        if (!this.context) return 0;
-        if (layer?.mipmaps === 'gpu') {
-            return layer.sampling === 'nearest' || layer.sampling === 'pixel'
-                ? this.context.NEAREST_MIPMAP_NEAREST
-                : this.context.LINEAR_MIPMAP_LINEAR;
-        }
-        return this.textureMagFilter(layer);
-    }
-
-    /**
-     * Initializes the WebGLTileRenderer with the WebGL context and loads the tile texture.
-     * @param canvas The canvas.
-     * @param context The WebGL rendering context.
-     * @param mapData A Uint16Array representing the tile data of the map.
-     * @param mopData A Uint16Array representing the tile data of the mop.
-     * @param mapWidth The x dimension of the map measured in number of tiles.
-     * @param mapHeight The y dimension of the map measured in number of tiles.
-     * @param tileWidth The x dimension of a single tile measured in pixels.
-     * @param tileHeight The y dimension of a single tile measured in pixels.
-     * @param tileTextureURLs The URLs of the tile texture images to be loaded.
-     * @returns A promise that resolves when the renderer is fully initialized and the texture is loaded.
-     */
-    async initialize(
-        canvas: HTMLCanvasElement,
-        context: WebGL2RenderingContext,
-        mapData: Uint16Array,
-        mopData: Uint16Array,
-        mapWidth: number,
-        mapHeight: number,
-        tileWidth: number,
-        tileHeight: number,
-        tileTextureURLs: TileLayerSource[],
-    ): Promise<void> {
-    
-        await super.initialize(canvas, context, mapData, mopData, mapWidth, mapHeight, tileWidth, tileHeight, tileTextureURLs);
-
-        this.context = context;
-        this.zoom = 1; // Adjust initial zoom level to fit more tiles on screen
-
-        this.tileProgramInfo = this.createShaderProgram();
-        this.tileBufferInfo = this.createBuffers();
-        this.mapTexture = this.createMapTexture(mapData, mapWidth, mapHeight);
-        this.mopTexture = this.createMapTexture(mopData, mapWidth, mapHeight);
-
-        await this.loadTextures(tileTextureURLs);
-
-    }
-    
-    /**
-     * Creates a texture from the map data array.
-     */
-    private createMapTexture(mapData: Uint16Array, mapWidth: number, mapHeight: number): WebGLTexture | null {
-
-        if (!this.context) {
-            console.error('GL context is not initialized.');
-            return null;
-        }
-    
-        const texture = 
-            this.context.createTexture();
-
-        this.context.bindTexture(
-            this.context.TEXTURE_2D, 
-            texture);
-
-        // Load the texture with the map data.
-        // Assuming mapData is an array of 16-bit unsigned integers.
-        this.context.texImage2D(
-            this.context.TEXTURE_2D, 
-            0,
-            this.context.R16UI,
-            this.mapHeight, // Map data is column major order, so the width is the second dimension.
-            this.mapWidth, 
-            0,
-            this.context.RED_INTEGER, 
-            this.context.UNSIGNED_SHORT, 
-            mapData);
-
-        // Set texture parameters
-        this.context.texParameteri(
-            this.context.TEXTURE_2D, 
-            this.context.TEXTURE_WRAP_S, 
-            this.context.CLAMP_TO_EDGE);
-        
-        this.context.texParameteri(
-            this.context.TEXTURE_2D, 
-            this.context.TEXTURE_WRAP_T, 
-            this.context.CLAMP_TO_EDGE);
-        
-        this.context.texParameteri(
-            this.context.TEXTURE_2D, 
-            this.context.TEXTURE_MIN_FILTER, 
-            this.context.NEAREST);
-        
-        this.context.texParameteri(
-            this.context.TEXTURE_2D, 
-            this.context.TEXTURE_MAG_FILTER, 
-            this.context.NEAREST);
-    
-        return texture;
-    }
-
-    public updateMapData(mapData: Uint16Array, mopData: Uint16Array): void {
-        if (!this.context || !this.mapTexture) {
-            throw new Error('The WebGL context or map texture is not initialized.');
-            return;
-        }
-
-        this.context.bindTexture(
-            this.context.TEXTURE_2D, 
-            this.mapTexture); 
-
-        // Load the map texture with the map data.
-        // Assuming mapData is an array of 16-bit unsigned integers.
-        this.context.texImage2D(
-            this.context.TEXTURE_2D, 
-            0,
-            this.context.R16UI,
-            this.mapHeight, // Map data is column major order, so the width is the second dimension.
-            this.mapWidth, 
-            0,
-            this.context.RED_INTEGER, 
-            this.context.UNSIGNED_SHORT, 
-            mapData);
-
-        this.context.bindTexture(
-            this.context.TEXTURE_2D, 
-            this.mopTexture); 
-
-        // Load the mop texture with the mop data.
-        // Assuming mapData is an array of 16-bit unsigned integers.
-        this.context.texImage2D(
-            this.context.TEXTURE_2D, 
-            0,
-            this.context.R16UI,
-            this.mapHeight, // Map data is column major order, so the width is the second dimension.
-            this.mapWidth, 
-            0,
-            this.context.RED_INTEGER, 
-            this.context.UNSIGNED_SHORT, 
-            mopData);
-    }
-    
-    public async loadTextures(tileTextureURLs: TileLayerSource[] | null): Promise<void> {
-
-        if (!this.context) {
-            throw new Error('GL context or tileTextureURLs are not initialized.');
-        }
-
-        const promises = [];
-
-        this.tilesTextures = [];
-        for (let i = 0; i < this.tileLayerCount; i++) {
-
-            const texture = this.tilesTextures[i] =
-                this.context.createTexture();
-
-            const url =
-                this.tileLayers[i]?.url || null;
-
-            if (url) {
-
-                const promise = new Promise<void>((resolve, reject) => {
-                    if (!this.context) {
-                        reject(new Error('GL context is not initialized.'));
-                        return;
-                    }
-            
-                    this.context.bindTexture(
-                        this.context.TEXTURE_2D, 
-                        texture);
-
-                    // Initialize the texture with a 1x1 pixel to prevent issues on slow networks
-                    this.context.texImage2D(
-                        this.context.TEXTURE_2D,
-                        0,
-                        this.context.RGBA,
-                        1,
-                        1,
-                        0, 
-                        this.context.RGBA, 
-                        this.context.UNSIGNED_BYTE,
-                        new Uint8Array([0, 0, 0, 255])); // opaque black
-                    // Asynchronously load the image for the texture
-                    const image =
-                        new Image();
-                    // Asked for with CORS, so a page that mounts the game from another site can still read its pixels.
-                    image.crossOrigin = 'anonymous';
-
-                    image.onload = () => {
-                        if (!this.context) {
-                            reject(new Error('GL context is not initialized.'));
-                            return;
-                        }
-
-                        //console.log("WebGLTileRenderer: loadTextures: image.onload:", "i:", i, "url:", url, "image:", image, "image.width:", image.width, "image.height:", image.height);  
-
-                        this.tilesWidth = image.width;
-                        this.tilesHeight = image.height;
-                        this.tileSetInfos[i] = tileSetInfoForLayer(this.tileLayers[i], image.width, image.height);
-
-                        this.context.bindTexture(
-                            this.context.TEXTURE_2D,
-                            texture);
-
-                        this.context.texImage2D(
-                            this.context.TEXTURE_2D, 
-                            0, 
-                            this.context.RGBA, 
-                            this.context.RGBA, 
-                            this.context.UNSIGNED_BYTE, 
-                            image);
-
-                        // Setup texture so that we can render it at non-power of 2 sizes
-
-                        this.context.texParameteri(
-                            this.context.TEXTURE_2D, 
-                            this.context.TEXTURE_WRAP_S, 
-                            this.context.CLAMP_TO_EDGE);
-
-                        this.context.texParameteri(
-                            this.context.TEXTURE_2D, 
-                            this.context.TEXTURE_WRAP_T, 
-                            this.context.CLAMP_TO_EDGE);
-
-                        this.context.texParameteri(
-                            this.context.TEXTURE_2D, 
-                            this.context.TEXTURE_MIN_FILTER, 
-                            this.textureMinFilter(this.tileLayers[i]));
-
-                        this.context.texParameteri(
-                            this.context.TEXTURE_2D, 
-                            this.context.TEXTURE_MAG_FILTER, 
-                            this.textureMagFilter(this.tileLayers[i]));
-
-                        if (this.tileLayers[i]?.mipmaps === 'gpu') {
-                            this.context.generateMipmap(this.context.TEXTURE_2D);
-                        }
-
-                        resolve();
-                    };
-                    image.onerror = () => {
-                        reject(new Error(`Failed to load texture ${i} at ${url}`));
-                    };
-                    image.src = url;
-                });
-
-                //await promise;
-                promises.push(promise);
-            }
-        }
-
-        await Promise.all(promises);
-    }
-    
-    /**
-     * Creates and compiles a shader program for use in rendering the tile map.
-     * This is where you would define your vertex and fragment shaders, compile them,
-     * and link them into a program.
-     * @returns The created ShaderProgramInfo.
-     */
-    private createShaderProgram(): ShaderProgramInfo {
-
-        if (!this.context) {
-            throw new Error('The WebGL context is not initialized.');
-        }
-
-        // Define the source code for the vertex shader.
-        const vsSource = `#version 300 es
-            precision mediump float;
-            in vec3 a_position;
-            in vec2 a_screenTile;
-            out vec2 v_screenTile;
-
-            void main() {
-                gl_Position = vec4(a_position, 1.0);
-                v_screenTile = a_screenTile;
-            }
-        `;
-
-        // Define the source code for the fragment shader.
-        const fsSource = `#version 300 es
-            precision highp float;
-            precision highp usampler2D;
-            uniform vec4 u_tileSourceStride;
-            uniform vec4 u_tileSetInfo;
-            uniform vec4 u_tileAtlasRect;
-            uniform vec4 u_tilePolicy;
-            uniform vec2 u_tileRotateLayer;
-            uniform vec2 u_mapSize;
-            uniform usampler2D u_map;
-            uniform usampler2D u_mop;
-            uniform sampler2D u_tiles[8];
-            in vec2 v_screenTile;
-            out vec4 fragColor;
-
-            const vec4 color_brown = vec4(0.8, 0.5, 0.4, 1.0);
-            
-            void main() {
-
-                // Calculate the screen tile coordinate.
-                vec2 screenTileColRow = floor(v_screenTile);
-                vec2 screenTilePosition = fract(v_screenTile);
-
-                int cellValue = 0;
-                vec2 cellUV;
-                bool outOfBounds = false;
-
-                // Check if the screen tile coordinate is out of the map bounds.
-                // u_mapSize is the map size in tiles in column-major order so x is rows and y is columns
-                if (screenTileColRow.x <  0.0         || screenTileColRow.y <  0.0 || 
-                    screenTileColRow.x >= u_mapSize.y || screenTileColRow.y >= u_mapSize.x) {
-                    outOfBounds = true;
-                } else {
-
-                    // Calculate cell column and row
-                    vec2 cellColRow = screenTileColRow;
-                    vec2 cellRowCol = vec2(cellColRow.y, cellColRow.x);
-                    cellUV = cellRowCol / u_mapSize;
-
-                    // XXX: Mystery fudge factor to prevent sampling from adjacent cells every 6 rows!
-                    cellUV.x = cellUV.x * 1.00001;
-
-                    cellValue =
-                        int(texture(u_map, cellUV).r);
-                }
-
-                int mopValue =
-                    int(texture(u_mop, cellUV).r);
-                int tileSet =
-                    mopValue & 0xff;
-
-                int tileRotate =
-                    int(u_tileRotateLayer.x);
-                int tileLayer =
-                    int(u_tileRotateLayer.y);
-
-                ivec2 tilesSize;
-                switch (tileLayer) {
-                    case 0: tilesSize = textureSize(u_tiles[0], 0); break;
-                    case 1: tilesSize = textureSize(u_tiles[1], 0); break;
-                    case 2: tilesSize = textureSize(u_tiles[2], 0); break;
-                    case 3: tilesSize = textureSize(u_tiles[3], 0); break;
-                    case 4: tilesSize = textureSize(u_tiles[4], 0); break;
-                    case 5: tilesSize = textureSize(u_tiles[5], 0); break;
-                    case 6: tilesSize = textureSize(u_tiles[6], 0); break;
-                    case 7: tilesSize = textureSize(u_tiles[7], 0); break;
-                }
-
-                vec2 tileSourceSize = u_tileSourceStride.xy;
-                vec2 tileStride = u_tileSourceStride.zw;
-                int tilesPerRow = int(u_tileSetInfo.x);
-                int tilesPerSet = 
-                    int(u_tileSetInfo.y);
-                int rowsPerSet =
-                    int(u_tileSetInfo.z);
-                int setsPerTexture =
-                    int(u_tileSetInfo.w);
-                int tileCount =
-                    int(u_tilePolicy.x);
-                bool wrapTiles =
-                    u_tilePolicy.y > 0.5;
-                bool pixelSampling =
-                    u_tilePolicy.z < 0.5;
-                int setRow =
-                    (tileSet % setsPerTexture) * rowsPerSet;
-
-                int cellRotatedValue =
-                    outOfBounds
-                        ? cellValue
-                        : ((cellValue & 0x03ff) + 
-                           tileRotate +
-                           (10 * tilesPerSet));
-                int rawTileValue =
-                    int(mod(float(cellRotatedValue), float(tilesPerSet)));
-                int tileValue =
-                    wrapTiles
-                        ? int(mod(float(rawTileValue), float(tileCount)))
-                        : clamp(rawTileValue, 0, tileCount - 1);
-
-                // Calculate tile row and column from cell value
-                int tileRow = int(floor(float(tileValue) / float(tilesPerRow))) + setRow;
-                int tileCol = int(mod(float(tileValue), float(tilesPerRow)));
-
-                // Calculate which pixel of the tile to sample
-                vec2 tileCorner = u_tileAtlasRect.xy + vec2(tileCol, tileRow) * tileStride;
-                vec2 tilePixel = tileCorner + (screenTilePosition * tileSourceSize);
-                vec2 uv = tilePixel / vec2(tilesSize.x, tilesSize.y);
-
-                // Sample the tile
-                vec4 tileColor;
-                if (pixelSampling) {
-                    ivec2 texel = ivec2(clamp(floor(tilePixel), vec2(0.0), vec2(tilesSize) - vec2(1.0)));
-                    switch (tileLayer) {
-                        case 0: tileColor = texelFetch(u_tiles[0], texel, 0); break;
-                        case 1: tileColor = texelFetch(u_tiles[1], texel, 0); break;
-                        case 2: tileColor = texelFetch(u_tiles[2], texel, 0); break;
-                        case 3: tileColor = texelFetch(u_tiles[3], texel, 0); break;
-                        case 4: tileColor = texelFetch(u_tiles[4], texel, 0); break;
-                        case 5: tileColor = texelFetch(u_tiles[5], texel, 0); break;
-                        case 6: tileColor = texelFetch(u_tiles[6], texel, 0); break;
-                        case 7: tileColor = texelFetch(u_tiles[7], texel, 0); break;
-                    }
-                } else {
-                    switch (tileLayer) {
-                        case 0: tileColor = texture(u_tiles[0], uv); break;
-                        case 1: tileColor = texture(u_tiles[1], uv); break;
-                        case 2: tileColor = texture(u_tiles[2], uv); break;
-                        case 3: tileColor = texture(u_tiles[3], uv); break;
-                        case 4: tileColor = texture(u_tiles[4], uv); break;
-                        case 5: tileColor = texture(u_tiles[5], uv); break;
-                        case 6: tileColor = texture(u_tiles[6], uv); break;
-                        case 7: tileColor = texture(u_tiles[7], uv); break;
-                    }
-                }
-
-                fragColor = tileColor;
-            }
-        `;
-
-        // Compile shaders and create a WebGL program.
-        const program: WebGLProgram = this.compileShaders(vsSource, fsSource);
-        if (!program) {
-            throw new Error('Unable to create shader program');
-        }
-
-        // Fetch the locations of the shader attributes and uniforms.
-        const attributeLocations: ShaderAttributeLocations = {
-            position: this.context.getAttribLocation(program, 'a_position'),
-            screenTile: this.context.getAttribLocation(program, 'a_screenTile'),
-        };
-
-        const uniformLocations: ShaderUniformLocations = {
-            tileSourceStride: this.context.getUniformLocation(program, 'u_tileSourceStride'),
-            tileSetInfo: this.context.getUniformLocation(program, 'u_tileSetInfo'),
-            tileAtlasRect: this.context.getUniformLocation(program, 'u_tileAtlasRect'),
-            tilePolicy: this.context.getUniformLocation(program, 'u_tilePolicy'),
-            tileRotateLayer: this.context.getUniformLocation(program, 'u_tileRotateLayer'),
-            tiles: [],
-            mapSize: this.context.getUniformLocation(program, 'u_mapSize'),
-            map: this.context.getUniformLocation(program, 'u_map'),
-            mop: this.context.getUniformLocation(program, 'u_mop'),
-        };
-
-        // Populate the uniform location array
-        for (let i = 0; i < this.tileLayerCount; i++) {
-            uniformLocations.tiles![i] = this.context.getUniformLocation(program, `u_tiles[${i}]`);
-        }
-
-        // Check if fetching locations failed for any attribute or uniform.
-
-        for (const [key, value] of Object.entries(attributeLocations)) {
-            if (value === -1) {
-                throw new Error(`Shader attribute location not found: ${key}`);
-            }
-        }
-
-        for (const [key, value] of Object.entries(uniformLocations)) {
-            if (value === null) {
-                throw new Error(`Shader uniform location not found: ${key}`);
-            }
-            if (key == 'tiles') {
-                if (value.length != this.tileLayerCount) {
-                    throw new Error(`Shader uniform location not found: ${key}`);
-                } else {
-                    for (const [key2, value2] of Object.entries(value)) {
-                        if (value === null) {
-                            throw new Error(`Shader uniform location not found: ${key} ${key2}`);
-                        }
-                    }
-                }
-            }
-        }
-
-        return {
-            program,
-            attributeLocations,
-            uniformLocations,
-        };
-    }
-
-    private compileShaders(vsSource: string, fsSource: string): WebGLProgram {
-
-        if (!this.context) {
-            throw new Error('The WebGL context is not initialized.');
-        }
-
-        // Create vertex shader
-        const vertexShader = 
-            this.loadShader(
-                this.context.VERTEX_SHADER, 
-                vsSource);
-
-        // Create fragment shader
-        const fragmentShader = 
-            this.loadShader(
-                this.context.FRAGMENT_SHADER, 
-                fsSource);
-
-        // Create the shader program
-        const program = 
-            this.context.createProgram();
-        if (!program) {
-            throw new Error('Unable to create shader program');
-        }
-
-        // Attach the vertex and fragment shaders to the program
-        this.context.attachShader(
-            program, 
-            vertexShader);
-        this.context.attachShader(
-            program, 
-            fragmentShader);
-
-        // Link the program
-        this.context.linkProgram(
-            program);
-
-        // Check if the program linked successfully
-        if (!this.context.getProgramParameter(
-                program, 
-                this.context.LINK_STATUS)) {
-            const infoLog = 
-                this.context.getProgramInfoLog(
-                    program);
-            this.context.deleteProgram(
-                program);
-            throw new Error('Failed to link shader program: ' + infoLog);
-        }
-
-        return program;
-    }
-
-    private loadShader(type: number, source: string): WebGLShader {
-
-        if (!this.context) {
-            throw new Error('The WebGL context is not initialized.');
-        }
-
-        const shader = 
-            this.context.createShader(
-                type);
-        if (!shader) {
-            throw new Error('Unable to create shader.');
-        }
-
-        // Set the shader source code
-        this.context.shaderSource(
-            shader, 
-            source);
-
-        // Compile the shader
-        this.context.compileShader(
-            shader);
-
-        // Check for compilation errors
-        if (!this.context.getShaderParameter(
-                shader, 
-                this.context.COMPILE_STATUS)) {
-            const infoLog = 
-                this.context.getShaderInfoLog(
-                    shader);
-            this.context.deleteShader(
-                shader);
-            throw new Error('An error occurred compiling the shaders: ' + infoLog);
-        }
-
-        return shader;
-    }
-
-    /**
-     * Creates buffers for vertex attributes and sets them up.
-     * This is where you would create vertex buffers and bind the data for vertices and texture coordinates.
-     */
-    private createBuffers(): BufferInfo {
-        if (!this.context) {
-            throw new Error('The WebGL context is not initialized.');
-        }
-    
-        const positionBuffer: WebGLBuffer | null = this.context.createBuffer();
-        this.context.bindBuffer(this.context.ARRAY_BUFFER, positionBuffer);
-        const positions: number[] = [
-            // First triangle
-            -1.0,  1.0, 0.0, // Top left
-             1.0,  1.0, 0.0, // Top right
-            -1.0, -1.0, 0.0, // Bottom left
-    
-            // Second triangle
-             1.0,  1.0, 0.0, // Top right
-            -1.0, -1.0, 0.0, // Bottom left
-             1.0, -1.0, 0.0, // Bottom right
-        ];
-        this.context.bufferData(this.context.ARRAY_BUFFER, new Float32Array(positions), this.context.STATIC_DRAW);
-    
-        const screenTileCoordinates: number[] = [
-            // First triangle
-            0.0,  1.0, // Bottom left
-            1.0,  1.0, // Bottom right
-            0.0,  0.0, // Top left
-        
-            // Second triangle
-            1.0,  1.0, // Bottom right
-            0.0,  0.0, // Top left
-            1.0,  0.0, // Top right
-        ];
-
-        const screenTileBuffer: WebGLBuffer | null = this.context.createBuffer();
-        this.context.bindBuffer(this.context.ARRAY_BUFFER, screenTileBuffer);
-        this.context.bufferData(this.context.ARRAY_BUFFER, this.screenTileArray, this.context.DYNAMIC_DRAW);
-    
-        const indexBuffer: WebGLBuffer | null = this.context.createBuffer();
-        this.context.bindBuffer(this.context.ELEMENT_ARRAY_BUFFER, indexBuffer);
-        const indices: number[] = [
-            0, 1, 2, // First triangle
-            3, 4, 5, // Second triangle
-        ];
-        this.context.bufferData(this.context.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), this.context.STATIC_DRAW);
-    
-        return {
-            position: positionBuffer,
-            screenTile: screenTileBuffer,
-            indices: indexBuffer,
-        };
-    }
-    
-    updateScreenTileArray() {
-        if (!this.context || !this.tileBufferInfo) {
-            throw new Error('The WebGL context is not initialized.');
-        }
-    
-        var px = this.panX * this.tileWidth;
-        var py = this.panY * this.tileHeight;
-        var z = 4 * this.zoom;
-
-        var left =   (px - (this.screenWidth  / z)) / this.tileWidth;
-        var right =  (px + (this.screenWidth  / z)) / this.tileWidth;
-        var top =    (py - (this.screenHeight / z)) / this.tileHeight;
-        var bottom = (py + (this.screenHeight / z)) / this.tileHeight;
-
-        this.screenTileArray.set([
-            // First triangle
-            left, top,
-            right, top,
-            left, bottom,
-            // Second triangle
-            right, top,
-            left, bottom,
-            right, bottom
-        ]);
-    
-        this.context.bindBuffer(this.context.ARRAY_BUFFER, this.tileBufferInfo.screenTile);
-        this.context.bufferSubData(this.context.ARRAY_BUFFER, 0, this.screenTileArray);
-    }
-
-    render(): void {
-        if (!this.canvas || !this.context || !this.tileProgramInfo || !this.tileBufferInfo || !this.tilesTextures || !this.mapTexture || !this.mopTexture) {
-            throw new Error('The canvas, WebGL context, shaders, or textures are not properly initialized.');
-        }
-
-        this.syncViewportScreenScale(false);
-        this.context.viewport(0, 0, this.context.drawingBufferWidth, this.context.drawingBufferHeight);
-
-        //this.context.clearColor(0.0, 0.0, 0.0, 1.0);
-        //this.context.clear(this.context.COLOR_BUFFER_BIT | this.context.DEPTH_BUFFER_BIT);
-
-        this.context.useProgram(this.tileProgramInfo.program);
-
-        const layer = this.tileLayers[this.tileLayer] ?? this.tileLayers.find((candidate) => candidate.url);
-        const layerInfo = this.tileSetInfos[this.tileLayer] ?? this.tileSetInfos.find(Boolean);
-        if (!layer || !layerInfo) {
-            throw new Error('The selected tile layer is not loaded.');
-        }
-
-        this.context.uniform4f(
-            this.tileProgramInfo.uniformLocations.tileSourceStride,
-            layer.tileWidth,
-            layer.tileHeight,
-            layer.strideX,
-            layer.strideY
-        );
-        this.context.uniform4f(
-            this.tileProgramInfo.uniformLocations.tileSetInfo,
-            layerInfo.tilesPerRow,
-            layerInfo.tilesPerSet,
-            layerInfo.rowsPerSet,
-            layerInfo.setsPerTexture
-        );
-        this.context.uniform4f(
-            this.tileProgramInfo.uniformLocations.tileAtlasRect,
-            layer.atlasX,
-            layer.atlasY,
-            layer.atlasWidth ?? this.tilesWidth - layer.atlasX,
-            layer.atlasHeight ?? this.tilesHeight - layer.atlasY
-        );
-        this.context.uniform4f(
-            this.tileProgramInfo.uniformLocations.tilePolicy,
-            layerInfo.tileCount,
-            layer.wrap === 'repeat' ? 1 : 0,
-            samplingMode(layer),
-            0
-        );
-        this.context.uniform2f(this.tileProgramInfo.uniformLocations.tileRotateLayer, this.tileRotate, this.tileLayer);
-
-        this.context.activeTexture(this.context.TEXTURE0);
-        this.context.bindTexture(this.context.TEXTURE_2D, this.mapTexture);
-        this.context.texSubImage2D(
-            this.context.TEXTURE_2D, 0, 
-            0, 0, 
-            this.mapHeight, // Map data is column major order, so the width is the second dimension.
-            this.mapWidth, 
-            this.context.RED_INTEGER, 
-            this.context.UNSIGNED_SHORT, 
-            this.mapData
-        );
-        this.context.uniform1i(this.tileProgramInfo.uniformLocations.map, 0);
-
-        this.context.activeTexture(this.context.TEXTURE1); 
-        this.context.bindTexture(this.context.TEXTURE_2D, this.mopTexture);
-        this.context.texSubImage2D(
-            this.context.TEXTURE_2D, 0, 
-            0, 0, 
-            this.mapHeight, // Map data is column major order, so the width is the second dimension.
-            this.mapWidth, 
-            this.context.RED_INTEGER, 
-            this.context.UNSIGNED_SHORT, 
-            this.mopData
-        );
-        this.context.uniform1i(this.tileProgramInfo.uniformLocations.mop, 1);
-
-        for (let i = 0; i < this.tileLayerCount; i++) {
-            const tileTexture = this.tilesTextures[i];
-            const uniformLocation = this.tileProgramInfo.uniformLocations.tiles![i];
-            const textureID = this.context.TEXTURE2 + i;
-            //console.log("WebGLTileRenderer: render:", "i:", i, "tileTexture:", tileTexture, "uniformLocation:", uniformLocation, "textureID:", textureID);
-            this.context.activeTexture(textureID);
-            this.context.bindTexture(this.context.TEXTURE_2D, tileTexture);
-            this.context.uniform1i(uniformLocation, 2 + i);
-        }
-
-        // Map data is column major order, so the width is the second dimension.
-        this.context.uniform2f(this.tileProgramInfo.uniformLocations.mapSize, this.mapHeight, this.mapWidth);
-
-        this.context.bindBuffer(this.context.ARRAY_BUFFER, this.tileBufferInfo.position);
-        this.context.vertexAttribPointer(this.tileProgramInfo.attributeLocations.position, 3, this.context.FLOAT, false, 0, 0);
-        this.context.enableVertexAttribArray(this.tileProgramInfo.attributeLocations.position);
-
-        this.updateScreenTileArray();
-
-        this.context.bindBuffer(this.context.ARRAY_BUFFER, this.tileBufferInfo.screenTile);
-        this.context.vertexAttribPointer(this.tileProgramInfo.attributeLocations.screenTile, 2, this.context.FLOAT, false, 0, 0);
-        this.context.enableVertexAttribArray(this.tileProgramInfo.attributeLocations.screenTile);
-
-        this.context.bindBuffer(this.context.ELEMENT_ARRAY_BUFFER, this.tileBufferInfo.indices);
-
-        this.context.drawElements(this.context.TRIANGLES, 6, this.context.UNSIGNED_SHORT, 0);
-    }
-    
+	/** Zoomed out, move each pixel's sample within its footprint every frame, against moiré. */
+	dither = true;
+	private ditherFrame = 0;
+	/** The layers over the tiles, the same as the WebGPU renderer's and drawn the same. */
+	overlays: MapOverlays = defaultMapOverlays();
+	/** Called when something loaded late (a sprite sheet) or the context came back: draw again. */
+	onNeedsRender: (() => void) | null = null;
+
+	private gl: WebGL2RenderingContext | null = null;
+	private tileProgram: Program | null = null;
+	private quadProgram: Program | null = null;
+	private frameProgram: Program | null = null;
+	private vao: WebGLVertexArrayObject | null = null;
+	private quadVao: WebGLVertexArrayObject | null = null;
+	private frameVao: WebGLVertexArrayObject | null = null;
+	private quadBuffer: WebGLBuffer | null = null;
+	private frameBuffer: WebGLBuffer | null = null;
+	private mapTexture: WebGLTexture | null = null;
+	private mopTexture: WebGLTexture | null = null;
+	private tileLayersGl: Array<TileLayerGl | null> = [];
+	private sheets = new Map<string, Sheet>();
+	private tileImages: Array<ImageBitmap | null> = [];
+	private lost = false;
+
+	async initialize(
+		canvas: HTMLCanvasElement,
+		context: WebGL2RenderingContext,
+		mapData: Uint16Array,
+		mopData: Uint16Array,
+		mapWidth: number,
+		mapHeight: number,
+		tileWidth: number,
+		tileHeight: number,
+		tileTextureURLs: TileLayerSource[],
+	): Promise<void> {
+		await super.initialize(canvas, context, mapData, mopData, mapWidth, mapHeight, tileWidth, tileHeight, tileTextureURLs);
+		this.context = context;
+		this.gl = context;
+		this.zoom = 1;
+		this.tileImages = await Promise.all(this.tileLayers.map((layer) => (layer.url ? loadImageBitmap(layer.url) : null)));
+		this.createResources();
+		// The system may take the GPU away (sleep, a driver reset, too many contexts); when it gives
+		// it back, everything on it is made again.
+		canvas.addEventListener('webglcontextlost', (event) => {
+			event.preventDefault();
+			this.lost = true;
+		});
+		canvas.addEventListener('webglcontextrestored', () => {
+			this.lost = false;
+			this.sheets = new Map();
+			this.createResources();
+			this.onNeedsRender?.();
+		});
+	}
+
+	/** Device pixels per cursor line now. */
+	cursorUnit(): number {
+		return cursorUnit(this.overlays, this);
+	}
+
+	/** True while something is animated (crawling ants): draw again on the next frame. */
+	animating(): boolean {
+		return overlaysAnimating(this.overlays);
+	}
+
+	render(): void {
+		const gl = this.gl;
+		if (!gl || !this.canvas || !this.tileProgram || !this.mapTexture || !this.mopTexture) {
+			throw new Error('WebGLTileRenderer is not initialized.');
+		}
+		if (this.lost || gl.isContextLost()) return;
+		const tileLayer = this.tileLayersGl[this.tileLayer] ?? this.tileLayersGl.find((layer): layer is TileLayerGl => layer !== null);
+		if (!tileLayer) throw new Error('WebGLTileRenderer requires at least one tile texture.');
+
+		this.syncViewportScreenScale(false);
+		const W = this.canvas.width;
+		const H = this.canvas.height;
+		gl.viewport(0, 0, W, H);
+		gl.disable(gl.BLEND);
+		gl.clearColor(0, 0, 0, 1);
+		gl.clear(gl.COLOR_BUFFER_BIT);
+
+		this.uploadMap(this.mapTexture, this.mapData);
+		this.uploadMap(this.mopTexture, this.mopData);
+
+		const p = this.tileProgram;
+		gl.useProgram(p.program);
+		const linear = tileLayer.layer.sampling === 'linear';
+		gl.activeTexture(gl.TEXTURE0);
+		gl.bindTexture(gl.TEXTURE_2D, this.mapTexture);
+		gl.activeTexture(gl.TEXTURE1);
+		gl.bindTexture(gl.TEXTURE_2D, this.mopTexture);
+		gl.activeTexture(gl.TEXTURE2);
+		gl.bindTexture(gl.TEXTURE_2D, tileLayer.texture);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, linear ? gl.LINEAR : gl.NEAREST);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, linear ? gl.LINEAR : gl.NEAREST);
+		gl.uniform1i(p.uniforms.u_mapTexture, 0);
+		gl.uniform1i(p.uniforms.u_mopTexture, 1);
+		gl.uniform1i(p.uniforms.u_tiles, 2);
+		const L = tileLayer.layer;
+		const info = tileLayer.info;
+		gl.uniform4f(p.uniforms.u_screen, W, H, this.panX, this.panY);
+		gl.uniform4f(p.uniforms.u_map, this.mapWidth, this.mapHeight, this.tileWidth, this.tileHeight);
+		gl.uniform4f(p.uniforms.u_atlas, L.tileWidth, L.tileHeight, L.strideX, L.strideY);
+		gl.uniform4f(p.uniforms.u_sets, info.tilesPerRow, info.tilesPerSet, info.rowsPerSet, info.setsPerTexture);
+		gl.uniform4f(p.uniforms.u_atlasRect, L.atlasX, L.atlasY, L.atlasWidth ?? tileLayer.width - L.atlasX, L.atlasHeight ?? tileLayer.height - L.atlasY);
+		gl.uniform4f(p.uniforms.u_policy, info.tileCount, L.wrap === 'repeat' ? 1 : 0, L.opacity, 0);
+		this.ditherFrame = (this.ditherFrame + 1) % 65536;
+		gl.uniform4f(p.uniforms.u_params, 4 * this.zoom, this.tileRotate, this.dither ? 1 : 0, this.ditherFrame);
+		gl.bindVertexArray(this.vao);
+		gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+		// The layers over the tiles, in the WebGPU renderer's order.
+		gl.enable(gl.BLEND);
+		gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+		const o = this.overlays;
+		this.drawQuads([...(o.show.sprites ? o.sprites : []), ...o.extra.flatMap((layer) => layer.quads)], W, H);
+		const seconds = performance.now() / 1000;
+		this.drawFrames(tileCursorFrames(o, this, seconds), W, H, seconds);
+		this.drawQuads(pointerLayerRects(o, this), W, H);
+		gl.bindVertexArray(null);
+	}
+
+	private createResources(): void {
+		const gl = this.gl!;
+		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+		gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+		gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+		gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+		this.tileProgram = createProgram(gl, TILE_VS, TILE_FS);
+		this.quadProgram = createProgram(gl, QUAD_VS, QUAD_FS);
+		this.frameProgram = createProgram(gl, FRAME_VS, FRAME_FS);
+		this.vao = gl.createVertexArray();
+		[this.quadVao, this.quadBuffer] = createInstanceArray(gl, QUAD_FLOATS / 4);
+		[this.frameVao, this.frameBuffer] = createInstanceArray(gl, FRAME_FLOATS / 4);
+		this.mapTexture = this.createMapTexture();
+		this.mopTexture = this.createMapTexture();
+		this.tileLayersGl = this.tileLayers.map((layer, i) => {
+			const image = this.tileImages[i];
+			if (!image) return null;
+			return { layer, texture: createRgbaTexture(gl, image), width: image.width, height: image.height, info: tileSetInfoForLayer(layer, image.width, image.height) };
+		});
+		// Solid quads sample one white texel.
+		this.sheets.set(SOLID, { texture: createRgbaTexture(gl, new Uint8Array([255, 255, 255, 255]), 1, 1), width: 1, height: 1 });
+	}
+
+	private createMapTexture(): WebGLTexture {
+		const gl = this.gl!;
+		const texture = gl.createTexture()!;
+		gl.bindTexture(gl.TEXTURE_2D, texture);
+		// Column major: the texture is as wide as the map is high.
+		gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R16UI, this.mapHeight, this.mapWidth);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		return texture;
+	}
+
+	private uploadMap(texture: WebGLTexture, data: Uint16Array): void {
+		const gl = this.gl!;
+		gl.bindTexture(gl.TEXTURE_2D, texture);
+		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.mapHeight, this.mapWidth, gl.RED_INTEGER, gl.UNSIGNED_SHORT, data);
+	}
+
+	/** Quads as overlayGpu.ts draws them: runs on one sheet drawn together, order kept. */
+	private drawQuads(quads: readonly Quad[], width: number, height: number): void {
+		if (!quads.length) return;
+		const gl = this.gl!;
+		const p = this.quadProgram!;
+		const data = new Float32Array(quads.length * QUAD_FLOATS);
+		const runs: Array<{ texture: WebGLTexture; first: number; count: number }> = [];
+		let n = 0;
+		for (const q of quads) {
+			const key = q.sheetUrl ?? SOLID;
+			const sheet = this.sheet(key);
+			if (typeof sheet === 'string') continue;
+			const textured = key !== SOLID;
+			let sx = textured ? (q.srcX ?? 0) : 0;
+			let sy = textured ? (q.srcY ?? 0) : 0;
+			let sw = textured ? (q.srcW ?? sheet.width) : 1;
+			let sh = textured ? (q.srcH ?? sheet.height) : 1;
+			if (q.flipX) [sx, sw] = [sx + sw, -sw];
+			if (q.flipY) [sy, sh] = [sy + sh, -sh];
+			const color = q.color ?? WHITE;
+			const o = n * QUAD_FLOATS;
+			data.set([q.x, q.y, q.w, q.h, sx, sy, sw, sh], o);
+			data.set(color, o + 8);
+			data.set(q.color2 ?? color, o + 12);
+			data.set([q.dash ?? 0, q.axis === 'y' ? 1 : 0, q.origin ?? 0, q.offset ?? 0], o + 16);
+			data.set([q.opacity ?? 1, q.rotation ?? 0, q.pivotX ?? q.x + q.w / 2, q.pivotY ?? q.y + q.h / 2], o + 20);
+			const last = runs[runs.length - 1];
+			if (last && last.texture === sheet.texture) last.count++;
+			else runs.push({ texture: sheet.texture, first: n, count: 1 });
+			n++;
+		}
+		if (!n) return;
+		gl.useProgram(p.program);
+		gl.uniform4f(p.uniforms.u_size, width, height, 0, 0);
+		gl.uniform1i(p.uniforms.u_sheet, 0);
+		gl.bindVertexArray(this.quadVao);
+		gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuffer);
+		gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n * QUAD_FLOATS), gl.STREAM_DRAW);
+		gl.activeTexture(gl.TEXTURE0);
+		for (const r of runs) {
+			gl.bindTexture(gl.TEXTURE_2D, r.texture);
+			setInstanceOffset(gl, QUAD_FLOATS / 4, r.first);
+			gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, r.count);
+		}
+	}
+
+	/** Frames as frameGpu.ts draws them. */
+	private drawFrames(frames: readonly FrameDraw[], width: number, height: number, seconds: number): void {
+		if (!frames.length) return;
+		const gl = this.gl!;
+		const p = this.frameProgram!;
+		const data = new Float32Array(frames.length * FRAME_FLOATS);
+		frames.forEach((f, n) => {
+			const o = n * FRAME_FLOATS;
+			data.set([f.l, f.t, f.r, f.b, f.inner, f.code, f.outer, f.dash], o);
+			data.set(f.innerTL, o + 8);
+			data.set(f.innerBR, o + 12);
+			data.set(f.code1, o + 16);
+			data.set(f.code2, o + 20);
+			data.set(f.outerTL, o + 24);
+			data.set(f.outerBR, o + 28);
+			data.set([f.march ?? 0, 0, 0, 0], o + 32);
+		});
+		gl.useProgram(p.program);
+		gl.uniform4f(p.uniforms.u_size, width, height, seconds, 0);
+		gl.bindVertexArray(this.frameVao);
+		gl.bindBuffer(gl.ARRAY_BUFFER, this.frameBuffer);
+		gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
+		setInstanceOffset(gl, FRAME_FLOATS / 4, 0);
+		gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, frames.length);
+	}
+
+	private sheet(url: string): Sheet {
+		const known = this.sheets.get(url);
+		if (known) return known;
+		this.sheets.set(url, 'loading');
+		void loadSheetPixels(url)
+			.then(({ width, height, data }) => {
+				if (!this.gl || this.gl.isContextLost()) return;
+				this.sheets.set(url, { texture: createRgbaTexture(this.gl, new Uint8Array(data.buffer, data.byteOffset, data.byteLength), width, height), width, height });
+				this.onNeedsRender?.();
+			})
+			.catch(() => this.sheets.set(url, 'failed'));
+		return 'loading';
+	}
+}
+
+function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
+	const shader = gl.createShader(type)!;
+	gl.shaderSource(shader, source);
+	gl.compileShader(shader);
+	if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
+		throw new Error(`WebGLTileRenderer: shader: ${gl.getShaderInfoLog(shader)}`);
+	}
+	return shader;
+}
+
+function createProgram(gl: WebGL2RenderingContext, vs: string, fs: string): Program {
+	const program = gl.createProgram()!;
+	gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, vs));
+	gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fs));
+	gl.linkProgram(program);
+	if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
+		throw new Error(`WebGLTileRenderer: program: ${gl.getProgramInfoLog(program)}`);
+	}
+	const uniforms: Record<string, WebGLUniformLocation | null> = {};
+	const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number;
+	for (let i = 0; i < count; i++) {
+		const name = gl.getActiveUniform(program, i)!.name;
+		uniforms[name] = gl.getUniformLocation(program, name);
+	}
+	return { program, uniforms };
+}
+
+/** A vertex array of `vec4s` per-instance vec4 attributes at locations 0 up, from one buffer. */
+function createInstanceArray(gl: WebGL2RenderingContext, vec4s: number): [WebGLVertexArrayObject, WebGLBuffer] {
+	const vao = gl.createVertexArray()!;
+	const buffer = gl.createBuffer()!;
+	gl.bindVertexArray(vao);
+	gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+	for (let i = 0; i < vec4s; i++) {
+		gl.enableVertexAttribArray(i);
+		gl.vertexAttribPointer(i, 4, gl.FLOAT, false, vec4s * 16, i * 16);
+		gl.vertexAttribDivisor(i, 1);
+	}
+	gl.bindVertexArray(null);
+	return [vao, buffer];
+}
+
+/** Point the bound vertex array's attributes at instance `first`, for a draw of a run. */
+function setInstanceOffset(gl: WebGL2RenderingContext, vec4s: number, first: number): void {
+	const stride = vec4s * 16;
+	for (let i = 0; i < vec4s; i++) gl.vertexAttribPointer(i, 4, gl.FLOAT, false, stride, first * stride + i * 16);
+}
+
+function createRgbaTexture(gl: WebGL2RenderingContext, source: ImageBitmap | Uint8Array, width?: number, height?: number): WebGLTexture {
+	const texture = gl.createTexture()!;
+	gl.bindTexture(gl.TEXTURE_2D, texture);
+	if (source instanceof Uint8Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width!, height!, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+	else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	return texture;
+}
+
+async function loadImageBitmap(url: string): Promise<ImageBitmap> {
+	const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+		const element = new Image();
+		// Asked for with CORS, so a page that mounts the game from another site can still read its pixels.
+		element.crossOrigin = 'anonymous';
+		element.onload = () => resolve(element);
+		element.onerror = () => reject(new Error(`Failed to load tile texture: ${url}`));
+		element.src = url;
+	});
+	return createImageBitmap(image, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
 
 export { TileRenderer, WebGLTileRenderer };

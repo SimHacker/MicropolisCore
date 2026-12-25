@@ -93,7 +93,7 @@ TS bindings: `build/micropolisengine.d.ts` (copied to `apps/micropolis/src/types
 
 | Feature | Status |
 |---------|--------|
-| WebGL map render | ✅ `TileView` + `WebGLTileRenderer` |
+| Map render | ✅ `TileView`: WebGPU, else WebGL 2, else Canvas 2D (`?renderer=` picks one) |
 | Pan / zoom | ✅ |
 | Sim tick | ⚠️ only after user presses a speed key 1–9; **no default speed on load** |
 | Keyboard shortcuts | ✅ via `micropolisCommands.ts` |
@@ -108,21 +108,18 @@ TS bindings: `build/micropolisengine.d.ts` (copied to `apps/micropolis/src/types
 | Disaster visuals (sprites) | ❌ engine simulates; sprites not overlaid |
 | Pie menu | ❌ stub |
 | Touch pan/pinch | ❌ handlers commented out |
-| WebGPU / Canvas renderer selection in app | ❌ WebGL hardcoded (`TileView` ~line 91) |
+| Renderer selection in app | ✅ default chain, falls through on a failed start; `?renderer=webgpu\|webgl\|canvas2d` for testing |
 
 ## 5. Renderers (`packages/tile-renderer/`)
 
 | Class | Status |
 |-------|--------|
 | `TileRenderer` (base) | pan/zoom, screen↔tile coords, layer specs |
-| `WebGLTileRenderer` | **frozen legacy bridge** — `TileView` only; no new features |
-| `WebGPUTileRenderer` | implemented (~286 lines), **not wired into app** |
-| `CanvasTileRenderer` | software path; default fallback in `createMapTileRenderer()`; `/render` |
+| `WebGPUTileRenderer` | the app's first choice: tiles, sprites, tool cursors, pointers |
+| `WebGLTileRenderer` | the WebGPU shaders in GLSL, for browsers without WebGPU ([§1.1](map-compositing-and-measurement.md#11-webgl-2--follows-webgpu)) |
+| `CanvasTileRenderer` | software path, last in the chain; `/render` |
 
-App integration point: `TileView.svelte` hardcodes `new WebGLTileRenderer()` as a **temporary playable bridge**.
-It is **not** on the greenfield path — new overlays, sprites, and measure APIs target software + WebGPU holodeck only
-([map-compositing-and-measurement.md §1.1](map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional)).
-Default `createMapTileRenderer()` chain is **`webgpu` → `canvas`** (WebGL opt-in only).
+Default `createMapTileRenderer()` chain is **`webgpu` → `webgl` → `canvas`**.
 
 ## 6. Prioritized plan — minimal playable vertical slice
 
@@ -151,7 +148,7 @@ Default `createMapTileRenderer()` chain is **`webgpu` → `canvas`** (WebGL opt-
 - **C5** Dev menu: wrap `makeEarthquake` etc. as commands / poke extensions.
 
 ### Phase D — Renderer & polish (**after** playable A–C)
-- **D1** `MicropolisMapPlugin` + `TileView` → `HolodeckStage` (WebGPU map); retire frozen WebGL bridge when cutover complete.
+- **D1** `MicropolisMapPlugin` + `TileView` → `HolodeckStage` (WebGPU map); WebGL 2 stays as the fallback.
 - **D2** Enable **`CursorLayer` WebGPU backend** — `EditingToolCursorPlugin` in parallel with DOM/SVG (config toggle; no API break).
 - **D3** Sprite overlay layer (engine sprite list).
 - **D4** Finish **PieMenu** + command-bus metadata → [cauldron](playable-pie-publishing-cauldron/README.md).

@@ -75,7 +75,7 @@ Adapted from the pipeline-optimization playbooks in a private sister cauldron:
 |------------|-----------------|
 | **Step tags** | `[AUTO]` / `[CONFIRM]` / `[HUMAN]` — deploy to micropolisweb.com is always `[CONFIRM]` (manual workflow only) |
 | **Single scope** | One playbook = one PR; playable slice does not touch holodeck plugins |
-| **Bold cut** | No WebGL extensions for new features; greenfield = software + WebGPU later ([§1.1](../map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional)) |
+| **Bold cut** | No WebGL extensions for new features; greenfield = software + WebGPU later ([§1.1](../map-compositing-and-measurement.md#11-webgl-2--follows-webgpu)) |
 | **Execution platform** | `pnpm` in `apps/micropolis` + `packages/*`; `vitest` for unit tests |
 | **Progress** | Update [PROGRESS.yml](PROGRESS.yml) per step |
 
@@ -87,5 +87,5 @@ Adapted from the pipeline-optimization playbooks in a private sister cauldron:
 | CursorLayer coordinator | [virtual-cursor-layer.md §7.1](../virtual-cursor-layer.md), [map-compositing §3.2](../map-compositing-and-measurement.md#32-dom-vs-webgpu-split--cursorlayer-coordinates-both) | PB-01, PB-02 |
 | Viewport without holodeck | [wisdom/cursor-layer-without-holodeck.md](wisdom/cursor-layer-without-holodeck.md) | PB-01 |
 | Toolbar vs pie (resolved) | [GATHERING.md B.1.1](GATHERING.md#b1-already-resolved-kept-for-audit) | PB-04 |
-| WebGL frozen bridge | [map-compositing §1.1](../map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional) | (no PB — policy only) |
+| WebGL 2 fallback | [map-compositing §1.1](../map-compositing-and-measurement.md#11-webgl-2--follows-webgpu) | (no PB — policy only) |
 | Vote preview / holodeck | [map-compositing §5](../map-compositing-and-measurement.md#5-multiplayer-voting-preview-historical--target) | deferred post-PB-05 |

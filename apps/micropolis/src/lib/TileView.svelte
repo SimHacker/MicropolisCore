@@ -11,10 +11,12 @@
   //   inertial "throw" + immediate brake-to-catch (§5), and seamless multitouch
   //   pan/zoom/rotate pivot with finger add/remove handoff (§6).
 
-  import { onMount, onDestroy, untrack } from 'svelte';
+  import { onMount, onDestroy, untrack, tick } from 'svelte';
   import {
     createMapTileRenderer,
+    DEFAULT_PREFER,
     WebGPUTileRenderer,
+    WebGLTileRenderer,
     CanvasTileRenderer,
     CURSOR_BLOCKED,
     type Pointer,
@@ -26,6 +28,7 @@
   import { toolRefused, toolUsed } from '$lib/micropolisSound.svelte';
   import { strokeTiles } from '$lib/toolStroke';
   import { savedTileSet } from '$lib/tileSets';
+  import { rendererInfo } from '$lib/rendererInfo.svelte';
   import { spriteDraws } from '$lib/sprites/gpuSprites';
   import { MicropolisSimulator } from '$lib/MicropolisSimulator';
   import { shortcutFromKeyboardEvent } from '@hyperties/commands';
@@ -73,7 +76,22 @@
   let tileSetCount = 10;
   let tileSet: number = 0;
 
-  let canvasGL: HTMLCanvasElement | null = null;
+  let canvasGL: HTMLCanvasElement | null = $state.raw(null);
+  /** Why there is no map, when no renderer could start: shown over the map. */
+  let rendererProblem = $state<string | null>(null);
+
+  /** `?renderer=` names: webgpu (gpu), webgl (webgl2, gl), canvas2d (canvas, 2d). */
+  function rendererFromUrl(name: string | null): MapTileRendererBackend | null {
+    switch ((name ?? '').toLowerCase()) {
+      case 'webgpu': case 'gpu': return 'webgpu';
+      case 'webgl': case 'webgl2': case 'gl': return 'webgl';
+      case 'canvas2d': case 'canvas': case '2d': return 'canvas';
+      default: return null;
+    }
+  }
+
+  /** Counts up to put a fresh canvas in, when a renderer that took the last one failed to start. */
+  let canvasGeneration = $state(0);
   let ctxGL: WebGL2RenderingContext | null = null;
   let rendererBackend: MapTileRendererBackend | null = null;
   let tileRenderer: TileRenderer<unknown> | null = null;
@@ -93,9 +111,9 @@
    */
   let showGpuPointer = $state(false);
   /** A renderer that draws the layers over the map itself: sprites, tool cursors, the pointer. */
-  type OverlayRenderer = WebGPUTileRenderer | CanvasTileRenderer;
+  type OverlayRenderer = WebGPUTileRenderer | WebGLTileRenderer | CanvasTileRenderer;
   function overlayRenderer(r: unknown): OverlayRenderer | null {
-    return r instanceof WebGPUTileRenderer || r instanceof CanvasTileRenderer ? r : null;
+    return r instanceof WebGPUTileRenderer || r instanceof WebGLTileRenderer || r instanceof CanvasTileRenderer ? r : null;
   }
   /** The local tool cursor's dashes crawl; on by default, `?ants=0` to hold them still. */
   let crawlingAnts = true;
@@ -397,12 +415,11 @@
       return;
     }
 
-    // Playable batch 1: canvas software renderer (reliable with all.png atlas).
-    // WebGL opt-in via prefer: ['webgl', 'canvas'] for parity tests; holodeck is batch 2.
-    // WebGPU by default; canvas where there is no WebGPU. Both draw the same sprite, tool cursor
-    // and pointer layers. `?renderer=canvas` (or webgl) forces one.
-    const forced = new URLSearchParams(location.search).get('renderer') as MapTileRendererBackend | null;
-    const prefer: MapTileRendererBackend[] = forced ? [forced, 'canvas'] : ['webgpu', 'canvas'];
+    // WebGPU, then WebGL 2 (the same shaders in GLSL), then canvas (software): all three draw the
+    // same tiles, sprites, tool cursors and pointer. For testing, `?renderer=webgpu`, `webgl` or
+    // `canvas2d` uses that one only, with no fallback, and says so if this browser can't run it.
+    const forced = rendererFromUrl(new URLSearchParams(location.search).get('renderer'));
+    const prefer: MapTileRendererBackend[] = forced ? [forced] : DEFAULT_PREFER;
     const params = new URLSearchParams(location.search);
     /** A switch from the URL: `?name` or `?name=1` on, `?name=0` or `?name=off` off, absent its default. */
     const urlSwitch = (name: string, otherwise: boolean) => {
@@ -414,30 +431,51 @@
     // `?ghost`: a second, pretend player's cursor, for testing what others' cursors look like.
     const ghost = urlSwitch('ghost', false);
     crawlingAnts = urlSwitch('ants', true);
-    const created = createMapTileRenderer(canvasGL, { prefer });
-    if (created == null) {
-      console.log('TileView.svelte: initialize: no supported renderer backend!');
-      return;
-    }
-
-    rendererBackend = created.backend;
-    ctxGL = created.webglContext;
-    console.log(`TileView.svelte: using ${rendererBackend} tile renderer`);
 
     const eng = micropolisSimulator.micropolisengine;
     if (!eng) return;
 
-    const renderer = created.renderer;
-    await renderer.initialize(
-      canvasGL,
-      created.context,
-      micropolisSimulator.mapData!,
-      micropolisSimulator.mopData!,
-      eng.WORLD_W,
-      eng.WORLD_H,
-      tileWidth,
-      tileHeight,
-      tileLayers);
+    // A browser may offer a backend that then fails to start (WebGPU with no adapter, a shader the
+    // driver refuses): then the next one, on a fresh canvas, since a canvas gives out one kind of
+    // context only.
+    let renderer: TileRenderer<unknown> | null = null;
+    let remaining = [...prefer];
+    while (remaining.length && canvasGL) {
+      const created = createMapTileRenderer(canvasGL, { prefer: remaining });
+      if (created == null) break;
+      try {
+        await created.renderer.initialize(
+          canvasGL,
+          created.context,
+          micropolisSimulator.mapData!,
+          micropolisSimulator.mopData!,
+          eng.WORLD_W,
+          eng.WORLD_H,
+          tileWidth,
+          tileHeight,
+          tileLayers);
+        renderer = created.renderer;
+        rendererBackend = created.backend;
+        ctxGL = created.webglContext;
+        break;
+      } catch (e) {
+        console.warn(`TileView.svelte: the ${created.backend} renderer did not start, trying the next:`, e);
+        remaining = remaining.slice(remaining.indexOf(created.backend) + 1);
+        canvasGeneration += 1;
+        await tick();
+      }
+    }
+    if (!renderer || !canvasGL) {
+      const why = forced
+        ? `?renderer=${forced} was asked for, and this browser can't run it.`
+        : 'This browser offers none of WebGPU, WebGL 2 or a 2D canvas.';
+      console.error(`TileView.svelte: no map renderer: ${why}`);
+      rendererProblem = why;
+      return;
+    }
+    console.log(`TileView.svelte: using ${rendererBackend} tile renderer`);
+    rendererInfo.backend = rendererBackend;
+    rendererInfo.forced = forced !== null;
 
     tileRenderer = renderer;
     // Zoomed all the way out the city is a postage stamp: one device pixel a tile.
@@ -1222,6 +1260,7 @@
 
 </script>
 
+{#key canvasGeneration}
 <canvas
   class="tileview-canvas"
   bind:this={canvasGL}
@@ -1235,6 +1274,10 @@
   onmouseleave={() => { if (!panning) { toolDragging = false; toolPressed = false; lastAppliedToolTile = null; toolState.setHoverTile(null); render(); } }}
   oncontextmenu={(e) => e.preventDefault()}
 ></canvas>
+{/key}
+{#if rendererProblem}
+  <div class="renderer-problem" role="alert">{rendererProblem}</div>
+{/if}
 <!--
   use:pan={{ onPan: (any: any) => handlePan(any) }}
   use:pinch={{ onPinch: (any: any) => handlePinch(any) }}
@@ -1253,6 +1296,20 @@
     touch-action: none;
     z-index: 1;
     pointer-events: auto;
+  }
+
+  .renderer-problem {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2em;
+    color: #fff;
+    background: #2a3548;
+    font: 16px/1.4 system-ui, sans-serif;
+    text-align: center;
   }
 
 </style>

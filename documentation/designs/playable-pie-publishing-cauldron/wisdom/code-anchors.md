@@ -26,8 +26,8 @@ exported from `@hyperties/render-core`.
 | Symbol | Where | Note |
 |--------|-------|------|
 | `TileRenderer.viewport` | `TileRenderer.ts` — `public readonly viewport: MapViewport` | live viewport on every renderer |
-| `createMapTileRenderer(canvas, { prefer })` | `createMapTileRenderer.ts` | default chain `['webgpu','canvas']`; **WebGL opt-in only** |
-| `WebGLTileRenderer` | `WebGLTileRenderer.ts` | **frozen legacy** — do not extend ([§1.1](../../map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional)) |
+| `createMapTileRenderer(canvas, { prefer })` | `createMapTileRenderer.ts` | default chain `['webgpu','webgl','canvas']` (`DEFAULT_PREFER`) |
+| `WebGLTileRenderer` | `WebGLTileRenderer.ts` | the WebGPU shaders in GLSL; change both together ([§1.1](../../map-compositing-and-measurement.md#11-webgl-2--follows-webgpu)) |
 | `WebGPUTileRenderer.initialize(canvas, ctx, mapData, mopData, mapW, mapH, tileW, tileH, tileSources)` | `WebGPUTileRenderer.ts` | ~286 lines; **not wired into app** |
 
 ## anchor-tileview

@@ -29,8 +29,7 @@
 |---------|------|
 | **WebGPU** | Default interactive client; holodeck compositor |
 | **Software / Canvas** | Node, `/render`, print, CI; browser fallback when no WebGPU (`webgpu` → `canvas`) |
-| **WebGL (legacy)** | **Frozen.** Opt-in only (`prefer: ['webgl']`); not in default chain. `TileView` bridge until holodeck cutover |
-| **WebGL (future)** | Optional clean-slate rewrite later — spec-aligned, not a port of legacy code |
+| **WebGL 2** | The WebGPU tile renderer's shaders in GLSL; second in the default chain, for browsers without WebGPU. `?renderer=webgl` forces it |
 
 `createMapTileRenderer()` default: **`webgpu` → `canvas`** (software pixels). **Target interactive app:** `HolodeckStage`; `/render` + server → software only.
 
@@ -67,7 +66,7 @@ server → catalog version
 6. **Measure:** holodeck `measure()` on tool-cursor + pointer plugins (DOM path uses viewport helpers until then).
 7. **Micropolis:** **Sprite layer — software compositor (required)** + WebGPU plugin; `SpriteRenderProfile` for print/overview — [§2.4](map-compositing-and-measurement.md#24-sprites--required-on-software-print-iconic-maps-overviews). Sprite atlas lookup must follow active tileset pack (TODO 5).
 8. **Apps:** `TileView` → `HolodeckStage` when playable ships; `/render` + server → software (map + sprites + overlays).
-9. **Legacy WebGL:** removed from default `createMapTileRenderer` chain; frozen — no greenfield features. Optional clean-slate WebGL rewrite later.
+9. **WebGL 2:** rewritten as the WebGPU shaders in GLSL; default chain `webgpu` → `webgl` → `canvas`.
 10. Vitamoo: Environment, pie menu plugins (existing roadmap items).
 11. Extend `RenderDescription` for catalog thumbnails and lot scenes.
 12. Headless batch worker (Chromium WebGPU when available).

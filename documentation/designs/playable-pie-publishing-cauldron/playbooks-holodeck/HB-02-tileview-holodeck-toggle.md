@@ -15,8 +15,8 @@
 ## Scope
 
 Add a **renderer backend toggle** so `TileView` can mount a `HolodeckStage` (with
-`MicropolisMapPlugin` from HB-01) instead of the WebGL `TileRenderer`, while keeping the frozen
-WebGL path as the default fallback until parity (HB-06). Both paths share the same `MapViewport`
+`MicropolisMapPlugin` from HB-01) instead of the tile renderers, which stay the default until
+parity (HB-06). Both paths share the same `MapViewport`
 math, pan/zoom handlers, and `toolState.hoverTile` wiring.
 
 ## Risk profile

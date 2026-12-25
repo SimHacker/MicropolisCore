@@ -6,7 +6,7 @@ export {
 	resolveTileLayerSource,
 } from './TileRenderer.js';
 export { CanvasTileRenderer } from './CanvasTileRenderer.js';
-export { WebGLTileRenderer } from './WebGLTileRenderer.js';
+export { WebGLTileRenderer, WEBGL_CONTEXT_OPTIONS } from './WebGLTileRenderer.js';
 export { WebGPUTileRenderer } from './WebGPUTileRenderer.js';
 export { OverlayGpu, keyOutBackground, type Quad, type QuadLayer, type SpriteDraw } from './overlay/overlayGpu.js';
 export * from './overlay/cursorGeometry.js';
@@ -15,6 +15,7 @@ export { OverlayCanvas } from './overlay/overlayCanvas.js';
 export * from './overlay/mapOverlays.js';
 export {
 	createMapTileRenderer,
+	DEFAULT_PREFER,
 	type MapTileRendererBackend,
 	type CreatedMapTileRenderer,
 	type CreateMapTileRendererOptions,

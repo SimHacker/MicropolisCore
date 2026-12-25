@@ -1,7 +1,7 @@
 # Holodeck cutover — design atlas (batch 2, skeleton)
 
 > **Skeleton ladle.** Intent + scope + sequencing for moving the Micropolis map from the
-> **frozen WebGL bridge** onto the **WebGPU `HolodeckStage`**, then turning on GPU cursors,
+> **tile renderers** (WebGPU, with WebGL 2 and Canvas 2D fallbacks) onto the **WebGPU `HolodeckStage`**, then turning on GPU cursors,
 > measure-driven DOM chrome, and pick-based query. **Gated on batch 1 (playable slice) ✅.**
 >
 > Steps here are **outlines with open questions**, not literal edits — batch 2 stays 🟡 until
@@ -23,7 +23,7 @@ Ground truth designs:
 
 ## Why this is its own batch
 
-Batch 1 deliberately shipped on WebGL ([§1.1 frozen bridge](../map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional)).
+The map is drawn today by `@micropolis/tile-renderer` ([§1.1](../map-compositing-and-measurement.md#11-webgl-2--follows-webgpu)).
 Holodeck is the **greenfield** rasterizer where all new features live (sprites, MOP overlays,
 GPU cursors, vote preview). It must not block playability — so it is sequenced **after** the
 definition-of-done passes ([PB-05](playbooks/PB-05-vertical-slice-verify.md)).
@@ -34,7 +34,7 @@ definition-of-done passes ([PB-05](playbooks/PB-05-vertical-slice-verify.md)).
   apps/micropolis
     MicropolisView.svelte
       └─ TileView.svelte  ──(toggle)──┐
-            backend: 'webgl'  (frozen bridge, fallback)
+            backend: 'webgl'  (fallback without WebGPU)
             backend: 'holodeck' ──────┘
                  │
                  ▼
@@ -93,7 +93,7 @@ HB-06 (parity gate + retire WebGL bridge)
 | GPU tool cursor | [map-compositing §3.3](../map-compositing-and-measurement.md#33-tile-cursor-sources-pluggable), [virtual-cursor-layer §7.1](../virtual-cursor-layer.md) | HB-03 |
 | Measure protocol → DOM | [map-compositing §3.4](../map-compositing-and-measurement.md#34-json-protocol-sparse-read--write--patch) | HB-04 |
 | Pick buffer | [unified-webgpu-renderer §5](../unified-webgpu-renderer.md), [code-anchors § anchor-holodeck](wisdom/code-anchors.md#anchor-holodeck) | HB-05 |
-| Retire WebGL bridge | [map-compositing §1.1](../map-compositing-and-measurement.md#11-webgl--frozen-legacy-not-a-constraint-clean-slate-later-optional) | HB-06 |
+| Retire WebGL bridge | [map-compositing §1.1](../map-compositing-and-measurement.md#11-webgl-2--follows-webgpu) | HB-06 |
 
 ## Open questions (resolve during STIR, before LADLE to full PRs)
 

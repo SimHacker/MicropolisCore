@@ -1,12 +1,12 @@
 import { CanvasTileRenderer } from './CanvasTileRenderer';
 import { TileRenderer } from './TileRenderer';
-import { WebGLTileRenderer } from './WebGLTileRenderer';
+import { WebGLTileRenderer, WEBGL_CONTEXT_OPTIONS } from './WebGLTileRenderer';
 import { WebGPUTileRenderer } from './WebGPUTileRenderer';
 
 export type MapTileRendererBackend = 'webgpu' | 'webgl' | 'canvas';
 
 export interface CreateMapTileRendererOptions {
-	/** Try backends in order; default `['webgpu', 'canvas']`. Legacy WebGL: opt-in only. */
+	/** Try backends in order; default `['webgpu', 'webgl', 'canvas']`. */
 	prefer?: MapTileRendererBackend[];
 }
 
@@ -17,12 +17,13 @@ export interface CreatedMapTileRenderer {
 	webglContext: WebGL2RenderingContext | null;
 }
 
-const DEFAULT_PREFER: MapTileRendererBackend[] = ['webgpu', 'canvas'];
+export const DEFAULT_PREFER: MapTileRendererBackend[] = ['webgpu', 'webgl', 'canvas'];
 
 /**
- * Create a map tile renderer for a canvas, preferring WebGPU when available.
- * Default chain: webgpu → canvas (software pixels). WebGL is **not** in the default
- * chain — frozen legacy; opt in with `prefer: ['webgl', …]` only for the TileView bridge.
+ * Create a map tile renderer for a canvas: the first backend in `prefer` the browser offers.
+ * Default chain: WebGPU, then WebGL 2 (the same shaders in GLSL), then canvas (software pixels).
+ * A canvas gives out one kind of context, so a backend that fails to start after this (WebGPU
+ * with no adapter) needs a fresh canvas for the next one.
  * @see documentation/designs/map-compositing-and-measurement.md §1.1
  */
 export function createMapTileRenderer(
@@ -44,7 +45,7 @@ export function createMapTileRenderer(
 			}
 		}
 		if (backend === 'webgl') {
-			const gl = canvas.getContext('webgl2');
+			const gl = canvas.getContext('webgl2', WEBGL_CONTEXT_OPTIONS);
 			if (gl) {
 				return {
 					backend: 'webgl',
