@@ -143,6 +143,8 @@ export interface ProductionState {
     sequence: { dances: string[]; rule: SequenceRule; count: number; offset: number };
     /** Do not erase the picture between frames: trails. Fade is how much of the old picture goes each frame. */
     trails: { on: boolean; fade: number };
+    /** The show's beat: tempo (0 before one is tapped) and whether moving parameters follow it. */
+    beat: { bpm: number; lock: boolean };
     /** Scramble suits: every selected Sim a different character every `every` frames. */
     scramble: { on: boolean; every: number };
     /** Which parameter the keyboard and controller adjust. */
@@ -1305,6 +1307,9 @@ export class MooShowStage {
             case 't': case 'T':
                 v.setTrails(this._trailMode !== 'force');
                 return true;
+            case ';': case ':':
+                this.tapBeat();
+                return true;
             case 'h': case 'H':
                 void v.setScramble(!this._scramble.on);
                 return true;
@@ -1379,6 +1384,7 @@ export class MooShowStage {
             })),
             sequence: { ...this._sequence, dances: [...this._sequence.dances] },
             scramble: this.scramble,
+            beat: this.beat,
             trails: { on: this._trailMode === 'force', fade: this._trailFade },
             paramFocus: this._paramFocus,
             choreography: this._choreography,
@@ -1527,9 +1533,12 @@ export class MooShowStage {
     setParamMotion(key: string, motion: ParamMotion): void {
         const p = this._param(key);
         if (!p) return;
+        const wasStill = p.motion === 'still';
         p.motion = motion;
         if (motion === 'smooth') p.phase = smoothPhaseFor(p);
         if (motion === 'drift') p.drift = Math.random() * 100;
+        // A parameter that starts moving while the show has a locked beat joins it.
+        if (wasStill && motion !== 'still' && this._beat.lock && this._beat.bpm) this._syncToBeat(p);
         this._productionChanged();
     }
 
@@ -1578,6 +1587,62 @@ export class MooShowStage {
             p.phase = 0;
         }
         this._productionChanged();
+    }
+
+    // ---- The show's beat: one tempo everything can lock to ----
+
+    private _beat = { bpm: 0, origin: 0, lock: true };
+    private _beatTaps: number[] = [];
+
+    /** The show's tempo in beats a minute (0 before one is set), when its last downbeat was, and whether moving parameters follow it. */
+    get beat(): { bpm: number; lock: boolean } {
+        return { bpm: this._beat.bpm, lock: this._beat.lock };
+    }
+
+    /**
+     * Tap the show's beat (the ; key, or a Tap button): after two taps or more, the tempo is the
+     * average of the last few, and the last tap is a downbeat. A pause of two seconds starts again.
+     */
+    tapBeat(): void {
+        const now = performance.now();
+        const taps = this._beatTaps;
+        if (taps.length && now - taps[taps.length - 1]! > 2000) taps.length = 0;
+        taps.push(now);
+        if (taps.length > 6) taps.shift();
+        if (taps.length < 2) return;
+        const beat = (taps[taps.length - 1]! - taps[0]!) / (taps.length - 1);
+        this._via().setBeat(60000 / beat);
+    }
+
+    /** Set the show's tempo, with a downbeat now; locked, every moving parameter follows it. */
+    setBeat(bpm: number): void {
+        this._beat.bpm = Math.max(20, Math.min(300, bpm));
+        this._beat.origin = performance.now();
+        if (this._beat.lock) this._syncToBeat();
+        this._productionChanged();
+    }
+
+    /** Whether moving parameters follow the show's beat. */
+    setBeatLock(on: boolean): void {
+        this._beat.lock = on;
+        if (on && this._beat.bpm) this._syncToBeat();
+        this._productionChanged();
+    }
+
+    /**
+     * Each moving parameter to the beat: one swing every ¼, ½, 1, 2, 4, 8 or 16 beats, whichever is
+     * nearest its own speed, all starting their swings on the downbeat together.
+     */
+    private _syncToBeat(only?: LiveParam): void {
+        if (!this._beat.bpm) return;
+        const beatLen = 60 / this._beat.bpm;
+        for (const p of only ? [only] : this._formationParams) {
+            if (p.motion === 'still') continue;
+            const period = (p.motion === 'wrap' || p.motion === 'drift' ? 1 : 2) / p.rate;
+            const want = period / beatLen;
+            const mult = [0.25, 0.5, 1, 2, 4, 8, 16].reduce((a, b) => (Math.abs(Math.log(b / want)) < Math.abs(Math.log(a / want)) ? b : a));
+            this.setParamBeat(p.def.key, beatLen * mult, true);
+        }
     }
 
     /** Back to how the formation started it: its first value, still, full range, first speed. */

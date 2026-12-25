@@ -1770,6 +1770,11 @@
 								</div>
 							</div>
 						{/if}
+						<div class="prod-param beat-row">
+							<button type="button" class="chip-btn" title="Tap with the music, two or more times, to set the show's beat (the ; key)" onclick={() => stageRef?.tapBeat()}>Tap beat</button>
+							<span class="prod-value beat-bpm" title="The show's beat, in beats a minute">{prod.beat.bpm ? `${Math.round(prod.beat.bpm)} bpm` : 'no beat'}</span>
+							<label class="toggle" title="Moving parameters follow the beat: one swing every ½, 1, 2, 4… beats, starting together on the downbeat"><input type="checkbox" checked={prod.beat.lock} onchange={(e) => st.setBeatLock((e.currentTarget as HTMLInputElement).checked)} /> Lock</label>
+						</div>
 						<div class="prod-param">
 							<label class="toggle" title="Do not erase the picture between frames: everyone leaves trails (T)"><input type="checkbox" checked={prod.trails.on} onchange={(e) => st.setTrails((e.currentTarget as HTMLInputElement).checked)} /> Trails</label>
 							<input id="prodFade" type="range" min="0" max="0.5" step="0.005" value={prod.trails.fade} aria-label="How fast trails fade" title="How fast the trails fade: 0 never erases" oninput={(e) => st.setTrails(!!prod?.trails.on, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
@@ -2454,6 +2459,7 @@
 							<tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>Everyone to the previous / next dance</td></tr>
 							<tr><td><kbd>X</kbd></td><td>Shuffle everyone's dances</td></tr>
 							<tr><td><kbd>U</kbd> <kbd>O</kbd></td><td>Less / more ripple outward</td></tr>
+							<tr><td><kbd>;</kbd></td><td>Tap the show's beat with the music; locked, every moving parameter swings in time with it</td></tr>
 							<tr><td><kbd>T</kbd></td><td>Trails: stop erasing the picture between frames</td></tr>
 							<tr><td><kbd>H</kbd></td><td>Scramble suits: each selected Sim a different character every frame</td></tr>
 							<tr><td><kbd>Y</kbd></td><td>Drive mode: the arrows drive the selected Sims like Logo turtles (↑ forward, ↓ back, ← → turn); <kbd>Shift</kbd>+<kbd>↓</kbd> moonwalks</td></tr>

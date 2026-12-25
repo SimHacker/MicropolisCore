@@ -638,6 +638,15 @@
 	grid-template-columns: 84px 1fr 70px;
 }
 
+.vitamoo-legacy .prod-param.beat-row {
+	grid-template-columns: 70px 1fr 58px;
+}
+
+.vitamoo-legacy .beat-bpm {
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
 /* A checkbox and its name: on or off, with the slider beside it only setting how much. */
 .vitamoo-legacy .toggle {
 	display: flex;

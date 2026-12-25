@@ -38,6 +38,8 @@ const RECORDED: Recorded[] = [
 	{ method: 'crossfadeAnimation', label: 'Change a dance', group: 'Dance' },
 	{ method: 'setAnimation', label: 'Set a skill', group: 'Dance' },
 	{ method: 'replaceActorCharacter', label: 'Change a Sim\'s template', group: 'Dancers' },
+	{ method: 'setBeat', label: 'The show\'s beat', group: 'Beat' },
+	{ method: 'setBeatLock', label: 'Lock moving parameters to the beat', group: 'Beat' },
 	{ method: 'setTrails', label: 'Trails', group: 'Picture' },
 	{ method: 'setScramble', label: 'Scramble suits', group: 'Picture' },
 	{ method: 'selectActor', label: 'Select a Sim', group: 'Selection' },

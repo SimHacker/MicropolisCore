@@ -19,7 +19,10 @@ body regions and the conductor.
 ## Lineage
 
 VitaMoo descends from SimShow, the tool Maxis shipped with The Sims so players could look at their
-characters wearing their skins and playing their animations. Screen Angel descends from Simplifier.
+characters wearing their skins and playing their animations. Before VitaMoo, Don wrapped The Sims'
+own character animation library, VitaBoy, as an ActiveX control so that JavaScript on a web page could
+drive the characters (Free The Sims; never given permission to ship), and made a similar native module
+for Python. VitaMoo is that idea again, in TypeScript, and free to ship. Screen Angel descends from Simplifier.
 And the bridge between The Sims and Soul City, with its tools, its marketplace and the city that grows
 up beside it, descends from the user-created-content tools made and planned for The Sims:
 Transmogrifier, Show-n-Tell, RugOMatic, the tombstone generator and SimProv.
@@ -115,6 +118,15 @@ speed (across).
 
 The same pie will serve any number in VitaMoo once those numbers can move by themselves: the Dancer
 panel's size, tempo and spin, the camera, glide and ripple.
+
+### The show's beat
+
+One tempo for the whole show, tapped from the music: the ; key, or Tap beat in the Production number
+panel, two taps or more, the last of them a downbeat. With Lock on (it starts on), every moving
+parameter swings in time: one swing every ¼, ½, 1, 2, 4, 8 or 16 beats, whichever is nearest its own
+speed, all starting together on the downbeat, and a parameter set moving later joins in. Next: dance
+changes, choreography steps and the walking machine on the beat, and the beat from the music itself
+(the Jukebox's audio, or the Machine Room's music engine) instead of tapped.
 
 ### Trails
 
