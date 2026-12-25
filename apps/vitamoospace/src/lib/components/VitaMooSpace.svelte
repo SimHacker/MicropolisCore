@@ -1789,7 +1789,6 @@
 											<select id={`prodMotion-${p.key}`} value={p.motion} onchange={(e) => st.setParamMotion(p.key, (e.currentTarget as HTMLSelectElement).value as never)}>
 												{#each st.paramMotions as m (m.id)}<option value={m.id} title={m.about}>{m.label}</option>{/each}
 											</select>
-											<span class="prod-value"></span>
 										</div>
 										<div class="prod-param">
 											<label for={`prodHi-${p.key}`} title="The top limit it moves up to">High</label>
@@ -1882,7 +1881,8 @@
 							<label class="toggle"><input type="checkbox" bind:checked={followSections} /> Sections</label>
 							<label class="toggle" title="Show the playing song's analysis over the stage: beats, energy, brightness, density, section"><input type="checkbox" bind:checked={musicHud} /> Analysis HUD</label>
 						</div>
-						{#if musicLine}<p class="demo-field-hint music-line">{musicLine}</p>{/if}
+						<!-- Always here, one line high, so nothing below moves as it changes or comes and goes. -->
+						<p class="demo-field-hint music-line" title={musicLine}>{musicLine || '\u00a0'}</p>
 						<div class="prod-param">
 							<label class="toggle" title="Do not erase the picture between frames: everyone leaves trails (T)"><input type="checkbox" checked={prod.trails.on} onchange={(e) => st.setTrails((e.currentTarget as HTMLInputElement).checked)} /> Trails</label>
 							<input id="prodFade" type="range" min="0" max="0.5" step="0.005" value={prod.trails.fade} aria-label="How fast trails fade" title="How fast the trails fade: 0 never erases" oninput={(e) => st.setTrails(!!prod?.trails.on, (e.currentTarget as HTMLInputElement).valueAsNumber)} />

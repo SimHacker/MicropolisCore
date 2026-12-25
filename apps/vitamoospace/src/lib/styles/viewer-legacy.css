@@ -630,8 +630,11 @@
 	gap: 2px;
 }
 
+/* The menu takes the slider's and the value's columns, so its choice is never cut off. */
 .vitamoo-legacy .param-more select {
 	width: 100%;
+	min-width: 0;
+	grid-column: 2 / 4;
 }
 
 .vitamoo-legacy .prod-param:has(.toggle) {
@@ -659,6 +662,9 @@
 .vitamoo-legacy .music-line {
 	font-variant-numeric: tabular-nums;
 	margin: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .vitamoo-legacy .prod-param.rig-row {
