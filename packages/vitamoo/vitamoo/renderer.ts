@@ -1017,6 +1017,8 @@ export class Renderer {
      * them all before it draws any, so a buffer shared between them would hold only the last one's
      * vertices and every other character wearing that mesh would be drawn in its place. Without
      * `output` the mesh's own buffer is used, which is only right for one character at a time.
+     * With `world` the same dispatch places the vertices in the world (the transform
+     * {@link encodeWorldTransformGpu} applies on its own); without, they stay in the skeleton's space.
      * Returns the buffer written, or null.
      */
     encodeDeformMeshGpu(
@@ -1025,13 +1027,14 @@ export class Renderer {
         boneTransformBuffer: GPUBuffer,
         boneBind: GpuMeshBoneBindContext,
         output?: GPUBuffer,
+        world?: WorldTransformParams,
     ): GPUBuffer | null {
         if (!this.gpuDeformer || !this.meshCache) return null;
         const cached = this.meshCache.getOrCreate(mesh, boneBind);
         const target = output ?? cached.deformedOutput;
         const needed = cached.vertexCount * 6 * 4;
         if (!this.fitsBuffer(needed, `deformed "${mesh.name}"`)) return null;
-        const groups = Math.ceil(Math.max(cached.boneBindingCount, cached.blendBindingCount) / 64);
+        const groups = GpuDeformer.workgroups(cached);
         if (groups > this.device.limits.maxComputeWorkgroupsPerDimension) {
             console.warn(`[Renderer] "${mesh.name}": ${groups} workgroups exceeds maxComputeWorkgroupsPerDimension ${this.device.limits.maxComputeWorkgroupsPerDimension}: not deformed`);
             return null;
@@ -1040,7 +1043,7 @@ export class Renderer {
             console.warn(`[Renderer] deformed output for "${mesh.name}" holds ${target.size} bytes, needs ${needed}: not deformed`);
             return null;
         }
-        this.gpuDeformer.encode(encoder, cached, boneTransformBuffer, target, this.computeArena!);
+        this.gpuDeformer.encode(encoder, cached, boneTransformBuffer, target, this.computeArena!, world);
         return target;
     }
 

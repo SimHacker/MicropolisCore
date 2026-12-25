@@ -1,239 +1,169 @@
-// GPU compute deformation — Phase 0, Phase 1, Blend.
+// GPU compute deformation: skinning, blends and the world transform in one dispatch.
 //
-// Matches the CPU deformMesh in skeleton.ts:
-//   Phase 0: each bone transforms its bound vertices by bone world transform
-//   Phase 1: each bone transforms its blended vertices by bone world transform
-//   Blend:   each blend binding lerps blended vertex into its target bound vertex
+// Matches the CPU deformMesh in skeleton.ts, followed by the stage's world transform:
+//   Bone:   each vertex is moved by its bone's world transform (bound and blended
+//           vertices alike; a vertex no binding covers stays at rest)
+//   Blend:  each blend binding lerps its blended vertex into a bound vertex, in
+//           binding order, each from the result of the last
+//   World:  optional pre-rotation about a pivot, uniform scale, body direction and
+//           position (see gpu-world-transform.ts for the same transform on its own)
 //
-// Two dispatches per mesh: transformPass (Phase 0+1 combined, one thread per
-// bone binding entry that loops over its vertex range), then blendPass (one
-// thread per blend binding).
+// One thread per vertex. A bound vertex's thread works out the blended vertices that
+// land on it from their own bones, so no thread waits on another and a mesh takes a
+// single dispatch however many bones and blends it has.
 
 /// <reference types="@webgpu/types" />
 
 import type { CachedMeshGpuData } from './gpu-mesh-cache.js';
-import type { PipelineBuffer } from '@hyperties/render-core/webgpu';
 import type { GpuInstrumentationCallbacks } from '@hyperties/render-core/webgpu';
 import { BindGroupCache, type GpuUniformArena } from '@hyperties/render-core/webgpu';
+import type { WorldTransformParams } from './gpu-world-transform.js';
 
-const DEFORM_TRANSFORM_WGSL = `
-// Bone transforms: flat array<f32>, 8 floats per bone (px py pz rx ry rz rw pad).
-// Matches packBoneTransforms layout. Using flat reads avoids WGSL struct alignment
-// issues (vec3f has alignment 16, which would give a 48-byte stride instead of
-// the intended 32-byte stride from the CPU packing).
+const WORKGROUP_SIZE = 64;
+const PARAMS_SIZE = 96;
+
+const DEFORM_WGSL = `
+// Bone transforms: flat array<f32>, 8 floats per bone (px py pz rx ry rz rw pad),
+// the packBoneTransforms layout. Flat reads keep the 32-byte stride (a vec3f member
+// would align to 16 and make it 48).
 const BONE_STRIDE = 8u;
+const NO_BONE = 0xffffffffu;
 
-struct BoneBinding {
-    boneIndex: u32,
-    firstVertex: u32,
+struct Params {
     vertexCount: u32,
-    firstBlendedVertex: u32,
-    blendedVertexCount: u32,
+    applyWorld: u32,
+    preActive: u32,
+    _pad0: u32,
+    bodyRotCos: f32,
+    bodyRotSin: f32,
+    bodyX: f32,
+    bodyZ: f32,
+    pivotY: f32,
+    preTransX: f32,
+    preTransZ: f32,
+    scale: f32,
+    preRot0: f32, preRot1: f32, preRot2: f32,
+    preRot3: f32, preRot4: f32, preRot5: f32,
+    preRot6: f32, preRot7: f32, preRot8: f32,
+    _pad1: f32, _pad2: f32, _pad3: f32,
 }
 
 @group(0) @binding(0) var<storage, read> restPositions: array<f32>;
 @group(0) @binding(1) var<storage, read> restNormals: array<f32>;
 @group(0) @binding(2) var<storage, read> boneTransforms: array<f32>;
-@group(0) @binding(3) var<storage, read> boneBindings: array<BoneBinding>;
-@group(0) @binding(4) var<storage, read_write> outDeformed: array<f32>;
+// x: bone, y: first blend entry, z: blend entry count
+@group(0) @binding(3) var<storage, read> vertexSkin: array<vec4u>;
+// x: blended vertex, y: weight bits
+@group(0) @binding(4) var<storage, read> blendEntries: array<vec2u>;
+@group(0) @binding(5) var<storage, read_write> outDeformed: array<f32>;
+@group(0) @binding(6) var<uniform> params: Params;
 
-struct Params {
-    boundVertexCount: u32,
-    totalVertexCount: u32,
-    boneBindingCount: u32,
-    _pad: u32,
-}
-@group(0) @binding(5) var<uniform> params: Params;
-
-fn readBonePos(boneIdx: u32) -> vec3f {
-    let o = boneIdx * BONE_STRIDE;
-    return vec3f(boneTransforms[o], boneTransforms[o + 1u], boneTransforms[o + 2u]);
-}
-fn readBoneRot(boneIdx: u32) -> vec4f {
-    let o = boneIdx * BONE_STRIDE;
-    return vec4f(boneTransforms[o + 3u], boneTransforms[o + 4u], boneTransforms[o + 5u], boneTransforms[o + 6u]);
-}
-
+// q v q*, as CPU quatRotateVec3 computes it, in closed form (exact for any q, unit or not).
 fn quatRotate(q: vec4f, v: vec3f) -> vec3f {
-    let qv = vec4f(v, 0.0);
-    let qc = vec4f(-q.xyz, q.w);
-    let t = vec4f(
-        q.w * qv.x + q.y * qv.z - q.z * qv.y,
-        q.w * qv.y + q.z * qv.x - q.x * qv.z,
-        q.w * qv.z + q.x * qv.y - q.y * qv.x,
-        -(q.x * qv.x + q.y * qv.y + q.z * qv.z),
-    );
-    return vec3f(
-        t.w * qc.x + t.x * qc.w + t.y * qc.z - t.z * qc.y,
-        t.w * qc.y + t.z * qc.x - t.x * qc.z + t.y * qc.w,
-        t.w * qc.z + t.x * qc.y - t.y * qc.x + t.z * qc.w,
-    );
+    let u = q.xyz;
+    return (q.w * q.w - dot(u, u)) * v + 2.0 * dot(u, v) * u + 2.0 * q.w * cross(u, v);
 }
 
-fn readRestPos(vi: u32) -> vec3f {
+struct PosNorm { p: vec3f, n: vec3f, }
+
+fn skinned(vi: u32) -> PosNorm {
     let o = vi * 3u;
-    return vec3f(restPositions[o], restPositions[o + 1u], restPositions[o + 2u]);
-}
-fn readRestNorm(vi: u32) -> vec3f {
-    let o = vi * 3u;
-    return vec3f(restNormals[o], restNormals[o + 1u], restNormals[o + 2u]);
-}
-fn writeDeformed(vi: u32, pos: vec3f, norm: vec3f) {
-    let o = vi * 6u;
-    outDeformed[o]      = pos.x;
-    outDeformed[o + 1u] = pos.y;
-    outDeformed[o + 2u] = pos.z;
-    outDeformed[o + 3u] = norm.x;
-    outDeformed[o + 4u] = norm.y;
-    outDeformed[o + 5u] = norm.z;
+    let rp = vec3f(restPositions[o], restPositions[o + 1u], restPositions[o + 2u]);
+    let rn = vec3f(restNormals[o], restNormals[o + 1u], restNormals[o + 2u]);
+    let bone = vertexSkin[vi].x;
+    if (bone == NO_BONE) { return PosNorm(rp, rn); }
+    let b = bone * BONE_STRIDE;
+    let bp = vec3f(boneTransforms[b], boneTransforms[b + 1u], boneTransforms[b + 2u]);
+    let br = vec4f(boneTransforms[b + 3u], boneTransforms[b + 4u], boneTransforms[b + 5u], boneTransforms[b + 6u]);
+    return PosNorm(bp + quatRotate(br, rp), quatRotate(br, rn));
 }
 
-@compute @workgroup_size(64)
-fn transformMain(@builtin(global_invocation_id) gid: vec3u) {
-    let bbIdx = gid.x;
-    if (bbIdx >= params.boneBindingCount) { return; }
-    let bb = boneBindings[bbIdx];
-    let bonePos = readBonePos(bb.boneIndex);
-    let boneRot = readBoneRot(bb.boneIndex);
+@compute @workgroup_size(${WORKGROUP_SIZE})
+fn deformMain(@builtin(global_invocation_id) gid: vec3u) {
+    let vi = gid.x;
+    if (vi >= params.vertexCount) { return; }
 
-    // Phase 0: bound vertices
-    for (var i = 0u; i < bb.vertexCount; i++) {
-        let vi = bb.firstVertex + i;
-        if (vi >= params.totalVertexCount) { break; }
-        let rp = readRestPos(vi);
-        let rn = readRestNorm(vi);
-        let wp = bonePos + quatRotate(boneRot, rp);
-        let wn = quatRotate(boneRot, rn);
-        writeDeformed(vi, wp, wn);
+    var v = skinned(vi);
+    let skin = vertexSkin[vi];
+    for (var k = 0u; k < skin.z; k++) {
+        let e = blendEntries[skin.y + k];
+        let w = bitcast<f32>(e.y);
+        let b = skinned(e.x);
+        if (w >= 1.0) {
+            v = b;
+        } else {
+            let ow = 1.0 - w;
+            v = PosNorm(ow * v.p + w * b.p, normalize(ow * v.n + w * b.n));
+        }
     }
 
-    // Phase 1: blended vertices (offset by boundVertexCount)
-    for (var i = 0u; i < bb.blendedVertexCount; i++) {
-        let vi = params.boundVertexCount + bb.firstBlendedVertex + i;
-        if (vi >= params.totalVertexCount) { break; }
-        let rp = readRestPos(vi);
-        let rn = readRestNorm(vi);
-        let wp = bonePos + quatRotate(boneRot, rp);
-        let wn = quatRotate(boneRot, rn);
-        writeDeformed(vi, wp, wn);
+    var p = v.p;
+    var n = v.n;
+    if (params.applyWorld != 0u) {
+        if (params.preActive != 0u) {
+            let r0 = vec3f(params.preRot0, params.preRot1, params.preRot2);
+            let r1 = vec3f(params.preRot3, params.preRot4, params.preRot5);
+            let r2 = vec3f(params.preRot6, params.preRot7, params.preRot8);
+            let rel = vec3f(p.x, p.y - params.pivotY, p.z);
+            p = vec3f(dot(r0, rel) + params.preTransX, dot(r1, rel) + params.pivotY, dot(r2, rel) + params.preTransZ);
+            n = vec3f(dot(r0, n), dot(r1, n), dot(r2, n));
+        }
+        p *= params.scale;
+        let c = params.bodyRotCos;
+        let s = params.bodyRotSin;
+        p = vec3f(p.x * c - p.z * s + params.bodyX, p.y, p.x * s + p.z * c + params.bodyZ);
+        n = vec3f(n.x * c - n.z * s, n.y, n.x * s + n.z * c);
     }
-}
-`;
 
-const DEFORM_BLEND_WGSL = `
-struct BlendBinding {
-    otherVertexIndex: u32,
-    weight: f32,
-}
-
-@group(0) @binding(0) var<storage, read> blendBindings: array<BlendBinding>;
-@group(0) @binding(1) var<storage, read_write> deformed: array<f32>;
-
-struct Params {
-    boundVertexCount: u32,
-    totalVertexCount: u32,
-    blendBindingCount: u32,
-    _pad: u32,
-}
-@group(0) @binding(2) var<uniform> params: Params;
-
-fn readDeformedPos(vi: u32) -> vec3f {
     let o = vi * 6u;
-    return vec3f(deformed[o], deformed[o + 1u], deformed[o + 2u]);
-}
-fn readDeformedNorm(vi: u32) -> vec3f {
-    let o = vi * 6u;
-    return vec3f(deformed[o + 3u], deformed[o + 4u], deformed[o + 5u]);
-}
-fn writeDeformedPosNorm(vi: u32, pos: vec3f, norm: vec3f) {
-    let o = vi * 6u;
-    deformed[o]      = pos.x;
-    deformed[o + 1u] = pos.y;
-    deformed[o + 2u] = pos.z;
-    deformed[o + 3u] = norm.x;
-    deformed[o + 4u] = norm.y;
-    deformed[o + 5u] = norm.z;
-}
-
-@compute @workgroup_size(64)
-fn blendMain(@builtin(global_invocation_id) gid: vec3u) {
-    let i = gid.x;
-    if (i >= params.blendBindingCount) { return; }
-    let bl = blendBindings[i];
-    let w = bl.weight;
-    if (w <= 0.0) { return; }
-
-    let blendVi = params.boundVertexCount + i;
-    let destVi = bl.otherVertexIndex;
-    if (blendVi >= params.totalVertexCount || destVi >= params.totalVertexCount) { return; }
-
-    let bv = readDeformedPos(blendVi);
-    let bn = readDeformedNorm(blendVi);
-    let dv = readDeformedPos(destVi);
-    let dn = readDeformedNorm(destVi);
-
-    var newPos: vec3f;
-    var newNorm: vec3f;
-    if (w >= 1.0) {
-        newPos = bv;
-        newNorm = bn;
-    } else {
-        let ow = 1.0 - w;
-        newPos = ow * dv + w * bv;
-        newNorm = normalize(ow * dn + w * bn);
-    }
-    writeDeformedPosNorm(destVi, newPos, newNorm);
+    outDeformed[o]      = p.x;
+    outDeformed[o + 1u] = p.y;
+    outDeformed[o + 2u] = p.z;
+    outDeformed[o + 3u] = n.x;
+    outDeformed[o + 4u] = n.y;
+    outDeformed[o + 5u] = n.z;
 }
 `;
 
 export class GpuDeformer {
     private device: GPUDevice;
     private readonly bindGroups = new BindGroupCache();
-    private transformPipeline: GPUComputePipeline;
-    private blendPipeline: GPUComputePipeline;
-    private transformBindGroupLayout: GPUBindGroupLayout;
-    private blendBindGroupLayout: GPUBindGroupLayout;
-    private instrumentation: GpuInstrumentationCallbacks | undefined;
+    private pipeline: GPUComputePipeline;
+    private bindGroupLayout: GPUBindGroupLayout;
+    private readonly paramBytes = new ArrayBuffer(PARAMS_SIZE);
+    private readonly paramU32 = new Uint32Array(this.paramBytes);
+    private readonly paramF32 = new Float32Array(this.paramBytes);
 
-    constructor(device: GPUDevice, instrumentation?: GpuInstrumentationCallbacks) {
+    constructor(device: GPUDevice, _instrumentation?: GpuInstrumentationCallbacks) {
         this.device = device;
-        this.instrumentation = instrumentation;
-
-        this.transformBindGroupLayout = device.createBindGroupLayout({
+        const storage = (type: GPUBufferBindingType) =>
+            ({ visibility: GPUShaderStage.COMPUTE, buffer: { type } });
+        this.bindGroupLayout = device.createBindGroupLayout({
             entries: [
-                { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'read-only-storage' } },
-                { binding: 1, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'read-only-storage' } },
-                { binding: 2, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'read-only-storage' } },
-                { binding: 3, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'read-only-storage' } },
-                { binding: 4, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
-                { binding: 5, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform' } },
+                { binding: 0, ...storage('read-only-storage') },
+                { binding: 1, ...storage('read-only-storage') },
+                { binding: 2, ...storage('read-only-storage') },
+                { binding: 3, ...storage('read-only-storage') },
+                { binding: 4, ...storage('read-only-storage') },
+                { binding: 5, ...storage('storage') },
+                { binding: 6, ...storage('uniform') },
             ],
         });
-
-        this.blendBindGroupLayout = device.createBindGroupLayout({
-            entries: [
-                { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'read-only-storage' } },
-                { binding: 1, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
-                { binding: 2, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform' } },
-            ],
-        });
-
-        const transformModule = device.createShaderModule({ code: DEFORM_TRANSFORM_WGSL });
-        const blendModule = device.createShaderModule({ code: DEFORM_BLEND_WGSL });
-
-        this.transformPipeline = device.createComputePipeline({
-            layout: device.createPipelineLayout({ bindGroupLayouts: [this.transformBindGroupLayout] }),
-            compute: { module: transformModule, entryPoint: 'transformMain' },
-        });
-        this.blendPipeline = device.createComputePipeline({
-            layout: device.createPipelineLayout({ bindGroupLayouts: [this.blendBindGroupLayout] }),
-            compute: { module: blendModule, entryPoint: 'blendMain' },
+        this.pipeline = device.createComputePipeline({
+            layout: device.createPipelineLayout({ bindGroupLayouts: [this.bindGroupLayout] }),
+            compute: { module: device.createShaderModule({ code: DEFORM_WGSL }), entryPoint: 'deformMain' },
         });
     }
 
+    /** Workgroups one mesh's dispatch takes. */
+    static workgroups(cached: CachedMeshGpuData): number {
+        return Math.ceil(cached.vertexCount / WORKGROUP_SIZE);
+    }
+
     /**
-     * Encode compute dispatches for deformation onto the given command encoder.
-     * Call before beginning the render pass for the frame.
+     * Encode the deformation of one mesh by one skeleton into `deformedOutput`
+     * (6 floats a vertex). With `world`, the vertices come out in world space;
+     * without, in the skeleton's space, as CPU deformMesh gives them.
      */
     encode(
         encoder: GPUCommandEncoder,
@@ -241,49 +171,47 @@ export class GpuDeformer {
         boneTransformBuffer: GPUBuffer,
         deformedOutput: GPUBuffer,
         arena: GpuUniformArena,
+        world?: WorldTransformParams,
     ): void {
-        const device = this.device;
-        const transformParams = arena.acquire(16);
-        arena.write(transformParams, new Uint32Array([cached.boundVertexCount, cached.vertexCount, cached.boneBindingCount, 0]));
+        const u = this.paramU32;
+        const f = this.paramF32;
+        u.fill(0);
+        u[0] = cached.vertexCount;
+        if (world) {
+            u[1] = 1;
+            u[2] = world.preActive ? 1 : 0;
+            f[4] = world.bodyRotCos;
+            f[5] = world.bodyRotSin;
+            f[6] = world.bodyX;
+            f[7] = world.bodyZ;
+            f[8] = world.pivotY;
+            f[9] = world.preTransX;
+            f[10] = world.preTransZ;
+            f[11] = world.scale;
+            for (let i = 0; i < 9; i++) f[12 + i] = world.preRotation[i];
+        }
+        const slot = arena.acquire(PARAMS_SIZE);
+        arena.write(slot, this.paramBytes);
 
-        const transformBG = this.bindGroups.get(transformParams.key, [transformParams.buffer, cached, boneTransformBuffer, deformedOutput], () =>
+        const device = this.device;
+        const bindGroup = this.bindGroups.get(slot.key, [slot.buffer, cached, boneTransformBuffer, deformedOutput], () =>
             device.createBindGroup({
-                layout: this.transformBindGroupLayout,
+                layout: this.bindGroupLayout,
                 entries: [
                     { binding: 0, resource: { buffer: cached.restPositions } },
                     { binding: 1, resource: { buffer: cached.restNormals } },
                     { binding: 2, resource: { buffer: boneTransformBuffer } },
-                    { binding: 3, resource: { buffer: cached.boneBindings } },
-                    { binding: 4, resource: { buffer: deformedOutput } },
-                    { binding: 5, resource: arena.binding(transformParams) },
+                    { binding: 3, resource: { buffer: cached.vertexSkin } },
+                    { binding: 4, resource: { buffer: cached.blendEntries } },
+                    { binding: 5, resource: { buffer: deformedOutput } },
+                    { binding: 6, resource: arena.binding(slot) },
                 ],
             }));
 
-        const transformPass = encoder.beginComputePass();
-        transformPass.setPipeline(this.transformPipeline);
-        transformPass.setBindGroup(0, transformBG);
-        transformPass.dispatchWorkgroups(Math.ceil(cached.boneBindingCount / 64));
-        transformPass.end();
-
-        if (cached.blendBindingCount > 0) {
-            const blendParams = arena.acquire(16);
-            arena.write(blendParams, new Uint32Array([cached.boundVertexCount, cached.vertexCount, cached.blendBindingCount, 0]));
-
-            const blendBG = this.bindGroups.get(blendParams.key, [blendParams.buffer, cached, deformedOutput], () =>
-                device.createBindGroup({
-                    layout: this.blendBindGroupLayout,
-                    entries: [
-                        { binding: 0, resource: { buffer: cached.blendBindings } },
-                        { binding: 1, resource: { buffer: deformedOutput } },
-                        { binding: 2, resource: arena.binding(blendParams) },
-                    ],
-                }));
-
-            const blendPass = encoder.beginComputePass();
-            blendPass.setPipeline(this.blendPipeline);
-            blendPass.setBindGroup(0, blendBG);
-            blendPass.dispatchWorkgroups(Math.ceil(cached.blendBindingCount / 64));
-            blendPass.end();
-        }
+        const pass = encoder.beginComputePass();
+        pass.setPipeline(this.pipeline);
+        pass.setBindGroup(0, bindGroup);
+        pass.dispatchWorkgroups(GpuDeformer.workgroups(cached));
+        pass.end();
     }
 }

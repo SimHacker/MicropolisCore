@@ -3,8 +3,9 @@
 // Stores per-mesh data that does not change between frames:
 //   - UVs (Float32Array, 2 floats/vertex)
 //   - Index buffer (Uint16Array or Uint32Array)
-//   - Rest positions and normals (for future GPU deformation compute input)
-//   - Bone bindings and blend bindings (for future GPU deformation compute input)
+//   - Rest positions and normals (GPU deformation input)
+//   - Per-vertex skinning data (GPU deformation input): each vertex's bone, and the
+//     blends that land on each bound vertex, so one thread deforms one vertex
 //
 // Keyed by MeshData object identity. Created lazily on first drawMesh;
 // destroyed explicitly or when the cache is cleared.
@@ -41,19 +42,23 @@ export interface CachedMeshGpuData {
     useUint32Index: boolean;
     restPositions: GPUBuffer;
     restNormals: GPUBuffer;
-    boneBindings: GPUBuffer;
-    boneBindingCount: number;
-    blendBindings: GPUBuffer;
-    blendBindingCount: number;
+    /**
+     * 4 u32 per vertex: skeleton bone index (NO_BONE: stays at rest), first entry in
+     * `blendEntries`, number of entries, unused.
+     */
+    vertexSkin: GPUBuffer;
+    /** 2 u32 per entry: the blended vertex index and its weight's f32 bits, in blend binding order. */
+    blendEntries: GPUBuffer;
+    blendEntryCount: number;
     boundVertexCount: number;
     /** Pre-allocated output buffer for GPU deformation (6 floats/vertex). Reused every frame. */
     deformedOutput: GPUBuffer;
 }
 
-/** 5 uint32 per bone binding: boneIndex, firstVertex, vertexCount, firstBlendedVertex, blendedVertexCount */
-const BONE_BINDING_U32S = 5;
-/** 2 values per blend binding: otherVertexIndex (u32) + weight (f32), packed as 2x u32 for simplicity */
-const BLEND_BINDING_FLOATS = 2;
+/** Marks a vertex no bone binding covers: it keeps its rest position, as CPU `deformMesh` leaves it. */
+export const NO_BONE = 0xffffffff;
+const VERTEX_SKIN_U32S = 4;
+const BLEND_ENTRY_U32S = 2;
 
 /** Warn when a mesh's buffer is more than this device allows: WebGPU would refuse it, and the mesh not draw. */
 function warnIfTooBig(device: GPUDevice, label: string, bytes: number, storage: boolean): void {
@@ -175,11 +180,11 @@ export class GpuMeshCache {
         const restPositions = this._createBuffer(`mesh-rest-pos:${label}`, restPos, GPUBufferUsage.STORAGE);
         const restNormals = this._createBuffer(`mesh-rest-norm:${label}`, restNorm, GPUBufferUsage.STORAGE);
 
-        const boneBindingCount = mesh.boneBindings.length;
-        const bbData = new Uint32Array(boneBindingCount * BONE_BINDING_U32S);
-        for (let i = 0; i < boneBindingCount; i++) {
+        // Each vertex's bone. Bindings later in the list win where two cover one vertex,
+        // as they do in CPU deformMesh, which writes them in order.
+        const vertexBone = new Uint32Array(vertexCount).fill(NO_BONE);
+        for (let i = 0; i < mesh.boneBindings.length; i++) {
             const b = mesh.boneBindings[i];
-            const o = i * BONE_BINDING_U32S;
             let skelBoneIdx = b.boneIndex;
             if (boneNameToSkeletonIndex) {
                 const boneName = mesh.boneNames[b.boneIndex];
@@ -194,28 +199,57 @@ export class GpuMeshCache {
                     }
                 }
             }
-            bbData[o] = skelBoneIdx;
-            bbData[o + 1] = b.firstVertex;
-            bbData[o + 2] = b.vertexCount;
-            bbData[o + 3] = b.firstBlendedVertex;
-            bbData[o + 4] = b.blendedVertexCount;
+            for (let k = 0; k < b.vertexCount; k++) {
+                const vi = b.firstVertex + k;
+                if (vi < vertexCount) vertexBone[vi] = skelBoneIdx;
+            }
+            for (let k = 0; k < b.blendedVertexCount; k++) {
+                const vi = boundVertexCount + b.firstBlendedVertex + k;
+                if (vi < vertexCount) vertexBone[vi] = skelBoneIdx;
+            }
         }
-        const minBBSize = Math.max(bbData.byteLength, 16);
-        const boneBindingsBuffer = this._createBufferSized(`mesh-bone-bind:${label}`, minBBSize, GPUBufferUsage.STORAGE);
-        if (bbData.byteLength > 0) this.queue.writeBuffer(boneBindingsBuffer, 0, bbData);
 
-        const blendBindingCount = mesh.blendBindings.length;
-        const blData = new Float32Array(blendBindingCount * BLEND_BINDING_FLOATS);
-        for (let i = 0; i < blendBindingCount; i++) {
+        // The blends landing on each vertex, in blend binding order: CPU deformMesh applies
+        // them one after another, each lerping from the result of the last.
+        const blendsByDest = new Map<number, number[]>();
+        let blendIntoBlended = 0;
+        for (let i = 0; i < mesh.blendBindings.length; i++) {
             const bl = mesh.blendBindings[i];
-            const o = i * BLEND_BINDING_FLOATS;
-            const view = new DataView(blData.buffer, blData.byteOffset + o * 4, 8);
-            view.setUint32(0, bl.otherVertexIndex, true);
-            view.setFloat32(4, bl.weight, true);
+            const blendVi = boundVertexCount + i;
+            const destVi = bl.otherVertexIndex;
+            if (!(bl.weight > 0) || blendVi >= vertexCount || destVi >= vertexCount) continue;
+            if (destVi >= boundVertexCount) blendIntoBlended++;
+            let list = blendsByDest.get(destVi);
+            if (!list) blendsByDest.set(destVi, list = []);
+            list.push(i);
         }
-        const minBlSize = Math.max(blData.byteLength, 16);
-        const blendBindingsBuffer = this._createBufferSized(`mesh-blend-bind:${label}`, minBlSize, GPUBufferUsage.STORAGE);
-        if (blData.byteLength > 0) this.queue.writeBuffer(blendBindingsBuffer, 0, blData);
+        if (blendIntoBlended > 0) {
+            // Each blend reads its blended vertex as its own bone placed it; the CPU would see
+            // an earlier blend's result there. No Sims mesh is known to do this.
+            console.warn(`[gpu-mesh-cache] "${mesh.name}": ${blendIntoBlended} blends land on blended vertices; GPU and CPU may differ there`);
+        }
+        let blendEntryCount = 0;
+        for (const list of blendsByDest.values()) blendEntryCount += list.length;
+        const skinData = new Uint32Array(vertexCount * VERTEX_SKIN_U32S);
+        const entryData = new Uint32Array(Math.max(blendEntryCount, 1) * BLEND_ENTRY_U32S);
+        const entryF32 = new Float32Array(entryData.buffer);
+        let next = 0;
+        for (let vi = 0; vi < vertexCount; vi++) {
+            const o = vi * VERTEX_SKIN_U32S;
+            skinData[o] = vertexBone[vi];
+            const list = blendsByDest.get(vi);
+            skinData[o + 1] = next;
+            skinData[o + 2] = list?.length ?? 0;
+            if (list) {
+                for (const i of list) {
+                    entryData[next * 2] = boundVertexCount + i;
+                    entryF32[next * 2 + 1] = mesh.blendBindings[i].weight;
+                    next++;
+                }
+            }
+        }
+        const vertexSkin = this._createBuffer(`mesh-skin:${label}`, skinData, GPUBufferUsage.STORAGE);
+        const blendEntries = this._createBuffer(`mesh-blends:${label}`, entryData, GPUBufferUsage.STORAGE);
 
         const deformedByteSize = Math.max(vertexCount * 6 * 4, 16);
         const deformedOutput = this._createBufferSized(
@@ -232,10 +266,9 @@ export class GpuMeshCache {
             useUint32Index,
             restPositions,
             restNormals,
-            boneBindings: boneBindingsBuffer,
-            boneBindingCount,
-            blendBindings: blendBindingsBuffer,
-            blendBindingCount,
+            vertexSkin,
+            blendEntries,
+            blendEntryCount,
             boundVertexCount,
             deformedOutput,
         };
@@ -280,8 +313,8 @@ export class GpuMeshCache {
             ['idx', entry.indexBuffer],
             ['rest-pos', entry.restPositions],
             ['rest-norm', entry.restNormals],
-            ['bone-bind', entry.boneBindings],
-            ['blend-bind', entry.blendBindings],
+            ['skin', entry.vertexSkin],
+            ['blends', entry.blendEntries],
             ['deformed', entry.deformedOutput],
         ];
         for (const [suffix, buf] of buffers) {

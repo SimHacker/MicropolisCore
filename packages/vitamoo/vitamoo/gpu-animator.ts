@@ -5,7 +5,8 @@
 //   initPoses:          write rest poses into bone local buffer, reset priorities
 //   applyPractice × N:  for each practice (priority order), blend keyframes into
 //                        bone local buffer with weight, respecting canBlend/opaque/priority
-//   propagateHierarchy: parent-first propagation from local to world transforms
+//   propagateHierarchy: parent-first propagation from local to world transforms,
+//                        the whole skeleton in one workgroup and one dispatch
 //
 // All dispatches go into one command encoder, one queue.submit. The bone local
 // poses buffer is a read-write accumulator: each applyPractice dispatch reads
@@ -238,7 +239,7 @@ const PROPAGATE_WGSL =
 @group(0) @binding(3) var<storage, read> depthOffsets: array<u32>;
 @group(0) @binding(4) var<storage, read_write> worldTransforms: array<f32>;
 
-struct PropParams { boneCount: u32, depthIndex: u32, _pad0: u32, _pad1: u32, }
+struct PropParams { boneCount: u32, depthCount: u32, _pad0: u32, _pad1: u32, }
 @group(0) @binding(5) var<uniform> params: PropParams;
 
 fn writeWorld(bi: u32, pos: vec3f, rot: vec4f) {
@@ -261,24 +262,30 @@ fn readWorldRot(bi: u32) -> vec4f {
     return vec4f(worldTransforms[o + 3u], worldTransforms[o + 4u], worldTransforms[o + 5u], worldTransforms[o + 6u]);
 }
 
+// One workgroup does the whole skeleton, a depth layer at a time, parents before
+// children. The barrier between layers makes each layer's writes visible to the next,
+// so the skeleton takes one dispatch however deep it is.
 @compute @workgroup_size(${PROPAGATE_WORKGROUP_SIZE})
-fn propagateMain(@builtin(global_invocation_id) gid: vec3u) {
-    let start = depthOffsets[params.depthIndex];
-    let end = depthOffsets[params.depthIndex + 1u];
-    let idx = start + gid.x;
-    if (idx >= end) { return; }
-
-    let bi = depthOrder[idx];
-    if (bi >= params.boneCount) { return; }
-    let pi = readHierParent(bi);
-    let lp = readLocalPos(bi);
-    let lr = readLocalRot(bi);
-
-    if (pi < 0) {
-        writeWorld(bi, lp, lr);
-    } else {
-        let pbi = u32(pi);
-        writeWorld(bi, readWorldPos(pbi) + quatRotate(readWorldRot(pbi), lp), quatMul(readWorldRot(pbi), lr));
+fn propagateMain(@builtin(local_invocation_index) lid: u32) {
+    for (var depth = 0u; depth < params.depthCount; depth++) {
+        let start = depthOffsets[depth];
+        let end = depthOffsets[depth + 1u];
+        for (var idx = start + lid; idx < end; idx += ${PROPAGATE_WORKGROUP_SIZE}u) {
+            let bi = depthOrder[idx];
+            if (bi >= params.boneCount) { continue; }
+            let pi = readHierParent(bi);
+            let lp = readLocalPos(bi);
+            let lr = readLocalRot(bi);
+            if (pi < 0) {
+                writeWorld(bi, lp, lr);
+            } else {
+                let pbi = u32(pi);
+                let pr = readWorldRot(pbi);
+                writeWorld(bi, readWorldPos(pbi) + quatRotate(pr, lp), quatMul(pr, lr));
+            }
+        }
+        storageBarrier();
+        workgroupBarrier();
     }
 }
 `;
@@ -435,29 +442,26 @@ export class GpuAnimator {
         depthLayerCount: number,
         arena: GpuUniformArena,
     ): void {
-        const depthCount = Math.max(1, depthLayerCount);
-        for (let depth = 0; depth < depthCount; depth++) {
-            const slot = arena.acquire(PROP_PARAMS_SIZE);
-            arena.write(slot, new Uint32Array([boneCount, depth, 0, 0]));
-            const bg = this.bindGroups.get(
-                slot.key,
-                [slot.buffer, localPosesBuffer, hierarchyBuffer, depthOrderBuffer, depthOffsetsBuffer, worldTransformOutput],
-                () => this.device.createBindGroup({
-                    layout: this.propagateLayout,
-                    entries: [
-                        { binding: 0, resource: { buffer: localPosesBuffer } },
-                        { binding: 1, resource: { buffer: hierarchyBuffer } },
-                        { binding: 2, resource: { buffer: depthOrderBuffer } },
-                        { binding: 3, resource: { buffer: depthOffsetsBuffer } },
-                        { binding: 4, resource: { buffer: worldTransformOutput } },
-                        { binding: 5, resource: arena.binding(slot) },
-                    ],
-                }));
-            const pass = encoder.beginComputePass();
-            pass.setPipeline(this.propagatePipeline);
-            pass.setBindGroup(0, bg);
-            pass.dispatchWorkgroups(Math.max(1, Math.ceil(boneCount / PROPAGATE_WORKGROUP_SIZE)));
-            pass.end();
-        }
+        const slot = arena.acquire(PROP_PARAMS_SIZE);
+        arena.write(slot, new Uint32Array([boneCount, Math.max(1, depthLayerCount), 0, 0]));
+        const bg = this.bindGroups.get(
+            slot.key,
+            [slot.buffer, localPosesBuffer, hierarchyBuffer, depthOrderBuffer, depthOffsetsBuffer, worldTransformOutput],
+            () => this.device.createBindGroup({
+                layout: this.propagateLayout,
+                entries: [
+                    { binding: 0, resource: { buffer: localPosesBuffer } },
+                    { binding: 1, resource: { buffer: hierarchyBuffer } },
+                    { binding: 2, resource: { buffer: depthOrderBuffer } },
+                    { binding: 3, resource: { buffer: depthOffsetsBuffer } },
+                    { binding: 4, resource: { buffer: worldTransformOutput } },
+                    { binding: 5, resource: arena.binding(slot) },
+                ],
+            }));
+        const pass = encoder.beginComputePass();
+        pass.setPipeline(this.propagatePipeline);
+        pass.setBindGroup(0, bg);
+        pass.dispatchWorkgroups(1);
+        pass.end();
     }
 }

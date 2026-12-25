@@ -1312,12 +1312,28 @@ export class MooShowStage {
                         const pre = topPhysicsToPreRotation(work.bTop, this._cameraTarget.y);
                         let mi = 0;
                         for (const { mesh } of work.body.meshes) {
+                            const wtp: WorldTransformParams = {
+                                bodyRotCos: work.cosD,
+                                bodyRotSin: work.sinD,
+                                bodyX: work.body.x,
+                                bodyZ: work.body.z,
+                                preActive: pre.active,
+                                pivotY: pre.pivotY,
+                                preTransX: pre.transX,
+                                preTransZ: pre.transZ,
+                                preRotation: pre.rotation,
+                                scale: work.body.scale,
+                                vertexCount: mesh.vertices.length,
+                            };
+                            // One dispatch deforms and places the mesh; validation taps the
+                            // skeleton-space result in between, so it places it after.
                             const deformedBuf = renderer.encodeDeformMeshGpu(
                                 computeEncoder,
                                 mesh,
                                 work.boneGpuBuffer,
                                 work.meshBoneBind,
                                 this._deformedOutputFor(renderer, work.bi, mesh, work.meshBoneBind),
+                                tapDeform ? undefined : wtp,
                             );
                             work.gpuDeformedBuffers.push(deformedBuf);
 
@@ -1325,22 +1341,6 @@ export class MooShowStage {
                                 const bytes = mesh.vertices.length * DEFORMED_VERTEX_FLOATS * 4;
                                 const tap = renderer.getTapBuffer(`deform-${work.bi}-${mi}`, bytes);
                                 computeEncoder.copyBufferToBuffer(deformedBuf, 0, tap, 0, bytes);
-                            }
-
-                            if (deformedBuf) {
-                                const wtp: WorldTransformParams = {
-                                    bodyRotCos: work.cosD,
-                                    bodyRotSin: work.sinD,
-                                    bodyX: work.body.x,
-                                    bodyZ: work.body.z,
-                                    preActive: pre.active,
-                                    pivotY: pre.pivotY,
-                                    preTransX: pre.transX,
-                                    preTransZ: pre.transZ,
-                                    preRotation: pre.rotation,
-                                    scale: work.body.scale,
-                                    vertexCount: mesh.vertices.length,
-                                };
                                 renderer.encodeWorldTransformGpu(computeEncoder, deformedBuf, wtp);
                             }
                             mi++;
