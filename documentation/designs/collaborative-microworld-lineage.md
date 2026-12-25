@@ -103,6 +103,32 @@ Racing other players for the highest score is less interesting to me than this. 
 
 People need a reason to work together. A shared cursor or a shared document tab doesn't give them one. A city with scarce money, disasters, tradeoffs and visible results does. Every road, tax rate, power plant, neighborhood, disaster and budget line is something concrete that people can point at and argue about.
 
+## Another model: many cities on one Earth
+
+[GlobalCity](https://globalcity.evertpot.com/), by Evert Pot
+([source](https://github.com/evert/globalcity), GPL), is a massively multiplayer Micropolis built on
+MicropolisCore. It takes the opposite approach to SimCityNet. Everyone shares one world, a tile map of
+the whole Earth made from real coastlines, climate, forests, sea ice and elevation, and each player
+claims 64 by 64 tile plots and builds a city of their own there. Neighbours watch each other's cities
+grow, and disasters strike only where they really happen on Earth: earthquakes on plate boundaries,
+tornadoes where tornadoes form.
+
+SimCityNet shares one city and makes its players govern it together. GlobalCity gives each player a
+city and makes them neighbours. Each keeps something the other gives up:
+
+| | SimCityNet (one shared city) | GlobalCity (many cities on one Earth) |
+|---|---|---|
+| What players share | Everything: map, budget, consequences | The world, the borders, the neighbours |
+| Why they talk | They must agree before anything big is built | Their cities touch, trade and suffer the same weather |
+| Who did what | Doesn't matter: the city is everyone's | Clear: each plot has an owner |
+| How many players | A classroom | As many as the world holds |
+| What it teaches | How a group decides | How places depend on each other |
+
+The two can be combined: a classroom governing one city together, inside a world of other classrooms'
+cities, with roads and rail between them, trade, and disasters that cross borders. The roles in
+[micropolis-role-sheets.md](micropolis-role-sheets.md) would then work at both scales: a mayor and
+council inside a city, and envoys, traders and reporters between cities.
+
 ## Design principles
 
 1. Shared state should be visible, and it should matter.
@@ -173,6 +199,11 @@ These are the questions where teachers can help the most.
 - How does an AI tutor stay helpful without getting bossy?
 - How much of the simulator should be opened up at each grade or skill level?
 - What's the smallest replay log format that still supports branching?
+- When cities are neighbours on one map, what should pass between them: traffic, trade, pollution,
+  water, power, people? Which of those make neighbours talk, and which only make them resent each
+  other?
+- Should disasters come from real geography, as in GlobalCity, so a city's place on Earth matters, or
+  stay a teacher's tool for setting up a lesson?
 
 ## Further reading
 

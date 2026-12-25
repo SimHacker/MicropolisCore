@@ -15,7 +15,9 @@ the history of the project is on the [About page](https://micropolisweb.com/abou
 - [Soul City](soul-city.md): the plan to use Micropolis in classrooms and connect it with The Sims
   and other games. [The elevator pitch](ELEVATOR-PITCH.md) is the one-page version.
 - [Collaborative microworlds](collaborative-microworld-lineage.md): playing together as a way to
-  learn, from Engelbart, Papert and Kay to SimCityNet.
+  learn, from Engelbart, Papert and Kay to SimCityNet, and many cities on one Earth in GlobalCity.
+- [Plug-in buildings and agents](plug-in-buildings-and-agents.md): new buildings, zones and moving
+  things, loaded from a file or a URL, with their rules in data or in Snap!.
 
 ## Pie menus
 

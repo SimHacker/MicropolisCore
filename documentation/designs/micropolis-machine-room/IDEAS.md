@@ -106,6 +106,12 @@ In the cabinet:
   Kay's changeable model. **[later]**, it needs the engine's hooks.
 - **Sprites are sprites.** The engine's sprites (train, helicopter, monster, tornado) and the
   OpenLaszlo client's robots (PacBot, Xenu) can be Snap! sprites the player programs.
+- **Agents and buildings as plug-ins.** A Snap! script is how a plug-in agent or building gets
+  rules beyond plain numbers, running in Snap!'s sandbox and acting only through the city's
+  commands. The first is PacMan, who follows roads, turns toward the most traffic and eats it;
+  the blocks it needs, and how plug-ins load from a URL with pinned versions, are in
+  [plug-in-buildings-and-agents.md](../plug-in-buildings-and-agents.md). **[later]**, after the
+  city blocks.
 
 ## Don's own: The Sims
 
