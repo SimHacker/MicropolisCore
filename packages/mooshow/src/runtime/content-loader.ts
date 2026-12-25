@@ -101,6 +101,8 @@ export class ContentLoader {
     private _skelCache: Record<string, string> = {};
     private _textureCache = new Map<string, TextureHandle>();
     private _textureFactory: TextureFactory | null = null;
+    /** Textures asked for before a renderer exists wait here for its factory (see getTexture). */
+    private _factoryWaiters: ((f: TextureFactory) => void)[] = [];
 
     constructor(baseUrl: string, verbose = false) {
         this.verbose = verbose;
@@ -114,6 +116,11 @@ export class ContentLoader {
 
     setTextureFactory(factory: TextureFactory): void {
         this._textureFactory = factory;
+        if (factory) {
+            const waiters = this._factoryWaiters;
+            this._factoryWaiters = [];
+            for (const w of waiters) w(factory);
+        }
         if (this.verbose) console.log('[content-loader] setTextureFactory', factory ? 'ok' : 'null');
     }
 
@@ -327,15 +334,30 @@ export class ContentLoader {
         onProgress?.('Ready');
     }
 
+    private _waitForTextureFactory(baseName: string): Promise<TextureFactory | null> {
+        return new Promise((resolve) => {
+            const timer = setTimeout(() => {
+                this._factoryWaiters = this._factoryWaiters.filter((w) => w !== done);
+                console.warn('[content-loader] getTexture: no renderer gave a texture factory within 15 s', { baseName });
+                resolve(null);
+            }, 15000);
+            const done = (f: TextureFactory) => {
+                clearTimeout(timer);
+                resolve(f);
+            };
+            this._factoryWaiters.push(done);
+        });
+    }
+
     async getTexture(baseName: string): Promise<TextureHandle | null> {
         if (!baseName) {
             console.warn('[content-loader] getTexture: empty baseName');
             return null;
         }
-        if (!this._textureFactory) {
-            console.warn('[content-loader] getTexture: no texture factory set', { baseName });
-            return null;
-        }
+        // A scene can load before the renderer has started (WebGPU's device takes a moment): wait for its
+        // factory rather than leave the Sim untextured, for as long as a renderer may take to start.
+        const factory = this._textureFactory ?? await this._waitForTextureFactory(baseName);
+        if (!factory) return null;
         if (this._textureCache.has(baseName)) return this._textureCache.get(baseName)!;
 
         const fileName = this.store.textures[baseName];
@@ -346,7 +368,7 @@ export class ContentLoader {
 
         const url = this.baseUrl + fileName;
         try {
-            const tex = await this._textureFactory.createTextureFromUrl(url);
+            const tex = await factory.createTextureFromUrl(url);
             this._textureCache.set(baseName, tex);
             return tex;
         } catch (e) {

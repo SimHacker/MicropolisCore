@@ -14,7 +14,7 @@ import { GpuSkillCache } from './gpu-skill-cache.js';
 import type { CachedSkillGpuData } from './gpu-skill-cache.js';
 import { GpuWorldTransform } from './gpu-world-transform.js';
 import type { WorldTransformParams } from './gpu-world-transform.js';
-import { GpuUniformPool, GpuVertexBufferPool, BindGroupCache, textureView } from '@hyperties/render-core/webgpu';
+import { GpuUniformArena, GpuVertexBufferPool, BindGroupCache, textureView } from '@hyperties/render-core/webgpu';
 import type {
     GpuInstrumentationCallbacks,
     GpuResourceAllocatedEvent,
@@ -355,9 +355,7 @@ function meshVertexUv(mesh: MeshData, vertexIndex: number): Vec2 {
 
 const FADE_SENTINEL = -1;
 const UNIFORM_SIZE = 256;
-const COMPUTE_UNIFORM_SIZE = 80;
 const QUAD_UNIFORM_SIZE = 32;
-const PICK_DEBUG_UNIFORM_SIZE = 256;
 
 /** Byte offsets for mesh `Uniforms` @binding(0) (WGSL). `fadeColor` is vec4f (.w padding); pick/debug u32s use @binding(3). */
 const U_MESH_ALPHA = 140;
@@ -537,9 +535,9 @@ export class Renderer {
     private gpuAnimator: GpuAnimator | null = null;
     private gpuSkillCache: GpuSkillCache | null = null;
     private gpuWorldTransform: GpuWorldTransform | null = null;
-    private meshUniformPool: GpuUniformPool | null = null;
-    private computeUniformPool: GpuUniformPool | null = null;
-    private pickUniformPool: GpuUniformPool | null = null;
+    /** The frame's uniforms, one arena for compute and one for drawing: each sent with one write. */
+    private computeArena: GpuUniformArena | null = null;
+    private drawArena: GpuUniformArena | null = null;
     private vertexPool: GpuVertexBufferPool | null = null;
 
     private currentEncoder: GPUCommandEncoder | null = null;
@@ -896,9 +894,8 @@ export class Renderer {
         this.gpuAnimator = new GpuAnimator(this.device, this.options.instrumentation);
         this.gpuSkillCache = new GpuSkillCache(this.device, this.queue, this.options.instrumentation);
         this.gpuWorldTransform = new GpuWorldTransform(this.device, this.options.instrumentation);
-        this.meshUniformPool = new GpuUniformPool(this.device, UNIFORM_SIZE, 'mesh-uniform', 32);
-        this.computeUniformPool = new GpuUniformPool(this.device, COMPUTE_UNIFORM_SIZE, 'compute-uniform', 16);
-        this.pickUniformPool = new GpuUniformPool(this.device, PICK_DEBUG_UNIFORM_SIZE, 'pick-uniform', 32);
+        this.computeArena = new GpuUniformArena(this.device, 'compute');
+        this.drawArena = new GpuUniformArena(this.device, 'draw');
         this.vertexPool = new GpuVertexBufferPool(this.device, 'draw-vertex');
     }
 
@@ -944,6 +941,8 @@ export class Renderer {
 
     /** Submit a batched command encoder after all compute passes are encoded. */
     submitComputeEncoder(encoder: GPUCommandEncoder): void {
+        // The frame's compute uniforms, in one write, before the work that reads them.
+        this.computeArena?.flush();
         this.queue.submit([encoder.finish()]);
     }
 
@@ -961,7 +960,7 @@ export class Renderer {
             localPosesBuffer,
             prioritiesBuffer,
             boneCount,
-            this.computeUniformPool ?? undefined,
+            this.computeArena!,
         );
         return true;
     }
@@ -980,7 +979,7 @@ export class Renderer {
             params,
             localPosesBuffer,
             prioritiesBuffer,
-            this.computeUniformPool ?? undefined,
+            this.computeArena!,
         );
         return true;
     }
@@ -1005,7 +1004,7 @@ export class Renderer {
             worldTransformOutput,
             boneCount,
             depthLayerCount,
-            this.computeUniformPool ?? undefined,
+            this.computeArena!,
         );
         return true;
     }
@@ -1041,7 +1040,7 @@ export class Renderer {
             console.warn(`[Renderer] deformed output for "${mesh.name}" holds ${target.size} bytes, needs ${needed}: not deformed`);
             return null;
         }
-        this.gpuDeformer.encode(encoder, cached, boneTransformBuffer, target, this.computeUniformPool ?? undefined);
+        this.gpuDeformer.encode(encoder, cached, boneTransformBuffer, target, this.computeArena!);
         return target;
     }
 
@@ -1071,7 +1070,7 @@ export class Renderer {
         params: WorldTransformParams,
     ): void {
         if (!this.gpuWorldTransform || GpuWorldTransform.isIdentity(params)) return;
-        this.gpuWorldTransform.encode(encoder, deformedBuffer, params, this.computeUniformPool ?? undefined);
+        this.gpuWorldTransform.encode(encoder, deformedBuffer, params, this.computeArena!);
     }
 
     // Tap buffers: lazy MAP_READ buffers for pipeline stage validation.
@@ -1205,16 +1204,17 @@ export class Renderer {
             this.currentPass = null;
         }
         if (this.currentEncoder && this.currentTexture) {
+            // The frame's draw uniforms, in one write, before the passes that read them.
+            this.drawArena?.flush();
             this.queue.submit([this.currentEncoder.finish()]);
             this.currentEncoder = null;
             this.currentTexture = null;
             for (const b of this.buffersToDestroy) b.destroy();
             this.buffersToDestroy.length = 0;
         }
-        this.meshUniformPool?.resetFrame();
-        this.pickUniformPool?.resetFrame();
+        this.drawArena?.resetFrame();
         this.vertexPool?.resetFrame();
-        this.computeUniformPool?.resetFrame();
+        this.computeArena?.resetFrame();
     }
 
     private _beginPass(clearColor: GPUColor | null): void {
@@ -1503,8 +1503,9 @@ export class Renderer {
                 solid: view.getUint32(U_MESH_SOLID, true),
             });
         }
-        const meshUniformBuffer = this.meshUniformPool!.acquire();
-        this.queue.writeBuffer(meshUniformBuffer, 0, uniformData);
+        const arena = this.drawArena!;
+        const meshUniform = arena.acquire(UNIFORM_SIZE);
+        arena.write(meshUniform, uniformData);
 
         const pickDbg = new ArrayBuffer(16);
         const pdv = new DataView(pickDbg);
@@ -1512,18 +1513,18 @@ export class Renderer {
         pdv.setUint32(4, (objectId?.type ?? 0) >>> 0, true);
         pdv.setUint32(8, (objectId?.objectId ?? 0) >>> 0, true);
         pdv.setUint32(12, (objectId?.subObjectId ?? 0) >>> 0, true);
-        const pickUniformBuffer = this.pickUniformPool!.acquire();
-        this.queue.writeBuffer(pickUniformBuffer, 0, pickDbg);
+        const pickUniform = arena.acquire(16);
+        arena.write(pickUniform, pickDbg);
 
         const texToUse = texToBind ?? this.dummyTexture;
-        const meshBindGroup = this.meshBindGroups.get(meshUniformBuffer, [texToUse, pickUniformBuffer, this.defaultSampler], () =>
+        const meshBindGroup = this.meshBindGroups.get(meshUniform.key, [meshUniform.buffer, pickUniform.key, pickUniform.buffer, texToUse, this.defaultSampler], () =>
             this.device.createBindGroup({
                 layout: this.meshBindGroupLayout,
                 entries: [
-                    { binding: 0, resource: { buffer: meshUniformBuffer } },
+                    { binding: 0, resource: arena.binding(meshUniform) },
                     { binding: 1, resource: textureView(texToUse) },
                     { binding: 2, resource: this.defaultSampler },
-                    { binding: 3, resource: { buffer: pickUniformBuffer } },
+                    { binding: 3, resource: arena.binding(pickUniform) },
                 ],
             }));
 
@@ -1721,8 +1722,9 @@ export class Renderer {
         view.setFloat32(U_PLUMB_BOB_UI_AMBIENT, this.plumbBobUiAmbient, true);
         view.setFloat32(U_PLUMB_BOB_UI_DIFFUSE, this.plumbBobUiDiffuse, true);
 
-        const meshUniformBuffer = this.meshUniformPool!.acquire();
-        this.queue.writeBuffer(meshUniformBuffer, 0, uniformData);
+        const arena = this.drawArena!;
+        const meshUniform = arena.acquire(UNIFORM_SIZE);
+        arena.write(meshUniform, uniformData);
 
         const debugModeU32 = (this.debugSliceMode ?? 0) >>> 0;
         const pickDbg = new ArrayBuffer(16);
@@ -1731,18 +1733,18 @@ export class Renderer {
         pdv.setUint32(4, (objectId?.type ?? 0) >>> 0, true);
         pdv.setUint32(8, (objectId?.objectId ?? 0) >>> 0, true);
         pdv.setUint32(12, (objectId?.subObjectId ?? 0) >>> 0, true);
-        const pickUniformBuffer = this.pickUniformPool!.acquire();
-        this.queue.writeBuffer(pickUniformBuffer, 0, pickDbg);
+        const pickUniform = arena.acquire(16);
+        arena.write(pickUniform, pickDbg);
 
         const texToUse = texToBind ?? this.dummyTexture;
-        const meshBindGroup = this.meshBindGroups.get(meshUniformBuffer, [texToUse, pickUniformBuffer, this.defaultSampler], () =>
+        const meshBindGroup = this.meshBindGroups.get(meshUniform.key, [meshUniform.buffer, pickUniform.key, pickUniform.buffer, texToUse, this.defaultSampler], () =>
             this.device.createBindGroup({
                 layout: this.meshBindGroupLayout,
                 entries: [
-                    { binding: 0, resource: { buffer: meshUniformBuffer } },
+                    { binding: 0, resource: arena.binding(meshUniform) },
                     { binding: 1, resource: textureView(texToUse) },
                     { binding: 2, resource: this.defaultSampler },
-                    { binding: 3, resource: { buffer: pickUniformBuffer } },
+                    { binding: 3, resource: arena.binding(pickUniform) },
                 ],
             }));
 

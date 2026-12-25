@@ -15,7 +15,7 @@
 
 import type { CachedSkillGpuData } from './gpu-skill-cache.js';
 import type { GpuInstrumentationCallbacks } from '@hyperties/render-core/webgpu';
-import type { GpuUniformPool } from '@hyperties/render-core/webgpu';
+import { BindGroupCache, type GpuUniformArena } from '@hyperties/render-core/webgpu';
 
 const PRACTICE_PARAMS_SIZE = 32;
 const INIT_PARAMS_SIZE = 16;
@@ -296,12 +296,7 @@ export interface PracticeGpuParams {
 
 export class GpuAnimator {
     private device: GPUDevice;
-    private nextBufferId = 1;
-    private bufferIds = new WeakMap<GPUBuffer, number>();
-    private readonly maxBindGroupCacheEntries = 4096;
-    private initBindGroupCache = new Map<string, GPUBindGroup>();
-    private applyBindGroupCache = new Map<string, GPUBindGroup>();
-    private propagateBindGroupCache = new Map<string, GPUBindGroup>();
+    private readonly bindGroups = new BindGroupCache();
 
     private initPipeline: GPUComputePipeline;
     private initLayout: GPUBindGroupLayout;
@@ -358,89 +353,33 @@ export class GpuAnimator {
         });
     }
 
-    private _bufferId(buf: GPUBuffer): number {
-        const existing = this.bufferIds.get(buf);
-        if (existing !== undefined) return existing;
-        const id = this.nextBufferId++;
-        this.bufferIds.set(buf, id);
-        return id;
-    }
-
-    private _cacheBindGroup(
-        cache: Map<string, GPUBindGroup>,
-        key: string,
-        create: () => GPUBindGroup,
-    ): GPUBindGroup {
-        const hit = cache.get(key);
-        if (hit) return hit;
-        const bg = create();
-        cache.set(key, bg);
-        if (cache.size > this.maxBindGroupCacheEntries) {
-            // Keep cache bounded without full clears to avoid churn spikes.
-            const toDrop = cache.size - this.maxBindGroupCacheEntries;
-            let dropped = 0;
-            for (const k of cache.keys()) {
-                cache.delete(k);
-                dropped++;
-                if (dropped >= toDrop) break;
-            }
-        }
-        return bg;
-    }
-
-    private _allocUniformBuffer(uniformPool?: GpuUniformPool, size = PRACTICE_PARAMS_SIZE): GPUBuffer {
-        if (uniformPool) return uniformPool.acquire();
-        return this.device.createBuffer({
-            size,
-            usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
-        });
-    }
-
+    /**
+     * Each stage's uniform is a slice of the frame's arena (one write a frame for all of them), and
+     * its bind group is kept between frames, keyed by the slice.
+     */
     encodeInit(
         encoder: GPUCommandEncoder,
         hierarchyBuffer: GPUBuffer,
         localPosesBuffer: GPUBuffer,
         prioritiesBuffer: GPUBuffer,
         boneCount: number,
-        uniformPool?: GpuUniformPool,
+        arena: GpuUniformArena,
     ): void {
-        const device = this.device;
-        const initParams = this._allocUniformBuffer(uniformPool, INIT_PARAMS_SIZE);
-        const ipd = new Uint32Array([boneCount, 0, 0, 0]);
-        device.queue.writeBuffer(initParams, 0, ipd);
-
-        const initBG = uniformPool
-            ? this._cacheBindGroup(
-                this.initBindGroupCache,
-                [
-                    this._bufferId(hierarchyBuffer),
-                    this._bufferId(localPosesBuffer),
-                    this._bufferId(prioritiesBuffer),
-                    this._bufferId(initParams),
-                ].join(':'),
-                () => device.createBindGroup({
-                    layout: this.initLayout,
-                    entries: [
-                        { binding: 0, resource: { buffer: hierarchyBuffer } },
-                        { binding: 1, resource: { buffer: localPosesBuffer } },
-                        { binding: 2, resource: { buffer: prioritiesBuffer } },
-                        { binding: 3, resource: { buffer: initParams } },
-                    ],
-                }),
-            )
-            : device.createBindGroup({
+        const slot = arena.acquire(INIT_PARAMS_SIZE);
+        arena.write(slot, new Uint32Array([boneCount, 0, 0, 0]));
+        const bg = this.bindGroups.get(slot.key, [slot.buffer, hierarchyBuffer, localPosesBuffer, prioritiesBuffer], () =>
+            this.device.createBindGroup({
                 layout: this.initLayout,
                 entries: [
                     { binding: 0, resource: { buffer: hierarchyBuffer } },
                     { binding: 1, resource: { buffer: localPosesBuffer } },
                     { binding: 2, resource: { buffer: prioritiesBuffer } },
-                    { binding: 3, resource: { buffer: initParams } },
+                    { binding: 3, resource: arena.binding(slot) },
                 ],
-            });
-
+            }));
         const pass = encoder.beginComputePass();
         pass.setPipeline(this.initPipeline);
-        pass.setBindGroup(0, initBG);
+        pass.setBindGroup(0, bg);
         pass.dispatchWorkgroups(Math.max(1, Math.ceil(boneCount / INIT_WORKGROUP_SIZE)));
         pass.end();
     }
@@ -451,10 +390,9 @@ export class GpuAnimator {
         p: PracticeGpuParams,
         localPosesBuffer: GPUBuffer,
         prioritiesBuffer: GPUBuffer,
-        uniformPool?: GpuUniformPool,
+        arena: GpuUniformArena,
     ): void {
-        const device = this.device;
-        const pb = this._allocUniformBuffer(uniformPool, PRACTICE_PARAMS_SIZE);
+        const slot = arena.acquire(PRACTICE_PARAMS_SIZE);
         const data = new ArrayBuffer(PRACTICE_PARAMS_SIZE);
         const dv = new DataView(data);
         dv.setFloat32(0, p.elapsed, true);
@@ -465,34 +403,9 @@ export class GpuAnimator {
         dv.setUint32(20, p.boneCount, true);
         dv.setUint32(24, p.mixRootTranslation ? 1 : 0, true);
         dv.setUint32(28, p.mixRootRotation ? 1 : 0, true);
-        device.queue.writeBuffer(pb, 0, data);
-
-        const applyBG = uniformPool
-            ? this._cacheBindGroup(
-                this.applyBindGroupCache,
-                [
-                    this._bufferId(cached.translationsBuffer),
-                    this._bufferId(cached.rotationsBuffer),
-                    this._bufferId(cached.motionMetaBuffer),
-                    this._bufferId(cached.boneFlagsBuffer),
-                    this._bufferId(localPosesBuffer),
-                    this._bufferId(prioritiesBuffer),
-                    this._bufferId(pb),
-                ].join(':'),
-                () => device.createBindGroup({
-                    layout: this.applyLayout,
-                    entries: [
-                        { binding: 0, resource: { buffer: cached.translationsBuffer } },
-                        { binding: 1, resource: { buffer: cached.rotationsBuffer } },
-                        { binding: 2, resource: { buffer: cached.motionMetaBuffer } },
-                        { binding: 3, resource: { buffer: cached.boneFlagsBuffer } },
-                        { binding: 4, resource: { buffer: localPosesBuffer } },
-                        { binding: 5, resource: { buffer: prioritiesBuffer } },
-                        { binding: 6, resource: { buffer: pb } },
-                    ],
-                }),
-            )
-            : device.createBindGroup({
+        arena.write(slot, data);
+        const bg = this.bindGroups.get(slot.key, [slot.buffer, cached, localPosesBuffer, prioritiesBuffer], () =>
+            this.device.createBindGroup({
                 layout: this.applyLayout,
                 entries: [
                     { binding: 0, resource: { buffer: cached.translationsBuffer } },
@@ -501,13 +414,12 @@ export class GpuAnimator {
                     { binding: 3, resource: { buffer: cached.boneFlagsBuffer } },
                     { binding: 4, resource: { buffer: localPosesBuffer } },
                     { binding: 5, resource: { buffer: prioritiesBuffer } },
-                    { binding: 6, resource: { buffer: pb } },
+                    { binding: 6, resource: arena.binding(slot) },
                 ],
-            });
-
+            }));
         const pass = encoder.beginComputePass();
         pass.setPipeline(this.applyPipeline);
-        pass.setBindGroup(0, applyBG);
+        pass.setBindGroup(0, bg);
         pass.dispatchWorkgroups(Math.max(1, Math.ceil(p.motionCount / APPLY_WORKGROUP_SIZE)));
         pass.end();
     }
@@ -521,39 +433,16 @@ export class GpuAnimator {
         worldTransformOutput: GPUBuffer,
         boneCount: number,
         depthLayerCount: number,
-        uniformPool?: GpuUniformPool,
+        arena: GpuUniformArena,
     ): void {
-        const device = this.device;
         const depthCount = Math.max(1, depthLayerCount);
         for (let depth = 0; depth < depthCount; depth++) {
-            const propParams = this._allocUniformBuffer(uniformPool, PROP_PARAMS_SIZE);
-            const ppd = new Uint32Array([boneCount, depth, 0, 0]);
-            device.queue.writeBuffer(propParams, 0, ppd);
-
-            const propBG = uniformPool
-                ? this._cacheBindGroup(
-                    this.propagateBindGroupCache,
-                    [
-                        this._bufferId(localPosesBuffer),
-                        this._bufferId(hierarchyBuffer),
-                        this._bufferId(depthOrderBuffer),
-                        this._bufferId(depthOffsetsBuffer),
-                        this._bufferId(worldTransformOutput),
-                        this._bufferId(propParams),
-                    ].join(':'),
-                    () => device.createBindGroup({
-                        layout: this.propagateLayout,
-                        entries: [
-                            { binding: 0, resource: { buffer: localPosesBuffer } },
-                            { binding: 1, resource: { buffer: hierarchyBuffer } },
-                            { binding: 2, resource: { buffer: depthOrderBuffer } },
-                            { binding: 3, resource: { buffer: depthOffsetsBuffer } },
-                            { binding: 4, resource: { buffer: worldTransformOutput } },
-                            { binding: 5, resource: { buffer: propParams } },
-                        ],
-                    }),
-                )
-                : device.createBindGroup({
+            const slot = arena.acquire(PROP_PARAMS_SIZE);
+            arena.write(slot, new Uint32Array([boneCount, depth, 0, 0]));
+            const bg = this.bindGroups.get(
+                slot.key,
+                [slot.buffer, localPosesBuffer, hierarchyBuffer, depthOrderBuffer, depthOffsetsBuffer, worldTransformOutput],
+                () => this.device.createBindGroup({
                     layout: this.propagateLayout,
                     entries: [
                         { binding: 0, resource: { buffer: localPosesBuffer } },
@@ -561,16 +450,14 @@ export class GpuAnimator {
                         { binding: 2, resource: { buffer: depthOrderBuffer } },
                         { binding: 3, resource: { buffer: depthOffsetsBuffer } },
                         { binding: 4, resource: { buffer: worldTransformOutput } },
-                        { binding: 5, resource: { buffer: propParams } },
+                        { binding: 5, resource: arena.binding(slot) },
                     ],
-                });
-
+                }));
             const pass = encoder.beginComputePass();
             pass.setPipeline(this.propagatePipeline);
-            pass.setBindGroup(0, propBG);
+            pass.setBindGroup(0, bg);
             pass.dispatchWorkgroups(Math.max(1, Math.ceil(boneCount / PROPAGATE_WORKGROUP_SIZE)));
             pass.end();
         }
     }
-
 }

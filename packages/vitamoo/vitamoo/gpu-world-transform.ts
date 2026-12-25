@@ -12,10 +12,9 @@
 
 /// <reference types="@webgpu/types" />
 
-import { BindGroupCache } from '@hyperties/render-core/webgpu';
+import { BindGroupCache, type GpuUniformArena } from '@hyperties/render-core/webgpu';
 
 import type { GpuInstrumentationCallbacks } from '@hyperties/render-core/webgpu';
-import type { GpuUniformPool } from '@hyperties/render-core/webgpu';
 
 const WORLD_PARAMS_SIZE = 80;
 
@@ -160,13 +159,10 @@ export class GpuWorldTransform {
         encoder: GPUCommandEncoder,
         deformedBuffer: GPUBuffer,
         p: WorldTransformParams,
-        uniformPool?: GpuUniformPool,
+        arena: GpuUniformArena,
     ): void {
         const device = this.device;
-
-        const paramsBuffer = uniformPool
-            ? uniformPool.acquire()
-            : device.createBuffer({ size: WORLD_PARAMS_SIZE, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+        const slot = arena.acquire(WORLD_PARAMS_SIZE);
         const data = new ArrayBuffer(WORLD_PARAMS_SIZE);
         const dv = new DataView(data);
         dv.setFloat32(0, p.bodyRotCos, true);
@@ -181,14 +177,14 @@ export class GpuWorldTransform {
         dv.setUint32(68, p.vertexCount, true);
         dv.setFloat32(72, p.scale, true);
         dv.setUint32(76, 0, true);
-        device.queue.writeBuffer(paramsBuffer, 0, data);
+        arena.write(slot, data);
 
-        const bindGroup = this.bindGroups.get(paramsBuffer, [deformedBuffer], () =>
+        const bindGroup = this.bindGroups.get(slot.key, [slot.buffer, deformedBuffer], () =>
             device.createBindGroup({
                 layout: this.bindGroupLayout,
                 entries: [
                     { binding: 0, resource: { buffer: deformedBuffer } },
-                    { binding: 1, resource: { buffer: paramsBuffer } },
+                    { binding: 1, resource: arena.binding(slot) },
                 ],
             }));
 
