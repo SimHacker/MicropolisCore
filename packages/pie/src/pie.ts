@@ -31,6 +31,12 @@ export interface Item {
 	 */
 	pull?: { step: number; most?: number; smooth?: boolean; text?: (n: number) => string };
 	/**
+	 * Tapped, not chosen: each time the button is let go on it (on its label or nearer) this is
+	 * called with the time, and the menu stays up for the next tap, as for tapping in a beat. Pulling
+	 * on out past its label and letting go there chooses it as usual, which ends the tapping.
+	 */
+	tap?: (t: number) => void;
+	/**
 	 * Shows what choosing it would do while it is current: called with how far it is pulled (1 when
 	 * it has no `pull`), again as they change, and with null to put everything back when it is
 	 * left or the menu is cancelled. Chosen, what it last showed stays, and is not put back.

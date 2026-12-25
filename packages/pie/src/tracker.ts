@@ -48,7 +48,7 @@ export type Phase = "closed" | "pressed" | "clicked";
  * What a release, a click or Enter came to: a choice; a cancel; or `read`, an information item
  * (`info` or `readout`, with no submenu) to be read aloud, the menu staying up to browse on.
  */
-export type Outcome = { chosen: string } | { read: string } | { cancelled: true } | null;
+export type Outcome = { chosen: string } | { read: string } | { tapped: string } | { cancelled: true } | null;
 
 export class Tracker {
 	phase: Phase = "closed";
@@ -269,6 +269,13 @@ export class Tracker {
 		}
 		const id = this.current;
 		if (this.readable(id)) return this.stayToRead(id!);
+		const tapping = id !== null && id !== CENTER ? itemOf(this.pie, id) : undefined;
+		if (tapping?.tap && !tapping.disabled && this.pulled <= 1) {
+			tapping.tap(t);
+			this.phase = "clicked";
+			this.visible = true;
+			return { tapped: id! };
+		}
 		this.close();
 		return this.choosable(id) ? { chosen: id! } : { cancelled: true };
 	}

@@ -514,6 +514,16 @@
 	let paramGraphs = $state<string[]>([]);
 	/** Parameters whose full controls are open: motion, limits, speed and graph, as Electropaint showed them. */
 	let paramOpen = $state<string[]>([]);
+	/** Tapping a beat on a parameter's Tap button: one full swing a beat (setParamBeat). */
+	const beatTaps: Record<string, number[]> = {};
+	function tapParam(key: string) {
+		const now = performance.now();
+		const taps = (beatTaps[key] ??= []);
+		if (taps.length && now - taps[taps.length - 1]! > 2000) taps.length = 0;
+		taps.push(now);
+		if (taps.length > 5) taps.shift();
+		if (taps.length >= 2) stageRef?.setParamBeat(key, (taps[taps.length - 1]! - taps[0]!) / (taps.length - 1) / 1000, true);
+	}
 	const toggleParamOpen = (key: string) => (paramOpen = paramOpen.includes(key) ? paramOpen.filter((k) => k !== key) : [...paramOpen, key]);
 	/** Open a parameter's pie where its name was pressed (left or right button). */
 	function openParamPie(e: PointerEvent | MouseEvent, key: string) {
@@ -1697,6 +1707,7 @@
 											<span class="prod-value">{(p.rate * 100).toFixed(p.rate < 0.1 ? 1 : 0)}%/s</span>
 										</div>
 										<ParamGraph stage={st} key={p.key} />
+										<button type="button" class="nav-btn" title="Tap with the beat, two or more times: it swings once a beat, each tap bringing it back to the start of its swing" onclick={() => tapParam(p.key)}>Tap the beat</button>
 										<button type="button" class="nav-btn" title="Back to how the formation started it: its first value, still, its whole range, its first speed" onclick={() => st.resetParam(p.key)}>Reset {p.label}</button>
 									</div>
 								{:else if paramGraphs.includes(p.key)}

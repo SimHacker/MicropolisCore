@@ -187,6 +187,8 @@
 			readAloud(outcome.read);
 			return;
 		}
+		// A tap item was tapped: the menu stays up for the next tap.
+		if ('tapped' in outcome) return;
 		if ('cancelled' in outcome && !byKey && path.length) outcome = { chosen: BACK };
 		if ('chosen' in outcome) {
 			const id = outcome.chosen;

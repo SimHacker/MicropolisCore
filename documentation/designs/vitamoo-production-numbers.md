@@ -108,7 +108,7 @@ Each has a speed, the fraction of the way between its limits it travels a second
 dance speed, so pausing pauses it.
 
 The ⋯ beside each parameter opens its full controls in place, as Electropaint's panel always showed them: how it moves, its high and low limits, its speed, its graph, and Reset. Pressing a parameter's name opens its pie, the quick way to the same: Bounce, Wrap, Still, Faster and Slower (pull-outs that
-change the speed as you pull), Top and Bottom (pull-outs that move the limits), and More: Smooth,
+change the speed as you pull), Top and Bottom (pull-outs that move the limits), and More: Tap the beat (tap on it with each beat, two or more times, and the menu stays up between taps; one full swing then takes one beat, and each tap brings the swing back to its start so it lands on the beat; pulling out past it finishes), Smooth,
 Drift, Full range, Reset, and Graph. The graph shows its last eight seconds, with its limits
 shaded. Dragging in it sets the value (up and down, and it holds still while you hold it) and the
 speed (across).

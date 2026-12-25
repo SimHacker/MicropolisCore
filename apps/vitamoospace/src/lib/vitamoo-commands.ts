@@ -23,6 +23,7 @@ const RECORDED: Recorded[] = [
 	{ method: 'setParamMotion', label: 'How a parameter moves', group: 'Parameters' },
 	{ method: 'setParamRange', label: 'A parameter\'s limits', group: 'Parameters' },
 	{ method: 'setParamRate', label: 'A parameter\'s speed', group: 'Parameters' },
+	{ method: 'setParamBeat', label: 'A parameter\'s speed from a tapped beat', group: 'Parameters' },
 	{ method: 'setParamBouncing', label: 'Bounce a parameter', group: 'Parameters' },
 	{ method: 'resetParam', label: 'Reset a parameter', group: 'Parameters' },
 	{ method: 'toggleBounceAll', label: 'Bounce every parameter', group: 'Parameters' },

@@ -227,7 +227,21 @@ export function paramPie(stage: MooShowStage, key: string): Pie | null {
 	const motion = (id: string, label: string, about: string) => ({
 		label: p0.motion === id ? `${label} •` : label, about, note: `${name} ${label.toLowerCase()}`, action: { param: key, motion: id },
 	});
-	const more = pie({ count: 5, label: `${name}: more`, note: 'More ways to move it,\nand its graph' }, [
+	// Tapping in a beat: the times of the taps; a pause of two seconds starts a new count.
+	const taps: number[] = [];
+	const tapBeat = (t: number) => {
+		if (taps.length && t - taps[taps.length - 1]! > 2000) taps.length = 0;
+		taps.push(t);
+		if (taps.length > 5) taps.shift();
+		if (taps.length < 2) return;
+		const beat = (taps[taps.length - 1]! - taps[0]!) / (taps.length - 1) / 1000;
+		stage.setParamBeat(key, beat, true);
+	};
+	const more = pie({ count: 6, label: `${name}: more`, note: 'More ways to move it,\nand its graph' }, [
+		{
+			label: 'Tap the beat', about: `Tap with the beat, two or more times: ${name} swings once a beat, and each tap brings it back to the start of its swing`,
+			note: 'Tap on it with each beat;\npull out past it to finish', tap: tapBeat, action: { param: key, tapped: true },
+		},
 		motion('smooth', 'Smooth', `${name} swings between its limits, slowing into each like a pendulum`),
 		motion('drift', 'Drift', `${name} wanders at random between its limits`),
 		{ label: 'Full range', about: `${name}'s limits back to its whole range, ${fmt(p0.min)} to ${fmt(p0.max)}`, note: 'Limits to the ends', action: { param: key, range: 'full' } },

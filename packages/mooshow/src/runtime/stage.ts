@@ -1562,6 +1562,24 @@ export class MooShowStage {
         if (!held && p.motion === 'smooth') p.phase = smoothPhaseFor(p);
     }
 
+    /**
+     * Set a parameter's speed from a beat: one full swing (low to high and back; one rise for wrap)
+     * every `beatSeconds`, starting it moving if it was still. `downbeat` also puts the swing back at
+     * its start, so it lands on the beat being tapped.
+     */
+    setParamBeat(key: string, beatSeconds: number, downbeat = true): void {
+        const p = this._param(key);
+        if (!p || !(beatSeconds > 0.05)) return;
+        if (p.motion === 'still') p.motion = 'bounce';
+        p.rate = Math.max(0.005, Math.min(4, (p.motion === 'wrap' || p.motion === 'drift' ? 1 : 2) / beatSeconds));
+        if (downbeat) {
+            p.value = p.lo;
+            p.sense = 1;
+            p.phase = 0;
+        }
+        this._productionChanged();
+    }
+
     /** Back to how the formation started it: its first value, still, full range, first speed. */
     resetParam(key: string): void {
         const p = this._param(key);
