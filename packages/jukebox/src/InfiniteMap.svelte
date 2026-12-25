@@ -10,6 +10,9 @@
 	let { source, size = 260 }: { source: InfiniteSource | null; size?: number } = $props();
 
 	let canvas = $state<HTMLCanvasElement | null>(null);
+	/** The room it has: it shrinks to fit a narrow panel, up to `size`. */
+	let room = $state(0);
+	const side = $derived(Math.max(80, Math.floor(room ? Math.min(size, room) : size)));
 	let base: HTMLCanvasElement | null = null;
 	let baseKey = '';
 	let raf = 0;
@@ -99,7 +102,7 @@
 		const g = canvas.getContext('2d');
 		if (!g) return;
 		const dpr = window.devicePixelRatio || 1;
-		const s = size;
+		const s = side;
 		if (canvas.width !== s * dpr) { canvas.width = canvas.height = s * dpr; baseKey = ''; }
 		g.setTransform(1, 0, 0, 1, 0, 0);
 		g.clearRect(0, 0, canvas.width, canvas.height);
@@ -133,24 +136,42 @@
 			g.strokeStyle = `rgba(60,255,40,${alpha})`;
 			arc(g, geo, st.lastJump.from, st.lastJump.to);
 		}
-		// The beat playing.
+		// The beat playing: a hand from the middle, like a clock's, and a bright mark on the ring.
 		if (st.beat >= 0 && st.beat < n) {
 			const a = geo.ang(st.beat);
-			const step = (2 * Math.PI) / n;
+			g.lineWidth = 2;
+			g.strokeStyle = 'rgba(255,255,255,0.9)';
 			g.beginPath();
-			g.arc(geo.c, geo.c, geo.rOut + 1, a - step, a + step);
-			g.arc(geo.c, geo.c, geo.rIn - 3, a + step, a - step, true);
-			g.closePath();
+			g.moveTo(geo.c + geo.rIn * 0.35 * Math.cos(a), geo.c + geo.rIn * 0.35 * Math.sin(a));
+			g.lineTo(geo.c + (geo.rIn - 2) * Math.cos(a), geo.c + (geo.rIn - 2) * Math.sin(a));
+			g.stroke();
+			g.beginPath();
+			g.arc(geo.c + (geo.rOut + geo.rIn) / 2 * Math.cos(a), geo.c + (geo.rOut + geo.rIn) / 2 * Math.sin(a), Math.max(3.5, (geo.rOut - geo.rIn) * 0.5 + 1), 0, 2 * Math.PI);
 			g.fillStyle = '#ffffff';
 			g.fill();
+			g.strokeStyle = '#000';
+			g.lineWidth = 1.5;
+			g.stroke();
 		}
-		g.fillStyle = 'rgba(255,255,255,0.75)';
-		g.font = '11px system-ui, sans-serif';
-		g.textAlign = 'center';
+		// The count and the beat, on a dark plate so the arcs behind never hide them.
 		const mm = (x: number) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
-		g.fillText(`${st.jumps} jump${st.jumps === 1 ? '' : 's'} · ${mm(st.played)} played`, s / 2, s / 2 - 2);
-		g.fillStyle = 'rgba(255,255,255,0.5)';
-		g.fillText(st.ending ? 'heading for the ending' : `beat ${st.beat + 1} of ${n}`, s / 2, s / 2 + 13);
+		const line1 = `${st.jumps} jump${st.jumps === 1 ? '' : 's'} · ${mm(st.played)} played`;
+		const line2 = st.ending ? 'heading for the ending' : `beat ${st.beat + 1} of ${n}`;
+		const fs = Math.max(11, Math.round(s / 20));
+		g.font = `600 ${fs}px system-ui, sans-serif`;
+		g.textAlign = 'center';
+		g.textBaseline = 'middle';
+		const w = Math.max(g.measureText(line1).width, g.measureText(line2).width) + fs * 1.4;
+		const h = fs * 3;
+		g.fillStyle = 'rgba(0,0,0,0.78)';
+		g.beginPath();
+		g.roundRect(s / 2 - w / 2, s / 2 - h / 2, w, h, fs * 0.6);
+		g.fill();
+		g.fillStyle = '#ffffff';
+		g.fillText(line1, s / 2, s / 2 - fs * 0.6);
+		g.font = `${fs}px system-ui, sans-serif`;
+		g.fillStyle = 'rgba(255,255,255,0.75)';
+		g.fillText(line2, s / 2, s / 2 + fs * 0.65);
 	}
 
 	$effect(() => {
@@ -163,8 +184,8 @@
 		if (!st?.graph || !canvas) return;
 		const r = canvas.getBoundingClientRect();
 		const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-		const dist = Math.hypot(x, y) / (r.width / size);
-		const geo = geometry(st.graph.beats, size);
+		const dist = Math.hypot(x, y) / (r.width / side);
+		const geo = geometry(st.graph.beats, side);
 		if (dist < geo.rIn - 12 || dist > geo.rOut + 6) return;
 		let a = Math.atan2(y, x) + Math.PI / 2;
 		if (a < 0) a += 2 * Math.PI;
@@ -172,14 +193,17 @@
 	}
 </script>
 
+<div class="infinite-room" bind:clientWidth={room}>
 <canvas
 	bind:this={canvas}
 	class="infinite-map"
-	style="width: {size}px; height: {size}px"
+	style="width: {side}px; height: {side}px"
 	onclick={click}
 	title="The Infinite Jukebox's map: the piece's beats round the circle, colored by their sound, and the jumps between beats that sound alike. Click a beat to go there."
 ></canvas>
+</div>
 
 <style>
+	.infinite-room { width: 100%; min-width: 0; }
 	.infinite-map { display: block; margin: 0 auto; cursor: pointer; background: #000; border-radius: 50%; }
 </style>

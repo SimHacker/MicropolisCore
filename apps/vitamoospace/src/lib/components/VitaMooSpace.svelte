@@ -23,7 +23,7 @@
 	import { vitamooBus, commandStage, Performance } from '$lib/vitamoo-commands';
 	import { installVitaMooPort, linkWindows } from '$lib/vitamoo-port';
 	import JukeboxPanel from '@hyperties/jukebox/JukeboxPanel.svelte';
-	import { sharedJukebox, itemsFromPlaylist, ALBUMS, STARTING_PLAYLIST, type MusicNow } from '@hyperties/jukebox';
+	import { sharedJukebox, itemsFromPlaylist, ALBUMS, STARTING_PLAYLIST, type MusicNow, type InfiniteSource } from '@hyperties/jukebox';
 	import MusicHud from './MusicHud.svelte';
 	import { stepper, stepSelect } from './stepper';
 
@@ -555,6 +555,8 @@
 	let musicHud = $state(typeof localStorage !== 'undefined' && localStorage.getItem('vitamoo-music-hud') === 'on');
 	$effect(() => { localStorage.setItem('vitamoo-music-hud', musicHud ? 'on' : 'off'); });
 	let hudMusic = $state<MusicNow | null>(null);
+	/** The Infinite Jukebox's player while it plays, for its map in the heads-up display. */
+	let hudInfinite = $state<InfiniteSource | null>(null);
 	let hudMeta = $state({ title: '', artist: '', album: '', year: undefined as number | undefined });
 	$effect(() => {
 		const jb = sharedJukebox(() => itemsFromPlaylist(STARTING_PLAYLIST, ALBUMS));
@@ -579,6 +581,8 @@
 				if (musicHud) {
 					const cur = jb.view.current;
 					hudMusic = m;
+					const inf = jb.view.infinite ? jb.infinite() : null;
+					if (hudInfinite !== inf) hudInfinite = inf;
 					if (cur?.kind === 'track' && hudMeta.title !== cur.track.title) hudMeta = { title: cur.track.title, artist: cur.track.artist, album: cur.album.title, year: cur.album.year };
 				}
 				// The music's live values, for rigs to read (music.energy, beat.phase, …).
@@ -589,6 +593,7 @@
 			} else {
 				if (musicLine) musicLine = '';
 				if (hudMusic) hudMusic = null;
+				if (hudInfinite) hudInfinite = null;
 				s?.setInputs(null);
 			}
 			raf = requestAnimationFrame(tick);
@@ -2712,7 +2717,7 @@
 						{/if}
 					</div>
 					{#if musicHud}
-						<MusicHud m={hudMusic} title={hudMeta.title} artist={hudMeta.artist} album={hudMeta.album} year={hudMeta.year} />
+						<MusicHud m={hudMusic} title={hudMeta.title} artist={hudMeta.artist} album={hudMeta.album} year={hudMeta.year} infinite={hudInfinite} />
 					{/if}
 					{#if cameraKind !== 'orbit'}
 						<div class="camera-back">

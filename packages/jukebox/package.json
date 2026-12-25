@@ -15,10 +15,19 @@
     "./JukeboxPanel.svelte": {
       "svelte": "./src/JukeboxPanel.svelte",
       "default": "./src/JukeboxPanel.svelte"
+    },
+    "./InfiniteMap.svelte": {
+      "svelte": "./src/InfiniteMap.svelte",
+      "default": "./src/InfiniteMap.svelte"
     }
   },
-  "files": ["dist", "src"],
-  "engines": { "node": ">=20" },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc",
     "prepare": "tsc",
@@ -26,8 +35,14 @@
     "clean": "rm -rf dist",
     "test": "vitest run"
   },
-  "peerDependencies": { "svelte": "^5" },
-  "peerDependenciesMeta": { "svelte": { "optional": true } },
+  "peerDependencies": {
+    "svelte": "^5"
+  },
+  "peerDependenciesMeta": {
+    "svelte": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "typescript": "^5.6.0",
     "vitest": "^3.0.0"

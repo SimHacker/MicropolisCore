@@ -4,9 +4,10 @@
 	 * with a little history graph for each measure (the last twenty seconds, from the piece's analysis,
 	 * the playhead at the right). Worded for musicians and everyone else: the term, then what it means.
 	 */
-	import type { MusicNow } from '@hyperties/jukebox';
+	import type { MusicNow, InfiniteSource } from '@hyperties/jukebox';
+	import InfiniteMap from '@hyperties/jukebox/InfiniteMap.svelte';
 
-	let { m, title, artist, album, year }: { m: MusicNow | null; title: string; artist: string; album: string; year?: number } = $props();
+	let { m, title, artist, album, year, infinite = null }: { m: MusicNow | null; title: string; artist: string; album: string; year?: number; infinite?: InfiniteSource | null } = $props();
 
 	const SPAN = 20;
 	const W = 92, H = 18;
@@ -61,6 +62,9 @@
 				<span class="hud-val">{row.value}{#if row.sub}<span class="hud-gloss hud-small">{row.sub}</span>{/if}</span>
 			</div>
 		{/each}
+		{#if infinite}
+			<div class="hud-map"><InfiniteMap source={infinite} size={170} /></div>
+		{/if}
 		<div class="hud-foot">Heard by Essentia (Music Technology Group, Barcelona)</div>
 	{:else}
 		<div class="hud-line">Play a song from the Jukebox to see what is heard in it.</div>
@@ -109,5 +113,6 @@
 	.hud-val { text-align: right; white-space: nowrap; }
 	.hud-spark polyline { fill: none; stroke: #7fdcff; stroke-width: 1.3; }
 	.hud-spark line { stroke: #ffd166; stroke-width: 1; }
+	.hud-map { margin: 4px 0 2px; pointer-events: auto; }
 	.hud-foot { margin-top: 3px; opacity: 0.45; font-size: 9.5px; }
 </style>

@@ -86,12 +86,17 @@
 			<button type="button" class="big" title={playingish(view) ? 'Pause' : 'Play'} onclick={() => jb?.toggle()}>{playingish(view) ? '⏸' : '▶'}</button>
 			<button type="button" title="Next piece" onclick={() => void jb?.next()}>⏭</button>
 			<button type="button" class:on={view.automatic} aria-pressed={view.automatic} title={view.automatic ? 'Automatic: on to the next piece by itself. Press for manual.' : 'Manual: stops at the end of each piece. Press for automatic.'} onclick={() => jb?.setAutomatic(!view?.automatic)}>{view.automatic ? 'Auto' : 'Manual'}</button>
-			<button type="button" class:on={view.infinite} aria-pressed={view.infinite} title={view.infinite ? 'Infinite: our pieces play on as long as you like, jumping between beats that sound alike. Press to play them straight through.' : 'Press for the Infinite Jukebox: our pieces play on as long as you like, jumping between beats that sound alike'} onclick={() => { jb?.setInfinite(!view?.infinite); if (!inf && jb) inf = structuredClone(jb.infiniteSettings()); }}>∞</button>
+			<button type="button" class:on={view.infinite} aria-pressed={view.infinite} title={view.infinite ? 'Infinite: our pieces play on as long as you like, jumping between beats that sound alike. Press to play them straight through.' : 'Press for the Infinite Jukebox: our pieces play on as long as you like, jumping between beats that sound alike'} onclick={() => { jb?.setInfinite(!view?.infinite); if (!inf && jb) inf = structuredClone(jb.infiniteSettings()); }}><span class="inf-sign">∞</span> Infinite</button>
 			<button type="button" class:on={view.shuffle} aria-pressed={view.shuffle} title={view.shuffle ? 'At random. Press for in turn.' : 'In turn. Press for at random.'} onclick={() => jb?.setShuffle(!view?.shuffle)}>🔀</button>
 			<input type="range" min="0" max="1" step="0.01" value={view.volume} aria-label="Volume" title="Volume" oninput={(e) => jb?.setVolume((e.currentTarget as HTMLInputElement).valueAsNumber)} />
 		</div>
 		{#if view.note}<p class="note">{view.note}</p>{/if}
 
+		{#if !view.infinite}
+			<p class="inf-hint">Press <b>∞ Infinite</b> to play our pieces on as long as you like, jumping between beats that sound alike, and see the map.</p>
+		{:else if view.current?.kind !== 'track'}
+			<p class="inf-hint">The Infinite Jukebox plays our own pieces: pick one from the list below to see its map.</p>
+		{/if}
 		{#if view.infinite && view.current?.kind === 'track'}
 			{@const settings = inf ?? jb?.infiniteSettings() ?? null}
 			<div class="infinite">
@@ -192,7 +197,9 @@
 	.controls button.on { background: rgba(120, 200, 255, 0.35); }
 	.controls input[type='range'] { flex: 1; min-width: 60px; }
 	.note { margin: 0; opacity: 0.8; font-style: italic; }
-	.infinite { display: flex; flex-direction: column; gap: 4px; }
+	.inf-sign { font-size: 22px; line-height: 0; margin-right: 3px; position: relative; top: 1px; }
+	.inf-hint { margin: 0; opacity: 0.7; font-size: 11px; line-height: 1.35; }
+	.infinite { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 	.inf-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 	.inf-row label { display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; }
 	.inf-more summary { cursor: pointer; opacity: 0.85; }
