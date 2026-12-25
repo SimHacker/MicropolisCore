@@ -519,6 +519,31 @@
 	let followBeat = $state(true);
 	let followEnergy = $state(false);
 	let followSections = $state(false);
+	/** Each song's mapping: rig weights and concept positions, kept in this browser by piece id. */
+	const MAPPINGS_KEY = 'vitamoo-song-mappings';
+	type SongMapping = { weights: Record<string, number>; concepts: Record<string, number> };
+	let mappings = $state<Record<string, SongMapping>>((() => { try { return JSON.parse(localStorage.getItem(MAPPINGS_KEY) ?? '{}'); } catch { return {}; } })());
+	let playingPiece = $state('');
+	function keepMapping() {
+		const s = stageRef;
+		if (!s || !playingPiece) return;
+		const concepts: Record<string, number> = {};
+		for (const c of s.conceptState) concepts[c.key] = c.value;
+		mappings = { ...mappings, [playingPiece]: { weights: s.rigTargets(), concepts } };
+		localStorage.setItem(MAPPINGS_KEY, JSON.stringify(mappings));
+	}
+	function forgetMapping() {
+		const { [playingPiece]: _, ...rest } = mappings;
+		mappings = rest;
+		localStorage.setItem(MAPPINGS_KEY, JSON.stringify(mappings));
+	}
+	/** Crossfade to a song's mapping when it starts. */
+	function applyMapping(s: MooShowStage, piece: string) {
+		const m = mappings[piece];
+		if (!m) return;
+		s.crossfadeRigs(m.weights, 3);
+		for (const [k, v] of Object.entries(m.concepts)) s.setValue(`concept.${k}`, v);
+	}
 	let musicLine = $state('');
 	$effect(() => {
 		const jb = sharedJukebox(() => itemsFromPlaylist(STARTING_PLAYLIST, ALBUMS));
@@ -531,7 +556,7 @@
 			const m = jb.music();
 			if (s && m) {
 				const piece = m.analysis.piece;
-				if (piece !== lastPiece) { lastPiece = piece; lastSection = m.section; }
+				if (piece !== lastPiece) { lastPiece = piece; lastSection = m.section; playingPiece = piece; applyMapping(s, piece); }
 				const showBpm = s.production.beat.bpm;
 				if (followBeat && m.beatPhase < 0.15 && (!showBpm || Math.abs(m.bpm - showBpm) / m.bpm > 0.03)) s.setBeat(m.bpm);
 				if (followEnergy) {
@@ -540,11 +565,32 @@
 				}
 				if (followSections && m.section !== lastSection) { lastSection = m.section; s.stepFormation(1); }
 				musicLine = `${Math.round(m.bpm)} bpm · beat ${m.barBeat + 1} · energy ${Math.round(m.energy * 100)}% · section ${m.section + 1}`;
-			} else if (musicLine) musicLine = '';
+				// The music's live values, for rigs to read (music.energy, beat.phase, …).
+				s.setInputs({
+					'music.energy': m.energy, 'music.brightness': m.brightness, 'music.density': m.density,
+					'music.beatPhase': m.beatPhase, 'music.barPhase': (m.barBeat + m.beatPhase) / 4, 'music.section': m.section,
+				});
+			} else {
+				if (musicLine) musicLine = '';
+				s?.setInputs(null);
+			}
 			raf = requestAnimationFrame(tick);
 		};
 		raf = requestAnimationFrame(tick);
 		return () => cancelAnimationFrame(raf);
+	});
+
+	/** The Rigs section's live list of every value, read a few times a second while open. */
+	let rigsOpen = $state(false);
+	let showValues = $state(false);
+	let values = $state<{ path: string; label: string; value: number; base: number; modulated: boolean }[]>([]);
+	$effect(() => {
+		const s = stageRef;
+		if (!s || !rigsOpen || !showValues) return;
+		const read = () => (values = s.valuePaths());
+		read();
+		const timer = setInterval(read, 250);
+		return () => clearInterval(timer);
 	});
 
 	/** Parameters whose graphs are showing. */
@@ -1868,6 +1914,55 @@
 						</div>
 						<input bind:this={perfFileInput} type="file" accept=".json,application/json" hidden onchange={(e) => { const f = (e.currentTarget as HTMLInputElement).files?.[0]; if (f) void loadPerformance(f); }} />
 						<p class="demo-field-hint">{_tick >= 0 ? `${rec.seconds.toFixed(1)} s, ${rec.events} commands` : ''}</p>
+					</div>
+				</details>
+				{/if}
+
+				{#if stageRef && prod}
+				{@const st = stageRef}
+				<details class="demo-submenu" bind:open={rigsOpen}>
+					<summary class="demo-submenu-title">Rigs</summary>
+					<div class="demo-submenu-body">
+						<p class="demo-field-hint">
+							A rig wires the music (energy, brightness, beat, bar) to the show's values. Fade each in with its slider; layered, they mix. At 0 every value is as you set it.
+						</p>
+						{#each prod.rigs as r (r.id)}
+							<div class="prod-param rig-row">
+								<label for={`rig-${r.id}`} title={`${r.about}. ${r.wires.map((w) => `${w.from} → ${w.to}`).join(', ')}`}>{r.label}</label>
+								<input id={`rig-${r.id}`} type="range" min="0" max="1" step="0.01" value={r.weight} oninput={(e) => st.setRigWeight(r.id, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+								<span class="prod-value" title="Its weight, and what the concepts make of it">{Math.round(r.weight * 100)}{Math.abs(r.effective - r.weight) > 0.005 ? `→${Math.round(r.effective * 100)}` : ''}%</span>
+							</div>
+						{/each}
+						<p class="demo-field-hint">Steer by what you want: each concept moves every rig at once. Its slider can bounce like any other.</p>
+						{#each prod.concepts as c (c.key)}
+							<div class="concept-row">
+								<button type="button" class="chip-btn" title="{c.less}: half a step" onclick={() => st.nudgeConcept(c.key, -1)}>{c.less}</button>
+								<input type="range" min={c.min} max={c.max} step={c.step} value={c.value} aria-label="{c.less} to {c.more}" title={c.about}
+									onpointerdown={() => st.holdParam(c.key, true)} onpointerup={() => st.holdParam(c.key, false)}
+									oninput={(e) => st.setValue(`concept.${c.key}`, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+								<button type="button" class="chip-btn" title="{c.more}: half a step" onclick={() => st.nudgeConcept(c.key, 1)}>{c.more}</button>
+								<button type="button" class="bounce-btn" class:on={c.bouncing} aria-pressed={c.bouncing} title={c.bouncing ? 'Hold it still' : 'Let it swing by itself, gently; press its name… or use its pie for more'} onclick={() => st.setParamBouncing(c.key, !c.bouncing)}>⟲</button>
+								<button type="button" class="bounce-btn" title="Its pie: how it moves, its limits, its speed, tap the beat, its graph" onpointerdown={(e) => openParamPie(e, c.key)}>◔</button>
+							</div>
+						{/each}
+						{#if playingPiece}
+							<div class="selection-row">
+								<button type="button" class="chip-btn" title="Keep these rig weights and concept positions for {playingPiece}; they come back when it plays" onclick={keepMapping}>{mappings[playingPiece] ? 'Keep again' : 'Keep these rigs for this song'}</button>
+								{#if mappings[playingPiece]}<button type="button" class="chip-btn" title="Forget this song's mapping" onclick={forgetMapping}>Forget</button>{/if}
+							</div>
+							<p class="demo-field-hint">{mappings[playingPiece] ? 'This song has its own mapping: it fades in when the song starts.' : 'Playing a song without a mapping of its own.'}</p>
+						{/if}
+						<label class="toggle"><input type="checkbox" bind:checked={showValues} /> Show every value</label>
+						{#if showValues}
+							<table class="files-table values-table">
+								<thead><tr><th>Path</th><th>Now</th><th>Own</th></tr></thead>
+								<tbody>
+									{#each values as v (v.path)}
+										<tr class:modulated={v.modulated}><td title={v.label}>{v.path}</td><td>{v.value.toFixed(2)}</td><td>{v.base.toFixed(2)}</td></tr>
+									{/each}
+								</tbody>
+							</table>
+						{/if}
 					</div>
 				</details>
 				{/if}

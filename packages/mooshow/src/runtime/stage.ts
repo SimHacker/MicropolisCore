@@ -89,6 +89,7 @@ import {
     liveParams, bounceParams, paramValues, sampleParams, paramHistory, smoothPhaseFor,
     type Formation, type LiveParam, type ChoreographyId, type Place, type ParamMotion,
 } from './formations.js';
+import { RIGS, CONCEPTS, shape, type Rig } from './rigs.js';
 
 /**
  * How the sequence choreography deals its dances out: by arm (dancer number modulo the count; in
@@ -116,6 +117,7 @@ export interface ProductionSnapshot {
     scramble: { on: boolean; every: number };
     camera: { mode: CameraMode; orbit: { rotY: number; rotX: number; zoom: number }; speed: number; paused: boolean };
     selection: { actor: number; group: number[] | null };
+    rigs?: { weights: Record<string, number>; defined: Rig[]; concepts?: { key: string; value: number; motion: ParamMotion; lo: number; hi: number; rate: number }[] };
     dancers: { character: string; name: string; dance: string | null; scale: number; tempo: number; x: number; z: number; direction: number }[];
 }
 
@@ -145,6 +147,10 @@ export interface ProductionState {
     trails: { on: boolean; fade: number };
     /** The show's beat: tempo (0 before one is tapped) and whether moving parameters follow it. */
     beat: { bpm: number; lock: boolean };
+    /** The rigs, each with the weight set and the weight the concepts make of it. */
+    rigs: MooShowStage['rigs'];
+    /** Where the show is in conceptual space, each concept a moving parameter. */
+    concepts: MooShowStage['conceptState'];
     /** Scramble suits: every selected Sim a different character every `every` frames. */
     scramble: { on: boolean; every: number };
     /** Which parameter the keyboard and controller adjust. */
@@ -814,6 +820,7 @@ export class MooShowStage {
             scramble: this.scramble,
             camera: { mode: this._cameraMode, orbit: this.cameraOrbit, speed: this._speedScale, paused: this._paused },
             selection: { actor: this._selectedActor, group: this._group ? [...this._group] : null },
+            rigs: { weights: { ...this._rigWeights }, defined: this._rigs.filter((r) => !RIGS.some((b) => b.id === r.id)), concepts: this._conceptParams.map((p) => ({ key: p.def.key, value: p.value, motion: p.motion, lo: p.lo, hi: p.hi, rate: p.rate })) },
             dancers: this._bodies.map((b, i) => ({
                 character: b.personData?.name ?? '',
                 name: b.actorName,
@@ -875,6 +882,14 @@ export class MooShowStage {
         this._speedScale = s.camera.speed;
         if (s.camera.paused !== this._paused) this.togglePause();
         this.setCameraMode(s.camera.mode);
+        if (s.rigs) {
+            for (const r of s.rigs.defined) this.defineRig(r);
+            this._rigWeights = { ...s.rigs.weights };
+            for (const c of s.rigs.concepts ?? []) {
+                const p = this._param(c.key);
+                if (p) Object.assign(p, { value: c.value, motion: c.motion, lo: c.lo, hi: c.hi, rate: c.rate });
+            }
+        }
         if (s.selection.group) this._setGroup(new Set(s.selection.group));
         else this.selectActor(s.selection.actor);
         this._productionChanged();
@@ -1385,6 +1400,8 @@ export class MooShowStage {
             sequence: { ...this._sequence, dances: [...this._sequence.dances] },
             scramble: this.scramble,
             beat: this.beat,
+            rigs: this.rigs,
+            concepts: this.conceptState,
             trails: { on: this._trailMode === 'force', fade: this._trailFade },
             paramFocus: this._paramFocus,
             choreography: this._choreography,
@@ -1501,14 +1518,14 @@ export class MooShowStage {
     }
 
     setFormationParam(key: string, value: number): void {
-        const p = this._formationParams.find((x) => x.def.key === key);
+        const p = this._param(key);
         if (!p) return;
         p.value = Math.max(p.def.min, Math.min(p.def.max, value));
         this._productionChanged();
     }
 
     private _param(key: string): LiveParam | undefined {
-        return this._formationParams.find((x) => x.def.key === key);
+        return this._formationParams.find((x) => x.def.key === key) ?? this._conceptParams.find((x) => x.def.key === key);
     }
 
     /**
@@ -1636,12 +1653,224 @@ export class MooShowStage {
     private _syncToBeat(only?: LiveParam): void {
         if (!this._beat.bpm) return;
         const beatLen = 60 / this._beat.bpm;
-        for (const p of only ? [only] : this._formationParams) {
+        for (const p of only ? [only] : [...this._formationParams, ...this._conceptParams]) {
             if (p.motion === 'still') continue;
             const period = (p.motion === 'wrap' || p.motion === 'drift' ? 1 : 2) / p.rate;
             const want = period / beatLen;
             const mult = [0.25, 0.5, 1, 2, 4, 8, 16].reduce((a, b) => (Math.abs(Math.log(b / want)) < Math.abs(Math.log(a / want)) ? b : a));
             this.setParamBeat(p.def.key, beatLen * mult, true);
+        }
+    }
+
+    // ---- The namespace of values, and the rigs that modulate them ----
+
+    /** What rigs have made of each value this frame: the value the show uses instead of its own. */
+    private _mod = new Map<string, number>();
+    /** Live inputs the page feeds in each frame: the music's analysis (music.energy, …). */
+    private _inputs: Record<string, number> = {};
+    private _rigs: Rig[] = RIGS.map((r) => ({ ...r, wires: r.wires.map((w) => ({ ...w })) }));
+    private _rigWeights: Record<string, number> = {};
+    /**
+     * Where the show is in conceptual space: one moving parameter for each concept, from -2 (calmer,
+     * straighter, drier) to 2 (more exciting, funkier, ringier). Like a formation's parameters they
+     * can bounce, wrap, swing smoothly or drift, and lock to the beat.
+     */
+    private _conceptParams: LiveParam[] = liveParams({
+        id: 'concepts', label: 'Concepts', about: '',
+        params: CONCEPTS.map((c) => ({ key: c.id, label: c.more, min: -2, max: 2, step: 0.01, value: 0, about: c.about, wander: 0.25 })),
+        place: () => ({ x: 0, z: 0, direction: 0, group: 0, reach: 0 }),
+    });
+    /** Each wire's eased output, for wires with `smooth`. */
+    private _rigEased = new Map<string, number>();
+    /** Each rig's weight as last used: its own, moved by the concepts. */
+    private _rigEffective: Record<string, number> = {};
+
+    /** A value as the show uses it: its own, or what the rigs have made of it. */
+    private _eff(path: string, base: number): number {
+        const m = this._mod.get(path);
+        return m === undefined ? base : m;
+    }
+
+    /**
+     * Every value the show has, by path, with its range: what Snap! programs, scripts, rigs and the
+     * journal can read and write. `value` is as the show uses it now, rigs included; `base` is its own.
+     */
+    valuePaths(): { path: string; label: string; min: number; max: number; value: number; base: number; modulated: boolean }[] {
+        const out: { path: string; label: string; min: number; max: number; value: number; base: number; modulated: boolean }[] = [];
+        const add = (path: string, label: string, min: number, max: number, base: number) =>
+            out.push({ path, label, min, max, base, value: this._eff(path, base), modulated: this._mod.has(path) });
+        for (const p of this._formationParams) add(`formation.${p.def.key}`, p.def.label, p.def.min, p.def.max, p.value);
+        for (const p of this._conceptParams) add(`concept.${p.def.key}`, p.def.label, p.def.min, p.def.max, p.value);
+        add('show.speed', 'Dance speed', 0, 3, this._speedScale);
+        add('show.glide', 'Glide', 0, 5, this._glideSeconds);
+        add('show.trails.fade', 'Trails fade', 0, 0.5, this._trailFade);
+        add('show.people', 'People', 1, MAX_DANCERS, this._bodies.length);
+        add('camera.zoom', 'Camera distance', ZOOM_MIN, ZOOM_MAX, this.spin.zoom);
+        add('camera.rotY', 'Camera around', 0, 360, this.spin.rotY);
+        add('camera.rotX', 'Camera tilt', -89, 89, this.spin.rotX);
+        for (const [k, v] of Object.entries(this.inputs())) out.push({ path: k, label: k, min: 0, max: 1, value: v, base: v, modulated: false });
+        return out;
+    }
+
+    /** The sources rigs read: the music fed in, and the show's own beat. */
+    inputs(): Record<string, number> {
+        const v: Record<string, number> = { ...this._inputs };
+        if (v['music.beatPhase'] !== undefined) {
+            v['beat.phase'] = v['music.beatPhase'];
+            v['beat.bar'] = v['music.barPhase'] ?? v['music.beatPhase'];
+        } else if (this._beat.bpm) {
+            const beats = ((performance.now() - this._beat.origin) / 1000) * (this._beat.bpm / 60);
+            v['beat.phase'] = ((beats % 1) + 1) % 1;
+            v['beat.bar'] = (((beats / 4) % 1) + 1) % 1;
+        }
+        return v;
+    }
+
+    getValue(path: string): number | undefined {
+        const p = this.valuePaths().find((x) => x.path === path);
+        return p?.value;
+    }
+
+    /** Write a value by its path (its own value; rigs still modulate it). */
+    setValue(path: string, v: number): void {
+        if (path.startsWith('formation.')) this.setFormationParam(path.slice(10), v);
+        else if (path.startsWith('concept.')) this.setFormationParam(path.slice(8), v);
+        else if (path === 'show.speed') this._speedScale = Math.max(0, Math.min(3, v));
+        else if (path === 'show.glide') this.setGlide(v);
+        else if (path === 'show.trails.fade') this.setTrails(this._trailMode === 'force', v);
+        else if (path === 'show.people') void this.setCrowdSize(v);
+        else if (path === 'camera.zoom') this.setCameraOrbit({ zoom: v });
+        else if (path === 'camera.rotY') this.setCameraOrbit({ rotY: v });
+        else if (path === 'camera.rotX') this.setCameraOrbit({ rotX: v });
+        this._productionChanged();
+    }
+
+    /** The page feeds in live values each frame (the music's analysis); null clears them. */
+    setInputs(v: Record<string, number> | null): void {
+        this._inputs = v ?? {};
+    }
+
+    get rigs(): { id: string; label: string; about: string; weight: number; effective: number; wires: Rig['wires'] }[] {
+        return this._rigs.map((r) => ({ id: r.id, label: r.label, about: r.about, weight: this._rigWeights[r.id] ?? 0, effective: this._rigEffective[r.id] ?? this._rigWeights[r.id] ?? 0, wires: r.wires }));
+    }
+
+    /** Fade a rig in or out: 0 is off, 1 is fully on (at once; crossfadeRigs fades). */
+    setRigWeight(id: string, weight: number): void {
+        this._rigWeights[id] = Math.max(0, Math.min(1, weight));
+        delete this._rigFade[id];
+        this._productionChanged();
+    }
+
+    /** Rigs on their way to new weights: from, to, start, seconds. */
+    private _rigFade: Record<string, { from: number; to: number; start: number; seconds: number }> = {};
+
+    /**
+     * Crossfade to a set of rig weights over `seconds`, as a dance crossfades: rigs not named fade to
+     * 0 when `exclusive`, else keep theirs. A song's mapping, a preset, or a step through conceptual space.
+     */
+    crossfadeRigs(weights: Record<string, number>, seconds = 2, exclusive = true): void {
+        const now = performance.now();
+        const ids = new Set([...Object.keys(weights), ...(exclusive ? this._rigs.map((r) => r.id) : [])]);
+        for (const id of ids) {
+            const to = Math.max(0, Math.min(1, weights[id] ?? 0));
+            const from = this._rigWeights[id] ?? 0;
+            if (Math.abs(to - from) < 1e-4) continue;
+            this._rigFade[id] = { from, to, start: now, seconds: Math.max(0.01, seconds) };
+        }
+        this._productionChanged();
+    }
+
+    get concepts(): { id: string; more: string; less: string; about: string }[] {
+        return CONCEPTS.map(({ id, more, less, about }) => ({ id, more, less, about }));
+    }
+
+    /** Half a step toward a concept (`steps` positive: more exciting; negative: calmer). */
+    nudgeConcept(id: string, steps = 1): void {
+        const p = this._param(id);
+        if (!p || !this._conceptParams.includes(p)) return;
+        this.setFormationParam(id, p.value + 0.5 * steps);
+    }
+
+    /** Each concept's position, motion and limits, for the panel. */
+    get conceptState(): { key: string; more: string; less: string; about: string; value: number; motion: ParamMotion; bouncing: boolean; lo: number; hi: number; rate: number; min: number; max: number; step: number; label: string }[] {
+        return this._conceptParams.map((p) => {
+            const c = CONCEPTS.find((x) => x.id === p.def.key)!;
+            return { ...p.def, key: p.def.key, more: c.more, less: c.less, about: c.about, value: p.value, motion: p.motion, bouncing: p.motion !== 'still', lo: p.lo, hi: p.hi, rate: p.rate };
+        });
+    }
+
+    /** The weights now, or where they are fading to: what to keep as a song's mapping. */
+    rigTargets(): Record<string, number> {
+        const out: Record<string, number> = {};
+        for (const r of this._rigs) out[r.id] = this._rigFade[r.id]?.to ?? this._rigWeights[r.id] ?? 0;
+        return out;
+    }
+
+    /** Add a rig, or replace the one with its id (from Snap!, a script, a saved production). */
+    defineRig(rig: Rig): void {
+        const i = this._rigs.findIndex((r) => r.id === rig.id);
+        if (i >= 0) this._rigs[i] = rig;
+        else this._rigs.push(rig);
+        this._productionChanged();
+    }
+
+    /** Each frame: run the rigs, layered in order, into what the show uses for each value. */
+    private _tickRigs(dt: number): void {
+        const now = performance.now();
+        for (const [id, f] of Object.entries(this._rigFade)) {
+            const u = Math.min(1, (now - f.start) / (f.seconds * 1000));
+            const e = u * u * (3 - 2 * u);
+            this._rigWeights[id] = f.from + (f.to - f.from) * e;
+            if (u >= 1) { this._rigWeights[id] = f.to; delete this._rigFade[id]; }
+        }
+        this._mod.clear();
+        bounceParams(this._conceptParams, dt * (this._paused ? 0 : 1));
+        // Each rig's weight as the show uses it: its own, moved along each concept by where the show is.
+        const eff: Record<string, number> = {};
+        for (const r of this._rigs) {
+            let w = this._rigWeights[r.id] ?? 0;
+            for (const cp of this._conceptParams) w += cp.value * (CONCEPTS.find((c) => c.id === cp.def.key)?.toward[r.id] ?? 0);
+            eff[r.id] = Math.max(0, Math.min(1, w));
+        }
+        this._rigEffective = eff;
+        const moving = Object.keys(this._rigFade).length > 0 || this._conceptParams.some((cp) => cp.motion !== 'still');
+        if (moving && now - this._lastProductionNotice > 100) {
+            this._lastProductionNotice = now;
+            this._productionChanged();
+        }
+        const conceptValues = this._conceptParams.filter((cp) => Math.abs(cp.value) > 1e-3);
+        const active = this._rigs.filter((r) => eff[r.id]! > 0);
+        if (!active.length && !conceptValues.length) return;
+        const src = this.inputs();
+        const paths = this.valuePaths();
+        const bases = new Map(paths.map((p) => [p.path, p.base]));
+        for (const cp of conceptValues) {
+            for (const [path, frac] of Object.entries(CONCEPTS.find((c) => c.id === cp.def.key)?.values ?? {})) {
+                const info = paths.find((x) => x.path === path);
+                if (!info) continue;
+                const now = this._mod.get(path) ?? info.base;
+                this._mod.set(path, Math.max(info.min, Math.min(info.max, now + cp.value * frac * (info.max - info.min))));
+            }
+        }
+        for (const rig of active) {
+            const w = eff[rig.id]!;
+            rig.wires.forEach((wire, wi) => {
+                const base = bases.get(wire.to);
+                if (base === undefined) return;
+                const x = src[wire.from] ?? bases.get(wire.from);
+                if (x === undefined) return;
+                const [i0, i1] = wire.in ?? [0, 1];
+                let out = wire.out[0] + (wire.out[1] - wire.out[0]) * shape(wire.curve, (x - i0) / (i1 - i0 || 1));
+                if (wire.smooth && wire.smooth > 0) {
+                    const key = `${rig.id}:${wi}`;
+                    const prev = this._rigEased.get(key) ?? out;
+                    out = prev + (out - prev) * (1 - Math.exp(-dt / wire.smooth));
+                    this._rigEased.set(key, out);
+                }
+                const now = this._mod.get(wire.to) ?? base;
+                const target = wire.mode === 'add' ? now + out : wire.mode === 'scale' ? now * out : out;
+                this._mod.set(wire.to, now + (target - now) * w);
+            });
         }
     }
 
@@ -1831,6 +2060,7 @@ export class MooShowStage {
     /** The parameters as a formation reads them: values, and the speeds' integrated phases. */
     private _placeValues(): Record<string, number> {
         const v = paramValues(this._formationParams);
+        for (const k of Object.keys(v)) v[k] = this._eff(`formation.${k}`, v[k]!);
         for (const [k, ph] of Object.entries(this._paramPhase)) v[`${k}Phase`] = ph;
         return v;
     }
@@ -1860,9 +2090,10 @@ export class MooShowStage {
         const dt = Math.min(0.1, (timestamp - last) / 1000);
         this._pollGamepad(dt);
         const drove = this._tickDrive(dt * (this._paused ? 0 : 1));
+        this._tickRigs(dt);
         const f = this._formation;
         if (!f || !this._bodies.length) return drove;
-        const live = this._paused ? 0 : this._speedScale;
+        const live = this._paused ? 0 : this._eff('show.speed', this._speedScale);
         this._formationClock += dt * live;
         const bounced = bounceParams(this._formationParams, dt * live);
         for (const lp of this._formationParams) {
@@ -1879,7 +2110,8 @@ export class MooShowStage {
         }
         const n = this._bodies.length;
         const p = this._placeValues();
-        const k = this._glideSeconds <= 0 ? 1 : 1 - Math.exp((-dt * 3) / this._glideSeconds);
+        const glide = this._eff('show.glide', this._glideSeconds);
+        const k = glide <= 0 ? 1 : 1 - Math.exp((-dt * 3) / glide);
         let moved = false;
         for (let i = 0; i < n; i++) {
             const b = this._bodies[i];
@@ -2110,9 +2342,9 @@ export class MooShowStage {
             this._cameraMode = { kind: 'orbit' };
             this.hooks.onCameraModeChange?.(this._cameraMode);
         }
-        const zoom = this.spin.zoom / 10;
-        const rotYRad = this.spin.rotY * Math.PI / 180;
-        const rotXRad = this.spin.rotX * Math.PI / 180;
+        const zoom = this._eff('camera.zoom', this.spin.zoom) / 10;
+        const rotYRad = this._eff('camera.rotY', this.spin.rotY) * Math.PI / 180;
+        const rotXRad = Math.max(-89, Math.min(89, this._eff('camera.rotX', this.spin.rotX))) * Math.PI / 180;
         const cosX = Math.cos(rotXRad);
         const t = this._cameraTarget;
         return {
@@ -2187,7 +2419,7 @@ export class MooShowStage {
             if (this._lastFrameTime === 0) this._lastFrameTime = timestamp;
             const dt = timestamp - this._lastFrameTime;
             this._lastFrameTime = timestamp;
-            this._animTime += dt * this._speedScale;
+            this._animTime += dt * this._eff('show.speed', this._speedScale);
 
             for (const body of this._bodies) {
                 if (body.practices.length > 0 && body.skeleton) {
@@ -2421,7 +2653,7 @@ export class MooShowStage {
 
         if (useFadeTrail) {
             const trailLength = this._trailMode === 'force'
-                ? this._trailFade
+                ? Math.max(0, this._eff('show.trails.fade', this._trailFade))
                 : Math.max(0.08, 0.4 - spinSpeed * 0.02);
             renderer.fadeScreen(0, 0, 0, trailLength);
         } else {

@@ -218,7 +218,7 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
  * speed and limit slices are pull-outs that act as you pull. More also has the graph of its values.
  */
 export function paramPie(stage: MooShowStage, key: string): Pie | null {
-	const now = () => stage.production.params.find((p) => p.key === key);
+	const now = () => stage.production.params.find((p) => p.key === key) ?? stage.conceptState.find((p) => p.key === key);
 	const p0 = now();
 	if (!p0) return null;
 	const name = p0.label;

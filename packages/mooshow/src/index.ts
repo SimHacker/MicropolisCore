@@ -3,6 +3,8 @@ export type { StageConfig, CameraMode, ProductionState, ProductionSnapshot } fro
 export { MAX_DANCERS } from './runtime/stage.js';
 export type { ChoreographyId, ParamMotion } from './runtime/formations.js';
 export type { SequenceRule } from './runtime/stage.js';
+export { RIGS, CONCEPTS } from './runtime/rigs.js';
+export type { Rig, RigWire, RigCurve, Concept } from './runtime/rigs.js';
 export type {
     DeformMeshOptions,
     RendererCreateOptions,

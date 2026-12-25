@@ -28,6 +28,10 @@ export interface VitaMooPort {
 	dispatch(id: string, context?: Record<string, unknown>): Promise<unknown>;
 	commands(): { id: string; label: string; group?: string }[];
 	state(): unknown;
+	/** Every value by its path, with its range and whether rigs move it. */
+	values(): unknown;
+	get(path: string): number | undefined;
+	set(path: string, value: number): Promise<unknown>;
 }
 
 export function installVitaMooPort(bus: CommandBus, stage: MooShowStage): () => void {
@@ -45,6 +49,9 @@ export function installVitaMooPort(bus: CommandBus, stage: MooShowStage): () => 
 		dispatch: (id, context = {}) => bus.dispatch(id, { source: 'panel', ...context }),
 		commands: () => bus.list().map((c) => ({ id: c.id, label: c.label, group: c.group })),
 		state: () => stage.production,
+		values: () => stage.valuePaths(),
+		get: (path) => stage.getValue(path),
+		set: (path, value) => bus.dispatch('vitamoo.setValue', { args: { a: [path, Number(value)] }, source: 'panel' }),
 	};
 	(window as unknown as { vitamooPort?: VitaMooPort }).vitamooPort = port;
 
@@ -76,13 +83,14 @@ export function linkWindows(bus: CommandBus, stage: MooShowStage, ready: () => b
 	let synced = false;
 	const stop = bus.subscribe(({ command, context, result }) => {
 		if (context.source === 'remote' || context.source === 'replay' || result?.handled === false) return;
-		ch.postMessage({ from: me, command: command.id, args: context.args ?? {} });
+		// Plain JSON: arguments made from a page's reactive state are proxies a channel cannot copy.
+		ch.postMessage({ from: me, command: command.id, args: JSON.parse(JSON.stringify(context.args ?? {})) });
 	});
 	ch.onmessage = (e: MessageEvent) => {
 		const d = e.data;
 		if (!d || d.from === me) return;
 		if (d.command) void bus.dispatch(d.command, { args: d.args, source: 'remote' });
-		else if (d.hello && ready()) ch.postMessage({ from: me, to: d.hello, snapshot: stage.snapshot() });
+		else if (d.hello && ready()) ch.postMessage({ from: me, to: d.hello, snapshot: JSON.parse(JSON.stringify(stage.snapshot())) });
 		else if (d.snapshot && d.to === me && !synced) {
 			synced = true;
 			void stage.restore(d.snapshot as ProductionSnapshot);

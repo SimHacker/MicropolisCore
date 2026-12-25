@@ -661,6 +661,46 @@
 	margin: 0;
 }
 
+.vitamoo-legacy .prod-param.rig-row {
+	grid-template-columns: 110px 1fr 40px;
+}
+
+.vitamoo-legacy .rig-row label {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vitamoo-legacy .values-table {
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+}
+
+.vitamoo-legacy .values-table tr.modulated td {
+	color: var(--accent);
+}
+
+.vitamoo-legacy .concept-row {
+	display: grid;
+	grid-template-columns: 62px 1fr 62px 22px 22px;
+	gap: 3px;
+	align-items: center;
+	margin: 2px 0;
+}
+
+.vitamoo-legacy .concept-row .chip-btn {
+	font-size: 10px;
+	padding: 2px 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vitamoo-legacy .concept-row input[type='range'] {
+	width: 100%;
+	min-width: 0;
+}
+
 /* A checkbox and its name: on or off, with the slider beside it only setting how much. */
 .vitamoo-legacy .toggle {
 	display: flex;

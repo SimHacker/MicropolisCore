@@ -154,6 +154,55 @@ The Sequence choreography deals a list of dances out over the dancers, by one of
 
 Two, three or more dances can be in the list, each with ‹ › to change it.
 
+## Values, rigs and concepts: mapping music to dancing
+
+### The namespace
+
+Every value the show has has a path: each formation parameter (`formation.spacing`), the show
+(`show.speed`, `show.glide`, `show.trails.fade`, `show.people`), the camera (`camera.zoom`,
+`camera.rotY`, `camera.rotX`), the concepts (`concept.exciting`), and, read-only, the music's live
+analysis (`music.energy`, `music.brightness`, `music.density`, `music.beatPhase`, `music.barPhase`,
+`music.section`) and the beat (`beat.phase`, `beat.bar`). `valuePaths`, `getValue` and `setValue`
+read and write them; `setValue` is a command, so it is recorded, played back and shared between
+windows; the Machine Room's port and `titan://vitamoo/values` and `/value/PATH` serve them to Snap!.
+
+### Rigs
+
+A rig ([`rigs.ts`](../../packages/mooshow/src/runtime/rigs.ts)) is a list of wires, each from a source
+path to a target path: an input range, an output range, a curve (linear, smooth, step, pulse for a
+beat, sine for a bar), a mode (set, add or scale) and smoothing. A rig never overwrites a value: it
+modulates it, and the show uses the modulated value, so with every rig at weight 0 each value is
+exactly as its control (or its own bouncing) put it. Rigs layer in order, each with a weight from 0
+to 1; `crossfadeRigs` fades to a set of weights over seconds, as a dance crossfades. Five to start:
+Breathe with the energy, Pulse on the beat, Brightness spins, The camera sways with the bar, Busy
+music looks down. `defineRig` adds more, from Snap!, a script or a saved production.
+
+### Concepts, and steering by them
+
+A concept is a direction over the rigs' weights (and some values): More exciting and Calmer,
+Funkier and Straighter, Ringier and Drier. Each has a position from -2 to 2, itself a moving
+parameter that can bounce, swing, drift and lock to the beat; the weights the show uses are the
+song's own, moved along each concept by where the show is. So the player says what they want and
+every rig moves at once: ECG's push, through the rigs, by the same machinery as Electropaint's
+sliders.
+
+### A mapping for each song
+
+Keep these rigs for this song stores the weights and concept positions for the piece playing; when
+it plays again, the show crossfades to them over three seconds. They are kept in the browser now;
+next they go into the track's sidecar, so a mapping travels with the music, and several mappings
+per song become a set to switch between and layer.
+
+### Rooms, and pivoting at the edges
+
+The concepts are one room: three axes, each with two ends. A room is a simplex whose corners are
+mappings, and a knob is a coordinate along one of its edges; turning a knob past its end reaches the
+room's boundary. There a pie menu offers the other rooms that share that edge, vertex or face, of any
+dimension, and turning on carries the show into the room chosen: through semantic space, the way
+[ECG](https://hyperties.org/read/ecg/toward-a-blend-you-can-push/) moves through a simplicial complex
+of blends. To build: rooms as data (their corners as mappings), the pie at a slider's end, and the
+crossfade into the next room.
+
 ## Playing it
 
 Every part has a key, a sidebar control with ‹ › steppers, and a controller binding.
