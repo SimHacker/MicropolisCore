@@ -534,6 +534,53 @@
 	opacity: 0.8;
 }
 
+.vitamoo-legacy .prod-value.many {
+	color: var(--accent);
+	font-size: 10.5px;
+	white-space: nowrap;
+}
+
+.vitamoo-legacy .prod-param:has(.prod-value) {
+	grid-template-columns: 62px 1fr 78px;
+}
+
+.vitamoo-legacy .dancer-xy {
+	display: grid;
+	grid-template-columns: auto 1fr auto 1fr;
+	gap: 6px;
+	align-items: center;
+	font-size: 12px;
+	margin-top: 4px;
+}
+
+.vitamoo-legacy .dancer-xy input {
+	width: 100%;
+	min-width: 0;
+}
+
+.vitamoo-legacy .roster-wrap {
+	max-height: 320px;
+	overflow: auto;
+}
+
+.vitamoo-legacy .roster-table {
+	font-size: 11px;
+}
+
+.vitamoo-legacy .roster-table td,
+.vitamoo-legacy .roster-table th {
+	padding: 2px 4px;
+}
+
+.vitamoo-legacy .roster-table tr {
+	cursor: pointer;
+}
+
+.vitamoo-legacy .roster-table tr.selected td {
+	background: rgba(255, 255, 255, 0.12);
+	color: var(--accent);
+}
+
 .vitamoo-legacy .bounce-btn {
 	background: var(--bg-input);
 	color: var(--text-primary);

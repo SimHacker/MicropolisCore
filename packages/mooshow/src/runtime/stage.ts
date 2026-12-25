@@ -959,10 +959,12 @@ export class MooShowStage {
         this._renderFrame();
     }
 
+    /** Next or previous formation; from none, ‹ goes to the first and › to the last. */
     stepFormation(dir: number): void {
-        const i = this._formation ? FORMATIONS.indexOf(this._formation) : -1;
         const n = FORMATIONS.length;
-        this.setFormation(FORMATIONS[(((i + dir) % n) + n) % n].id);
+        const i = this._formation ? FORMATIONS.indexOf(this._formation) : -1;
+        const next = i < 0 ? (dir < 0 ? 0 : n - 1) : (((i + dir) % n) + n) % n;
+        this.setFormation(FORMATIONS[next].id);
     }
 
     setFormationParam(key: string, value: number): void {
@@ -1183,6 +1185,60 @@ export class MooShowStage {
         if (pressed(15)) this.stepFormation(1);
     }
 
+    // ---- One Sim's settings, or everyone's (actor -1): the land between the menus ----
+
+    private _targets(actor: number): Body[] {
+        return actor >= 0 ? (this._bodies[actor] ? [this._bodies[actor]] : []) : this._bodies;
+    }
+
+    /** How fast a Sim dances: 1 as authored. */
+    actorTempo(actor: number): number {
+        return this._bodies[actor]?.tempo ?? 1;
+    }
+
+    setActorTempo(actor: number, tempo: number): void {
+        const t = Math.max(0, Math.min(4, tempo));
+        for (const b of this._targets(actor)) {
+            b.tempo = t;
+            for (const p of b.practices) p.scale = t;
+        }
+        this._renderFrame();
+    }
+
+    /** Where a Sim is in its dance loop, 0 to 1. */
+    actorPhase(actor: number): number {
+        const p = this._bodies[actor]?.practices.find((x) => !x.stopWhenFaded);
+        return p ? ((p.elapsed % 1) + 1) % 1 : 0;
+    }
+
+    /** Put a Sim (or everyone, in step) at a point in its dance loop. */
+    setActorPhase(actor: number, phase: number): void {
+        const f = ((phase % 1) + 1) % 1;
+        for (const b of this._targets(actor)) for (const p of b.practices) if (!p.stopWhenFaded) p.elapsed = f;
+        this._renderFrame();
+    }
+
+    /** Which way a Sim faces, in degrees. A formation sets this every frame while one is on. */
+    setActorDirection(actor: number, degrees: number): void {
+        for (const b of this._targets(actor)) b.direction = degrees;
+        this._renderFrame();
+    }
+
+    /** Where a Sim stands. A formation sets this every frame while one is on. */
+    setActorPosition(actor: number, x: number, z: number): void {
+        const b = this._bodies[actor];
+        if (!b) return;
+        b.x = x;
+        b.z = z;
+        this._renderFrame();
+    }
+
+    /** How fast a Sim spins like a top, in degrees a frame (it slows by itself). */
+    setActorSpin(actor: number, degreesPerFrame: number): void {
+        for (const b of this._targets(actor)) b.spinVelocity = degreesPerFrame;
+        this._renderFrame();
+    }
+
     /** A Sim's size: 1 as made. */
     actorScale(actor: number): number {
         return this._bodies[actor]?.scale ?? 1;
@@ -1225,6 +1281,7 @@ export class MooShowStage {
                 body.practices = body.practices.filter((p) => !drop.has(p));
             }
             practice.fadeIn(now, ticks, 1);
+            practice.scale = body.tempo ?? 1;
             body.practices.push(practice);
         }));
         this.hooks.onDancesChange?.();

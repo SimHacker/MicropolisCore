@@ -384,6 +384,75 @@
 	let pauseActive = $state(false);
 	/** Where the camera is: around the stage, out of a Sim's eyes, or following one. */
 	let cameraKind = $state<'orbit' | 'eyes' | 'follow'>('orbit');
+	/**
+	 * The Dancer and Every dancer panels: the settings the menus summarise, for the selected Sim or
+	 * for everyone, read from the stage a few times a second while a panel is open.
+	 */
+	type Spread = { value: number; min: number; max: number; same: boolean };
+	type DancerView = {
+		who: string;
+		single: boolean;
+		size: Spread;
+		tempo: Spread;
+		spin: Spread;
+		facing: Spread;
+		x: number;
+		z: number;
+		phase: number;
+	};
+	type RosterRow = { i: number; name: string; template: string; dance: string; size: number; tempo: number };
+	let dancerOpen = $state(false);
+	let rosterOpen = $state(false);
+	let dancerView = $state<DancerView | null>(null);
+	let roster = $state<RosterRow[]>([]);
+	const ROSTER_ROWS = 300;
+	function spreadOf(values: number[]): Spread {
+		if (!values.length) return { value: 0, min: 0, max: 0, same: true };
+		let min = Infinity, max = -Infinity, sum = 0;
+		for (const v of values) { min = Math.min(min, v); max = Math.max(max, v); sum += v; }
+		return { value: sum / values.length, min, max, same: max - min < 1e-3 };
+	}
+	function readDancers(s: MooShowStage) {
+		const bodies = s.bodies;
+		const sel = s.selectedActor;
+		const idx = sel >= 0 && sel < bodies.length ? [sel] : bodies.map((_, i) => i);
+		const facing = (d: number) => ((d % 360) + 360) % 360;
+		dancerView = idx.length
+			? {
+					who: idx.length === 1 ? bodies[idx[0]].actorName || `Person ${idx[0] + 1}` : `Everyone (${idx.length})`,
+					single: idx.length === 1,
+					size: spreadOf(idx.map((i) => bodies[i].scale ?? 1)),
+					tempo: spreadOf(idx.map((i) => s.actorTempo(i))),
+					spin: spreadOf(idx.map((i) => bodies[i].spinVelocity ?? 0)),
+					facing: spreadOf(idx.map((i) => facing(bodies[i].direction ?? 0))),
+					x: bodies[idx[0]].x,
+					z: bodies[idx[0]].z,
+					phase: s.actorPhase(idx[0]),
+				}
+			: null;
+		if (rosterOpen) {
+			roster = bodies.slice(0, ROSTER_ROWS).map((b, i) => ({
+				i,
+				name: b.actorName || `Person ${i + 1}`,
+				template: b.personData?.name ?? '',
+				dance: s.danceOf(i) ?? '',
+				size: b.scale ?? 1,
+				tempo: s.actorTempo(i),
+			}));
+		}
+	}
+	/** What a slider's label says: the value, or that the selected Sims differ and by how much. */
+	function spreadText(sp: Spread, digits: number, unit = ''): string {
+		return sp.same ? `${sp.value.toFixed(digits)}${unit}` : `many: ${sp.min.toFixed(digits)}–${sp.max.toFixed(digits)}${unit}`;
+	}
+	$effect(() => {
+		const s = stageRef;
+		if (!s || (!dancerOpen && !rosterOpen)) return;
+		readDancers(s);
+		const timer = setInterval(() => readDancers(s), 250);
+		return () => clearInterval(timer);
+	});
+
 	/** The production number: how many dance, in what formation, doing what. */
 	let prod = $state<ProductionState | null>(null);
 	/** The People slider runs on a square curve, so the small counts get most of its travel. */
@@ -987,8 +1056,9 @@
 		const n = scenesList.length;
 		if (n <= 1) return;
 		let idx = parseInt(sceneVal, 10);
-		if (isNaN(idx)) idx = 0;
-		idx = (idx + dir + n) % n;
+		// From -- none --, ‹ goes to the first scene and › to the last.
+		if (isNaN(idx)) idx = dir < 0 ? 0 : n - 1;
+		else idx = (idx + dir + n) % n;
 		sceneVal = String(idx);
 		await onScenePick(s);
 	}
@@ -1045,7 +1115,8 @@
 		const chars = charactersList;
 		if (!chars.length) return;
 		let idx = parseInt(charSelValue, 10);
-		if (isNaN(idx)) idx = dir > 0 ? 0 : chars.length - 1;
+		// From -- many --, ‹ dresses everyone as the first template and › as the last.
+		if (isNaN(idx)) idx = dir < 0 ? 0 : chars.length - 1;
 		else idx = (idx + dir + chars.length) % chars.length;
 		charSelValue = String(idx);
 		await applyCharChange(s, idx);
@@ -1065,7 +1136,8 @@
 		const list = animationList;
 		if (list.length === 0) return;
 		let i = list.indexOf(animSelValue);
-		if (i < 0) i = dir > 0 ? 0 : list.length - 1;
+		// From -- many --, ‹ gives everyone the first skill and › the last.
+		if (i < 0) i = dir < 0 ? 0 : list.length - 1;
 		else {
 			i += dir;
 			if (i < 0) i = list.length - 1;
@@ -1453,7 +1525,7 @@
 						<div class="select-step">
 							<button type="button" class="step-btn" id="prodFormationPrev" title="Previous formation (Shift+G)" aria-label="Previous formation" use:stepper={() => st.stepFormation(-1)}>&lsaquo;</button>
 							<select id="prodFormation" value={prod.formation?.id ?? ''} onchange={(e) => st.setFormation((e.currentTarget as HTMLSelectElement).value || null)}>
-								<option value="" disabled={!prod.sceneIntact}>{prod.sceneIntact ? '-- as the scene placed them --' : '-- where they stand --'}</option>
+								<option value="" title="Nobody is moved: they stay where they are, and the Dancer panel can place them by hand">{prod.sceneIntact ? '-- as the scene placed them --' : '-- where they stand --'}</option>
 								{#each st.formations as f (f.id)}
 									<option value={f.id} title={f.about}>{f.label}</option>
 								{/each}
@@ -1557,6 +1629,80 @@
 					</div>
 					</div>
 				</details>
+
+				{#if stageRef}
+				{@const st = stageRef}
+				<details class="demo-submenu" bind:open={dancerOpen}>
+					<summary class="demo-submenu-title">Dancer{dancerView ? `: ${dancerView.who}` : ''}</summary>
+					<div class="demo-submenu-body">
+						{#if dancerView}
+							{@const dv = dancerView}
+							{@const who = st.selectedActor}
+							<p class="demo-field-hint">
+								{dv.single ? 'This Sim alone.' : 'Everyone at once: where they differ the label says "many", and moving a slider sets them all the same.'}
+							</p>
+							<div class="prod-param">
+								<label for="dancerSize" title="How tall, 1 as made (] and [ keys)">Size</label>
+								<input id="dancerSize" type="range" min="0.2" max="5" step="0.01" value={dv.size.value} oninput={(e) => st.setActorScale(who, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+								<span class="prod-value" class:many={!dv.size.same}>{spreadText(dv.size, 2, '×')}</span>
+							</div>
+							<div class="prod-param">
+								<label for="dancerTempo" title="How fast they dance, 1 as authored">Tempo</label>
+								<input id="dancerTempo" type="range" min="0" max="3" step="0.01" value={dv.tempo.value} oninput={(e) => st.setActorTempo(who, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+								<span class="prod-value" class:many={!dv.tempo.same}>{spreadText(dv.tempo, 2, '×')}</span>
+							</div>
+							<div class="prod-param">
+								<label for="dancerPhase" title="Where in the dance loop; for everyone, puts them all in step">Phase</label>
+								<input id="dancerPhase" type="range" min="0" max="1" step="0.005" value={dv.phase} oninput={(e) => st.setActorPhase(who, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+								<span class="prod-value">{dv.single ? `${Math.round(dv.phase * 100)}%` : 'in step'}</span>
+							</div>
+							<div class="prod-param">
+								<label for="dancerSpin" title="Spinning like a top, degrees a frame; it slows by itself (R key)">Spin</label>
+								<input id="dancerSpin" type="range" min="-30" max="30" step="0.5" value={dv.spin.value} oninput={(e) => st.setActorSpin(who, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+								<span class="prod-value" class:many={!dv.spin.same}>{spreadText(dv.spin, 0, '°')}</span>
+							</div>
+							{#if prod?.formation}
+								<p class="demo-field-hint">
+									The {prod.formation.label.toLowerCase()} formation places them and sets which way they face. To place them by hand, choose "-- where they stand --" under Formation.
+								</p>
+							{:else}
+								<div class="prod-param">
+									<label for="dancerFacing" title="Which way they face, in degrees">Facing</label>
+									<input id="dancerFacing" type="range" min="0" max="359" step="1" value={dv.facing.value} oninput={(e) => st.setActorDirection(who, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+									<span class="prod-value" class:many={!dv.facing.same}>{spreadText(dv.facing, 0, '°')}</span>
+								</div>
+								{#if dv.single}
+									<div class="dancer-xy">
+										<label for="dancerX">X</label>
+										<input id="dancerX" type="number" step="0.1" value={dv.x.toFixed(2)} onchange={(e) => st.setActorPosition(who, (e.currentTarget as HTMLInputElement).valueAsNumber, dv.z)} />
+										<label for="dancerZ">Z</label>
+										<input id="dancerZ" type="number" step="0.1" value={dv.z.toFixed(2)} onchange={(e) => st.setActorPosition(who, dv.x, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+									</div>
+								{/if}
+							{/if}
+						{/if}
+					</div>
+				</details>
+
+				<details class="demo-submenu" bind:open={rosterOpen}>
+					<summary class="demo-submenu-title">Every dancer ({st.bodies.length})</summary>
+					<div class="demo-submenu-body">
+						<p class="demo-field-hint">Click a row to select that Sim.{st.bodies.length > ROSTER_ROWS ? ` The first ${ROSTER_ROWS} are listed.` : ''}</p>
+						<div class="catalog-table-wrap roster-wrap">
+							<table class="files-table roster-table">
+								<thead><tr><th>#</th><th>Name</th><th>Template</th><th>Dance</th><th>Size</th><th>Tempo</th></tr></thead>
+								<tbody>
+									{#each roster as r (r.i)}
+										<tr class:selected={r.i === st.selectedActor} onclick={() => st.selectActor(r.i)}>
+											<td>{r.i + 1}</td><td>{r.name}</td><td>{r.template}</td><td>{r.dance.replace(/^a2o-/, '')}</td><td>{r.size.toFixed(2)}</td><td>{r.tempo.toFixed(2)}</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</details>
+				{/if}
 				</div>
 				{:else if sidebarTab === 'roots'}
 				<div
@@ -1941,15 +2087,19 @@
 							>
 							<button
 								type="button"
-								class="nav-btn"
-								onclick={() => void catalogPage(-1)}
-								disabled={catalogBusy || catalogOffset === 0}>&larr; Prev</button
+								class="step-btn"
+								title="Previous page"
+								aria-label="Previous page"
+								use:stepper={() => void catalogPage(-1)}
+								disabled={catalogBusy || catalogOffset === 0}>&lsaquo;</button
 							>
 							<button
 								type="button"
-								class="nav-btn"
-								onclick={() => void catalogPage(1)}
-								disabled={catalogBusy || catalogOffset + catalogLimit >= catalogTotal}>Next &rarr;</button
+								class="step-btn"
+								title="Next page"
+								aria-label="Next page"
+								use:stepper={() => void catalogPage(1)}
+								disabled={catalogBusy || catalogOffset + catalogLimit >= catalogTotal}>&rsaquo;</button
 							>
 						</div>
 					</div>

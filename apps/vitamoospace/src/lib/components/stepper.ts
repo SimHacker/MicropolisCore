@@ -36,17 +36,27 @@ export const stepper: Action<HTMLButtonElement, () => void> = (node, initial) =>
 };
 
 /**
- * Step a dropdown by its element id: the next (or previous) enabled option, wrapping at the ends,
- * then a `change` event so `bind:value` and any `onchange` handler see it as a choice.
+ * Step a dropdown by its element id: the next (or previous) enabled option, wrapping at the ends;
+ * from a placeholder, the first (‹) or last (›) real choice. Then a `change` event so `bind:value`
+ * and any `onchange` handler see it as a choice.
  */
 export function stepSelect(id: string, dir: number): void {
 	const el = document.getElementById(id) as HTMLSelectElement | null;
 	if (!el || el.disabled || el.options.length === 0) return;
 	const n = el.options.length;
+	const real = (k: number) => !el.options[k].disabled && el.options[k].value !== '';
 	let i = el.selectedIndex;
-	for (let tries = 0; tries < n; tries++) {
-		i = (((i + dir) % n) + n) % n;
-		if (!el.options[i].disabled) break;
+	if (i < 0 || el.options[i].value === '') {
+		// From a placeholder (-- many --, -- none --): ‹ goes to the first choice and › to the last.
+		const order = [...Array(n).keys()];
+		const found = (dir < 0 ? order : order.reverse()).find(real);
+		if (found === undefined) return;
+		i = found;
+	} else {
+		for (let tries = 0; tries < n; tries++) {
+			i = (((i + dir) % n) + n) % n;
+			if (!el.options[i].disabled) break;
+		}
 	}
 	if (i === el.selectedIndex) return;
 	el.selectedIndex = i;

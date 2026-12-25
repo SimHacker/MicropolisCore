@@ -45,6 +45,8 @@ export interface Body {
     spinVelocity: number;
     /** Uniform scale around Y=0 (default 1). */
     scale: number;
+    /** How fast this Sim dances, 1 as authored; new dances start at it. */
+    tempo?: number;
     top: TopPhysicsState;
 }
 

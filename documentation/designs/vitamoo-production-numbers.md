@@ -116,6 +116,38 @@ A game controller, using the browser's standard mapping:
 | Start | Pause |
 | Left stick press | Back to the stage camera |
 
+## Menus as roads, panels for the land between
+
+The sidebar has two layers, for two ways of playing.
+
+The dropdowns are the paved roads. Each names a ready-made, safe choice (a scene, a formation, a
+choreography, a template, a skill), and each has ‹ and › beside it on the same line, so the sidebar
+holds many of them without rows of big Previous and Next buttons. Nothing on them destroys anything:
+a scene choice puts its cast back exactly, and the rest can be stepped back.
+
+A dropdown that summarises many Sims tells the truth about them:
+
+- When every selected Sim has the same value, it shows that value.
+- When they differ, it says "-- many --".
+- When no choice describes the stage any more (after the number of people or the formation changed),
+  the scene menu says "-- none --", and the formation menu says "-- where they stand --".
+- From one of those, ‹ sets everyone to the first choice and › to the last, so one press brings the
+  crowd back onto a road. Choosing from the dropdown does the same with any choice.
+
+The panels are the land between the roads. They are ordinary collapsible sections, closed until
+opened, and they show the settings the menus summarise, one level down:
+
+- **Dancer:** size, tempo, phase in the dance loop, spin, facing, and position, for the selected Sim
+  or for everyone. For everyone, a setting where they differ says "many" with the range, and moving
+  its slider sets them all the same. Facing and position say when a formation is placing the Sims,
+  and how to take over by hand ("-- where they stand --").
+- **Every dancer:** a table of the Sims with name, template, dance, size and tempo. Clicking a row
+  selects that Sim, and the menus and the Dancer panel follow.
+- **Production number:** the formation's parameters as sliders, each with a bounce toggle, under the
+  formation menu.
+
+So a player can take the roads to get near what they want, then open a panel and wander off them.
+
 ## Selection and broadcasting
 
 There are two cases that matter most, and the rest follow from them.
