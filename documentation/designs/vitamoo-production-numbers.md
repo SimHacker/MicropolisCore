@@ -16,6 +16,14 @@ dancers works the same way.
 It extends the [dance party design](vitamoo-dance-party.md), which covers the pies, pose snapshots,
 body regions and the conductor.
 
+## Lineage
+
+VitaMoo descends from SimShow, the tool Maxis shipped with The Sims so players could look at their
+characters wearing their skins and playing their animations. Screen Angel descends from Simplifier.
+And the bridge between The Sims and Soul City, with its tools, its marketplace and the city that grows
+up beside it, descends from the user-created-content tools made and planned for The Sims:
+Transmogrifier, Show-n-Tell, RugOMatic, the tombstone generator and SimProv.
+
 ## The parts
 
 A production number has four parts, and each can change without the others:
