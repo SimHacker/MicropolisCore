@@ -15,6 +15,7 @@
   import {
     createMapTileRenderer,
     WebGPUTileRenderer,
+    CanvasTileRenderer,
     CURSOR_BLOCKED,
     type Pointer,
     type TileCursor,
@@ -91,6 +92,11 @@
    * there is a WebGPU renderer to draw it; on by default, `?pointer=0` for the system's.
    */
   let showGpuPointer = $state(false);
+  /** A renderer that draws the layers over the map itself: sprites, tool cursors, the pointer. */
+  type OverlayRenderer = WebGPUTileRenderer | CanvasTileRenderer;
+  function overlayRenderer(r: unknown): OverlayRenderer | null {
+    return r instanceof WebGPUTileRenderer || r instanceof CanvasTileRenderer ? r : null;
+  }
   /** The local tool cursor's dashes crawl; on by default, `?ants=0` to hold them still. */
   let crawlingAnts = true;
   let animationFrame = 0;
@@ -393,8 +399,8 @@
 
     // Playable batch 1: canvas software renderer (reliable with all.png atlas).
     // WebGL opt-in via prefer: ['webgl', 'canvas'] for parity tests; holodeck is batch 2.
-    // WebGPU by default, with its sprite, tool cursor and pointer layers; canvas where there is
-    // no WebGPU. `?renderer=canvas` (or webgl) forces one.
+    // WebGPU by default; canvas where there is no WebGPU. Both draw the same sprite, tool cursor
+    // and pointer layers. `?renderer=canvas` (or webgl) forces one.
     const forced = new URLSearchParams(location.search).get('renderer') as MapTileRendererBackend | null;
     const prefer: MapTileRendererBackend[] = forced ? [forced, 'canvas'] : ['webgpu', 'canvas'];
     const params = new URLSearchParams(location.search);
@@ -436,11 +442,18 @@
     tileRenderer = renderer;
     // Zoomed all the way out the city is a postage stamp: one device pixel a tile.
     renderer.zoomMin = 1 / 64;
-    showGpuPointer = wantGpuPointer && renderer instanceof WebGPUTileRenderer;
+    showGpuPointer = wantGpuPointer && overlayRenderer(renderer) !== null;
+    const drawsLayers = overlayRenderer(renderer);
+    if (drawsLayers) drawsLayers.onNeedsRender = () => render();
+    // Dev builds: the renderer and the view on window, to look at them from the console or a test.
+    if (import.meta.env.DEV) {
+      const w = window as unknown as { micropolisRenderer?: TileRenderer<unknown>; micropolisSetView?: typeof setView };
+      w.micropolisRenderer = renderer as TileRenderer<unknown>;
+      w.micropolisSetView = setView;
+    }
     // Commands from outside (MCP, the framing page, a replay) find the simulator and view as a click does.
     commandBus.setDefaultContext({ simulator: micropolisSimulator, tileRenderer: renderer });
     if (renderer instanceof WebGPUTileRenderer) {
-      renderer.onNeedsRender = () => render();
       // If the GPU's layers fail, the system's pointer comes back, so the map is never without one.
       const onGpuFailure = (message: string) => {
         console.warn(`TileView.svelte: WebGPU failed, showing the system pointer: ${message}`);
@@ -534,7 +547,8 @@
     if (!micropolisSimulator.syncMapViews()) return;
     tileRenderer.mapData = micropolisSimulator.mapData!;
     tileRenderer.mopData = micropolisSimulator.mopData!;
-    if (tileRenderer instanceof WebGPUTileRenderer) updateGpuOverlays(tileRenderer);
+    const layers = overlayRenderer(tileRenderer);
+    if (layers) updateOverlays(layers);
     try {
       // An earthquake shakes the picture: the pan is offset for this frame only and put back.
       const shake = shakeOffset();
@@ -549,7 +563,7 @@
       }
       syncCameraRevision();
       // Crawling ants: keep drawing frames while anything moves, and only then.
-      if (tileRenderer instanceof WebGPUTileRenderer && tileRenderer.animating() && !animationFrame) {
+      if (layers && layers.animating() && !animationFrame) {
         animationFrame = requestAnimationFrame(() => {
           animationFrame = 0;
           render();
@@ -652,8 +666,7 @@
     render();
   }
 
-  /** True when the GPU draws sprites and cursors, so the DOM layers stand aside. */
-  /** The pointer is drawn by the GPU rather than the system's. */
+  /** The pointer is drawn by the renderer rather than the system's. */
   export function drawsPointer(): boolean {
     return showGpuPointer;
   }
@@ -668,12 +681,13 @@
     render();
   }
 
+  /** True when the renderer draws sprites and cursors, so the DOM layers stand aside. */
   export function drawsOverlays(): boolean {
-    return tileRenderer instanceof WebGPUTileRenderer;
+    return overlayRenderer(tileRenderer) !== null;
   }
 
-  /** Feed the WebGPU layers: sprites, the tool cursor around the tiles the tool will act on, the pointer. */
-  function updateGpuOverlays(gpu: WebGPUTileRenderer): void {
+  /** Feed the layers over the map: sprites, the tool cursor around the tiles the tool will act on, the pointer. */
+  function updateOverlays(gpu: OverlayRenderer): void {
     const o = gpu.overlays;
     o.sprites = spriteDraws(allSpriteInstances(), {
       worldPixelToDevice: (x, y) => gpu.worldPixelToDevice(x, y),
@@ -702,11 +716,11 @@
     o.pointers = showGpuPointer && tile && !pointerLifted ? [...others, { x: screenPos[0] * scale, y: screenPos[1] * scale, shape: panning ? 'hand' : shiftPanHeld ? 'open-hand' : 'arrow' }] : others;
   }
 
-  // Sprites move every frame; the GPU path draws them, so draw again when they change.
+  // Sprites move every frame; the renderer draws them, so draw again when they change.
   $effect(() => {
     allSpriteInstances();
     untrack(() => {
-      if (tileRenderer instanceof WebGPUTileRenderer) render();
+      if (overlayRenderer(tileRenderer)) render();
     });
   });
 
@@ -896,7 +910,7 @@
       applyToolAt(tilePos[0], tilePos[1]);
       maybeAutoscroll();
     }
-    if (tileRenderer instanceof WebGPUTileRenderer) render();
+    if (overlayRenderer(tileRenderer)) render();
   }
 
   export function onmouseup(event: MouseEvent): void {

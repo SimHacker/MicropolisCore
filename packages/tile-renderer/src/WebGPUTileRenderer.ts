@@ -1,60 +1,18 @@
 /// <reference types="@webgpu/types" />
 
 import { TileRenderer, type ResolvedTileLayerSpec, type TileLayerSource } from './TileRenderer';
-import { OverlayGpu, type Quad, type QuadLayer } from './overlay/overlayGpu';
-import { FrameGpu, type FrameDraw } from './overlay/frameGpu';
+import { OverlayGpu } from './overlay/overlayGpu';
+import { FrameGpu } from './overlay/frameGpu';
 import {
-	CURSOR_PALETTES,
-	DEFAULT_CURSOR_SCALE_STEPS,
-	cursorFrameColors,
-	cursorLineWidth,
-	pointerRects,
-	tileEdgeToPixel,
-	type CursorScaleSteps,
-	type OverlayRect,
-	type Pointer,
-	type TileCursor,
-	type TileCursorStyle,
-} from './overlay/cursorGeometry';
+	cursorUnit,
+	defaultMapOverlays,
+	overlaysAnimating,
+	pointerLayerRects,
+	tileCursorFrames,
+	type MapOverlays,
+} from './overlay/mapOverlays';
 
-/**
- * What the layers over the tiles draw, bottom first: sprites, any extra layers (chalk, ghosts of
- * plans), tool cursors, pointers. Every layer is the same kind of quad (overlayGpu.ts). Set any
- * part and render again.
- */
-export interface MapOverlays {
-	/** SimCity's sprites, and solid quads such as smoke. */
-	sprites: Quad[];
-	/** More layers of quads, between the sprites and the tool cursors. */
-	extra: QuadLayer[];
-	tileCursors: TileCursor[];
-	pointers: Pointer[];
-	/** Device pixels per cursor line: `'auto'` follows the tile size by `cursorSteps`. */
-	cursorScale: 'auto' | number;
-	cursorSteps: CursorScaleSteps;
-	cursorStyle: Omit<TileCursorStyle, 'unit'>;
-	/** `x11`, `news`, or a palette registered in CURSOR_PALETTES. */
-	palette: string;
-	/** Device pixels per pointer art pixel: `'auto'` is the device pixel ratio, rounded. */
-	pointerScale: 'auto' | number;
-	/** Each layer can be switched off. */
-	show: { sprites: boolean; tileCursors: boolean; pointers: boolean };
-}
-
-export function defaultMapOverlays(): MapOverlays {
-	return {
-		sprites: [],
-		extra: [],
-		tileCursors: [],
-		pointers: [],
-		cursorScale: 'auto',
-		cursorSteps: DEFAULT_CURSOR_SCALE_STEPS,
-		cursorStyle: {},
-		palette: 'x11',
-		pointerScale: 'auto',
-		show: { sprites: true, tileCursors: true, pointers: true },
-	};
-}
+export { defaultMapOverlays, type MapOverlays };
 
 type TileLayerGpu = {
 	layer: ResolvedTileLayerSpec;
@@ -203,58 +161,20 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		const H = this.canvas.height;
 		this.overlayGpu?.encode(pass, W, H, [{ name: 'sprites', quads: o.show.sprites ? o.sprites : [] }, ...o.extra], 0);
 		const seconds = performance.now() / 1000;
-		if (o.show.tileCursors) this.frameGpu?.encode(pass, W, H, seconds, this.tileCursorLayer(seconds));
-		this.overlayGpu?.encode(pass, W, H, [{ name: 'pointers', quads: o.show.pointers ? this.pointerLayer() : [] }], 1);
+		this.frameGpu?.encode(pass, W, H, seconds, tileCursorFrames(o, this, seconds));
+		this.overlayGpu?.encode(pass, W, H, [{ name: 'pointers', quads: pointerLayerRects(o, this) }], 1);
 		pass.end();
 		this.device.queue.submit([encoder.finish()]);
 	}
 
 	/** Device pixels per cursor line now. */
 	cursorUnit(): number {
-		const o = this.overlays;
-		if (o.cursorScale !== 'auto') return Math.max(1, Math.round(o.cursorScale));
-		return cursorLineWidth(this.devicePixelsPerTile(), o.cursorSteps);
+		return cursorUnit(this.overlays, this);
 	}
 
 	/** True while something is animated (crawling ants): draw again on the next frame. */
 	animating(): boolean {
-		return this.overlays.show.tileCursors && this.overlays.tileCursors.some((c) => Boolean(c.march) || Boolean(c.throb));
-	}
-
-	/** Seconds per throb: the frame swells outward and back while a tool draws. */
-	throbPeriod = 0.6;
-
-	private tileCursorLayer(seconds: number): FrameDraw[] {
-		const o = this.overlays;
-		const palette = CURSOR_PALETTES[o.palette] ?? CURSOR_PALETTES.x11;
-		const u = this.cursorUnit();
-		const st = o.cursorStyle;
-		const swell = 0.5 - 0.5 * Math.cos((2 * Math.PI * seconds) / this.throbPeriod);
-		return o.tileCursors.map((c) => {
-			const [l, t] = this.worldTileToDevice(c.tileX, c.tileY);
-			const [r, b] = this.worldTileToDevice(c.tileX + c.tilesW, c.tileY + c.tilesH);
-			// Throbbing widens the line unit; the bands lie outside the box, so its inside stays put.
-			const unit = u + Math.round((c.throb ?? 0) * u * swell);
-			const colors = cursorFrameColors(c, palette, st.look ?? 'bevel');
-			return {
-				l: tileEdgeToPixel(l),
-				t: tileEdgeToPixel(t),
-				r: tileEdgeToPixel(r),
-				b: tileEdgeToPixel(b),
-				inner: (st.inner ?? 1) * unit,
-				code: (st.color ?? 1) * unit,
-				outer: (st.outer ?? 1) * unit,
-				dash: colors.dashed ? (st.dash ?? 4) * u : 0,
-				march: (c.march ?? 0) * u,
-				...colors,
-			};
-		});
-	}
-
-	private pointerLayer(): OverlayRect[] {
-		const o = this.overlays;
-		const scale = o.pointerScale === 'auto' ? Math.max(1, Math.round(this.backingStoreScale())) : o.pointerScale;
-		return o.pointers.flatMap((p) => pointerRects(p, scale));
+		return overlaysAnimating(this.overlays);
 	}
 
 	private createUint16Texture(width: number, height: number): GPUTexture {
