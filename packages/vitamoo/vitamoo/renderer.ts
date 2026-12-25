@@ -356,6 +356,11 @@ function meshVertexUv(mesh: MeshData, vertexIndex: number): Vec2 {
 const FADE_SENTINEL = -1;
 const UNIFORM_SIZE = 256;
 const QUAD_UNIFORM_SIZE = 32;
+/** The fade quad lays its colour over the last picture by its alpha: 1 erases, 0 keeps everything. */
+const FADE_BLEND: GPUBlendState = {
+    color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+    alpha: { srcFactor: 'one', dstFactor: 'zero', operation: 'add' },
+};
 
 /** Byte offsets for mesh `Uniforms` @binding(0) (WGSL). `fadeColor` is vec4f (.w padding); pick/debug u32s use @binding(3). */
 const U_MESH_ALPHA = 140;
@@ -543,6 +548,8 @@ export class Renderer {
     private currentEncoder: GPUCommandEncoder | null = null;
     private currentPass: GPURenderPassEncoder | null = null;
     private currentTexture: GPUTexture | null = null;
+    /** The picture, kept between frames (see configure); the canvas gets a copy each frame. */
+    private sceneColor: GPUTexture | null = null;
     private buffersToDestroy: GPUBuffer[] = [];
 
     private constructor(
@@ -653,6 +660,10 @@ export class Renderer {
             device: this.device,
             format: this.format,
             alphaMode: 'opaque',
+            // The picture is drawn into a texture of our own that lasts from frame to frame, so fading
+            // instead of clearing leaves trails, then copied to the canvas, whose own texture the
+            // browser does not keep.
+            usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST,
         });
 
         this.quadUniformBuffer = this.device.createBuffer({
@@ -851,7 +862,7 @@ export class Renderer {
             fragment: {
                 module: quadModule,
                 entryPoint: 'fragmentMain',
-                targets: [{ format: this.format }],
+                targets: [{ format: this.format, blend: FADE_BLEND }],
             },
             primitive: { topology: 'triangle-list' },
             depthStencil: {
@@ -878,7 +889,7 @@ export class Renderer {
                     { format: 'r32uint' },
                     { format: 'r32uint' },
                     { format: 'r32uint' },
-                    { format: this.format },
+                    { format: this.format, blend: FADE_BLEND },
                 ],
             },
             primitive: { topology: 'triangle-list' },
@@ -1207,6 +1218,11 @@ export class Renderer {
             this.currentPass = null;
         }
         if (this.currentEncoder && this.currentTexture) {
+            if (this.sceneColor) {
+                const w = Math.min(this.sceneColor.width, this.currentTexture.width);
+                const h = Math.min(this.sceneColor.height, this.currentTexture.height);
+                this.currentEncoder.copyTextureToTexture({ texture: this.sceneColor }, { texture: this.currentTexture }, [w, h]);
+            }
             // The frame's draw uniforms, in one write, before the passes that read them.
             this.drawArena?.flush();
             this.queue.submit([this.currentEncoder.finish()]);
@@ -1225,7 +1241,20 @@ export class Renderer {
         const tex = this.context.getCurrentTexture();
         this.currentTexture = tex;
         this.currentEncoder = this.device.createCommandEncoder();
-        const view = tex.createView();
+        // A new picture (first frame, or the canvas changed size) starts cleared, faded or not.
+        let fresh = false;
+        if (!this.sceneColor || this.sceneColor.width !== tex.width || this.sceneColor.height !== tex.height) {
+            this.sceneColor?.destroy();
+            this.sceneColor = this.device.createTexture({
+                label: 'vitamoo-scene-color',
+                size: [Math.max(1, tex.width), Math.max(1, tex.height)],
+                format: this.format,
+                usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+            });
+            fresh = true;
+        }
+        const view = this.sceneColor.createView();
+        if (fresh && !clearColor) clearColor = { r: 0, g: 0, b: 0, a: 1 };
         if (!this.depthTexture && tex.width > 0 && tex.height > 0) {
             this.setViewport(0, 0, tex.width, tex.height);
         }

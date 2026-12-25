@@ -85,9 +85,17 @@ import { SpinController, ZOOM_MIN, ZOOM_MAX } from '@hyperties/ui';
 import { tickTopPhysics, applyTopTransform, applyTopRotation, topPhysicsToPreRotation, TOP_MAX_TILT } from '../interaction/top-physics.js';
 import { SoundEngine } from '../audio/sound-engine.js';
 import {
-    FORMATIONS, CHOREOGRAPHIES, liveParams, bounceParams, paramValues,
-    type Formation, type LiveParam, type ChoreographyId, type Place,
+    FORMATIONS, CHOREOGRAPHIES, PARAM_MOTIONS, PARAM_SAMPLE_SECONDS,
+    liveParams, bounceParams, paramValues, sampleParams, paramHistory, smoothPhaseFor,
+    type Formation, type LiveParam, type ChoreographyId, type Place, type ParamMotion,
 } from './formations.js';
+
+/**
+ * How the sequence choreography deals its dances out: by arm (dancer number modulo the count; in
+ * the sunflower, 8, 13 or 21 arms trace its spirals), in runs (the count of one dance, then the
+ * count of the next), or in bands from the centre out (the count of rings).
+ */
+export type SequenceRule = 'arms' | 'runs' | 'bands';
 
 /** The most dancers a production number can have. */
 export const MAX_DANCERS = 1024;
@@ -101,7 +109,21 @@ export interface ProductionState {
     growingTo: number | null;
     /** Null while the stage is as a scene placed it. */
     formation: { id: string; label: string; about: string } | null;
-    params: { key: string; label: string; about: string; min: number; max: number; step: number; value: number; bouncing: boolean }[];
+    params: {
+        key: string; label: string; about: string; min: number; max: number; step: number; value: number;
+        /** True unless still. */
+        bouncing: boolean;
+        motion: ParamMotion;
+        /** The limits it moves between, inside min and max. */
+        lo: number;
+        hi: number;
+        /** Fraction of the way between the limits it travels a second. */
+        rate: number;
+    }[];
+    /** Sequence choreography: the dances dealt out, how, by how many, and from where. */
+    sequence: { dances: string[]; rule: SequenceRule; count: number; offset: number };
+    /** Do not erase the picture between frames: trails. Fade is how much of the old picture goes each frame. */
+    trails: { on: boolean; fade: number };
     /** Which parameter the keyboard and controller adjust. */
     paramFocus: number;
     choreography: ChoreographyId;
@@ -797,6 +819,9 @@ export class MooShowStage {
             case 'b': case 'B':
                 this.toggleBounceAll();
                 return true;
+            case 't': case 'T':
+                this.setTrails(this._trailMode !== 'force');
+                return true;
             case 'i': case 'I': this.focusParam(-1); return true;
             case 'k': case 'K': this.focusParam(1); return true;
             case 'j': case 'J': this.nudgeParam(e.shiftKey ? -0.25 : -1); return true;
@@ -843,7 +868,9 @@ export class MooShowStage {
     private _formationClock = 0;
     private _lastProductionTick = 0;
     private _lastProductionNotice = 0;
-    private _placeCache: Place[] = [];
+    private _paramSampleClock = 0;
+    /** The sequence choreography's settings. */
+    private _sequence: { dances: string[]; rule: SequenceRule; count: number; offset: number } = { dances: [], rule: 'arms', count: 13, offset: 0 };
     private _gamepadButtons: boolean[] = [];
     private _gamepadCountCarry = 0;
 
@@ -853,7 +880,11 @@ export class MooShowStage {
             built: this._pool.length,
             growingTo: this._growTarget,
             formation: this._formation ? { id: this._formation.id, label: this._formation.label, about: this._formation.about } : null,
-            params: this._formationParams.map((p) => ({ ...p.def, value: p.value, bouncing: p.bouncing })),
+            params: this._formationParams.map((p) => ({
+                ...p.def, value: p.value, bouncing: p.motion !== 'still', motion: p.motion, lo: p.lo, hi: p.hi, rate: p.rate,
+            })),
+            sequence: { ...this._sequence, dances: [...this._sequence.dances] },
+            trails: { on: this._trailMode === 'force', fade: this._trailFade },
             paramFocus: this._paramFocus,
             choreography: this._choreography,
             glide: this._glideSeconds,
@@ -974,18 +1005,90 @@ export class MooShowStage {
         this._productionChanged();
     }
 
+    private _param(key: string): LiveParam | undefined {
+        return this._formationParams.find((x) => x.def.key === key);
+    }
+
     setParamBouncing(key: string, on: boolean): void {
-        const p = this._formationParams.find((x) => x.def.key === key);
+        this.setParamMotion(key, on ? 'bounce' : 'still');
+    }
+
+    /** How a parameter moves by itself: still, bounce, wrap, smooth or drift. */
+    setParamMotion(key: string, motion: ParamMotion): void {
+        const p = this._param(key);
         if (!p) return;
-        p.bouncing = on;
+        p.motion = motion;
+        if (motion === 'smooth') p.phase = smoothPhaseFor(p);
+        if (motion === 'drift') p.drift = Math.random() * 100;
         this._productionChanged();
     }
 
-    /** Every parameter bouncing, or (when any already is) all still. */
-    toggleBounceAll(): void {
-        const any = this._formationParams.some((p) => p.bouncing);
-        for (const p of this._formationParams) p.bouncing = !any;
+    /** The limits a parameter moves between, kept inside its full range and in order. */
+    setParamRange(key: string, lo: number, hi: number): void {
+        const p = this._param(key);
+        if (!p) return;
+        const a = Math.max(p.def.min, Math.min(p.def.max, Math.min(lo, hi)));
+        const b = Math.max(p.def.min, Math.min(p.def.max, Math.max(lo, hi)));
+        p.lo = a;
+        p.hi = b;
+        p.value = Math.max(a, Math.min(b, p.value));
+        if (p.motion === 'smooth') p.phase = smoothPhaseFor(p);
         this._productionChanged();
+    }
+
+    /** How fast a parameter moves: the fraction of the way between its limits it travels a second. */
+    setParamRate(key: string, rate: number): void {
+        const p = this._param(key);
+        if (!p) return;
+        p.rate = Math.max(0.005, Math.min(4, rate));
+        this._productionChanged();
+    }
+
+    /** Hold a parameter still while the pointer has it (Electropaint stopped a slider you grabbed). */
+    holdParam(key: string, held: boolean): void {
+        const p = this._param(key);
+        if (!p) return;
+        p.held = held;
+        if (!held && p.motion === 'smooth') p.phase = smoothPhaseFor(p);
+    }
+
+    /** Back to how the formation started it: its first value, still, full range, first speed. */
+    resetParam(key: string): void {
+        const p = this._param(key);
+        const f = this._formation;
+        if (!p || !f) return;
+        const fresh = liveParams(f).find((x) => x.def.key === key)!;
+        Object.assign(p, { value: fresh.value, motion: fresh.motion, lo: fresh.lo, hi: fresh.hi, rate: fresh.rate, sense: 1 });
+        this._productionChanged();
+    }
+
+    /** A parameter's recent values, oldest first, for its graph. */
+    paramHistory(key: string): number[] {
+        const p = this._param(key);
+        return p ? paramHistory(p) : [];
+    }
+
+    get paramMotions(): { id: ParamMotion; label: string; about: string }[] {
+        return PARAM_MOTIONS;
+    }
+
+    /** Every parameter bouncing, or (when any already moves) all still. */
+    toggleBounceAll(): void {
+        const any = this._formationParams.some((p) => p.motion !== 'still');
+        for (const p of this._formationParams) this.setParamMotion(p.def.key, any ? 'still' : 'bounce');
+        this._productionChanged();
+    }
+
+    // ---- Trails: do not erase the picture, Electropaint's smear ----
+
+    private _trailFade = 0.08;
+
+    /** Trails on (the picture is faded instead of erased each frame) or off; fade 0 keeps everything. */
+    setTrails(on: boolean, fade?: number): void {
+        this._trailMode = on ? 'force' : 'auto';
+        if (fade !== undefined) this._trailFade = Math.max(0, Math.min(1, fade));
+        this._productionChanged();
+        this._renderFrame();
     }
 
     focusParam(dir: number): void {
@@ -1036,6 +1139,16 @@ export class MooShowStage {
             case 'groups': return dances[(k + at.group) % dances.length];
             case 'alternate': return dances[(k + (i % 2)) % dances.length];
             case 'shuffle': return dances[Math.floor(Math.random() * dances.length)];
+            case 'sequence': {
+                const list = this._sequence.dances.length ? this._sequence.dances : [leadDance];
+                const c = Math.max(1, Math.round(this._sequence.count));
+                const off = Math.round(this._sequence.offset);
+                let slot: number;
+                if (this._sequence.rule === 'runs') slot = Math.floor((i + off) / c);
+                else if (this._sequence.rule === 'bands') slot = Math.min(c - 1, Math.floor(at.reach * c)) + off;
+                else slot = (((i + off) % c) + c) % c;
+                return list[((slot % list.length) + list.length) % list.length];
+            }
             default: return leadDance;
         }
     }
@@ -1043,6 +1156,10 @@ export class MooShowStage {
     /** Choose who dances what, and crossfade everyone into it. "As they are" changes nothing. */
     async setChoreography(id: ChoreographyId): Promise<void> {
         this._choreography = id;
+        if (id === 'sequence' && !this._sequence.dances.length) {
+            await this.setSequence({});
+            return;
+        }
         this._productionChanged();
         if (id === 'keep') return;
         const dances = this._danceNames();
@@ -1058,6 +1175,26 @@ export class MooShowStage {
         }
         await Promise.all([...byDance].flatMap(([d, list]) => list.map((i) => this.crossfadeAnimation(d, i, 400))));
         if (this._ripple > 0) this.setRipple(this._ripple);
+    }
+
+    /** Set the sequence choreography's dances, rule, count or offset, and deal them out again. */
+    async setSequence(s: Partial<{ dances: string[]; rule: SequenceRule; count: number; offset: number }>): Promise<void> {
+        if (s.dances) this._sequence.dances = s.dances.filter(Boolean);
+        if (s.rule) this._sequence.rule = s.rule;
+        if (s.count !== undefined) this._sequence.count = Math.max(1, Math.min(MAX_DANCERS, Math.round(s.count)));
+        if (s.offset !== undefined) this._sequence.offset = Math.round(s.offset);
+        if (!this._sequence.dances.length) {
+            const dances = this._danceNames();
+            const lead = this.danceOf(this._selectedActor >= 0 ? this._selectedActor : 0) ?? dances[0];
+            const k = Math.max(0, dances.indexOf(lead));
+            this._sequence.dances = [lead, dances[(k + 1) % dances.length]].filter(Boolean);
+        }
+        await this.setChoreography('sequence');
+    }
+
+    /** Every dance a production can use, for the host's lists. */
+    get danceNames(): string[] {
+        return this._danceNames();
     }
 
     stepChoreography(dir: number): void {
@@ -1114,6 +1251,11 @@ export class MooShowStage {
         const live = this._paused ? 0 : this._speedScale;
         this._formationClock += dt * live;
         const bounced = bounceParams(this._formationParams, dt * live);
+        this._paramSampleClock += dt;
+        while (this._paramSampleClock >= PARAM_SAMPLE_SECONDS) {
+            this._paramSampleClock -= PARAM_SAMPLE_SECONDS;
+            sampleParams(this._formationParams);
+        }
         if (bounced && timestamp - this._lastProductionNotice > 100) {
             this._lastProductionNotice = timestamp;
             this._productionChanged();
@@ -1647,7 +1789,7 @@ export class MooShowStage {
 
         if (useFadeTrail) {
             const trailLength = this._trailMode === 'force'
-                ? 0.22
+                ? this._trailFade
                 : Math.max(0.08, 0.4 - spinSpeed * 0.02);
             renderer.fadeScreen(0, 0, 0, trailLength);
         } else {

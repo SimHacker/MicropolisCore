@@ -581,6 +581,48 @@
 	color: var(--accent);
 }
 
+.vitamoo-legacy .param-name {
+	background: none;
+	border: none;
+	border-bottom: 1px dotted rgba(255, 255, 255, 0.35);
+	color: var(--text-primary);
+	font-size: 12px;
+	text-align: left;
+	padding: 1px 0;
+	cursor: context-menu;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vitamoo-legacy .param-name.moving {
+	color: var(--accent);
+}
+
+.vitamoo-legacy .sequence-box {
+	border-left: 2px solid var(--accent);
+	padding-left: 6px;
+	margin: 4px 0 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.vitamoo-legacy .sequence-box .prod-param {
+	grid-template-columns: 46px 1fr 54px;
+}
+
+.vitamoo-legacy .sequence-box .prod-param .step-btn {
+	min-width: 22px;
+	padding: 0;
+}
+
+.vitamoo-legacy .sequence-box input[type='number'] {
+	flex: 1;
+	min-width: 0;
+	width: 100%;
+}
+
 .vitamoo-legacy .bounce-btn {
 	background: var(--bg-input);
 	color: var(--text-primary);

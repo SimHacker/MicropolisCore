@@ -201,35 +201,134 @@ export const FORMATIONS: Formation[] = [
     },
 ];
 
-/** A parameter that can bounce between its limits by itself, Electropaint style. */
+/**
+ * How a parameter moves by itself, after Electropaint's modulated sliders: still; bounce between
+ * its limits (a triangle wave); wrap from one limit back to the other (a sawtooth); smooth, easing
+ * at the limits like a pendulum; or drift, wandering at random between them.
+ */
+export type ParamMotion = 'still' | 'bounce' | 'wrap' | 'smooth' | 'drift';
+
+export const PARAM_MOTIONS: { id: ParamMotion; label: string; about: string }[] = [
+    { id: 'still', label: 'Still', about: 'Stays where you put it' },
+    { id: 'bounce', label: 'Bounce', about: 'Back and forth between its limits, turning sharply at each' },
+    { id: 'wrap', label: 'Wrap', about: 'Up to the top limit, then straight back to the bottom, and on' },
+    { id: 'smooth', label: 'Smooth', about: 'Back and forth, slowing into each limit like a pendulum' },
+    { id: 'drift', label: 'Drift', about: 'Wanders at random between its limits' },
+];
+
+/** Samples of a parameter kept for its graph: eight seconds at 30 a second. */
+export const PARAM_HISTORY = 240;
+export const PARAM_SAMPLE_SECONDS = 1 / 30;
+
+/**
+ * A parameter that can move by itself. As in Electropaint, it has its own lower and upper limits
+ * inside the full range, and a speed: the fraction of the way between the limits it travels a second.
+ */
 export interface LiveParam {
     def: FormationParamDef;
     value: number;
-    bouncing: boolean;
-    /** Units a second while bouncing, signed. */
-    velocity: number;
+    motion: ParamMotion;
+    lo: number;
+    hi: number;
+    rate: number;
+    /** Direction of travel for bounce and wrap. */
+    sense: 1 | -1;
+    /** Where it is in a smooth cycle, 0 to 1. */
+    phase: number;
+    /** Drift's clock and seed. */
+    drift: number;
+    seed: number;
+    /** Held by the pointer (dragging its graph or slider): it does not move by itself meanwhile. */
+    held: boolean;
+    history: Float32Array;
+    historyAt: number;
+    historyCount: number;
 }
 
 export function liveParams(f: Formation): LiveParam[] {
-    return f.params.map((def) => ({
+    return f.params.map((def, k) => ({
         def,
         value: def.value,
-        bouncing: false,
-        velocity: (def.max - def.min) / (6 + 6 * hash(def.key.length, def.max | 0)),
+        motion: 'still' as ParamMotion,
+        lo: def.min,
+        hi: def.max,
+        rate: 1 / (6 + 6 * hash(k + def.key.length, def.max | 0)),
+        sense: 1 as const,
+        phase: 0,
+        drift: 0,
+        seed: Math.floor(hash(k, def.key.charCodeAt(0)) * 1000),
+        held: false,
+        history: new Float32Array(PARAM_HISTORY),
+        historyAt: 0,
+        historyCount: 0,
     }));
 }
 
-/** Move bouncing parameters on by `dt` seconds, reflecting at the limits. */
+/** Smooth's phase for a value, so changing to smooth starts from where the value is. */
+export function smoothPhaseFor(p: LiveParam): number {
+    const span = p.hi - p.lo;
+    const u = span > 0 ? Math.max(0, Math.min(1, (p.value - p.lo) / span)) : 0;
+    const a = Math.acos(1 - 2 * u) / (2 * Math.PI);
+    return p.sense > 0 ? a : 1 - a;
+}
+
+function smoothNoise(x: number, seed: number): number {
+    const i = Math.floor(x), f = x - i;
+    const a = hash(i, seed), b = hash(i + 1, seed);
+    return a + (b - a) * (0.5 - 0.5 * Math.cos(Math.PI * f));
+}
+
+/** Move every parameter that is not still on by `dt` seconds. True when any moved. */
 export function bounceParams(params: LiveParam[], dt: number): boolean {
     let moved = false;
     for (const p of params) {
-        if (!p.bouncing) continue;
-        p.value += p.velocity * dt;
-        if (p.value > p.def.max) { p.value = 2 * p.def.max - p.value; p.velocity = -Math.abs(p.velocity); }
-        if (p.value < p.def.min) { p.value = 2 * p.def.min - p.value; p.velocity = Math.abs(p.velocity); }
+        if (p.motion === 'still' || p.held || dt <= 0) continue;
+        const span = p.hi - p.lo;
+        if (span <= 0) { p.value = p.lo; continue; }
+        const step = p.rate * span * dt;
+        switch (p.motion) {
+            case 'bounce':
+                p.value += p.sense * step;
+                if (p.value > p.hi) { p.value = 2 * p.hi - p.value; p.sense = -1; }
+                if (p.value < p.lo) { p.value = 2 * p.lo - p.value; p.sense = 1; }
+                break;
+            case 'wrap':
+                p.value += p.sense * step;
+                if (p.value > p.hi) p.value = p.lo + (p.value - p.hi);
+                if (p.value < p.lo) p.value = p.hi - (p.lo - p.value);
+                break;
+            case 'smooth':
+                // One trip from limit to limit takes as long as bounce's at the same speed.
+                p.phase = (p.phase + (p.rate * dt) / 2) % 1;
+                p.value = p.lo + span * (0.5 - 0.5 * Math.cos(2 * Math.PI * p.phase));
+                break;
+            case 'drift':
+                p.drift += p.rate * dt * 2;
+                p.value = p.lo + span * smoothNoise(p.drift, p.seed);
+                break;
+        }
+        p.value = Math.max(p.lo, Math.min(p.hi, p.value));
         moved = true;
     }
     return moved;
+}
+
+/** Keep each parameter's latest value for its graph. */
+export function sampleParams(params: LiveParam[]): void {
+    for (const p of params) {
+        p.history[p.historyAt] = p.value;
+        p.historyAt = (p.historyAt + 1) % PARAM_HISTORY;
+        p.historyCount = Math.min(PARAM_HISTORY, p.historyCount + 1);
+    }
+}
+
+/** A parameter's history, oldest first. */
+export function paramHistory(p: LiveParam): number[] {
+    const out: number[] = [];
+    for (let k = 0; k < p.historyCount; k++) {
+        out.push(p.history[(p.historyAt - p.historyCount + k + PARAM_HISTORY) % PARAM_HISTORY]);
+    }
+    return out;
 }
 
 export function paramValues(params: LiveParam[]): Record<string, number> {
@@ -239,7 +338,7 @@ export function paramValues(params: LiveParam[]): Record<string, number> {
 }
 
 /** Who dances what, and when. */
-export type ChoreographyId = 'keep' | 'unison' | 'groups' | 'alternate' | 'shuffle';
+export type ChoreographyId = 'keep' | 'unison' | 'groups' | 'alternate' | 'shuffle' | 'sequence';
 
 export const CHOREOGRAPHIES: { id: ChoreographyId; label: string; about: string }[] = [
     { id: 'keep', label: 'As they are', about: 'Everyone keeps dancing what they dance now' },
@@ -247,4 +346,5 @@ export const CHOREOGRAPHIES: { id: ChoreographyId; label: string; about: string 
     { id: 'groups', label: 'By group', about: 'Each ring, row or arm its own dance' },
     { id: 'alternate', label: 'Alternating', about: 'Neighbours take turns between dances' },
     { id: 'shuffle', label: 'Shuffled', about: 'Each dancer a dance at random' },
+    { id: 'sequence', label: 'Sequence', about: 'A list of dances dealt out by spiral arm, in runs, or in bands from the centre' },
 ];

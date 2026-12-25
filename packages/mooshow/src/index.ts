@@ -1,7 +1,8 @@
 export { createMooShowStage, MooShowStage } from './runtime/stage.js';
 export type { StageConfig, CameraMode, ProductionState } from './runtime/stage.js';
 export { MAX_DANCERS } from './runtime/stage.js';
-export type { ChoreographyId } from './runtime/formations.js';
+export type { ChoreographyId, ParamMotion } from './runtime/formations.js';
+export type { SequenceRule } from './runtime/stage.js';
 export type {
     DeformMeshOptions,
     RendererCreateOptions,

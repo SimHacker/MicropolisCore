@@ -7,7 +7,7 @@
  * them, so you can sweep across the dance list and watch the crowd change step under the pointer.
  */
 import { pie, withMore, type Item, type Pie } from '@hyperties/pie';
-import type { MooShowStage } from 'mooshow';
+import type { MooShowStage, ParamMotion } from 'mooshow';
 
 /** A skill's name as a person would say it: "a2o-dance-inplace-twistloop" → "dance inplace twistloop". */
 function danceLabel(name: string): string {
@@ -189,6 +189,56 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
 	]);
 }
 
+/**
+ * The pie for one parameter, after Electropaint's modulated sliders: how it moves by itself (still,
+ * bounce, wrap, and under More, smooth and drift), how fast, and the limits it moves between. The
+ * speed and limit slices are pull-outs that act as you pull. More also has the graph of its values.
+ */
+export function paramPie(stage: MooShowStage, key: string): Pie | null {
+	const now = () => stage.production.params.find((p) => p.key === key);
+	const p0 = now();
+	if (!p0) return null;
+	const name = p0.label;
+	const span = p0.max - p0.min;
+	const fmt = (v: number) => (Math.abs(span) >= 20 ? v.toFixed(0) : v.toFixed(2));
+	const motion = (id: string, label: string, about: string) => ({
+		label: p0.motion === id ? `${label} •` : label, about, note: `${name} ${label.toLowerCase()}`, action: { param: key, motion: id },
+	});
+	const more = pie({ count: 5, label: `${name}: more`, note: 'More ways to move it,\nand its graph' }, [
+		motion('smooth', 'Smooth', `${name} swings between its limits, slowing into each like a pendulum`),
+		motion('drift', 'Drift', `${name} wanders at random between its limits`),
+		{ label: 'Full range', about: `${name}'s limits back to its whole range, ${fmt(p0.min)} to ${fmt(p0.max)}`, note: 'Limits to the ends', action: { param: key, range: 'full' } },
+		{ label: 'Reset', about: `${name} back to how the formation started it`, note: 'First value, still, full range', action: { param: key, reset: true } },
+		{ label: 'Graph', about: `Show or hide ${name}'s values over time; drag in it to change the value (up and down) and the speed (across)`, note: 'Values over time', action: { graph: key } },
+	]);
+	return pie({ count: 8, label: name, note: `${p0.about}.\nPull out past a label to do more of it` }, [
+		motion('bounce', 'Bounce', `${name} goes back and forth between its limits by itself`),
+		motion('wrap', 'Wrap', `${name} rises to its top limit, then starts again from the bottom`),
+		liveNumber({
+			label: 'Faster', about: `${name} moves faster`, note: 'Pull out for faster still', step: 30, most: 8,
+			read: () => now()?.rate ?? p0.rate, apply: (r) => stage.setParamRate(key, r),
+			value: (r, n) => r * Math.pow(1.4, n), text: (r) => `${(r * 100).toFixed(0)}% a second`,
+		}),
+		liveNumber({
+			label: 'Top', about: `Raise the top limit ${name} moves up to`, note: 'Pull out to raise it, back to lower it', step: 24, most: 12,
+			read: () => now()?.hi ?? p0.hi, apply: (h) => stage.setParamRange(key, now()?.lo ?? p0.lo, h),
+			value: (h, n) => Math.min(p0.max, h + (n * span) / 12), text: (h) => `Top ${fmt(h)}`,
+		}),
+		motion('still', 'Still', `${name} stays where it is`),
+		liveNumber({
+			label: 'Bottom', about: `Lower the bottom limit ${name} moves down to`, note: 'Pull out to lower it, back to raise it', step: 24, most: 12,
+			read: () => now()?.lo ?? p0.lo, apply: (l) => stage.setParamRange(key, l, now()?.hi ?? p0.hi),
+			value: (l, n) => Math.max(p0.min, l - (n * span) / 12), text: (l) => `Bottom ${fmt(l)}`,
+		}),
+		liveNumber({
+			label: 'Slower', about: `${name} moves slower`, note: 'Pull out for slower still', step: 30, most: 8,
+			read: () => now()?.rate ?? p0.rate, apply: (r) => stage.setParamRate(key, r),
+			value: (r, n) => r * Math.pow(0.7, n), text: (r) => `${(r * 100).toFixed(0)}% a second`,
+		}),
+		{ label: 'More', about: `Smooth, drift, full range, reset, and ${name}'s graph`, note: 'More for this parameter', submenu: more },
+	]);
+}
+
 /** Do what a chosen item says; pull-outs have already done theirs as they were pulled. */
 export async function choose(stage: MooShowStage, actor: number, item: Item | undefined): Promise<void> {
 	if (!item) return;
@@ -206,6 +256,15 @@ export async function choose(stage: MooShowStage, actor: number, item: Item | un
 	if (a.camera === 'orbit') stage.setCameraMode({ kind: 'orbit' });
 	if (a.camera === 'follow') stage.setCameraMode({ kind: 'follow', actor });
 	if (a.camera === 'eyes' && stage.cameraMode.kind !== 'eyes') stage.setCameraMode({ kind: 'eyes', actor });
+	if (typeof a.param === 'string') {
+		const key = a.param;
+		if (typeof a.motion === 'string') stage.setParamMotion(key, a.motion as ParamMotion);
+		if (a.range === 'full') {
+			const p = stage.production.params.find((x) => x.key === key);
+			if (p) stage.setParamRange(key, p.min, p.max);
+		}
+		if (a.reset) stage.resetParam(key);
+	}
 	if (a.copy) {
 		const dance = dancesNow(stage)[actor];
 		if (dance) await stage.crossfadeAnimation(dance, -1, 500);

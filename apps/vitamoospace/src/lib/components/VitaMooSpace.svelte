@@ -10,6 +10,7 @@
 		type KeyAction,
 		type ProductionState,
 		type ChoreographyId,
+		type SequenceRule,
 		MAX_DANCERS,
 		ZOOM_MIN,
 		ZOOM_MAX,
@@ -17,7 +18,8 @@
 	import DebugPanel from './DebugPanel.svelte';
 	import PieMenu from '@hyperties/pie/PieMenu.svelte';
 	import type { Item, Pie } from '@hyperties/pie';
-	import { stagePie, simPie, choose as choosePie } from '$lib/moopies';
+	import { stagePie, simPie, paramPie, choose as choosePie } from '$lib/moopies';
+	import ParamGraph from './ParamGraph.svelte';
 	import { stepper, stepSelect } from './stepper';
 
 	/** The pie open now: right-click the stage or a Sim. */
@@ -25,6 +27,11 @@
 	function onPieChoose(_id: string, item: Item | undefined): void {
 		const p = openPie;
 		openPie = null;
+		const graphKey = (item?.action as { graph?: string } | undefined)?.graph;
+		if (graphKey) {
+			paramGraphs = paramGraphs.includes(graphKey) ? paramGraphs.filter((k) => k !== graphKey) : [...paramGraphs, graphKey];
+			return;
+		}
 		if (p && stageRef) void choosePie(stageRef, p.actor, item);
 	}
 	import {
@@ -452,6 +459,23 @@
 		const timer = setInterval(() => readDancers(s), 250);
 		return () => clearInterval(timer);
 	});
+
+	/** Parameters whose graphs are showing. */
+	let paramGraphs = $state<string[]>([]);
+	/** Open a parameter's pie where its name was pressed (left or right button). */
+	function openParamPie(e: PointerEvent | MouseEvent, key: string) {
+		const s = stageRef;
+		if (!s) return;
+		const pie = paramPie(s, key);
+		if (!pie) return;
+		e.preventDefault();
+		openPie = { pie, at: { x: e.clientX, y: e.clientY }, actor: -1 };
+	}
+	const SEQUENCE_RULES: { id: SequenceRule; label: string; about: string; count: string }[] = [
+		{ id: 'arms', label: 'By arm', about: 'Dancer number modulo the count: in the sunflower, 8, 13 or 21 trace its spiral arms', count: 'Arms' },
+		{ id: 'runs', label: 'In runs', about: 'The count of one dance, then the count of the next', count: 'Run' },
+		{ id: 'bands', label: 'In bands', about: 'Rings from the centre out, the count of them', count: 'Bands' },
+	];
 
 	/** The production number: how many dance, in what formation, doing what. */
 	let prod = $state<ProductionState | null>(null);
@@ -1536,10 +1560,23 @@
 							<p class="demo-field-hint">{prod.formation.about}</p>
 							{#each prod.params as p, pi (p.key)}
 								<div class="prod-param" class:focused={pi === prod.paramFocus}>
-									<label for={`prodParam-${p.key}`} title={p.about}>{p.label}</label>
-									<input id={`prodParam-${p.key}`} type="range" min={p.min} max={p.max} step={p.step} value={p.value} title={p.about} oninput={(e) => st.setFormationParam(p.key, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
-									<button type="button" class="bounce-btn" class:on={p.bouncing} aria-pressed={p.bouncing} title={p.bouncing ? 'Stop it bouncing' : 'Let it bounce between its limits by itself'} onclick={() => st.setParamBouncing(p.key, !p.bouncing)}>&#x27F2;</button>
+									<button
+										type="button"
+										class="param-name"
+										class:moving={p.bouncing}
+										title={`${p.about}. Press for its pie: bounce, wrap, smooth, drift, speed, limits, graph`}
+										onpointerdown={(e) => openParamPie(e, p.key)}
+										oncontextmenu={(e) => e.preventDefault()}
+										onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); openParamPie(new MouseEvent('click', { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }), p.key); } }}
+									>{p.label}</button>
+									<input id={`prodParam-${p.key}`} type="range" min={p.min} max={p.max} step={p.step} value={p.value} title={p.about} aria-label={p.label}
+										onpointerdown={() => st.holdParam(p.key, true)} onpointerup={() => st.holdParam(p.key, false)}
+										oninput={(e) => st.setFormationParam(p.key, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+									<button type="button" class="bounce-btn" class:on={p.bouncing} aria-pressed={p.bouncing} title={p.bouncing ? `${p.motion}: press to hold it still` : 'Let it bounce between its limits by itself'} onclick={() => st.setParamBouncing(p.key, !p.bouncing)}>{p.motion === 'wrap' ? '↻' : p.motion === 'smooth' ? '∿' : p.motion === 'drift' ? '≈' : '⟲'}</button>
 								</div>
+								{#if paramGraphs.includes(p.key)}
+									<ParamGraph stage={st} key={p.key} />
+								{/if}
 							{/each}
 							<button type="button" class="nav-btn" title="Every parameter bouncing, or all still (B)" onclick={() => st.toggleBounceAll()}>{prod.params.some((p) => p.bouncing) ? 'Hold still' : 'Bounce them all'} <kbd>B</kbd></button>
 						{/if}
@@ -1553,6 +1590,54 @@
 								{/each}
 							</select>
 							<button type="button" class="step-btn" id="prodChoreoNext" title="Next choreography (M)" aria-label="Next choreography" use:stepper={() => st.stepChoreography(1)}>&rsaquo;</button>
+						</div>
+						{#if prod.choreography === 'sequence'}
+							{@const seq = prod.sequence}
+							{@const rule = SEQUENCE_RULES.find((r) => r.id === seq.rule) ?? SEQUENCE_RULES[0]}
+							{@const names = st.danceNames}
+							<div class="sequence-box">
+								{#each seq.dances as d, di (di)}
+									<div class="select-step">
+										<button type="button" class="step-btn" title="Previous dance for this place in the sequence" aria-label="Previous dance" use:stepper={() => { const k = names.indexOf(seq.dances[di]); const next = [...seq.dances]; next[di] = names[(k - 1 + names.length) % names.length]; void st.setSequence({ dances: next }); }}>&lsaquo;</button>
+										<select value={d} aria-label={`Dance ${di + 1} of the sequence`} onchange={(e) => { const next = [...seq.dances]; next[di] = (e.currentTarget as HTMLSelectElement).value; void st.setSequence({ dances: next }); }}>
+											{#each names as n (n)}<option value={n}>{n.replace(/^a2o-/, '')}</option>{/each}
+										</select>
+										<button type="button" class="step-btn" title="Next dance for this place in the sequence" aria-label="Next dance" use:stepper={() => { const k = names.indexOf(seq.dances[di]); const next = [...seq.dances]; next[di] = names[(k + 1) % names.length]; void st.setSequence({ dances: next }); }}>&rsaquo;</button>
+										<button type="button" class="step-btn" title="Take this dance out of the sequence" aria-label="Remove dance" disabled={seq.dances.length <= 1} onclick={() => void st.setSequence({ dances: seq.dances.filter((_, k) => k !== di) })}>&minus;</button>
+									</div>
+								{/each}
+								<button type="button" class="nav-btn" title="Add the next dance to the sequence" onclick={() => { const last = seq.dances[seq.dances.length - 1]; const k = names.indexOf(last); void st.setSequence({ dances: [...seq.dances, names[(k + 1) % names.length]] }); }}>+ Add a dance</button>
+								<div class="select-step">
+									<button type="button" class="step-btn" aria-label="Previous rule" use:stepper={() => { const k = SEQUENCE_RULES.indexOf(rule); void st.setSequence({ rule: SEQUENCE_RULES[(k + 2) % 3].id }); }}>&lsaquo;</button>
+									<select value={seq.rule} title={rule.about} aria-label="How the dances are dealt out" onchange={(e) => void st.setSequence({ rule: (e.currentTarget as HTMLSelectElement).value as SequenceRule })}>
+										{#each SEQUENCE_RULES as r (r.id)}<option value={r.id} title={r.about}>{r.label}</option>{/each}
+									</select>
+									<button type="button" class="step-btn" aria-label="Next rule" use:stepper={() => { const k = SEQUENCE_RULES.indexOf(rule); void st.setSequence({ rule: SEQUENCE_RULES[(k + 1) % 3].id }); }}>&rsaquo;</button>
+								</div>
+								<div class="prod-param">
+									<label for="seqCount" title={rule.about}>{rule.count}</label>
+									<div class="select-step">
+										<button type="button" class="step-btn" aria-label={`Fewer ${rule.count.toLowerCase()}`} use:stepper={() => void st.setSequence({ count: seq.count - 1 })}>&lsaquo;</button>
+										<input id="seqCount" type="number" min="1" max="1024" value={seq.count} onchange={(e) => void st.setSequence({ count: (e.currentTarget as HTMLInputElement).valueAsNumber })} />
+										<button type="button" class="step-btn" aria-label={`More ${rule.count.toLowerCase()}`} use:stepper={() => void st.setSequence({ count: seq.count + 1 })}>&rsaquo;</button>
+									</div>
+									<span class="prod-value">{seq.rule === 'arms' && [5, 8, 13, 21, 34, 55].includes(seq.count) ? 'Fibonacci' : ''}</span>
+								</div>
+								<div class="prod-param">
+									<label for="seqOffset" title="Shift which dancer starts the sequence">Offset</label>
+									<div class="select-step">
+										<button type="button" class="step-btn" aria-label="Offset back" use:stepper={() => void st.setSequence({ offset: seq.offset - 1 })}>&lsaquo;</button>
+										<input id="seqOffset" type="number" value={seq.offset} onchange={(e) => void st.setSequence({ offset: (e.currentTarget as HTMLInputElement).valueAsNumber })} />
+										<button type="button" class="step-btn" aria-label="Offset on" use:stepper={() => void st.setSequence({ offset: seq.offset + 1 })}>&rsaquo;</button>
+									</div>
+									<span class="prod-value"></span>
+								</div>
+							</div>
+						{/if}
+						<div class="prod-param">
+							<button type="button" class="param-name" class:moving={prod.trails.on} aria-pressed={prod.trails.on} title="Do not erase the picture between frames: everyone leaves trails (T)" onclick={() => st.setTrails(!prod?.trails.on)}>Trails {prod.trails.on ? 'on' : 'off'}</button>
+							<input id="prodFade" type="range" min="0" max="0.5" step="0.005" value={prod.trails.fade} aria-label="How fast trails fade" title="How fast the trails fade: 0 never erases" oninput={(e) => st.setTrails(true, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+							<span class="prod-value">{prod.trails.fade === 0 ? 'never' : `fade ${Math.round(prod.trails.fade * 100)}%`}</span>
 						</div>
 						<div class="prod-param">
 							<label for="prodGlide" title="Seconds to glide into a new formation">Glide</label>
@@ -2185,6 +2270,8 @@
 							<tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>Everyone to the previous / next dance</td></tr>
 							<tr><td><kbd>X</kbd></td><td>Shuffle everyone's dances</td></tr>
 							<tr><td><kbd>U</kbd> <kbd>O</kbd></td><td>Less / more ripple outward</td></tr>
+							<tr><td><kbd>T</kbd></td><td>Trails: stop erasing the picture between frames</td></tr>
+							<tr><td>A parameter's name</td><td>Press for its pie: bounce, wrap, smooth, drift, faster, slower, top and bottom limits, reset, and its graph (drag in the graph: up and down sets the value, across sets the speed)</td></tr>
 							<tr><td>Game controller</td><td>Left stick: parameter and people · right stick: camera · D-pad: formation and parameter · A next dance · B copy · X eyes · Y follow · bumpers: choreography · Back: bounce · Start: pause</td></tr>
 							<tr><th colspan="2">Spin and zoom</th></tr>
 							<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Spin (hold = faster)</td></tr>

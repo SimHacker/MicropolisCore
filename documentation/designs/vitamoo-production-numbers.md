@@ -78,6 +78,56 @@ The lead is the selected Sim, or the first when everyone is selected. "Everyone 
 Ripple sets how far behind the centre the edge dances, as a fraction of the loop, so a move starts in
 the middle and spreads outward.
 
+### Moving parameters, after Electropaint
+
+Dave Tristram's Electropaint gave each slider its own lower and upper limit inside its full range,
+a small speed slider under it, a toggle between bounce and wrap, and a reset button; grabbing the
+value stopped it moving while you held it, and a global speed scaled them all. Its source, with the
+Panel Library it was built on, is in the [IGL archive](https://github.com/sgi-demos/igl) (GPL 2,
+included with Dave's permission); the modulated slider is `animateslider` in `ep.c`.
+
+VitaMoo's formation parameters work the same way, with more motions:
+
+| Motion | What it does |
+|---|---|
+| Still | Stays where you put it |
+| Bounce | Back and forth between its limits, turning sharply (a triangle wave) |
+| Wrap | Up to the top limit, then from the bottom again (a sawtooth) |
+| Smooth | Back and forth, easing into each limit like a pendulum |
+| Drift | Wanders at random between its limits |
+
+Each has a speed, the fraction of the way between its limits it travels a second, scaled by the
+dance speed, so pausing pauses it.
+
+Pressing a parameter's name opens its pie: Bounce, Wrap, Still, Faster and Slower (pull-outs that
+change the speed as you pull), Top and Bottom (pull-outs that move the limits), and More: Smooth,
+Drift, Full range, Reset, and Graph. The graph shows its last eight seconds, with its limits
+shaded. Dragging in it sets the value (up and down, and it holds still while you hold it) and the
+speed (across).
+
+The same pie will serve any number in VitaMoo once those numbers can move by themselves: the Dancer
+panel's size, tempo and spin, the camera, glide and ripple.
+
+### Trails
+
+Electropaint's smear stopped erasing the picture between frames. VitaMoo's Trails do the same: each
+frame lays the background over the last picture at the fade amount instead of erasing it, so 0 keeps
+everything and the moving crowd paints. On WebGPU the picture is drawn into a texture of its own that
+lasts from frame to frame and is copied to the canvas, because the canvas's own texture is not kept.
+The key is T. Image warping (Warpomatic) and cellular automata over the picture come later.
+
+### Sequences of dances
+
+The Sequence choreography deals a list of dances out over the dancers, by one of three rules:
+
+| Rule | Dancer *i* gets | For example |
+|---|---|---|
+| By arm | dance number (*i* + offset) mod count, round the list | In the sunflower, dancers whose numbers share a remainder modulo a Fibonacci number (8, 13, 21) line up in spiral arms, so 13 arms with two dances gives two families of spirals |
+| In runs | (*i* + offset) ÷ count, round the list | A bunch of one dance, then a bunch of the next |
+| In bands | the ring of its distance from the centre | Rings of different dances, from the middle out |
+
+Two, three or more dances can be in the list, each with ‹ › to change it.
+
 ## Playing it
 
 Every part has a key, a sidebar control with ‹ › steppers, and a controller binding.
@@ -93,6 +143,7 @@ Every part has a key, a sidebar control with ‹ › steppers, and a controller 
 | `,` `.` | Everyone to the previous, next dance |
 | `X` | Shuffle the dances |
 | `U` `O` | Less, more ripple |
+| `T` | Trails on or off |
 
 The keys for the camera and single Sims are in the Help tab: V eyes, F follow, Esc back, C copy, R
 spin, `]` `[` `\` size, and Space or D and A for the next and previous person. Next and previous

@@ -534,10 +534,14 @@ export class GlRenderer implements VitaMooRenderer {
         gl.depthFunc(gl.ALWAYS);
         gl.depthMask(false);
         gl.disable(gl.CULL_FACE);
-        gl.disable(gl.BLEND);
+        // Laid over the last picture by its alpha: 1 erases, 0 keeps everything. The integer pick
+        // layers are not blended (GL never blends integer buffers), and are cleared each pass.
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ZERO);
         gl.bindVertexArray(this.quadVao);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
         gl.bindVertexArray(null);
+        gl.disable(gl.BLEND);
         gl.depthMask(true);
     }
 
