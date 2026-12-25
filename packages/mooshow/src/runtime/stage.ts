@@ -84,6 +84,34 @@ import type { Body, Vec3 } from './types.js';
 import { SpinController, ZOOM_MIN, ZOOM_MAX } from '@hyperties/ui';
 import { tickTopPhysics, applyTopTransform, applyTopRotation, topPhysicsToPreRotation, TOP_MAX_TILT } from '../interaction/top-physics.js';
 import { SoundEngine } from '../audio/sound-engine.js';
+import {
+    FORMATIONS, CHOREOGRAPHIES, liveParams, bounceParams, paramValues,
+    type Formation, type LiveParam, type ChoreographyId, type Place,
+} from './formations.js';
+
+/** The most dancers a production number can have. */
+export const MAX_DANCERS = 1024;
+
+/** What the host shows of the production number. */
+export interface ProductionState {
+    /** Dancers on stage, and how many are built (dialing back up to that is instant). */
+    count: number;
+    built: number;
+    /** Still building dancers toward this count. */
+    growingTo: number | null;
+    /** Null while the stage is as a scene placed it. */
+    formation: { id: string; label: string; about: string } | null;
+    params: { key: string; label: string; about: string; min: number; max: number; step: number; value: number; bouncing: boolean }[];
+    /** Which parameter the keyboard and controller adjust. */
+    paramFocus: number;
+    choreography: ChoreographyId;
+    /** Seconds to glide into place. */
+    glide: number;
+    /** Fraction of a dance loop the edge runs behind the centre: a ripple outward. */
+    ripple: number;
+    /** True while the stage is exactly as its scene placed it. */
+    sceneIntact: boolean;
+}
 
 let _stagePickLogCount = 0;
 const DEBUG_STAGE_PICK_LOGS = 5;
@@ -514,6 +542,12 @@ export class MooShowStage {
         this._destroyBodyGpuScratch();
         this._clearHover();
         this._bodies = newBodies;
+        // A scene is a production number as authored: its own places, its own dances.
+        this._pool = newBodies.slice();
+        this._growTarget = null;
+        this._formation = null;
+        this._formationParams = [];
+        this._sceneIntact = true;
         this._activeScene = scenes[sceneIndex].name;
         this._activeSceneId = scenes[sceneIndex].id;
         this._selectedActor = newBodies.length === 1 ? 0 : -1;
@@ -534,6 +568,7 @@ export class MooShowStage {
 
         this.hooks.onSceneIdChange?.(this._activeSceneId);
         this.hooks.onSelectionChange?.(this._selectedActor);
+        this._productionChanged();
         this._renderFrame();
     }
 
@@ -546,6 +581,11 @@ export class MooShowStage {
         this._destroyBodyGpuScratch();
         this._clearHover();
         this._bodies = body ? [body] : [];
+        this._pool = this._bodies.slice();
+        this._growTarget = null;
+        this._formation = null;
+        this._formationParams = [];
+        this._sceneIntact = true;
         this._selectedActor = this._bodies.length === 1 ? 0 : -1;
         if (body) {
             this._computeCameraTarget(body.skeleton);
@@ -564,6 +604,7 @@ export class MooShowStage {
         if (!next) return;
         this._clearHover();
         this._bodies[actorIndex] = next;
+        if (this._pool[actorIndex] === prev) this._pool[actorIndex] = next;
         this.hooks.onSelectionChange?.(this._selectedActor);
         this.sound.simlishGreet(actorIndex, this._bodies);
         this._renderFrame();
@@ -571,6 +612,10 @@ export class MooShowStage {
 
     selectActor(idx: number): void {
         if (idx < -1 || idx >= this._bodies.length) return;
+        // Looking out of someone's eyes or following them, the camera goes with the selection, as
+        // The Sims moves its camera to the person you switch to.
+        const mode = this._cameraMode;
+        if (idx >= 0 && mode.kind !== 'orbit' && mode.actor !== idx) this.setCameraMode({ kind: mode.kind, actor: idx });
         const prev = this._selectedActor;
         if (prev === idx) {
             this.sound.simlishGreet(idx, this._bodies);
@@ -740,6 +785,32 @@ export class MooShowStage {
             case '\\':
                 this.setActorScale(who, 1);
                 return true;
+            // Production numbers: people, formation, its parameters, choreography.
+            case '-': case '_': case '=': case '+': {
+                const by = (e.key === '-' || e.key === '_' ? -1 : 1) * (e.shiftKey ? 10 : 1);
+                void this.setCrowdSize((this._growTarget ?? n) + by);
+                return true;
+            }
+            case 'g': case 'G':
+                this.stepFormation(e.shiftKey ? -1 : 1);
+                return true;
+            case 'b': case 'B':
+                this.toggleBounceAll();
+                return true;
+            case 'i': case 'I': this.focusParam(-1); return true;
+            case 'k': case 'K': this.focusParam(1); return true;
+            case 'j': case 'J': this.nudgeParam(e.shiftKey ? -0.25 : -1); return true;
+            case 'l': case 'L': this.nudgeParam(e.shiftKey ? 0.25 : 1); return true;
+            case 'm': case 'M':
+                this.stepChoreography(e.shiftKey ? -1 : 1);
+                return true;
+            case 'x': case 'X':
+                void this.setChoreography('shuffle');
+                return true;
+            case 'u': case 'U': this.setRipple(this._ripple - 0.125); return true;
+            case 'o': case 'O': this.setRipple(this._ripple + 0.125); return true;
+            case '.': case '>': void this.stepEveryoneDance(1); return true;
+            case ',': case '<': void this.stepEveryoneDance(-1); return true;
             case 'ArrowUp': case 'ArrowDown':
                 if (!e.shiftKey) return false;
                 this.setCameraOrbit({ rotX: Math.max(-20, Math.min(85, this.spin.rotX + (e.key === 'ArrowUp' ? 5 : -5))) });
@@ -754,6 +825,362 @@ export class MooShowStage {
         const ps = this._bodies[actor]?.practices ?? [];
         for (let i = ps.length - 1; i >= 0; i--) if (!ps[i].stopWhenFaded) return ps[i].skill?.name ?? null;
         return ps[ps.length - 1]?.skill?.name ?? null;
+    }
+
+
+    // ---- Production numbers: any number of dancers, in formations, with choreography ----
+
+    /** Every dancer built so far; the first `count` are on stage. */
+    private _pool: Body[] = [];
+    private _formation: Formation | null = null;
+    private _formationParams: LiveParam[] = [];
+    private _paramFocus = 0;
+    private _choreography: ChoreographyId = 'keep';
+    private _glideSeconds = 0.8;
+    private _ripple = 0;
+    private _sceneIntact = true;
+    private _growTarget: number | null = null;
+    private _formationClock = 0;
+    private _lastProductionTick = 0;
+    private _lastProductionNotice = 0;
+    private _placeCache: Place[] = [];
+    private _gamepadButtons: boolean[] = [];
+    private _gamepadCountCarry = 0;
+
+    get production(): ProductionState {
+        return {
+            count: this._bodies.length,
+            built: this._pool.length,
+            growingTo: this._growTarget,
+            formation: this._formation ? { id: this._formation.id, label: this._formation.label, about: this._formation.about } : null,
+            params: this._formationParams.map((p) => ({ ...p.def, value: p.value, bouncing: p.bouncing })),
+            paramFocus: this._paramFocus,
+            choreography: this._choreography,
+            glide: this._glideSeconds,
+            ripple: this._ripple,
+            sceneIntact: this._sceneIntact,
+        };
+    }
+
+    get formations(): { id: string; label: string; about: string }[] {
+        return FORMATIONS.map((f) => ({ id: f.id, label: f.label, about: f.about }));
+    }
+
+    get choreographies(): { id: ChoreographyId; label: string; about: string }[] {
+        return CHOREOGRAPHIES;
+    }
+
+    private _productionChanged(): void {
+        this.hooks.onProductionChange?.();
+    }
+
+    private _breakScene(): void {
+        if (!this._sceneIntact) return;
+        this._sceneIntact = false;
+        this._activeSceneId = null;
+        this.hooks.onSceneIdChange?.(null);
+    }
+
+    /**
+     * Put `n` dancers on stage. Fewer hides the newest, like shortening Electropaint's trail, and
+     * more brings them back at once; past what is built, new dancers are built a few at a time and
+     * step on as they are ready, in their places in the formation.
+     */
+    async setCrowdSize(n: number): Promise<void> {
+        n = Math.max(1, Math.min(MAX_DANCERS, Math.round(n)));
+        if (n === this._bodies.length && this._growTarget === null) return;
+        this._breakScene();
+        if (!this._formation && this._pool.length < n) this.setFormation('sunflower');
+        if (n <= this._pool.length) {
+            this._growTarget = null;
+            this._showDancers(n);
+            return;
+        }
+        const growing = this._growTarget !== null;
+        this._growTarget = n;
+        this._showDancers(this._pool.length);
+        if (growing) return;
+        const chars = this.loader.index?.characters ?? [];
+        if (chars.length === 0) { this._growTarget = null; return; }
+        const dances = this._danceNames();
+        try {
+            while (this._growTarget !== null && this._pool.length < this._growTarget) {
+                const batch: Promise<Body | null>[] = [];
+                const from = this._pool.length;
+                const to = Math.min(this._growTarget, from + 8);
+                const total = this._growTarget;
+                for (let i = from; i < to; i++) {
+                    const char = chars[i % chars.length];
+                    const at = this._formation ? this._placeOf(i, total) : { x: 0, z: 0, direction: 0, group: 0, reach: 0 };
+                    batch.push(this.loader.loadDancer(char, {
+                        actorName: `${char.name} ${i + 1}`,
+                        x: at.x, z: at.z, direction: at.direction,
+                        animation: this._danceFor(i, at, dances) ?? char.animation,
+                    }));
+                }
+                for (const b of await Promise.all(batch)) {
+                    if (b) this._pool.push(b);
+                    else { this._growTarget = this._pool.length; break; }
+                }
+                if (this._growTarget !== null) this._showDancers(Math.min(this._growTarget, this._pool.length));
+                this._productionChanged();
+            }
+        } finally {
+            if (this._growTarget !== null) this._showDancers(Math.min(this._growTarget, this._pool.length));
+            this._growTarget = null;
+            this._fitCameraToCrowd();
+            this._productionChanged();
+        }
+    }
+
+    private _showDancers(n: number): void {
+        const before = this._bodies.length;
+        this._bodies = this._pool.slice(0, n);
+        if (this._selectedActor >= n) this._selectedActor = n > 1 ? -1 : 0;
+        if (n !== before) {
+            this._clearHover();
+            this.hooks.onSelectionChange?.(this._selectedActor);
+        }
+        this._productionChanged();
+        this._renderFrame();
+    }
+
+    /** Change formation (null puts nobody anywhere new: they stay where they are). */
+    setFormation(id: string | null): void {
+        const f = id ? FORMATIONS.find((x) => x.id === id) ?? null : null;
+        if (f === this._formation) return;
+        this._breakScene();
+        if (!this._pool.length) this._pool = this._bodies.slice();
+        this._formation = f;
+        this._formationParams = f ? liveParams(f) : [];
+        this._paramFocus = 0;
+        if (f) this._cameraTarget = { x: 0, y: this._cameraTarget.y, z: 0 };
+        this._productionChanged();
+        this._renderFrame();
+    }
+
+    stepFormation(dir: number): void {
+        const i = this._formation ? FORMATIONS.indexOf(this._formation) : -1;
+        const n = FORMATIONS.length;
+        this.setFormation(FORMATIONS[(((i + dir) % n) + n) % n].id);
+    }
+
+    setFormationParam(key: string, value: number): void {
+        const p = this._formationParams.find((x) => x.def.key === key);
+        if (!p) return;
+        p.value = Math.max(p.def.min, Math.min(p.def.max, value));
+        this._productionChanged();
+    }
+
+    setParamBouncing(key: string, on: boolean): void {
+        const p = this._formationParams.find((x) => x.def.key === key);
+        if (!p) return;
+        p.bouncing = on;
+        this._productionChanged();
+    }
+
+    /** Every parameter bouncing, or (when any already is) all still. */
+    toggleBounceAll(): void {
+        const any = this._formationParams.some((p) => p.bouncing);
+        for (const p of this._formationParams) p.bouncing = !any;
+        this._productionChanged();
+    }
+
+    focusParam(dir: number): void {
+        const n = this._formationParams.length;
+        if (!n) return;
+        this._paramFocus = (((this._paramFocus + dir) % n) + n) % n;
+        this._productionChanged();
+    }
+
+    /** Nudge the focused parameter by `steps` fortieths of its range. */
+    nudgeParam(steps: number): void {
+        const p = this._formationParams[this._paramFocus];
+        if (!p) return;
+        this.setFormationParam(p.def.key, p.value + ((p.def.max - p.def.min) / 40) * steps);
+    }
+
+    setGlide(seconds: number): void {
+        this._glideSeconds = Math.max(0, Math.min(10, seconds));
+        this._productionChanged();
+    }
+
+    /** Offset each dancer's place in the loop by its distance from the centre. */
+    setRipple(fraction: number): void {
+        this._ripple = Math.max(0, Math.min(1, fraction));
+        const lead = this._bodies[0]?.practices.find((p) => !p.stopWhenFaded);
+        const base = lead?.elapsed ?? 0;
+        const n = this._bodies.length;
+        this._bodies.forEach((b, i) => {
+            const reach = this._formation ? this._placeOf(i, n).reach : Math.hypot(b.x, b.z) / 20;
+            for (const p of b.practices) if (!p.stopWhenFaded) p.elapsed = (base + reach * this._ripple) % 1;
+        });
+        this._productionChanged();
+        this._renderFrame();
+    }
+
+    /** The dances a production uses: every skill except entrances and exits, loops first. */
+    private _danceNames(): string[] {
+        const names = this.skillNames.filter((n) => !/walkon|start|stop|censor/i.test(n));
+        return names.sort((a, b) => Number(/loop/i.test(b)) - Number(/loop/i.test(a)) || a.localeCompare(b));
+    }
+
+    private _danceFor(i: number, at: Place, dances: string[], lead?: string | null): string | null {
+        if (!dances.length) return null;
+        const leadDance = lead ?? this.danceOf(this._selectedActor >= 0 ? this._selectedActor : 0) ?? dances[0];
+        const k = Math.max(0, dances.indexOf(leadDance));
+        switch (this._choreography) {
+            case 'unison': return leadDance;
+            case 'groups': return dances[(k + at.group) % dances.length];
+            case 'alternate': return dances[(k + (i % 2)) % dances.length];
+            case 'shuffle': return dances[Math.floor(Math.random() * dances.length)];
+            default: return leadDance;
+        }
+    }
+
+    /** Choose who dances what, and crossfade everyone into it. "As they are" changes nothing. */
+    async setChoreography(id: ChoreographyId): Promise<void> {
+        this._choreography = id;
+        this._productionChanged();
+        if (id === 'keep') return;
+        const dances = this._danceNames();
+        const lead = this.danceOf(this._selectedActor >= 0 ? this._selectedActor : 0);
+        const n = this._bodies.length;
+        const byDance = new Map<string, number[]>();
+        for (let i = 0; i < n; i++) {
+            const d = this._danceFor(i, this._formation ? this._placeOf(i, n) : { x: 0, z: 0, direction: 0, group: i % 4, reach: 0 }, dances, lead);
+            if (!d || d === this.danceOf(i)) continue;
+            const list = byDance.get(d) ?? [];
+            list.push(i);
+            byDance.set(d, list);
+        }
+        await Promise.all([...byDance].flatMap(([d, list]) => list.map((i) => this.crossfadeAnimation(d, i, 400))));
+        if (this._ripple > 0) this.setRipple(this._ripple);
+    }
+
+    stepChoreography(dir: number): void {
+        const ids = CHOREOGRAPHIES.map((c) => c.id);
+        const n = ids.length;
+        const i = ids.indexOf(this._choreography);
+        void this.setChoreography(ids[(((i + dir) % n) + n) % n]);
+    }
+
+    /** Everyone moves on to the next dance in the list, keeping the choreography's pattern. */
+    async stepEveryoneDance(dir: number): Promise<void> {
+        const dances = this._danceNames();
+        if (!dances.length) return;
+        const lead = this.danceOf(this._selectedActor >= 0 ? this._selectedActor : 0);
+        const k = Math.max(0, dances.indexOf(lead ?? ''));
+        const next = dances[(((k + dir) % dances.length) + dances.length) % dances.length];
+        if (this._choreography === 'keep' || this._choreography === 'unison') {
+            await this.crossfadeAnimation(next, -1, 400);
+            return;
+        }
+        const n = this._bodies.length;
+        await Promise.all(this._bodies.map((_, i) => {
+            const d = this._danceFor(i, this._formation ? this._placeOf(i, n) : { x: 0, z: 0, direction: 0, group: i % 4, reach: 0 }, dances, next);
+            return d ? this.crossfadeAnimation(d, i, 400) : Promise.resolve();
+        }));
+    }
+
+    private _placeOf(i: number, n: number): Place {
+        return this._formation!.place(i, n, paramValues(this._formationParams), this._formationClock);
+    }
+
+    /** Pull back far enough to see everyone, when closer than that. */
+    private _fitCameraToCrowd(): void {
+        if (!this._bodies.length) return;
+        const t = this._cameraTarget;
+        let radius = 0;
+        for (const b of this._bodies) radius = Math.max(radius, Math.hypot(b.x - t.x, b.z - t.z));
+        const halfFov = (MOO_SHOW_VERTICAL_FOV_DEG / 2) * Math.PI / 180;
+        const fit = ((radius + 2) / Math.tan(halfFov)) * 10;
+        if (fit > this.spin.zoom) {
+            this.spin.zoom = Math.min(ZOOM_MAX, Math.ceil(fit));
+            this._emitOrbitViewSync();
+        }
+    }
+
+    /** Each frame: bounce the parameters, and ease every dancer toward its place. */
+    private _tickProduction(timestamp: number): boolean {
+        const last = this._lastProductionTick || timestamp;
+        this._lastProductionTick = timestamp;
+        const dt = Math.min(0.1, (timestamp - last) / 1000);
+        this._pollGamepad(dt);
+        const f = this._formation;
+        if (!f || !this._bodies.length) return false;
+        const live = this._paused ? 0 : this._speedScale;
+        this._formationClock += dt * live;
+        const bounced = bounceParams(this._formationParams, dt * live);
+        if (bounced && timestamp - this._lastProductionNotice > 100) {
+            this._lastProductionNotice = timestamp;
+            this._productionChanged();
+        }
+        const n = this._bodies.length;
+        const p = paramValues(this._formationParams);
+        const k = this._glideSeconds <= 0 ? 1 : 1 - Math.exp((-dt * 3) / this._glideSeconds);
+        let moved = false;
+        for (let i = 0; i < n; i++) {
+            const b = this._bodies[i];
+            const at = f.place(i, n, p, this._formationClock);
+            const dx = at.x - b.x, dz = at.z - b.z;
+            let dd = ((at.direction - b.direction) % 360 + 540) % 360 - 180;
+            if (Math.abs(dx) + Math.abs(dz) + Math.abs(dd) < 1e-4) continue;
+            b.x += dx * k;
+            b.z += dz * k;
+            b.direction += dd * k;
+            moved = true;
+        }
+        return moved;
+    }
+
+    /**
+     * A game controller, if one is plugged in. Left stick: the focused parameter (across) and the
+     * number of dancers (up and down). Right stick: orbit and tilt. D-pad: formation (left, right)
+     * and which parameter (up, down). A next dance, B everyone copies, X eyes, Y follow, bumpers
+     * choreography, back bounces every parameter, start pauses, left stick press back to the stage.
+     */
+    private _pollGamepad(dt: number): void {
+        if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
+        const pad = [...navigator.getGamepads()].find((g) => g && g.connected);
+        if (!pad) return;
+        const dead = (v: number) => (Math.abs(v) < 0.18 ? 0 : v);
+        const lx = dead(pad.axes[0] ?? 0), ly = dead(pad.axes[1] ?? 0);
+        const rx = dead(pad.axes[2] ?? 0), ry = dead(pad.axes[3] ?? 0);
+        if (lx) {
+            const p = this._formationParams[this._paramFocus];
+            if (p) this.setFormationParam(p.def.key, p.value + lx * (p.def.max - p.def.min) * 0.5 * dt);
+        }
+        if (ly) {
+            this._gamepadCountCarry += -ly * ly * Math.sign(ly) * 60 * dt;
+            const whole = Math.trunc(this._gamepadCountCarry);
+            if (whole) {
+                this._gamepadCountCarry -= whole;
+                void this.setCrowdSize(Math.max(1, (this._growTarget ?? this._bodies.length) + whole));
+            }
+        }
+        if (rx || ry) this.setCameraOrbit({ rotY: this.spin.rotY + rx * 120 * dt, rotX: this.spin.rotX + ry * 60 * dt });
+        const pressed = (i: number) => {
+            const now = !!pad.buttons[i]?.pressed;
+            const was = this._gamepadButtons[i] ?? false;
+            this._gamepadButtons[i] = now;
+            return now && !was;
+        };
+        const one = this._selectedActor >= 0 ? this._selectedActor : 0;
+        const mode = this._cameraMode;
+        if (pressed(0)) void this.stepEveryoneDance(1);
+        if (pressed(1)) { const d = this.danceOf(one); if (d) void this.crossfadeAnimation(d, -1, 500); }
+        if (pressed(2)) this.setCameraMode(mode.kind === 'eyes' && mode.actor === one ? { kind: 'orbit' } : { kind: 'eyes', actor: one });
+        if (pressed(3)) this.setCameraMode(mode.kind === 'follow' && mode.actor === one ? { kind: 'orbit' } : { kind: 'follow', actor: one });
+        if (pressed(4)) this.stepChoreography(-1);
+        if (pressed(5)) this.stepChoreography(1);
+        if (pressed(8)) this.toggleBounceAll();
+        if (pressed(9)) this.togglePause();
+        if (pressed(10)) this.setCameraMode({ kind: 'orbit' });
+        if (pressed(12)) this.focusParam(-1);
+        if (pressed(13)) this.focusParam(1);
+        if (pressed(14)) this.stepFormation(-1);
+        if (pressed(15)) this.stepFormation(1);
     }
 
     /** A Sim's size: 1 as made. */
@@ -923,7 +1350,7 @@ export class MooShowStage {
 
     private _loop = (timestamp: number): void => {
         if (!this._running) return;
-        let needsRender = false;
+        let needsRender = this._tickProduction(timestamp);
 
         if (!this._paused) {
             if (this._lastFrameTime === 0) this._lastFrameTime = timestamp;
@@ -1919,7 +2346,8 @@ export class MooShowStage {
                         this._bodies[this._selectedActor].spinVelocity = this.spin.rotationVelocity;
                         this.spin.rotationVelocity = 0;
                     }
-                    const minIdx = this._bodies.length > 1 ? -1 : 0;
+                    // All persons has no eyes to look out of: through someone's eyes, step person to person.
+                    const minIdx = this._bodies.length > 1 && this._cameraMode.kind === 'orbit' ? -1 : 0;
                     const dir = e.shiftKey ? -1 : 1;
                     let idx = this._selectedActor + dir;
                     if (idx >= this._bodies.length) idx = minIdx;

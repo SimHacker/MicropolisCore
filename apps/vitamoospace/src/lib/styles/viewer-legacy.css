@@ -503,6 +503,54 @@
 	cursor: default;
 }
 
+.vitamoo-legacy .select-step input[type='range'] {
+	flex: 1;
+	min-width: 0;
+}
+
+.vitamoo-legacy .prod-param {
+	display: grid;
+	grid-template-columns: 78px 1fr 34px;
+	align-items: center;
+	gap: 6px;
+	margin: 3px 0;
+	padding: 1px 4px;
+	border-radius: 4px;
+	font-size: 12px;
+}
+
+.vitamoo-legacy .prod-param.focused {
+	background: rgba(255, 255, 255, 0.07);
+	outline: 1px solid var(--accent);
+}
+
+.vitamoo-legacy .prod-param input[type='range'] {
+	width: 100%;
+	min-width: 0;
+}
+
+.vitamoo-legacy .prod-value {
+	text-align: right;
+	opacity: 0.8;
+}
+
+.vitamoo-legacy .bounce-btn {
+	background: var(--bg-input);
+	color: var(--text-primary);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	font-size: 15px;
+	line-height: 1;
+	padding: 3px 0;
+	cursor: pointer;
+}
+
+.vitamoo-legacy .bounce-btn.on {
+	background: var(--accent);
+	color: var(--bg-primary);
+	border-color: var(--accent);
+}
+
 .vitamoo-legacy .camera-back {
 	position: absolute;
 	top: 10px;

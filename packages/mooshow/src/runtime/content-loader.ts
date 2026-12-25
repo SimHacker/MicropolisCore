@@ -407,6 +407,14 @@ export class ContentLoader {
         return newBodies;
     }
 
+    /** A dancer for a production number: `char` standing at (x, z), dancing `animation`. */
+    async loadDancer(
+        char: CharacterDef,
+        at: { actorName: string; x: number; z: number; direction: number; animation?: string },
+    ): Promise<Body | null> {
+        return this._buildBodyFromCharacter(char, at);
+    }
+
     async loadCharacterBody(char: CharacterDef): Promise<Body | null> {
         return this._buildBodyFromCharacter(char, {
             actorName: char.name,

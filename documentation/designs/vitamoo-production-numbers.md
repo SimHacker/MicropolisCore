@@ -1,0 +1,155 @@
+# VitaMoo production numbers
+
+A production number is the theatre and film word for a big staged song-and-dance sequence. The kind
+this design is after is the Busby Berkeley number: dozens or hundreds of dancers moving in geometric
+patterns, filmed from overhead so the crowd becomes a kaleidoscope (*42nd Street* and *Footlight
+Parade*, both 1933). VitaMoo can stage that with any number of Sims, and this page says how it is
+divided so that each part is easy to play live, to music, from a keyboard, a mouse or a game
+controller.
+
+The other model is Dave Tristram's Electropaint, the SGI graphics demo, where every parameter of
+the pattern was a slider that could bounce between its limits by itself. One of its sliders set how
+long the trail of triangles behind the leading one was. Turning it down hid the most recent ones and
+turning it back up showed them again, because they were all still in its memory. VitaMoo's number of
+dancers works the same way.
+
+It extends the [dance party design](vitamoo-dance-party.md), which covers the pies, pose snapshots,
+body regions and the conductor.
+
+## The parts
+
+A production number has four parts, and each can change without the others:
+
+| Part | What it decides | Lives in |
+|---|---|---|
+| People | How many dance | `MooShowStage.setCrowdSize` |
+| Formation | Where each one stands, and which way they face | [`formations.ts`](../../packages/mooshow/src/runtime/formations.ts) |
+| Choreography | Who dances what, and when in the loop | `MooShowStage.setChoreography`, `setRipple` |
+| Glide | How fast everyone moves to a new place | `MooShowStage.setGlide` |
+
+A playing scene (Solo, The Couple, … Stadium) is a production number as its author placed it: its
+own cast, places and dances. Changing the number of people or the formation leaves the scene, and
+the scene menu then says "-- none --". Choosing a scene puts it back exactly as authored.
+
+### People
+
+The stage keeps every dancer it has built, in order. The first *n* are on stage. Dialing down hides
+the newest. Dialing back up shows them again at once, already placed and dancing. Going past what is
+built builds new dancers eight at a time, from the characters in the pack in turn, each placed in the
+formation and given a dance by the choreography as it steps on. Going from 12 to 400 takes about
+0.4 seconds; going from 400 down to 40 and back takes 10 ms.
+
+The People slider runs on a square curve, so the first part of its travel covers small counts one
+by one and the end covers the hundreds.
+
+### Formation
+
+A formation is a function from (dancer *i*, count *n*, parameters, time) to a place: x, z, facing,
+and two things for choreography: a group (ring, row, arm) and a reach (0 at the centre, 1 at the
+edge). Each has four parameters, and each parameter can bounce.
+
+| Formation | Parameters | Notes |
+|---|---|---|
+| Sunflower spiral | spacing, angle, spin, facing | 137.5° between dancers is the golden angle; a few degrees off turns it into arms. Stadium is this. |
+| Rings | ring gap, elbow room, spin, facing | Alternate rings turn opposite ways |
+| Block | columns, spacing, shear, turn | A marching band |
+| Chorus line | lines, spacing, bow, line gap | Lines across the stage, straight or bowed |
+| Wave | spacing, swell, wavelength, speed | A block whose rows surge forward and back |
+| Kaleidoscope | mirrors, spacing, curl, spin | One curled arm, mirrored round the centre |
+| Scatter | radius, seed, drift, turn | A random crowd; the seed picks which |
+
+The stage eases each dancer toward its place every frame, with the glide time as the time constant,
+so a change of formation, count or parameter flows instead of jumping. Formations that move
+(spin, wave, drift) run on the dance clock, so pausing or slowing the dance pauses or slows them.
+
+### Choreography
+
+| Choreography | Who dances what |
+|---|---|
+| As they are | Nobody changes dance |
+| In unison | Everyone dances the lead's dance |
+| By group | Each ring, row or arm its own dance, stepping through the list from the lead's |
+| Alternating | Neighbours alternate between the lead's dance and the next |
+| Shuffled | Each dancer a dance at random |
+
+The lead is the selected Sim, or the first when everyone is selected. "Everyone to the next dance"
+(the `.` key, A on a controller) keeps the pattern: in groups, every group moves on one.
+
+Ripple sets how far behind the centre the edge dances, as a fraction of the loop, so a move starts in
+the middle and spreads outward.
+
+## Playing it
+
+Every part has a key, a sidebar control with ‹ › steppers, and a controller binding.
+
+| Key | Does |
+|---|---|
+| `−` `=` | One fewer, one more person (Shift: ten) |
+| `G` | Next formation (Shift: previous) |
+| `I` `K` | Choose the parameter to play |
+| `J` `L` | Turn it down, up (Shift: finely) |
+| `B` | Bounce every parameter, or hold them still |
+| `M` | Next choreography (Shift: previous) |
+| `,` `.` | Everyone to the previous, next dance |
+| `X` | Shuffle the dances |
+| `U` `O` | Less, more ripple |
+
+The keys for the camera and single Sims are in the Help tab: V eyes, F follow, Esc back, C copy, R
+spin, `]` `[` `\` size, and Space or D and A for the next and previous person. Next and previous
+person work in first person and over the shoulder too: the camera goes to the person you step to, as
+The Sims moves its camera when you switch Sims.
+
+A game controller, using the browser's standard mapping:
+
+| Control | Does |
+|---|---|
+| Left stick across | The chosen parameter, continuously |
+| Left stick up and down | People, faster the further you push |
+| Right stick | Orbit and tilt the camera |
+| D-pad left, right | Formation |
+| D-pad up, down | Which parameter |
+| A | Everyone to the next dance |
+| B | Everyone copies the selected Sim |
+| X, Y | Eyes, follow (again to come back) |
+| Bumpers | Choreography |
+| Back | Bounce all |
+| Start | Pause |
+| Left stick press | Back to the stage camera |
+
+## Selection and broadcasting
+
+There are two cases that matter most, and the rest follow from them.
+
+1. **One person, next and previous.** The Sims' way: one Sim is the one you control, and you switch
+   to the next or the previous. That works now, including in first person.
+2. **Many people doing the same thing at once.** All persons selected broadcasts a command to
+   everyone. A production number is a broadcast made smarter: the same command, given per dancer, by
+   position, group or chance.
+
+What comes next is a selection that is a set instead of one Sim or all of them, with operations that
+are easy to drive from a keyboard:
+
+- **Select by group:** this ring, this row, this arm, the formation's own groups.
+- **Select by pattern:** every *k*th, the first *n*, the outer half, a random fraction.
+- **Invert:** flip the selection, so a command can go to the ones not chosen.
+- **Step the selection:** with a selection of *n* in a sequence, next and previous move it by *n*
+  (the next *n* dancers), so a set can travel along a line or round a ring.
+
+And commands broadcast to a selection take a rule for each dancer instead of one value:
+
+- **Same:** everyone gets the value.
+- **Enumerated:** values from a list, dealt out in order.
+- **Interpolated:** from one value at the first to another at the last, by order or by reach.
+- **Randomised:** each dancer a value from a range, from a seed so it can be repeated.
+
+Size, spin, speed, phase and dance then all become things a selection can be given in any of those
+ways, which is what the choreographies above already do for dance.
+
+## Order of work
+
+1. Done: people, the seven formations, bouncing parameters, the five choreographies, ripple,
+   glide, the keys, the controller, the sidebar panel, and next and previous person in first person.
+2. Selection as a set, with group, pattern and invert, and stepping a selection along.
+3. Broadcast rules (same, enumerated, interpolated, randomised) for size, spin, speed and phase.
+4. Formations saved as scenes, so a number you play can be kept and loaded like Stadium.
+5. Music: the conductor from the dance party design, with bouncing parameters locked to the beat.

@@ -8,6 +8,9 @@
 		type CharacterDef,
 		type SceneDef,
 		type KeyAction,
+		type ProductionState,
+		type ChoreographyId,
+		MAX_DANCERS,
 		ZOOM_MIN,
 		ZOOM_MAX,
 	} from 'mooshow';
@@ -381,6 +384,18 @@
 	let pauseActive = $state(false);
 	/** Where the camera is: around the stage, out of a Sim's eyes, or following one. */
 	let cameraKind = $state<'orbit' | 'eyes' | 'follow'>('orbit');
+	/** The production number: how many dance, in what formation, doing what. */
+	let prod = $state<ProductionState | null>(null);
+	/** The People slider runs on a square curve, so the small counts get most of its travel. */
+	const PEOPLE_TRAVEL = 1000;
+	const peopleFromTravel = (v: number) => Math.max(1, Math.round(1 + (v / PEOPLE_TRAVEL) ** 2 * (MAX_DANCERS - 1)));
+	const travelFromPeople = (n: number) => Math.round(Math.sqrt((n - 1) / (MAX_DANCERS - 1)) * PEOPLE_TRAVEL);
+	function onProductionChange(s: MooShowStage) {
+		const before = prod?.count;
+		prod = s.production;
+		if (!prod.sceneIntact) sceneVal = '';
+		if (prod.count !== before) rebuildActorOptions(s);
+	}
 	let cameraSimName = $state('');
 
 	let stageRef = $state<MooShowStage | null>(null);
@@ -990,7 +1005,8 @@
 	function stepActor(s: MooShowStage, dir: number) {
 		const bodies = s.bodies;
 		if (bodies.length === 0) return;
-		const minIdx = bodies.length > 1 ? -1 : 0;
+		// Through someone's eyes, step person to person (All persons has no eyes).
+		const minIdx = bodies.length > 1 && s.cameraMode.kind === 'orbit' ? -1 : 0;
 		let idx = parseInt(actorSelValue, 10);
 		if (isNaN(idx)) idx = minIdx;
 		idx += dir;
@@ -1158,6 +1174,9 @@
 						},
 						onKeyAction: (action, v) => {
 							if (stage) handleKeyAction(stage, action, v);
+						},
+						onProductionChange: () => {
+							if (stage && !cancelled) onProductionChange(stage);
 						},
 						onDancesChange: () => {
 							if (stage && !cancelled) syncEditingFromStage(stage);
@@ -1406,6 +1425,9 @@
 						disabled={!uiReady || packBusy}
 						onchange={() => stageRef && onScenePick(stageRef)}
 					>
+						{#if prod && !prod.sceneIntact}
+							<option value="">-- none --</option>
+						{/if}
 						{#each scenesList as sc, i (sc.id)}
 							<option value={String(i)}>{sc.name}</option>
 						{/each}
@@ -1414,6 +1436,65 @@
 					</div>
 					</div>
 				</details>
+
+				{#if prod && stageRef}
+				{@const st = stageRef}
+				<details class="demo-submenu production" open>
+					<summary class="demo-submenu-title">Production number</summary>
+					<div class="demo-submenu-body">
+						<label class="demo-field-label" for="prodPeople">People: {prod.growingTo ? `${prod.count} → ${prod.growingTo}` : prod.count}</label>
+						<div class="select-step">
+							<button type="button" class="step-btn" id="prodPeoplePrev" title="One fewer (key −, Shift for ten)" aria-label="One fewer person" use:stepper={() => void st.setCrowdSize((prod?.growingTo ?? prod?.count ?? 1) - 1)}>&lsaquo;</button>
+							<input id="prodPeople" type="range" min="0" max={PEOPLE_TRAVEL} value={travelFromPeople(prod.growingTo ?? prod.count)} oninput={(e) => void st.setCrowdSize(peopleFromTravel((e.currentTarget as HTMLInputElement).valueAsNumber))} title="How many dance: dial down to hide the newest, back up to bring them back" />
+							<button type="button" class="step-btn" id="prodPeopleNext" title="One more (key =, Shift for ten)" aria-label="One more person" use:stepper={() => void st.setCrowdSize((prod?.growingTo ?? prod?.count ?? 0) + 1)}>&rsaquo;</button>
+						</div>
+
+						<label class="demo-field-label" for="prodFormation">Formation <kbd>G</kbd></label>
+						<div class="select-step">
+							<button type="button" class="step-btn" id="prodFormationPrev" title="Previous formation (Shift+G)" aria-label="Previous formation" use:stepper={() => st.stepFormation(-1)}>&lsaquo;</button>
+							<select id="prodFormation" value={prod.formation?.id ?? ''} onchange={(e) => st.setFormation((e.currentTarget as HTMLSelectElement).value || null)}>
+								<option value="" disabled={!prod.sceneIntact}>{prod.sceneIntact ? '-- as the scene placed them --' : '-- where they stand --'}</option>
+								{#each st.formations as f (f.id)}
+									<option value={f.id} title={f.about}>{f.label}</option>
+								{/each}
+							</select>
+							<button type="button" class="step-btn" id="prodFormationNext" title="Next formation (G)" aria-label="Next formation" use:stepper={() => st.stepFormation(1)}>&rsaquo;</button>
+						</div>
+						{#if prod.formation}
+							<p class="demo-field-hint">{prod.formation.about}</p>
+							{#each prod.params as p, pi (p.key)}
+								<div class="prod-param" class:focused={pi === prod.paramFocus}>
+									<label for={`prodParam-${p.key}`} title={p.about}>{p.label}</label>
+									<input id={`prodParam-${p.key}`} type="range" min={p.min} max={p.max} step={p.step} value={p.value} title={p.about} oninput={(e) => st.setFormationParam(p.key, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+									<button type="button" class="bounce-btn" class:on={p.bouncing} aria-pressed={p.bouncing} title={p.bouncing ? 'Stop it bouncing' : 'Let it bounce between its limits by itself'} onclick={() => st.setParamBouncing(p.key, !p.bouncing)}>&#x27F2;</button>
+								</div>
+							{/each}
+							<button type="button" class="nav-btn" title="Every parameter bouncing, or all still (B)" onclick={() => st.toggleBounceAll()}>{prod.params.some((p) => p.bouncing) ? 'Hold still' : 'Bounce them all'} <kbd>B</kbd></button>
+						{/if}
+
+						<label class="demo-field-label" for="prodChoreo">Choreography <kbd>M</kbd></label>
+						<div class="select-step">
+							<button type="button" class="step-btn" id="prodChoreoPrev" title="Previous choreography (Shift+M)" aria-label="Previous choreography" use:stepper={() => st.stepChoreography(-1)}>&lsaquo;</button>
+							<select id="prodChoreo" value={prod.choreography} onchange={(e) => void st.setChoreography((e.currentTarget as HTMLSelectElement).value as ChoreographyId)}>
+								{#each st.choreographies as c (c.id)}
+									<option value={c.id} title={c.about}>{c.label}</option>
+								{/each}
+							</select>
+							<button type="button" class="step-btn" id="prodChoreoNext" title="Next choreography (M)" aria-label="Next choreography" use:stepper={() => st.stepChoreography(1)}>&rsaquo;</button>
+						</div>
+						<div class="prod-param">
+							<label for="prodGlide" title="Seconds to glide into a new formation">Glide</label>
+							<input id="prodGlide" type="range" min="0" max="5" step="0.05" value={prod.glide} oninput={(e) => st.setGlide((e.currentTarget as HTMLInputElement).valueAsNumber)} />
+							<span class="prod-value">{prod.glide.toFixed(1)}s</span>
+						</div>
+						<div class="prod-param">
+							<label for="prodRipple" title="The edge dances behind the centre, so moves ripple outward (U, O)">Ripple</label>
+							<input id="prodRipple" type="range" min="0" max="1" step="0.025" value={prod.ripple} oninput={(e) => st.setRipple((e.currentTarget as HTMLInputElement).valueAsNumber)} />
+							<span class="prod-value">{Math.round(prod.ripple * 100)}%</span>
+						</div>
+					</div>
+				</details>
+				{/if}
 
 				<details class="demo-submenu" id="actorGroup" class:hide-actor={!showActorGroup} open>
 					<summary class="demo-submenu-title">Person</summary>
@@ -1944,6 +2025,17 @@
 							<tr><td><kbd>C</kbd></td><td>Everyone copies their dance</td></tr>
 							<tr><td><kbd>R</kbd></td><td>Spin like a top (<kbd>Shift</kbd> = the other way)</td></tr>
 							<tr><td><kbd>]</kbd> <kbd>[</kbd> <kbd>\</kbd></td><td>Bigger · smaller · back to normal size</td></tr>
+							<tr><th colspan="2">Production number</th></tr>
+							<tr><td><kbd>−</kbd> <kbd>=</kbd></td><td>One fewer / one more person (<kbd>Shift</kbd> = ten)</td></tr>
+							<tr><td><kbd>G</kbd></td><td>Next formation (<kbd>Shift</kbd> = previous)</td></tr>
+							<tr><td><kbd>I</kbd> <kbd>K</kbd></td><td>Previous / next formation parameter</td></tr>
+							<tr><td><kbd>J</kbd> <kbd>L</kbd></td><td>Turn that parameter down / up (<kbd>Shift</kbd> = finely)</td></tr>
+							<tr><td><kbd>B</kbd></td><td>Bounce every parameter, or hold them still</td></tr>
+							<tr><td><kbd>M</kbd></td><td>Next choreography (<kbd>Shift</kbd> = previous)</td></tr>
+							<tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>Everyone to the previous / next dance</td></tr>
+							<tr><td><kbd>X</kbd></td><td>Shuffle everyone's dances</td></tr>
+							<tr><td><kbd>U</kbd> <kbd>O</kbd></td><td>Less / more ripple outward</td></tr>
+							<tr><td>Game controller</td><td>Left stick: parameter and people · right stick: camera · D-pad: formation and parameter · A next dance · B copy · X eyes · Y follow · bumpers: choreography · Back: bounce · Start: pause</td></tr>
 							<tr><th colspan="2">Spin and zoom</th></tr>
 							<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Spin (hold = faster)</td></tr>
 							<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Zoom in / out</td></tr>

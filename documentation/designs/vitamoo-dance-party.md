@@ -5,6 +5,8 @@ the animations the demo already has. You steer the crowd, one Sim, or one part o
 pull-out slices that change things live while the pie is open. The same parts later carry the
 Machine Room's people: a pose space for the light pen and the teletype, made from authored poses.
 
+Any number of Sims in formations, with choreography, bouncing parameters and controller play: [VitaMoo production numbers](vitamoo-production-numbers.md).
+
 ## What exists now
 
 - **The demo.** [VitaMooSpace](../../apps/vitamoospace/src/lib/components/VitaMooSpace.svelte) at
