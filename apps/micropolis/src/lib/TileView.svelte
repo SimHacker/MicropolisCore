@@ -441,6 +441,14 @@
     commandBus.setDefaultContext({ simulator: micropolisSimulator, tileRenderer: renderer });
     if (renderer instanceof WebGPUTileRenderer) {
       renderer.onNeedsRender = () => render();
+      // If the GPU's layers fail, the system's pointer comes back, so the map is never without one.
+      const onGpuFailure = (message: string) => {
+        console.warn(`TileView.svelte: WebGPU failed, showing the system pointer: ${message}`);
+        showGpuPointer = false;
+        render();
+      };
+      renderer.onFailure = onGpuFailure;
+      if (renderer.failure !== null) onGpuFailure(renderer.failure);
       // Dev builds: the renderer on window, to look at its layers from the console or a test.
       if (import.meta.env.DEV) {
         const w = window as unknown as { micropolisGpu?: WebGPUTileRenderer; micropolisSetRemoteCursors?: typeof setRemoteCursors };

@@ -104,6 +104,10 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 	overlays: MapOverlays = defaultMapOverlays();
 	/** Called when something loaded late (a sprite sheet) and the frame should be drawn again. */
 	onNeedsRender: (() => void) | null = null;
+	/** The first WebGPU error this device reported, or null while all is well. */
+	failure: string | null = null;
+	/** Called once, on the first WebGPU error, so the page can stop relying on the GPU's layers. */
+	onFailure: ((message: string) => void) | null = null;
 
 	async initialize(
 		canvas: HTMLCanvasElement,
@@ -126,6 +130,11 @@ class WebGPUTileRenderer extends TileRenderer<GPUCanvasContext> {
 		if (!adapter) throw new Error('WebGPU adapter unavailable.');
 
 		this.device = await adapter.requestDevice();
+		this.device.addEventListener('uncapturederror', (event) => {
+			if (this.failure !== null) return;
+			this.failure = (event as GPUUncapturedErrorEvent).error.message || 'WebGPU error';
+			this.onFailure?.(this.failure);
+		});
 		this.presentationFormat = gpu.getPreferredCanvasFormat();
 		this.context = context;
 		this.context.configure({

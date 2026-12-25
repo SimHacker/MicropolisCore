@@ -140,8 +140,18 @@ export class OverlayGpu {
 		this.screenBuffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
 		this.sampler = device.createSampler({ magFilter: 'nearest', minFilter: 'nearest' });
 		const module = device.createShaderModule({ code: SHADER });
+		// The layout is written out: the vertex stage reads the sheet's size and the fragment stage
+		// samples it, and Firefox's WebGPU will not derive one layout from those two uses.
+		const both = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT;
+		const bindGroupLayout = device.createBindGroupLayout({
+			entries: [
+				{ binding: 0, visibility: both, buffer: { type: 'uniform' } },
+				{ binding: 1, visibility: both, texture: { sampleType: 'float' } },
+				{ binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'filtering' } },
+			],
+		});
 		this.pipeline = device.createRenderPipeline({
-			layout: 'auto',
+			layout: device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] }),
 			vertex: {
 				module,
 				entryPoint: 'vs',
