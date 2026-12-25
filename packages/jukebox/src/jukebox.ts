@@ -245,12 +245,18 @@ export class Jukebox {
 
 	private heard(e: SourceEvent): void {
 		switch (e.type) {
-			case 'playing':
+			case 'playing': {
 				this.failures = 0;
 				this.retries = 0;
-				this.note = '';
+				// A skip stays said; waiting and offline notes are over once it plays.
+				if (/^(Offline|Back online)|trying again/.test(this.note)) this.note = '';
+				// YouTube says its video's own title once it plays.
+				const cur = this.items[this.index]?.item;
+				const yt = this.source as unknown as { title?: string };
+				if (cur && (cur.kind === 'youtube' || cur.kind === 'youtube-list') && yt.title && /^YouTube (video|playlist)$/.test(cur.title)) cur.title = yt.title;
 				this.setState('playing');
 				break;
+			}
 			case 'paused':
 				if (this.state !== 'stopped') this.setState('paused');
 				break;
@@ -387,4 +393,18 @@ export class Jukebox {
 		for (const s of Object.values(this.sources)) s?.destroy();
 		this.listeners.clear();
 	}
+}
+
+let shared: Jukebox | null = null;
+
+/**
+ * The page's one Jukebox, with the starting playlist: the panel shows it, and the game reaches it
+ * to interrupt (an easter egg's video pauses it, a sound that must be heard ducks it).
+ */
+export function sharedJukebox(start: () => Item[]): Jukebox {
+	if (!shared) {
+		shared = new Jukebox();
+		shared.setItems(start());
+	}
+	return shared;
 }

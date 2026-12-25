@@ -59,6 +59,7 @@ const RECORDED: Recorded[] = [
 	{ method: 'moonwalk', label: 'Moonwalk', group: 'Driving' },
 	{ method: 'setDriveMode', label: 'Drive mode: arrows drive the Sims', group: 'Driving' },
 	{ method: 'setCameraMode', label: 'Camera: stage, eyes or follow', group: 'Camera' },
+	{ method: 'lookAtActor', label: 'Look at a Sim', group: 'Camera' },
 	{ method: 'setCameraOrbit', label: 'Camera orbit', group: 'Camera' },
 	{ method: 'togglePause', label: 'Pause', group: 'Camera' },
 ];

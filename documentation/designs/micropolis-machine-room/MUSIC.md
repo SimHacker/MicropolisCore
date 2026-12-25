@@ -148,26 +148,38 @@ Everyone hears everyone's building.
 
 ## Recorded music: the Jukebox
 
-Beside the music the city makes, recorded music: pieces by composers who agree to share them
-(Jerry Martin and Juho Hietala have been asked), and any page a player wants to play from.
+Beside the music the city makes, recorded music: pieces by composers who agree to share them, and
+any page a player wants to play from. Built as [`@hyperties/jukebox`](../../../packages/jukebox/), a
+panel in Micropolis (Jukebox, beside Sound) and in VitaMoo's sidebar.
 
-- **One piece per city.** A city's sidecar (`city.yml`, snapshot.ts) names its music:
-  `music: { track: <id> }` for a piece we have, or `music: { url: <page> }` for anything else.
-  The bundled cities have no sidecar of their own, so `content/micropolis/cities/music.yml`
-  names theirs: welcome music for the Welcome city, and each scenario its own (dull Dullsville,
-  the bombing of Hamburg, monster music for Tokyo). A city with none plays the Jukebox's choice.
-- **The Jukebox panel** (not "Music"):
-  - Every piece we have, with its composer and a link to them, each with a checkbox, all on to
-    start. The Jukebox plays the checked ones in turn or at random.
-  - The city's own piece plays first when a city loads.
-  - **Play from a page:** a field for any URL (Bandcamp, YouTube, SoundCloud, a radio station).
-    It opens that page in a browser panel and lets it play. Players can keep a list of their
-    own, which join the Jukebox with checkboxes like the rest.
-  - Many sites refuse to be shown inside another page. Those open in a tab of their own instead;
-    YouTube and Bandcamp offer embeddable players, and those are used where the URL allows.
-- **No playlists yet**: one piece per city, and the Jukebox's list.
-- **Where the files live** follows each composer's terms: in the repo if their license allows it,
-  otherwise only on the game's own server, fetched by the game and not linked for download.
+- **Our music.** Jerry Martin's album *Be Tonal* (2024): he gave permission by email on 25 December
+  2026 to use anything from it. The MP3s are on hyperties.org under `/packs/music/` (put there by
+  WWSFF `packages/cabinet/scripts/music-packs-upload.sh`), not in git. What describes them is in
+  [`content/music/`](../../../content/music/): an `ALBUM.yml`, a sidecar per track with every musician
+  from the album's credits sheet, notes and links to where Jerry sells it, and the cover. While a
+  piece plays, the Jukebox shows its cover, its musicians, its note and those links.
+  [`JUKEBOX.yml`](../../../content/music/JUKEBOX.yml) is the starting playlist.
+- **Any URL.** A field takes a YouTube video or playlist, a Bandcamp embed, an audio file, or another
+  page (opened in a tab of its own: most sites refuse to be framed).
+- **One player contract** (`MusicSource`): load, play, pause, position, duration, volume, and events
+  for playing, paused, ended, waiting and errors. An audio element plays MP3s; YouTube's IFrame
+  player plays videos and playlists, going on through a playlist itself; Bandcamp's embed has no
+  programming interface, so it is shown, the player presses its play button, and the Jukebox waits
+  for them to choose the next piece instead of pretending to control it.
+- **The player is in charge.** Play, pause, back, next; in turn or at random; a checkbox on each
+  piece. Automatic goes on to the next piece by itself; Manual stops at the end of each piece, and
+  plays only what is chosen; either can be switched back at any time.
+- **It keeps going.** A piece that says it plays but whose clock has not moved for 15 seconds is tried
+  again from where it was, then skipped. Network errors are retried after 2, 4 and 8 seconds. A piece
+  that cannot play (gone, or its owner forbids embedding) is skipped with a note saying why. Offline,
+  it waits, and picks up when the network is back. After every checked piece has failed in a row it
+  stops and says so instead of spinning.
+- **The game can interrupt it.** `sharedJukebox().interrupt('pause' | 'duck')` returns a release:
+  while held, the music is paused or turned down, and when the last hold is released it comes back as
+  it was. For easter eggs' videos and sounds that must be heard.
+- **Still to come:** one piece per city (a city's sidecar naming its music, and
+  `content/micropolis/cities/music.yml` for the bundled ones); playlists of players' own, kept; the
+  Jukebox on the command bus, so scripts and the city can drive it.
 
 ## The Welcome city
 

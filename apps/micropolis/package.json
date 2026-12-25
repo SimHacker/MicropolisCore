@@ -39,6 +39,7 @@
 	"type": "module",
 	"dependencies": {
 		"@hyperties/commands": "workspace:*",
+		"@hyperties/jukebox": "workspace:*",
 		"@hyperties/pie": "workspace:*",
 		"@hyperties/render-core": "workspace:*",
 		"@hyperties/stream": "workspace:*",

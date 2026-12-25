@@ -22,6 +22,7 @@
 	import ParamGraph from './ParamGraph.svelte';
 	import { vitamooBus, commandStage, Performance } from '$lib/vitamoo-commands';
 	import { installVitaMooPort, linkWindows } from '$lib/vitamoo-port';
+	import JukeboxPanel from '@hyperties/jukebox/JukeboxPanel.svelte';
 	import { stepper, stepSelect } from './stepper';
 
 	/** The pie open now: right-click the stage or a Sim. */
@@ -1775,6 +1776,13 @@
 					</div>
 				</details>
 				{/if}
+
+				<details class="demo-submenu">
+					<summary class="demo-submenu-title">Jukebox</summary>
+					<div class="demo-submenu-body">
+						<JukeboxPanel />
+					</div>
+				</details>
 
 				<details class="demo-submenu" id="actorGroup" class:hide-actor={!showActorGroup} open>
 					<summary class="demo-submenu-title">Person</summary>

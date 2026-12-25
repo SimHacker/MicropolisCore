@@ -15,6 +15,7 @@ import MessagesBody from './MessagesBody.svelte';
 import MapBody from './MapBody.svelte';
 import NoticeBody from './NoticeBody.svelte';
 import SoundSettings from '$lib/SoundSettings.svelte';
+import JukeboxBody from './JukeboxBody.svelte';
 import AboutBody from './AboutBody.svelte';
 import EggBody from './EggBody.svelte';
 import type { PanelId } from './panelIds';
@@ -42,6 +43,7 @@ export const PANELS: Record<PanelId, PanelInfo> = {
 	options: { id: 'options', title: 'Options', about: 'The city options, tile set and level', body: OptionsBody },
 	disasters: { id: 'disasters', title: 'Disasters', about: 'Make one happen, if you dare', body: DisastersBody },
 	sound: { id: 'sound', title: 'Sound', about: 'Sounds, speech and the voice', body: SoundSettings },
+	jukebox: { id: 'jukebox', title: 'Jukebox', about: 'Recorded music: Jerry Martin\'s Be Tonal, and any YouTube or Bandcamp link', body: JukeboxBody },
 	egg: { id: 'egg', title: 'Eggs', about: 'Hidden things: zaps, money cheats, mayhem', body: EggBody },
 	about: { id: 'about', title: 'About', about: 'Who made Micropolis, and where to read more', body: AboutBody },
 };

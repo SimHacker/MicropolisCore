@@ -935,6 +935,15 @@ export class MooShowStage {
         return true;
     }
 
+    /** Turn the stage camera to look at Sim `actor`, from where it is. */
+    lookAtActor(actor: number): void {
+        const b = this._bodies[actor];
+        if (!b) return;
+        this.setCameraMode({ kind: 'orbit' });
+        this._cameraTarget = { x: b.x, y: this._cameraTarget.y, z: b.z };
+        this._renderFrame();
+    }
+
     // ---- Panning the view across the screen ----
 
     private _pan: { x: number; y: number; moved: boolean } | null = null;

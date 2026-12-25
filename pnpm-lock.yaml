@@ -13,6 +13,9 @@ importers:
       '@hyperties/commands':
         specifier: workspace:*
         version: link:../../packages/commands
+      '@hyperties/jukebox':
+        specifier: workspace:*
+        version: link:../../packages/jukebox
       '@hyperties/pie':
         specifier: workspace:*
         version: link:../../packages/pie
@@ -202,6 +205,9 @@ importers:
       '@hyperties/commands':
         specifier: workspace:*
         version: link:../../packages/commands
+      '@hyperties/jukebox':
+        specifier: workspace:*
+        version: link:../../packages/jukebox
       '@hyperties/pie':
         specifier: workspace:*
         version: link:../../packages/pie

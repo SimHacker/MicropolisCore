@@ -137,7 +137,11 @@ export function stagePie(stage: MooShowStage): Pie {
 	]);
 }
 
-/** A Sim's pie: dance, size, spin, see out of its eyes, follow it, change its outfit. */
+/**
+ * A Sim's pie, eight slices with opposites opposite: Bigger and Smaller (up, down), Look and Move
+ * (right, left), Dance and Copy me! (up-right, down-left), Spin me! and Who (down-right, up-left).
+ * Look, Move, Dance and Who open submenus, which is where new things for a Sim go.
+ */
 export function simPie(stage: MooShowStage, actor: number): Pie {
 	const body = stage.bodies[actor];
 	const name = body?.actorName || 'This Sim';
@@ -148,13 +152,15 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
 		action: { outfit: i },
 	}));
 	const outfitItems = withMore(outfits, 8);
-	let spin = 0;
+	// How far Spin me!, Forward and Turn right were pulled, read when they are chosen.
+	let spin = 0, ahead = 0, around = 0;
 	// Pointing at "My eyes" looks out of them; moving off it, or cancelling, goes back to whatever
 	// the camera was doing when the pie opened (which may already be these eyes).
 	const cameraBefore = stage.cameraMode;
-	const chosen = stage.selectionKind !== 'all' && stage.isSelected(actor) && stage.selectionKind === 'some';
-	return pie({ count: 10, label: name, note: 'Pull out past a label to do more of it' }, [
-		{ label: 'Dance', about: `Change ${name}'s dance`, note: 'Sweep across the dances to audition them', submenu: dancePie(stage, actor, `${name} dances`) },
+	const chosen = stage.selectionKind === 'some' && stage.isSelected(actor);
+	const moonwalking = !!body?.moonPrev || body?.moonPrev === null;
+
+	const look = pie({ count: 4, label: `Look: ${name}`, note: 'Where the camera goes' }, [
 		{
 			label: 'My eyes', about: `See the world through ${name}'s eyes`, note: 'Pull out to lean back over the shoulder',
 			pull: { step: 40, most: 4, smooth: true, text: (n: number) => (n <= 1 ? 'My eyes' : 'Over my shoulder') },
@@ -164,11 +170,30 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
 				else stage.setCameraMode({ kind: 'eyes', actor }, Math.max(0, n - 1) / 3);
 			},
 		},
+		{ label: 'Follow me', about: `Follow ${name} from behind`, note: 'A chase camera, at your zoom', action: { camera: 'follow' } },
+		{ label: 'Back to the stage', about: 'The camera around the stage again', note: 'Esc does this too', action: { camera: 'orbit' } },
+		{ label: 'Look at me', about: `Turn the stage camera to look at ${name}`, note: 'Centres the stage on this Sim', action: { lookAt: true } },
+	]);
+	const move = pie({ count: 4, label: `Move: ${name}`, note: 'Like a Logo turtle;\nY drives with the arrows' }, [
+		{ label: 'Forward', about: `${name} slides forward the way they face`, note: 'Pull out to go further', pull: { step: 30, most: 6, text: (n: number) => `Forward ${n || 1}` }, action: { forward: true }, preview: (n: number | null) => { ahead = n ?? 0; }, onChosen: () => stage.turtleForward(actor, 1.5 * Math.max(1, ahead)) },
+		{ label: 'Turn right', about: `${name} turns to the right`, note: 'Pull out to turn further', pull: { step: 30, most: 4, text: (n: number) => `Right ${(n || 1) * 45}°` }, action: { turn: true }, preview: (n: number | null) => { around = n ?? 0; }, onChosen: () => stage.turtleTurn(actor, 45 * Math.max(1, around)) },
+		{ label: moonwalking ? 'Stop moonwalking' : 'Moonwalk', about: moonwalking ? `${name} stops and dances again` : `${name} walks forward while gliding back`, note: 'Shift+↓ in drive mode', action: { moonwalk: !moonwalking } },
+		{ label: 'Slide', about: `Pick ${name} up and slide them across the floor${chosen ? ', with everyone selected' : ''}; click to put them down`, note: 'Click to put down, Esc to stop', action: { slide: true } },
+	]);
+	const who = pie({ count: 4, label: `Who: ${name}`, note: 'Outfit and selection' }, [
+		{ label: 'Outfit', about: `Dress ${name} as someone else`, note: 'Every character in the pack', submenu: pie({ count: outfitItems.length, label: 'Outfit', note: 'Let go on a character' }, outfitItems) },
+		{ label: chosen ? 'Unselect' : 'Select', about: chosen ? `Take ${name} out of the selection` : `Add ${name} to the selection`, note: 'Like Shift-click', action: { toggleSelect: true } },
+		{ label: 'Only me', about: `Select ${name} alone`, note: 'Like a plain click', action: { selectOnly: true } },
+		{ label: 'Invert', about: 'Everyone not selected becomes the selection', note: 'The other team', action: { invert: true } },
+	]);
+	return pie({ count: 8, label: name, note: 'Pull out past a label to do more of it' }, [
 		liveNumber({
 			label: 'Bigger', about: `Grow ${name}`, note: 'Pull out to grow more', step: 30, most: 8,
 			read: () => stage.actorScale(actor), apply: (s) => stage.setActorScale(actor, s),
 			value: (s, n) => s * Math.pow(1.3, n), text: (s) => `${s.toFixed(1)}× tall`,
 		}),
+		{ label: 'Dance', about: `Change ${name}'s dance`, note: 'Sweep across the dances to audition them', submenu: dancePie(stage, actor, `${name} dances`) },
+		{ label: 'Look', about: `Through ${name}'s eyes, following them, or back to the stage`, note: 'The camera', submenu: look },
 		{
 			label: 'Spin me!', about: `Spin ${name} like a top`, note: 'Pull out to spin harder',
 			pull: { step: 30, most: 6, text: (n: number) => `Spin ${'!'.repeat(n)}` },
@@ -176,25 +201,14 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
 			preview: (n: number | null) => { spin = n ?? 0; },
 			onChosen: () => stage.kickSpin(actor, 6 + 6 * spin),
 		},
-		{ label: 'Follow me', about: `Follow ${name} from behind`, note: 'A chase camera, at your zoom', action: { camera: 'follow' } },
-		{ label: 'Outfit', about: `Dress ${name} as someone else`, note: 'Every character in the pack', submenu: pie({ count: outfitItems.length, label: 'Outfit', note: 'Let go on a character' }, outfitItems) },
 		liveNumber({
 			label: 'Smaller', about: `Shrink ${name}`, note: 'Pull out to shrink more', step: 30, most: 8,
 			read: () => stage.actorScale(actor), apply: (s) => stage.setActorScale(actor, s),
 			value: (s, n) => s * Math.pow(0.77, n), text: (s) => `${s.toFixed(2)}× tall`,
 		}),
-		{
-			label: 'Copy me!', about: `Everyone dances ${name}'s dance`, note: 'A flash mob, led by this Sim',
-			action: { copy: true },
-		},
-		{
-			label: 'Slide', about: `Pick ${name} up and slide them across the floor${chosen ? ', with everyone selected' : ''}; click to put them down`,
-			note: 'Click to put down, Esc to stop', action: { slide: true },
-		},
-		{
-			label: chosen ? 'Unselect' : 'Select', about: chosen ? `Take ${name} out of the selection` : `Add ${name} to the selection`,
-			note: 'Like Shift-click', action: { toggleSelect: true },
-		},
+		{ label: 'Copy me!', about: `Everyone dances ${name}'s dance`, note: 'A flash mob, led by this Sim', action: { copy: true } },
+		{ label: 'Move', about: `Forward, turn, moonwalk or slide ${name}`, note: 'Like a Logo turtle', submenu: move },
+		{ label: 'Who', about: `${name}'s outfit, and who is selected`, note: 'Outfit and selection', submenu: who },
 	]);
 }
 
@@ -274,7 +288,11 @@ export async function choose(stage: MooShowStage, actor: number, item: Item | un
 		}
 		if (a.reset) stage.resetParam(key);
 	}
-	// The Sim jumps to the pointer at its first move, and follows it until the next click.
+	if (a.lookAt) stage.lookAtActor(actor);
+	if (typeof a.moonwalk === 'boolean') stage.moonwalk(actor, a.moonwalk);
+	if (a.selectOnly) stage.selectActor(actor);
+	if (a.invert) stage.invertSelection();
+		// The Sim jumps to the pointer at its first move, and follows it until the next click.
 	if (a.slide) stage.startSlide(actor);
 	if (a.toggleSelect) stage.toggleSelected(actor);
 	if (a.copy) {
