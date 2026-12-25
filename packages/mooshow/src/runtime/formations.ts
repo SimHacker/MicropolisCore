@@ -71,6 +71,19 @@ function hash(i: number, seed: number): number {
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+/**
+ * A dancer in a couple: dancers 2k and 2k+1 are partners. Their couple stands at (cx, cz) along
+ * `axis` degrees, `gap` apart, facing each other: the lead (even) on one side, the follow (odd) on
+ * the other. Leads are group 0 and follows group 1, so a choreography can give each its own dance.
+ */
+function partner(i: number, cx: number, cz: number, axis: number, gap: number, reach: number): Place {
+    const lead = i % 2 === 0;
+    const a = rad(axis);
+    const ux = Math.sin(a), uz = Math.cos(a);
+    const s = (lead ? -1 : 1) * gap / 2;
+    return { x: cx + ux * s, z: cz + uz * s, direction: lead ? axis : axis + 180, group: lead ? 0 : 1, reach };
+}
+
 export const FORMATIONS: Formation[] = [
     {
         id: 'sunflower',
@@ -194,6 +207,118 @@ export const FORMATIONS: Formation[] = [
             const r = (k + 0.6) * p.spacing;
             const x = r * Math.sin(a), z = r * Math.cos(a);
             return { x, z, direction: deg(a) + 90 * mirror, group: arm, reach: u };
+        },
+    },
+    {
+        id: 'couples',
+        label: 'Couples',
+        about: 'A ballroom: partners face each other in pairs (dancers 0 and 1, 2 and 3, …), the couples spread over the floor',
+        params: [
+            { key: 'spacing', label: 'Spacing', min: 0.8, max: 4, step: 0.05, value: 1.8, about: 'How far apart the couples are' },
+            { key: 'gap', label: 'Partners', min: 0.3, max: 2.5, step: 0.05, value: 0.8, about: 'How far apart partners stand' },
+            { key: 'twirl', label: 'Twirl', min: -120, max: 120, step: 1, value: 0, about: 'Degrees a second each couple turns round each other', rate: true },
+            { key: 'spin', label: 'Floor spin', min: -30, max: 30, step: 1, value: 0, about: 'Degrees a second the whole floor turns', rate: true },
+        ],
+        place(i, n, p) {
+            const k = Math.floor(i / 2);
+            const a = rad(k * GOLDEN_ANGLE + (p.spinPhase ?? 0));
+            const r = p.spacing * Math.sqrt(k + 0.5);
+            return partner(i, r * Math.sin(a), r * Math.cos(a), deg(a) + 90 + (p.twirlPhase ?? 0), p.gap, Math.sqrt((k + 0.5) / Math.max(1, n / 2)));
+        },
+    },
+    {
+        id: 'contra',
+        label: 'Contra lines',
+        about: 'Line dancing: leads in one line, follows facing them in the other, and the lines slide along each other as a contra dance progresses',
+        params: [
+            { key: 'sets', label: 'Sets', min: 1, max: 8, step: 1, value: 1, jumpy: true, about: 'How many pairs of lines' },
+            { key: 'spacing', label: 'Spacing', min: 0.6, max: 2.5, step: 0.05, value: 1, about: 'Distance between neighbours in a line' },
+            { key: 'gap', label: 'Across', min: 0.6, max: 4, step: 0.05, value: 1.6, about: 'Distance between the facing lines' },
+            { key: 'slide', label: 'Progress', min: -1.5, max: 1.5, step: 0.05, value: 0, about: 'Places a second the lines slide along each other', rate: true },
+        ],
+        place(i, n, p) {
+            const sets = Math.max(1, Math.round(p.sets));
+            const pairs = Math.ceil(n / 2);
+            const per = Math.ceil(pairs / sets);
+            const k = Math.floor(i / 2), set = k % sets, j = Math.floor(k / sets);
+            const lead = i % 2 === 0;
+            // Each line slides its own way, wrapping at its ends.
+            const shift = (p.slidePhase ?? 0) * (lead ? 1 : -1);
+            const along = ((((j + shift) % per) + per) % per) - (per - 1) / 2;
+            const x = along * p.spacing;
+            const z = ((sets - 1) / 2 - set) * (p.gap + 1.5) * 1.6 + (lead ? -p.gap / 2 : p.gap / 2);
+            return { x, z, direction: lead ? 0 : 180, group: lead ? 0 : 1, reach: Math.abs(along) / Math.max(1, per / 2) };
+        },
+    },
+    {
+        id: 'square',
+        label: 'Square dance',
+        about: 'Sets of four couples, one couple on each side of a square, facing in; they can promenade round it',
+        params: [
+            { key: 'size', label: 'Square', min: 1.5, max: 6, step: 0.05, value: 2.8, about: 'How big each square is' },
+            { key: 'spacing', label: 'Between', min: 1, max: 6, step: 0.05, value: 2.5, about: 'Space between the squares' },
+            { key: 'gap', label: 'Partners', min: 0.3, max: 1.5, step: 0.05, value: 0.7, about: 'How far apart partners stand, side by side' },
+            { key: 'promenade', label: 'Promenade', min: -60, max: 60, step: 1, value: 0, about: 'Degrees a second the couples go round their square', rate: true },
+        ],
+        place(i, n, p) {
+            const k = Math.floor(i / 2);
+            const sq = Math.floor(k / 4), side = k % 4;
+            const squares = Math.ceil(n / 8);
+            const cols = Math.ceil(Math.sqrt(squares));
+            const cx = ((sq % cols) - (cols - 1) / 2) * (p.size + p.spacing);
+            const cz = ((Math.ceil(squares / cols) - 1) / 2 - Math.floor(sq / cols)) * (p.size + p.spacing);
+            const a = rad(side * 90 + (p.promenadePhase ?? 0));
+            const r = p.size / 2;
+            // The couple stands side by side on their side of the square, both facing its centre.
+            const sx = Math.cos(a), sz = -Math.sin(a);
+            const off = (i % 2 === 0 ? -1 : 1) * p.gap / 2;
+            const x = cx + r * Math.sin(a) + sx * off, z = cz + r * Math.cos(a) + sz * off;
+            return { x, z, direction: deg(a) + 180, group: i % 2, reach: squares > 1 ? Math.hypot(cx, cz) / ((cols * (p.size + p.spacing)) / 2) : 0.5 };
+        },
+    },
+    {
+        id: 'circle-couples',
+        label: 'Circle of couples',
+        about: 'One ring of couples, partners facing each other round it; the ring can turn',
+        params: [
+            { key: 'radius', label: 'Radius', min: 2, max: 30, step: 0.1, value: 6, about: 'How big the ring is' },
+            { key: 'gap', label: 'Partners', min: 0.3, max: 2.5, step: 0.05, value: 0.8, about: 'How far apart partners stand' },
+            { key: 'spin', label: 'Ring spin', min: -40, max: 40, step: 1, value: 0, about: 'Degrees a second the ring turns', rate: true },
+            { key: 'twirl', label: 'Twirl', min: -120, max: 120, step: 1, value: 0, about: 'Degrees a second each couple turns round each other', rate: true },
+        ],
+        place(i, n, p) {
+            const pairs = Math.max(1, Math.ceil(n / 2));
+            const k = Math.floor(i / 2);
+            const a = rad((k / pairs) * 360 + (p.spinPhase ?? 0));
+            const r = Math.max(p.radius, (pairs * (p.gap + 0.8)) / (2 * Math.PI));
+            return partner(i, r * Math.sin(a), r * Math.cos(a), deg(a) + 90 + (p.twirlPhase ?? 0), p.gap, 1);
+        },
+    },
+    {
+        id: 'soul-train',
+        label: 'Soul Train line',
+        about: 'Two facing lines with an aisle between them, and one couple at a time dancing down the aisle, then the next, as at a wedding',
+        params: [
+            { key: 'aisle', label: 'Aisle', min: 1, max: 6, step: 0.05, value: 3.4, about: 'How wide the aisle is' },
+            { key: 'spacing', label: 'Spacing', min: 0.6, max: 2, step: 0.05, value: 0.9, about: 'Distance between neighbours in a line' },
+            { key: 'speed', label: 'Down the aisle', min: 0, max: 1, step: 0.01, value: 0.15, about: 'Couples a second: how fast each couple travels the aisle', rate: true },
+            { key: 'gap', label: 'Partners', min: 0.3, max: 1.5, step: 0.05, value: 0.7, about: 'How far apart the travelling partners are' },
+        ],
+        place(i, n, p) {
+            const pairs = Math.max(1, Math.ceil(n / 2));
+            const k = Math.floor(i / 2);
+            const lead = i % 2 === 0;
+            const len = (pairs - 1) * p.spacing;
+            const phase = p.speedPhase ?? 0;
+            const active = ((Math.floor(phase) % pairs) + pairs) % pairs;
+            if (k === active) {
+                // Down the aisle from the head of the lines to the foot, facing each other as they go.
+                const u = phase - Math.floor(phase);
+                const x = len / 2 - u * len;
+                return { x, z: lead ? -p.gap / 2 : p.gap / 2, direction: lead ? 0 : 180, group: 2, reach: 0 };
+            }
+            const x = len / 2 - k * p.spacing;
+            return { x, z: lead ? -p.aisle / 2 : p.aisle / 2, direction: lead ? 0 : 180, group: lead ? 0 : 1, reach: Math.abs(x) / Math.max(1, len / 2) };
         },
     },
     {

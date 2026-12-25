@@ -67,6 +67,11 @@ edge). Each has four parameters, and each parameter can bounce.
 | Chorus line | lines, spacing, bow, line gap | Lines across the stage, straight or bowed |
 | Wave | spacing, swell, wavelength, speed | A block whose rows surge forward and back |
 | Kaleidoscope | mirrors, spacing, curl, spin | One curled arm, mirrored round the centre |
+| Couples | spacing, partners, twirl, floor spin | A ballroom: dancers 0 and 1, 2 and 3, … face each other in pairs over the floor, twirling round each other |
+| Contra lines | sets, spacing, across, progress | Line dancing: leads in one line, follows facing them, the lines sliding along each other as a contra dance progresses |
+| Square dance | square, between, partners, promenade | Sets of four couples on the sides of a square, side by side, facing in; they promenade round it |
+| Circle of couples | radius, partners, ring spin, twirl | One ring, partners facing round it |
+| Soul Train line | aisle, spacing, down the aisle, partners | Two facing lines with an aisle, one couple at a time dancing down it, then the next, as at a wedding |
 | Scatter | radius, seed, drift, turn | A random crowd; the seed picks which |
 
 The stage eases each dancer toward its place every frame, with the glide time as the time constant,

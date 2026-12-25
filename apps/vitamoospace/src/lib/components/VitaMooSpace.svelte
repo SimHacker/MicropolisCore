@@ -1856,7 +1856,8 @@
 						<button type="button" class="chip-btn" title="Select everyone (or click the floor)" onclick={() => stageRef?.selectAll()}>All</button>
 						<button type="button" class="chip-btn" title="Select nobody, then Shift- or Ctrl-click Sims to choose some" onclick={() => stageRef?.selectNone()}>None</button>
 						<button type="button" class="chip-btn" title="Swap who is selected and who is not: the other team" onclick={() => stageRef?.invertSelection()}>Invert</button>
-						<button type="button" class="chip-btn" title="Every other Sim: one of two teams (Invert for the other)" onclick={() => stageRef?.selectEvery(2)}>Every 2nd</button>
+						<button type="button" class="chip-btn" title="The even dancers: in couples, the leads" onclick={() => stageRef?.selectEvery(2, 0)}>Evens</button>
+						<button type="button" class="chip-btn" title="The odd dancers: in couples, the follows" onclick={() => stageRef?.selectEvery(2, 1)}>Odds</button>
 					</div>
 					<p class="demo-field-hint">Shift- or Ctrl-click Sims to add them to the selection or take them out.</p>
 					</div>
