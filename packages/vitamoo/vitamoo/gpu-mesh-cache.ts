@@ -55,6 +55,16 @@ const BONE_BINDING_U32S = 5;
 /** 2 values per blend binding: otherVertexIndex (u32) + weight (f32), packed as 2x u32 for simplicity */
 const BLEND_BINDING_FLOATS = 2;
 
+/** Warn when a mesh's buffer is more than this device allows: WebGPU would refuse it, and the mesh not draw. */
+function warnIfTooBig(device: GPUDevice, label: string, bytes: number, storage: boolean): void {
+    const l = device.limits;
+    if (bytes > l.maxBufferSize) {
+        console.warn(`[GpuMeshCache] ${label}: ${bytes} bytes exceeds maxBufferSize ${l.maxBufferSize}`);
+    } else if (storage && bytes > l.maxStorageBufferBindingSize) {
+        console.warn(`[GpuMeshCache] ${label}: ${bytes} bytes exceeds maxStorageBufferBindingSize ${l.maxStorageBufferBindingSize}`);
+    }
+}
+
 export class GpuMeshCache {
     private cache = new Map<MeshData, Map<string, CachedMeshGpuData>>();
     private device: GPUDevice;
@@ -249,6 +259,7 @@ export class GpuMeshCache {
     }
 
     private _createBufferSized(label: string, size: number, usage: number): GPUBuffer {
+        warnIfTooBig(this.device, label, size, (usage & GPUBufferUsage.STORAGE) !== 0);
         const buf = this.device.createBuffer({
             label: `cache:${label}`,
             size,

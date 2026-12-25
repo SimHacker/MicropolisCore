@@ -8,6 +8,16 @@
 
 /// <reference types="@webgpu/types" />
 
+/**
+ * A pool this big in one frame means a great many draws, or a frame that never ends (no
+ * resetFrame): said on the console at 4096 buffers and at each doubling after.
+ */
+function warnGrowth(label: string, size: number): void {
+    if (size >= 4096 && (size & (size - 1)) === 0) {
+        console.warn(`[GpuPool] ${label}: ${size} buffers in one frame; is resetFrame called each frame?`);
+    }
+}
+
 export class GpuUniformPool {
     private device: GPUDevice;
     private bufferSize: number;
@@ -29,6 +39,7 @@ export class GpuUniformPool {
     acquire(): GPUBuffer {
         if (this.cursor >= this.pool.length) {
             this.pool.push(this._create(this.pool.length));
+            warnGrowth(this.label, this.pool.length);
         }
         return this.pool[this.cursor++];
     }
@@ -78,6 +89,7 @@ export class GpuVertexBufferPool {
         }
         const buf = this._create(byteSize, this.pool.length);
         this.pool.push({ buffer: buf, size: byteSize });
+        warnGrowth(this.label, this.pool.length);
         this.cursor++;
         return buf;
     }

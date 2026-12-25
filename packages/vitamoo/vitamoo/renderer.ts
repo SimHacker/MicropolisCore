@@ -513,11 +513,77 @@ export class Renderer {
         this.options.instrumentation?.onResourceDestroyed?.(ev);
     }
 
+    /** WebGPU errors seen, by message, so each is reported once with a running count after. */
+    private gpuErrorCounts = new Map<string, number>();
+
+    /**
+     * Report what WebGPU refuses, and losing the device, on the console. Without this a refused
+     * buffer, bind group or pipeline only shows as something not drawn.
+     */
+    private _watchDevice(): void {
+        const device = this.device;
+        device.addEventListener('uncapturederror', (event) => {
+            const error = (event as GPUUncapturedErrorEvent).error;
+            const kind = error.constructor?.name ?? 'GPUError';
+            const message = error.message || '(no message)';
+            const n = (this.gpuErrorCounts.get(message) ?? 0) + 1;
+            this.gpuErrorCounts.set(message, n);
+            // The first time in full; then at 10, 100, 1000... so a per-frame error does not flood.
+            if (n === 1 || Math.log10(n) % 1 === 0) {
+                console.error(`[Renderer] WebGPU ${kind}${n > 1 ? ` (seen ${n} times)` : ''}: ${message}`);
+            }
+        });
+        void device.lost.then((info) => {
+            console.error(`[Renderer] WebGPU device lost (${info.reason}): ${info.message}`);
+        });
+        if (this.verbose) {
+            const l = device.limits;
+            console.log('[Renderer] WebGPU limits', {
+                maxBufferSize: l.maxBufferSize,
+                maxStorageBufferBindingSize: l.maxStorageBufferBindingSize,
+                maxStorageBuffersPerShaderStage: l.maxStorageBuffersPerShaderStage,
+                maxComputeWorkgroupsPerDimension: l.maxComputeWorkgroupsPerDimension,
+            });
+        }
+    }
+
+    /**
+     * Whether a buffer of `bytes` fits this device, as a whole and bound as storage; warns when not.
+     * Callers skip what does not fit rather than let WebGPU refuse it and draw nothing.
+     */
+    fitsBuffer(bytes: number, label: string, storage = true): boolean {
+        const l = this.device.limits;
+        if (bytes > l.maxBufferSize) {
+            console.warn(`[Renderer] ${label}: ${bytes} bytes exceeds maxBufferSize ${l.maxBufferSize}`);
+            return false;
+        }
+        if (storage && bytes > l.maxStorageBufferBindingSize) {
+            console.warn(`[Renderer] ${label}: ${bytes} bytes exceeds maxStorageBufferBindingSize ${l.maxStorageBufferBindingSize}`);
+            return false;
+        }
+        return true;
+    }
+
     private async _init(): Promise<void> {
         const adapter = await navigator.gpu?.requestAdapter();
         if (!adapter) throw new Error('WebGPU not available');
-        this.device = await adapter.requestDevice();
+        // Ask for the most the adapter offers of what grows with the number of characters and the
+        // size of their meshes, not the defaults: the defaults are a floor, and many devices give
+        // far more when asked.
+        const want: (keyof GPUSupportedLimits)[] = [
+            'maxBufferSize',
+            'maxStorageBufferBindingSize',
+            'maxStorageBuffersPerShaderStage',
+            'maxComputeWorkgroupsPerDimension',
+        ];
+        const requiredLimits: Record<string, number> = {};
+        for (const name of want) {
+            const v = adapter.limits[name];
+            if (typeof v === 'number') requiredLimits[name] = v;
+        }
+        this.device = await adapter.requestDevice({ requiredLimits });
         this.queue = this.device.queue;
+        this._watchDevice();
         const maxAtt = this.device.limits.maxColorAttachments;
         if (maxAtt < 4) {
             throw new Error(`WebGPU: need maxColorAttachments >= 4 for pick MRT (got ${maxAtt})`);
@@ -882,18 +948,53 @@ export class Renderer {
 
     /**
      * Encode deformation compute onto an external encoder (for batching).
-     * Returns the persistent deformed output GPUBuffer, or null.
+     *
+     * `output` is where the deformed vertices go: one buffer per character per mesh (see
+     * {@link createDeformedOutputBuffer}). Many characters wear the same mesh, and a frame deforms
+     * them all before it draws any, so a buffer shared between them would hold only the last one's
+     * vertices and every other character wearing that mesh would be drawn in its place. Without
+     * `output` the mesh's own buffer is used, which is only right for one character at a time.
+     * Returns the buffer written, or null.
      */
     encodeDeformMeshGpu(
         encoder: GPUCommandEncoder,
         mesh: MeshData,
         boneTransformBuffer: GPUBuffer,
         boneBind: GpuMeshBoneBindContext,
+        output?: GPUBuffer,
     ): GPUBuffer | null {
         if (!this.gpuDeformer || !this.meshCache) return null;
         const cached = this.meshCache.getOrCreate(mesh, boneBind);
-        this.gpuDeformer.encode(encoder, cached, boneTransformBuffer, cached.deformedOutput, this.computeUniformPool ?? undefined);
-        return cached.deformedOutput;
+        const target = output ?? cached.deformedOutput;
+        const needed = cached.vertexCount * 6 * 4;
+        if (!this.fitsBuffer(needed, `deformed "${mesh.name}"`)) return null;
+        const groups = Math.ceil(Math.max(cached.boneBindingCount, cached.blendBindingCount) / 64);
+        if (groups > this.device.limits.maxComputeWorkgroupsPerDimension) {
+            console.warn(`[Renderer] "${mesh.name}": ${groups} workgroups exceeds maxComputeWorkgroupsPerDimension ${this.device.limits.maxComputeWorkgroupsPerDimension}: not deformed`);
+            return null;
+        }
+        if (target.size < needed) {
+            console.warn(`[Renderer] deformed output for "${mesh.name}" holds ${target.size} bytes, needs ${needed}: not deformed`);
+            return null;
+        }
+        this.gpuDeformer.encode(encoder, cached, boneTransformBuffer, target, this.computeUniformPool ?? undefined);
+        return target;
+    }
+
+    /** Bytes one character's deformed copy of `mesh` takes (6 floats a vertex). */
+    deformedOutputBytes(mesh: MeshData, boneBind: GpuMeshBoneBindContext): number {
+        const cached = this.meshCache?.getOrCreate(mesh, boneBind);
+        return Math.max((cached?.vertexCount ?? mesh.vertices.length) * 6 * 4, 16);
+    }
+
+    /** A buffer for one character's deformed copy of a mesh: compute writes it, the vertex stage reads it. */
+    createDeformedOutputBuffer(bytes: number, label: string): GPUBuffer {
+        this.fitsBuffer(bytes, label);
+        return this.device.createBuffer({
+            label,
+            size: Math.max(bytes, 16),
+            usage: GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_SRC,
+        });
     }
 
     /**

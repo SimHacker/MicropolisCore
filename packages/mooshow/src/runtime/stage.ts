@@ -33,6 +33,7 @@ import type {
     WorldTransformParams,
     PracticeGpuParams,
     GpuMeshBoneBindContext,
+    MeshData,
 } from 'vitamoo';
 import { MOO_SHOW_VERTICAL_FOV_DEG } from '../camera-defaults.js';
 
@@ -184,6 +185,8 @@ export class MooShowStage {
     private readonly _pipelineFallbackKeys = new Set<string>();
     private _validationFrameCounter = 0;
     private _boneTransformBuffers = new Map<number, PipelineBuffer>();
+    /** Each body's own deformed copy of each mesh it wears: bodies sharing a mesh must not share these. */
+    private _deformedOutputBuffers = new Map<number, Map<MeshData, GPUBuffer>>();
     private _localPosesBuffers = new Map<number, GPUBuffer>();
     private _prioritiesBuffers = new Map<number, GPUBuffer>();
     private _lastValidation: { anim: string | null; deform: string | null; frame: number } = { anim: null, deform: null, frame: 0 };
@@ -749,6 +752,25 @@ export class MooShowStage {
         this._localPosesBuffers.clear();
         for (const buf of this._prioritiesBuffers.values()) buf.destroy();
         this._prioritiesBuffers.clear();
+        for (const byMesh of this._deformedOutputBuffers.values()) for (const buf of byMesh.values()) buf.destroy();
+        this._deformedOutputBuffers.clear();
+    }
+
+    /** Body `bi`'s own buffer for its deformed copy of `mesh`, made or grown as needed. */
+    private _deformedOutputFor(renderer: Renderer, bi: number, mesh: MeshData, bind: GpuMeshBoneBindContext): GPUBuffer {
+        let byMesh = this._deformedOutputBuffers.get(bi);
+        if (!byMesh) {
+            byMesh = new Map();
+            this._deformedOutputBuffers.set(bi, byMesh);
+        }
+        const bytes = renderer.deformedOutputBytes(mesh, bind);
+        let buf = byMesh.get(mesh);
+        if (!buf || buf.size < bytes) {
+            buf?.destroy();
+            buf = renderer.createDeformedOutputBuffer(bytes, `deformed-body${bi}:${mesh.name}`);
+            byMesh.set(mesh, buf);
+        }
+        return buf;
     }
 
     private _applyAnimationTick(body: Body, animTime: number): void {
@@ -1077,6 +1099,7 @@ export class MooShowStage {
                                 mesh,
                                 work.boneGpuBuffer,
                                 work.meshBoneBind,
+                                this._deformedOutputFor(renderer, work.bi, mesh, work.meshBoneBind),
                             );
                             work.gpuDeformedBuffers.push(deformedBuf);
 
