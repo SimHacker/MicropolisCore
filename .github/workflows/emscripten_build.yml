@@ -98,10 +98,16 @@ jobs:
           cd apps/micropolis
           pnpm exec vite build -c vite.embed.config.ts
 
+      - name: Build VitaMooSpace at /vitamoo (the Sims characters, for the Machine Room; vitamoo.space is its public home)
+        env:
+          BASE_PATH: /vitamoo
+        run: pnpm --filter "vitamoospace..." run build
+
       - name: Assemble Pages output
         run: |
-          mkdir -p _site/doc
+          mkdir -p _site/doc _site/vitamoo
           cp -r apps/micropolis/build/. _site/
+          cp -r apps/vitamoospace/build/. _site/vitamoo/
           if [ "${{ inputs.include_doxygen }}" = "true" ] && [ -d html ]; then
             cp -r html/. _site/doc/
           fi
