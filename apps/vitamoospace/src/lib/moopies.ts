@@ -152,7 +152,8 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
 	// Pointing at "My eyes" looks out of them; moving off it, or cancelling, goes back to whatever
 	// the camera was doing when the pie opened (which may already be these eyes).
 	const cameraBefore = stage.cameraMode;
-	return pie({ count: 8, label: name, note: 'Pull out past a label to do more of it' }, [
+	const chosen = stage.selectionKind !== 'all' && stage.isSelected(actor) && stage.selectionKind === 'some';
+	return pie({ count: 10, label: name, note: 'Pull out past a label to do more of it' }, [
 		{ label: 'Dance', about: `Change ${name}'s dance`, note: 'Sweep across the dances to audition them', submenu: dancePie(stage, actor, `${name} dances`) },
 		{
 			label: 'My eyes', about: `See the world through ${name}'s eyes`, note: 'Pull out to lean back over the shoulder',
@@ -185,6 +186,14 @@ export function simPie(stage: MooShowStage, actor: number): Pie {
 		{
 			label: 'Copy me!', about: `Everyone dances ${name}'s dance`, note: 'A flash mob, led by this Sim',
 			action: { copy: true },
+		},
+		{
+			label: 'Slide', about: `Pick ${name} up and slide them across the floor${chosen ? ', with everyone selected' : ''}; click to put them down`,
+			note: 'Click to put down, Esc to stop', action: { slide: true },
+		},
+		{
+			label: chosen ? 'Unselect' : 'Select', about: chosen ? `Take ${name} out of the selection` : `Add ${name} to the selection`,
+			note: 'Like Shift-click', action: { toggleSelect: true },
 		},
 	]);
 }
@@ -265,6 +274,9 @@ export async function choose(stage: MooShowStage, actor: number, item: Item | un
 		}
 		if (a.reset) stage.resetParam(key);
 	}
+	// The Sim jumps to the pointer at its first move, and follows it until the next click.
+	if (a.slide) stage.startSlide(actor);
+	if (a.toggleSelect) stage.toggleSelected(actor);
 	if (a.copy) {
 		const dance = dancesNow(stage)[actor];
 		if (dance) await stage.crossfadeAnimation(dance, -1, 500);

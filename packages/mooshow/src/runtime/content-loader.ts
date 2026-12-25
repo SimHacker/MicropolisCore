@@ -407,6 +407,47 @@ export class ContentLoader {
         return newBodies;
     }
 
+    private _costumes = new Map<CharacterDef, Promise<{ mesh: any; texture: any }[]>>();
+
+    /**
+     * A character's body parts (body, head, hands), each mesh with its texture, loaded once and shared
+     * by every Sim who wears them: an outfit, or a scramble suit.
+     */
+    costume(char: CharacterDef): Promise<{ mesh: any; texture: any }[]> {
+        let c = this._costumes.get(char);
+        if (!c) {
+            c = this._loadCostume(char);
+            this._costumes.set(char, c);
+        }
+        return c;
+    }
+
+    private async _loadCostume(char: CharacterDef): Promise<{ mesh: any; texture: any }[]> {
+        const parts = [
+            { name: char.body, tex: char.bodyTexture },
+            { name: char.head, tex: char.headTexture },
+            { name: char.leftHand, tex: char.handTexture },
+            { name: char.rightHand, tex: char.handTexture },
+        ];
+        const out: { mesh: any; texture: any }[] = [];
+        for (const part of parts) {
+            if (!part.name) continue;
+            let mesh = this.store.meshes[part.name];
+            if (!mesh) {
+                const lk = part.name.toLowerCase();
+                const ciMatch = Object.keys(this.store.meshes).find(k => k.toLowerCase() === lk);
+                if (ciMatch) mesh = this.store.meshes[ciMatch];
+            }
+            if (!mesh) continue;
+            const texture = part.tex ? await this.getTexture(part.tex) : null;
+            if (part.tex && !texture) {
+                console.warn('[content-loader] body part has texture key but got null', { character: char.name, part: part.name, texKey: part.tex });
+            }
+            out.push({ mesh, texture });
+        }
+        return out;
+    }
+
     /** A dancer for a production number: `char` standing at (x, z), dancing `animation`. */
     async loadDancer(
         char: CharacterDef,
@@ -471,29 +512,9 @@ export class ContentLoader {
         }
         if (!body.skeleton) return null;
 
-        const meshParts = [
-            { name: char.body, tex: char.bodyTexture },
-            { name: char.head, tex: char.headTexture },
-            { name: char.leftHand, tex: char.handTexture },
-            { name: char.rightHand, tex: char.handTexture },
-        ];
-        for (const part of meshParts) {
-            if (!part.name) continue;
-            let mesh = this.store.meshes[part.name];
-            if (!mesh) {
-                const lk = part.name.toLowerCase();
-                const ciMatch = Object.keys(this.store.meshes).find(k => k.toLowerCase() === lk);
-                if (ciMatch) mesh = this.store.meshes[ciMatch];
-            }
-            if (!mesh) continue;
-            const boneMap = new Map<string, any>();
-            for (const bone of body.skeleton!) boneMap.set(bone.name, bone);
-            const texture = part.tex ? await this.getTexture(part.tex) : null;
-            if (part.tex && !texture) {
-                console.warn('[content-loader] body part has texture key but got null', { character: char.name, part: part.name, texKey: part.tex });
-            }
-            body.meshes.push({ mesh, boneMap, texture });
-        }
+        const boneMap = new Map<string, any>();
+        for (const bone of body.skeleton!) boneMap.set(bone.name, bone);
+        for (const part of await this.costume(char)) body.meshes.push({ mesh: part.mesh, boneMap, texture: part.texture });
 
         const animName = overrides.animation ?? char.animation;
         if (animName && body.skeleton) {

@@ -201,38 +201,71 @@ So a player can take the roads to get near what they want, then open a panel and
 
 ## Selection and broadcasting
 
-There are two cases that matter most, and the rest follow from them.
+The two cases that matter most come first: one person, stepping to the next and previous as The Sims
+does (in first person too, the camera going with them), and many people doing the same thing at once.
 
-1. **One person, next and previous.** The Sims' way: one Sim is the one you control, and you switch
-   to the next or the previous. That works now, including in first person.
-2. **Many people doing the same thing at once.** All persons selected broadcasts a command to
-   everyone. A production number is a broadcast made smarter: the same command, given per dancer, by
-   position, group or chance.
+The selection is one Sim, everyone, or a set:
 
-What comes next is a selection that is a set instead of one Sim or all of them, with operations that
-are easy to drive from a keyboard:
+- Click a Sim to select it; click the floor for everyone.
+- Shift- or Ctrl-click a Sim to add it to the set or take it out.
+- All, None, Invert and Every 2nd under Person. Invert swaps who is in and who is out, so two
+  teams, partners, or the other half are one press apart.
+- The Person menu says "-- 5 selected --" or "-- nobody selected --", and the template and skill
+  menus count what they summarise: "-- 7 different templates --".
 
-- **Select by group:** this ring, this row, this arm, the formation's own groups.
-- **Select by pattern:** every *k*th, the first *n*, the outer half, a random fraction.
-- **Invert:** flip the selection, so a command can go to the ones not chosen.
-- **Step the selection:** with a selection of *n* in a sequence, next and previous move it by *n*
-  (the next *n* dancers), so a set can travel along a line or round a ring.
+Everything said to "everyone" goes to the selection: dances, size, spin, tempo, templates, skills,
+scramble suits. A Sim's pie has Select (or Unselect), like Shift-click.
 
-And commands broadcast to a selection take a rule for each dancer instead of one value:
+Still to come: selecting by group (this ring, row or arm), by pattern (every *k*th, the outer half,
+a random share), stepping a selection of *n* along by *n*, and rules for broadcast values (the same,
+dealt from a list, blended from the first dancer to the last, or random from a seed) for size,
+spin, speed and phase, as the choreographies already do for dance.
 
-- **Same:** everyone gets the value.
-- **Enumerated:** values from a list, dealt out in order.
-- **Interpolated:** from one value at the first to another at the last, by order or by reach.
-- **Randomised:** each dancer a value from a range, from a seed so it can be repeated.
+## Moving Sims by hand
 
-Size, spin, speed, phase and dance then all become things a selection can be given in any of those
-ways, which is what the choreographies above already do for dance.
+A Sim's pie has Slide: the Sim follows the pointer across the floor (with the rest of the selection,
+when it is selected) until the next click, or Esc. A formation stops placing them, so they stay where
+they are put.
+
+## Scramble suits
+
+After the suits in *A Scanner Darkly*: each selected Sim wears a different whole character (body,
+head and hands, never mixed parts) every frame, or every few frames (H, and a rate). Turning it off
+gives everyone their own back. Each character's parts are loaded once and shared, and each Sim's GPU
+buffers are kept by body part, not by mesh, so 256 Sims changing every frame use the same 1,024
+buffers and hold 120 frames a second.
+
+## Next
+
+- **Walking between formations.** A walking machine, like The Sims' routing but better, to move
+  dancers to their new places on foot. New dancers run in and leaving ones run out, or grow from
+  nothing and shrink to nothing.
+- **Recording, snapshots and playback,** on the shared command system, `@hyperties/commands` and
+  `@hyperties/stream` (the Machine Room's
+  [EVENTS.md](micropolis-machine-room/EVENTS.md)): every change to a production number becomes a
+  command on the bus, so keys, menus, pies, panels, Snap! scripts and language models all go through
+  one list; the bus's log records a performance in dance time, a snapshot is the production state as
+  one document, and playback dispatches the recording again.
+- **Snap! choreography.** Children script dances in Snap! blocks: formations, sequences and cues on
+  the beat. The model is the halftime parade in Edmark's *Thinkin' Things Collection 3*, which Alan
+  Kay named as a precursor of block programming
+  ([the emails](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/alan-kay/sources/2018-05-03-blockropolis-thinkin-things.md)):
+  a marching band on a football field, Sims carrying instruments.
+- **Webcam chroma key** behind the dancers.
+- **Warpomatic and cellular automata** over the trails.
+- **Into the Machine Room,** where VitaMoo gets outliners, inspectors and views of its own, and the
+  growing set of controls becomes something to explore and learn instead of one long sidebar.
+
+The Electropaint and Panel Library source Dave Tristram allowed into the IGL archive is in Will Wright
+Show for Food, with notes on where to look
+([panel-library-electropaint](https://github.com/SimHacker/WillWrightShowForFood/blob/main/characters/dave-tristram/sources/panel-library-electropaint/README.md)).
 
 ## Order of work
 
 1. Done: people, the seven formations, bouncing parameters, the five choreographies, ripple,
    glide, the keys, the controller, the sidebar panel, and next and previous person in first person.
-2. Selection as a set, with group, pattern and invert, and stepping a selection along.
+2. Done: selection as a set (Shift- and Ctrl-click, All, None, Invert, Every 2nd), Slide, scramble
+   suits, counting menus. Next: selection by group and pattern, and stepping a selection along.
 3. Broadcast rules (same, enumerated, interpolated, randomised) for size, spin, speed and phase.
 4. Formations saved as scenes, so a number you play can be kept and loaded like Stadium.
 5. Music: the conductor from the dance party design, with bouncing parameters locked to the beat.

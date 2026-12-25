@@ -964,7 +964,11 @@
 		actorOptions = opts;
 		showActorGroup = bodies.length > 0;
 
-		if (bodies.length === 1) {
+		if (s.selectionKind === 'some') {
+			const n = s.selection.length;
+			opts.unshift({ value: 'group', label: n ? `-- ${n} selected --` : '-- nobody selected --' });
+			actorSelValue = 'group';
+		} else if (bodies.length === 1) {
 			actorSelValue = '0';
 		} else if (bodies.length > 1) {
 			actorSelValue = String(s.selectedActor);
@@ -997,25 +1001,34 @@
 				if (m) animSelValue = m;
 			}
 		} else {
-			const firstChar = bodies[0]?.personData?.name;
-			const allSameChar = bodies.every((b) => b.personData?.name === firstChar);
-			if (allSameChar && firstChar && chars.length) {
-				const ci = chars.findIndex((c) => c.name === firstChar);
+			// The selected Sims (everyone, or a set): show their template and skill when they share
+			// one, and otherwise say how many different ones there are.
+			const chosen = s.selection.map((i) => bodies[i]).filter(Boolean);
+			if (!chosen.length) {
+				charSelValue = '';
+				animSelValue = '';
+				charPlaceholder = '-- nobody selected --';
+				animPlaceholder = '-- nobody selected --';
+				return;
+			}
+			const charNames = new Set(chosen.map((b) => b.personData?.name ?? ''));
+			if (charNames.size === 1 && chars.length) {
+				const ci = chars.findIndex((c) => c.name === [...charNames][0]);
 				charSelValue = ci >= 0 ? String(ci) : '';
 				charPlaceholder = '-- all --';
 			} else {
 				charSelValue = '';
-				charPlaceholder = '-- many --';
+				charPlaceholder = `-- ${charNames.size} different templates --`;
 			}
-			const firstAnim = bodies[0] ? activeSkillName(bodies[0]) : undefined;
-			const allSameAnim = bodies.every((b) => activeSkillName(b) === firstAnim);
-			if (allSameAnim && firstAnim) {
+			const animNames = new Set(chosen.map((b) => activeSkillName(b) ?? ''));
+			const firstAnim = [...animNames][0];
+			if (animNames.size === 1 && firstAnim) {
 				const m = matchSkillValue(firstAnim, anims);
 				animSelValue = m || '';
 				animPlaceholder = '-- all --';
 			} else {
 				animSelValue = '';
-				animPlaceholder = '-- many --';
+				animPlaceholder = `-- ${animNames.size} different skills --`;
 			}
 		}
 	}
@@ -1088,6 +1101,7 @@
 	}
 
 	function onActorPick(s: MooShowStage) {
+		if (actorSelValue === 'group') return;
 		const idx = parseInt(actorSelValue, 10);
 		if (isNaN(idx)) return;
 		s.selectActor(idx);
@@ -1102,7 +1116,9 @@
 		// Through someone's eyes, step person to person (All persons has no eyes).
 		const minIdx = bodies.length > 1 && s.cameraMode.kind === 'orbit' ? -1 : 0;
 		let idx = parseInt(actorSelValue, 10);
-		if (isNaN(idx)) idx = minIdx;
+		// From a set (-- 5 selected --), ‹ goes to its first Sim and › to its last.
+		if (isNaN(idx) && s.selectionKind === 'some' && s.selection.length) idx = (dir < 0 ? s.selection[0] : s.selection[s.selection.length - 1]) - dir;
+		else if (isNaN(idx)) idx = minIdx;
 		idx += dir;
 		if (idx < minIdx) idx = bodies.length - 1;
 		if (idx >= bodies.length) idx = minIdx;
@@ -1118,9 +1134,7 @@
 		if (inScene && sel >= 0) {
 			await s.replaceActorCharacter(sel, charIdx);
 		} else if (inScene && sel < 0) {
-			for (let i = 0; i < s.bodies.length; i++) {
-				await s.replaceActorCharacter(i, charIdx);
-			}
+			for (const i of s.selection) await s.replaceActorCharacter(i, charIdx);
 		} else {
 			await s.setCharacterSolo(charIdx);
 			rebuildActorOptions(s);
@@ -1152,6 +1166,7 @@
 		const inScene = s.activeScene !== null;
 		const sel = s.selectedActor;
 		if (inScene && sel >= 0) await s.setAnimation(name, sel);
+		else if (s.selectionKind === 'some') for (const i of s.selection) await s.setAnimation(name, i);
 		else await s.setAnimation(name);
 		syncEditingFromStage(s);
 	}
@@ -1285,7 +1300,9 @@
 						onSelectionChange: () => {
 							if (!stage) return;
 							const bodies = stage.bodies;
-							if (bodies.length > 1) {
+							if (stage.selectionKind === 'some' || actorOptions[0]?.value === 'group') {
+								rebuildActorOptions(stage);
+							} else if (bodies.length > 1) {
 								actorSelValue = String(stage.selectedActor);
 							}
 							syncEditingFromStage(stage);
@@ -1640,6 +1657,11 @@
 							<span class="prod-value">{prod.trails.fade === 0 ? 'never' : `fade ${Math.round(prod.trails.fade * 100)}%`}</span>
 						</div>
 						<div class="prod-param">
+							<button type="button" class="param-name" class:moving={prod.scramble.on} aria-pressed={prod.scramble.on} title="Scramble suits, as in A Scanner Darkly: each selected Sim a different whole character, over and over (H)" onclick={() => void st.setScramble(!prod?.scramble.on)}>Scramble {prod.scramble.on ? 'on' : 'off'}</button>
+							<input type="range" min="1" max="30" step="1" value={prod.scramble.every} aria-label="Frames between scramble-suit changes" title="Frames between changes: 1 is every frame" oninput={(e) => void st.setScramble(true, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+							<span class="prod-value">{prod.scramble.every === 1 ? 'every frame' : `every ${prod.scramble.every}`}</span>
+						</div>
+						<div class="prod-param">
 							<label for="prodGlide" title="Seconds to glide into a new formation">Glide</label>
 							<input id="prodGlide" type="range" min="0" max="5" step="0.05" value={prod.glide} oninput={(e) => st.setGlide((e.currentTarget as HTMLInputElement).valueAsNumber)} />
 							<span class="prod-value">{prod.glide.toFixed(1)}s</span>
@@ -1670,6 +1692,13 @@
 					</select>
 						<button type="button" class="step-btn" id="btnActorNext" title="Next person (hold Space or Enter to run through)" aria-label="Next person" disabled={!uiReady || packBusy} use:stepper={() => { if (stageRef) void stepActor(stageRef, 1); }}>&rsaquo;</button>
 					</div>
+					<div class="selection-row">
+						<button type="button" class="chip-btn" title="Select everyone (or click the floor)" onclick={() => stageRef?.selectAll()}>All</button>
+						<button type="button" class="chip-btn" title="Select nobody, then Shift- or Ctrl-click Sims to choose some" onclick={() => stageRef?.selectNone()}>None</button>
+						<button type="button" class="chip-btn" title="Swap who is selected and who is not: the other team" onclick={() => stageRef?.invertSelection()}>Invert</button>
+						<button type="button" class="chip-btn" title="Every other Sim: one of two teams (Invert for the other)" onclick={() => stageRef?.selectEvery(2)}>Every 2nd</button>
+					</div>
+					<p class="demo-field-hint">Shift- or Ctrl-click Sims to add them to the selection or take them out.</p>
 					</div>
 				</details>
 
@@ -2271,6 +2300,8 @@
 							<tr><td><kbd>X</kbd></td><td>Shuffle everyone's dances</td></tr>
 							<tr><td><kbd>U</kbd> <kbd>O</kbd></td><td>Less / more ripple outward</td></tr>
 							<tr><td><kbd>T</kbd></td><td>Trails: stop erasing the picture between frames</td></tr>
+							<tr><td><kbd>H</kbd></td><td>Scramble suits: each selected Sim a different character every frame</td></tr>
+							<tr><td><kbd>Shift</kbd>/<kbd>Ctrl</kbd>-click</td><td>Add a Sim to the selection, or take it out</td></tr>
 							<tr><td>A parameter's name</td><td>Press for its pie: bounce, wrap, smooth, drift, faster, slower, top and bottom limits, reset, and its graph (drag in the graph: up and down sets the value, across sets the speed)</td></tr>
 							<tr><td>Game controller</td><td>Left stick: parameter and people · right stick: camera · D-pad: formation and parameter · A next dance · B copy · X eyes · Y follow · bumpers: choreography · Back: bounce · Start: pause</td></tr>
 							<tr><th colspan="2">Spin and zoom</th></tr>

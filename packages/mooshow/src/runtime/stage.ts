@@ -124,6 +124,8 @@ export interface ProductionState {
     sequence: { dances: string[]; rule: SequenceRule; count: number; offset: number };
     /** Do not erase the picture between frames: trails. Fade is how much of the old picture goes each frame. */
     trails: { on: boolean; fade: number };
+    /** Scramble suits: every selected Sim a different character every `every` frames. */
+    scramble: { on: boolean; every: number };
     /** Which parameter the keyboard and controller adjust. */
     paramFocus: number;
     choreography: ChoreographyId;
@@ -261,7 +263,7 @@ export class MooShowStage {
     private _validationFrameCounter = 0;
     private _boneTransformBuffers = new Map<number, PipelineBuffer>();
     /** Each body's own deformed copy of each mesh it wears: bodies sharing a mesh must not share these. */
-    private _deformedOutputBuffers = new Map<number, Map<MeshData, GPUBuffer>>();
+    private _deformedOutputBuffers = new Map<number, Map<number, GPUBuffer>>();
     private _localPosesBuffers = new Map<number, GPUBuffer>();
     private _prioritiesBuffers = new Map<number, GPUBuffer>();
     private _lastValidation: { anim: string | null; deform: string | null; frame: number } = { anim: null, deform: null, frame: 0 };
@@ -632,8 +634,205 @@ export class MooShowStage {
         this._renderFrame();
     }
 
+    // ---- Scramble suits: every selected Sim a different whole character every frame ----
+
+    private _scramble = { on: false, every: 1, frame: 0 };
+    /** Costumes by skeleton, so a child is never dressed as an adult. */
+    private _suits = new Map<string, { mesh: any; texture: any }[][]>();
+    /** Each Sim's own costume, to give back when scrambling stops. */
+    private _ownMeshes = new WeakMap<Body, Body['meshes']>();
+
+    get scramble(): { on: boolean; every: number } {
+        return { on: this._scramble.on, every: this._scramble.every };
+    }
+
+    /**
+     * Scramble suits, after the suits in A Scanner Darkly: each selected Sim wears a different
+     * character, whole (body, head, hands), every `every` frames. Off gives everyone their own back.
+     */
+    async setScramble(on: boolean, every?: number): Promise<void> {
+        if (every !== undefined) this._scramble.every = Math.max(1, Math.min(120, Math.round(every)));
+        if (on && !this._suits.size) {
+            const chars = this.loader.index?.characters ?? [];
+            for (const c of chars) {
+                const skel = c.skeleton || 'adult';
+                const parts = await this.loader.costume(c);
+                if (!parts.length) continue;
+                const list = this._suits.get(skel) ?? [];
+                list.push(parts);
+                this._suits.set(skel, list);
+            }
+        }
+        this._scramble.on = on;
+        if (!on) {
+            for (const b of this._pool.length ? this._pool : this._bodies) {
+                const own = this._ownMeshes.get(b);
+                if (own) b.meshes = own;
+            }
+        }
+        this._productionChanged();
+        this._renderFrame();
+    }
+
+    private _tickScramble(): boolean {
+        if (!this._scramble.on || this._paused) return false;
+        if (++this._scramble.frame % this._scramble.every !== 0) return false;
+        for (const i of this.selection) {
+            const b = this._bodies[i];
+            if (!b?.skeleton) continue;
+            const suits = this._suits.get(b.personData?.skeleton || 'adult');
+            if (!suits?.length) continue;
+            if (!this._ownMeshes.has(b)) this._ownMeshes.set(b, b.meshes);
+            const boneMap = this._ownMeshes.get(b)![0]?.boneMap ?? new Map(b.skeleton.map((bone: any) => [bone.name, bone]));
+            const suit = suits[Math.floor(Math.random() * suits.length)];
+            b.meshes = suit.map((p) => ({ mesh: p.mesh, boneMap, texture: p.texture }));
+        }
+        return true;
+    }
+
+    // ---- Sliding Sims across the floor ----
+
+    /** The Sim being slid (with the rest of the selection, when it is in it), or -1. */
+    private _slideActor = -1;
+    private _slideLast: { x: number; z: number } | null = null;
+
+    get sliding(): boolean {
+        return this._slideActor >= 0;
+    }
+
+    /** Where the floor is under a point on the screen, or null when the point looks above the horizon. */
+    floorAt(clientX: number, clientY: number): { x: number; z: number } | null {
+        const r = this.canvas.getBoundingClientRect();
+        const nx = ((clientX - r.left) / (r.width || 1)) * 2 - 1;
+        const ny = 1 - ((clientY - r.top) / (r.height || 1)) * 2;
+        const { eye, target } = this._cameraView();
+        let fx = target.x - eye.x, fy = target.y - eye.y, fz = target.z - eye.z;
+        const fl = Math.hypot(fx, fy, fz) || 1;
+        fx /= fl; fy /= fl; fz /= fl;
+        // right = forward × up, up' = right × forward
+        let rx = -fz, rz = fx;
+        const rl = Math.hypot(rx, rz) || 1;
+        rx /= rl; rz /= rl;
+        const ux = -rz * fy, uy = rz * fx - rx * fz, uz = rx * fy;
+        const th = Math.tan((MOO_SHOW_VERTICAL_FOV_DEG / 2) * Math.PI / 180);
+        const aspect = (r.width || 1) / (r.height || 1);
+        const dx = fx + rx * nx * th * aspect + ux * ny * th;
+        const dy = fy + uy * ny * th;
+        const dz = fz + rz * nx * th * aspect + uz * ny * th;
+        if (dy >= -1e-4) return null;
+        const k = -eye.y / dy;
+        return { x: eye.x + dx * k, z: eye.z + dz * k };
+    }
+
+    /**
+     * Pick a Sim up and slide it across the floor with the pointer, until the next click (or Esc).
+     * When it is in the selection, the whole selection slides with it. A formation stops placing
+     * them, so they stay where they are put.
+     */
+    startSlide(actor: number, clientX?: number, clientY?: number): void {
+        if (!this._bodies[actor]) return;
+        if (this._formation) this.setFormation(null);
+        this._slideActor = actor;
+        this._slideLast = clientX !== undefined && clientY !== undefined ? this.floorAt(clientX, clientY) : null;
+        this._productionChanged();
+    }
+
+    stopSlide(): void {
+        this._slideActor = -1;
+        this._slideLast = null;
+    }
+
+    private _slideTo(clientX: number, clientY: number): void {
+        const at = this.floorAt(clientX, clientY);
+        if (!at) return;
+        const lead = this._bodies[this._slideActor];
+        if (!lead) { this.stopSlide(); return; }
+        const last = this._slideLast ?? { x: lead.x, z: lead.z };
+        const dx = at.x - last.x, dz = at.z - last.z;
+        this._slideLast = at;
+        const movers = this.isSelected(this._slideActor) ? this.selection : [this._slideActor];
+        for (const i of movers) {
+            const b = this._bodies[i];
+            if (b) { b.x += dx; b.z += dz; }
+        }
+        this._renderFrame();
+    }
+
+    // ---- Selection: one Sim, everyone, or a set of them ----
+
+    /** With the selection -1, the set of Sims selected; null means everyone. */
+    private _group: Set<number> | null = null;
+
+    /** True when Sim `i` is selected: the one, a member of the set, or anyone when all are. */
+    isSelected(i: number): boolean {
+        if (this._selectedActor >= 0) return i === this._selectedActor;
+        return this._group ? this._group.has(i) : true;
+    }
+
+    /** The selected Sims' numbers. */
+    get selection(): number[] {
+        if (this._selectedActor >= 0) return [this._selectedActor];
+        if (this._group) return [...this._group].filter((i) => i < this._bodies.length).sort((a, b) => a - b);
+        return this._bodies.map((_, i) => i);
+    }
+
+    /** 'one', 'all', or 'some' (a set, possibly empty). */
+    get selectionKind(): 'one' | 'all' | 'some' {
+        return this._selectedActor >= 0 ? 'one' : this._group ? 'some' : 'all';
+    }
+
+    private _setGroup(group: Set<number> | null): void {
+        const n = this._bodies.length;
+        if (group) for (const i of [...group]) if (i < 0 || i >= n) group.delete(i);
+        if (group && group.size === 1) {
+            this._group = null;
+            this.selectActor([...group][0]);
+            return;
+        }
+        if (group && group.size === n) group = null;
+        this._group = group;
+        this._selectedActor = -1;
+        this._plumbBobThrobStart = performance.now();
+        this.hooks.onSelectionChange?.(-1);
+        this._renderFrame();
+    }
+
+    /** Add Sim `i` to the selection, or take it out (Shift- or Ctrl-click). */
+    toggleSelected(i: number): void {
+        if (i < 0 || i >= this._bodies.length) return;
+        const now = new Set(this.selectionKind === 'all' ? [] : this.selection);
+        if (now.has(i)) now.delete(i);
+        else now.add(i);
+        this._setGroup(now);
+    }
+
+    selectAll(): void {
+        this._group = null;
+        this.selectActor(-1);
+        this.hooks.onSelectionChange?.(-1);
+    }
+
+    /** Nobody selected: commands for the selection go to nobody until some are chosen. */
+    selectNone(): void {
+        this._setGroup(new Set());
+    }
+
+    /** Everyone not selected becomes the selection (two teams, partners, the other half). */
+    invertSelection(): void {
+        const now = new Set(this.selection);
+        const kind = this.selectionKind;
+        this._setGroup(kind === 'all' ? new Set() : new Set(this._bodies.map((_, i) => i).filter((i) => !now.has(i))));
+    }
+
+    /** Select by pattern: every `every`th from `from` (so 2 and 0, 2 and 1 are the two teams). */
+    selectEvery(every: number, from = 0): void {
+        const k = Math.max(1, Math.round(every));
+        this._setGroup(new Set(this._bodies.map((_, i) => i).filter((i) => ((i - from) % k + k) % k === 0)));
+    }
+
     selectActor(idx: number): void {
         if (idx < -1 || idx >= this._bodies.length) return;
+        if (idx >= 0) this._group = null;
         // Looking out of someone's eyes or following them, the camera goes with the selection, as
         // The Sims moves its camera to the person you switch to.
         const mode = this._cameraMode;
@@ -776,6 +975,7 @@ export class MooShowStage {
         const mode = this._cameraMode;
         switch (e.key) {
             case 'Escape':
+                if (this._slideActor >= 0) { this.stopSlide(); return true; }
                 if (mode.kind === 'orbit') return false;
                 this.setCameraMode({ kind: 'orbit' });
                 (document.activeElement as HTMLElement | null)?.blur?.();
@@ -821,6 +1021,9 @@ export class MooShowStage {
                 return true;
             case 't': case 'T':
                 this.setTrails(this._trailMode !== 'force');
+                return true;
+            case 'h': case 'H':
+                void this.setScramble(!this._scramble.on);
                 return true;
             case 'i': case 'I': this.focusParam(-1); return true;
             case 'k': case 'K': this.focusParam(1); return true;
@@ -884,6 +1087,7 @@ export class MooShowStage {
                 ...p.def, value: p.value, bouncing: p.motion !== 'still', motion: p.motion, lo: p.lo, hi: p.hi, rate: p.rate,
             })),
             sequence: { ...this._sequence, dances: [...this._sequence.dances] },
+            scramble: this.scramble,
             trails: { on: this._trailMode === 'force', fade: this._trailFade },
             paramFocus: this._paramFocus,
             choreography: this._choreography,
@@ -1329,8 +1533,9 @@ export class MooShowStage {
 
     // ---- One Sim's settings, or everyone's (actor -1): the land between the menus ----
 
+    /** One Sim, or (with -1) the selected ones: everyone unless a set is selected. */
     private _targets(actor: number): Body[] {
-        return actor >= 0 ? (this._bodies[actor] ? [this._bodies[actor]] : []) : this._bodies;
+        return actor >= 0 ? (this._bodies[actor] ? [this._bodies[actor]] : []) : this.selection.map((i) => this._bodies[i]);
     }
 
     /** How fast a Sim dances: 1 as authored. */
@@ -1387,14 +1592,14 @@ export class MooShowStage {
     }
 
     setActorScale(actor: number, scale: number): void {
-        const targets = actor >= 0 ? [this._bodies[actor]] : this._bodies;
+        const targets = this._targets(actor);
         for (const b of targets) if (b) b.scale = Math.max(0.05, Math.min(20, scale));
         this._renderFrame();
     }
 
     /** Spin a Sim (or everyone, with -1) like a top: degrees a frame, slowing as it goes. */
     kickSpin(actor: number, degreesPerFrame: number): void {
-        const targets = actor >= 0 ? [this._bodies[actor]] : this._bodies;
+        const targets = this._targets(actor);
         for (const b of targets) if (b) b.spinVelocity += degreesPerFrame;
         this._renderFrame();
     }
@@ -1404,7 +1609,7 @@ export class MooShowStage {
      * `ms` while the ones playing fade out and are dropped when silent.
      */
     async crossfadeAnimation(animName: string, actor: number, ms = 400): Promise<void> {
-        const targets = actor >= 0 ? [actor] : this._bodies.map((_, i) => i);
+        const targets = actor >= 0 ? [actor] : this.selection;
         const ticks = Math.max(1, ms);
         await Promise.all(targets.map(async (i) => {
             const body = this._bodies[i];
@@ -1550,6 +1755,7 @@ export class MooShowStage {
     private _loop = (timestamp: number): void => {
         if (!this._running) return;
         let needsRender = this._tickProduction(timestamp);
+        if (this._tickScramble()) needsRender = true;
 
         if (!this._paused) {
             if (this._lastFrameTime === 0) this._lastFrameTime = timestamp;
@@ -1567,11 +1773,7 @@ export class MooShowStage {
 
         if (this.spin.tickMomentum()) {
             if (this._bodies.length > 0) {
-                if (this._selectedActor >= 0 && this._selectedActor < this._bodies.length) {
-                    this._bodies[this._selectedActor].spinOffset += this.spin.rotationVelocity;
-                } else {
-                    for (const b of this._bodies) b.spinOffset += this.spin.rotationVelocity;
-                }
+                this._bodies.forEach((b, i) => { if (this.isSelected(i)) b.spinOffset += this.spin.rotationVelocity; });
             } else {
                 this.spin.rotY += this.spin.rotationVelocity;
                 if (this.spin.rotY > 360) this.spin.rotY -= 360;
@@ -1591,8 +1793,7 @@ export class MooShowStage {
         const rv = this.spin.rotationVelocity;
         const saved = this.spin.rotationVelocity;
         for (let i = 0; i < this._bodies.length; i++) {
-            const isSelected = (this._selectedActor < 0 || i === this._selectedActor);
-            if (isSelected) {
+            if (this.isSelected(i)) {
                 tickTopPhysics(this._bodies[i].top, rv);
             } else if (this._bodies[i].top.active) {
                 tickTopPhysics(this._bodies[i].top, 0);
@@ -1722,18 +1923,23 @@ export class MooShowStage {
         };
     }
 
-    private _deformedOutputFor(renderer: VitaMooRenderer, bi: number, mesh: MeshData, bind: GpuMeshBoneBindContext): GPUBuffer {
-        let byMesh = this._deformedOutputBuffers.get(bi);
-        if (!byMesh) {
-            byMesh = new Map();
-            this._deformedOutputBuffers.set(bi, byMesh);
+    /**
+     * A Sim's deformed-vertex buffer for its `slot`th body part (body, head, hands). Kept by slot, not
+     * by mesh, so a Sim that changes costume (an outfit, or scramble suits every frame) reuses its
+     * buffers, growing one only when a larger mesh needs it.
+     */
+    private _deformedOutputFor(renderer: VitaMooRenderer, bi: number, slot: number, mesh: MeshData, bind: GpuMeshBoneBindContext): GPUBuffer {
+        let bySlot = this._deformedOutputBuffers.get(bi);
+        if (!bySlot) {
+            bySlot = new Map();
+            this._deformedOutputBuffers.set(bi, bySlot);
         }
         const bytes = renderer.deformedOutputBytes(mesh, bind);
-        let buf = byMesh.get(mesh);
+        let buf = bySlot.get(slot);
         if (!buf || buf.size < bytes) {
             buf?.destroy();
-            buf = renderer.createDeformedOutputBuffer(bytes, `deformed-body${bi}:${mesh.name}`);
-            byMesh.set(mesh, buf);
+            buf = renderer.createDeformedOutputBuffer(bytes, `deformed-body${bi}:part${slot}`);
+            bySlot.set(slot, buf);
         }
         return buf;
     }
@@ -2073,7 +2279,7 @@ export class MooShowStage {
                                 mesh,
                                 work.boneGpuBuffer,
                                 work.meshBoneBind,
-                                this._deformedOutputFor(renderer, work.bi, mesh, work.meshBoneBind),
+                                this._deformedOutputFor(renderer, work.bi, mi, mesh, work.meshBoneBind),
                                 tapDeform ? undefined : wtp,
                             );
                             work.gpuDeformedBuffers.push(deformedBuf);
@@ -2214,9 +2420,7 @@ export class MooShowStage {
                 ? 1 + THROB_AMP * Math.sin((throbElapsed / THROB_MS) * Math.PI)
                 : 1;
             const basePlumbSize = 0.18;
-            const indicesToDraw = (this._selectedActor >= 0 && this._selectedActor < this._bodies.length)
-                ? [this._selectedActor]
-                : this._bodies.map((_, i) => i);
+            const indicesToDraw = this.selection;
 
             const drawPlumbBob = (bi: number, body: Body) => {
                 if (!body.skeleton) return;
@@ -2422,11 +2626,16 @@ export class MooShowStage {
                             });
                         }
                     }
-                    if (picked >= 0) {
+                    if (picked >= 0 && (e.shiftKey || e.ctrlKey || e.metaKey)) {
+                        // Shift- or Ctrl-click adds a Sim to the selection or takes it out.
+                        this.toggleSelected(picked);
+                    } else if (this._slideActor >= 0) {
+                        this._slideActor = -1;
+                    } else if (picked >= 0) {
                         this.selectActor(picked);
                         this.hooks.onPick?.(picked, e.clientX, e.clientY);
-                    } else if (this._bodies.length > 1) {
-                        this.selectActor(-1);
+                    } else if (this._bodies.length > 1 && !(e.shiftKey || e.ctrlKey || e.metaKey)) {
+                        this.selectAll();
                     }
                 } else if (this._bodies.length > 1) {
                     this.selectActor(-1);
@@ -2436,6 +2645,10 @@ export class MooShowStage {
         });
 
         c.addEventListener('mousemove', (e: MouseEvent) => {
+            if (this._slideActor >= 0) {
+                this._slideTo(e.clientX, e.clientY);
+                return;
+            }
             if (this.spin.isDragging) return;
             if (this._bodies.length === 0) return;
             this._scheduleHoverPick(e);
@@ -2452,11 +2665,7 @@ export class MooShowStage {
             const { spinDelta, zoomDelta, tiltDelta, isOrbit } = this.spin.drag(e.clientX, e.clientY);
 
             if (this._bodies.length > 0 && !isOrbit) {
-                if (this._selectedActor >= 0 && this._selectedActor < this._bodies.length) {
-                    this._bodies[this._selectedActor].spinOffset += spinDelta;
-                } else {
-                    for (const b of this._bodies) b.spinOffset += spinDelta;
-                }
+                this._bodies.forEach((b, i) => { if (this.isSelected(i)) b.spinOffset += spinDelta; });
             } else {
                 this.spin.rotY += spinDelta;
                 if (this.spin.rotY > 360) this.spin.rotY -= 360;

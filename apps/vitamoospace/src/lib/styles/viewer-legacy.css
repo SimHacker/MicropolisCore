@@ -623,6 +623,28 @@
 	width: 100%;
 }
 
+.vitamoo-legacy .selection-row {
+	display: flex;
+	gap: 4px;
+	margin-top: 4px;
+}
+
+.vitamoo-legacy .chip-btn {
+	flex: 1;
+	background: var(--bg-input);
+	color: var(--text-primary);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	font-size: 11px;
+	padding: 3px 0;
+	cursor: pointer;
+}
+
+.vitamoo-legacy .chip-btn:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
 .vitamoo-legacy .bounce-btn {
 	background: var(--bg-input);
 	color: var(--text-primary);
