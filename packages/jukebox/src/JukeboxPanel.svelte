@@ -50,8 +50,9 @@
 		<div class="now">
 			{#if t?.album.cover}<img class="cover" src={t.album.cover} alt="{t.album.title} cover" />{/if}
 			<div class="what">
-				<div class="title">{view.current ? (t ? t.track.title : view.items[view.index]?.label) : 'Nothing playing'}</div>
-				{#if t}<div class="by">{t.track.artist} · <i>{t.album.title}</i> ({t.album.year}) · track {t.track.track}</div>{/if}
+				{@const name = view.current ? (t ? t.track.title : view.items[view.index]?.label) : 'Nothing playing'}
+				<div class="title" title={name}>{name}</div>
+				{#if t}<div class="by" title="{t.track.artist}, {t.album.title} ({t.album.year}), track {t.track.track}">{t.track.artist} · <i>{t.album.title}</i> ({t.album.year}) · track {t.track.track}</div>{/if}
 				<!-- The time first, in figures of one width, then the state, on one line that never wraps, so
 				     nothing below moves when the state changes. -->
 				<div class="state" title="{STATE_TEXT[view.state] ?? view.state}{view.interrupted === 'pause' ? ', held by the game' : view.interrupted === 'duck' ? ', quietened by the game' : ''}">
@@ -112,13 +113,14 @@
 	.cover { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; flex: 0 0 auto; }
 	.compact .cover { width: 40px; height: 40px; }
 	.title { font-size: 14px; font-weight: 700; }
+	.title, .by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.what { flex: 1; min-width: 0; }
 	.by, .state { opacity: 0.8; }
 	.state { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.clock { font-variant-numeric: tabular-nums; }
 	.controls { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-	.controls button { min-width: 30px; padding: 3px 6px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06); color: inherit; cursor: pointer; }
-	.controls button.big { font-size: 15px; }
+	.controls button { height: 28px; min-width: 30px; padding: 0 6px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06); color: inherit; cursor: pointer; }
+	.controls button.big { min-width: 38px; }
 	.controls button.on { background: rgba(120, 200, 255, 0.35); }
 	.controls input[type='range'] { flex: 1; min-width: 60px; }
 	.note { margin: 0; opacity: 0.8; font-style: italic; }
