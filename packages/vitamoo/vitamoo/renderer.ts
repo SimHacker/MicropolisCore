@@ -419,7 +419,26 @@ type PickLayerTextures = {
 
 const PICK_READ_BYTES_PER_ROW = 256;
 
+/** Everything mooshow's stage asks of a renderer: {@link Renderer} (WebGPU) and GlRenderer (WebGL 2) both give it. */
+export type VitaMooRenderer = Pick<Renderer,
+    | 'clear' | 'fadeScreen' | 'endFrame' | 'setViewport' | 'setCamera' | 'setHighlight' | 'setDebugSlice'
+    | 'setPlumbBobMeshes' | 'setPlumbBobScale' | 'setPlumbBobUiLighting' | 'setSceneLighting' | 'setCulling'
+    | 'drawMesh' | 'drawDiamond' | 'readObjectIdAt' | 'getTextureFactory'
+    | 'getGpuCharacterPipelineCaps' | 'getGpuLimits'
+    | 'getDevice' | 'getQueue' | 'getGpuSkillCache' | 'createComputeEncoder' | 'submitComputeEncoder'
+    | 'encodeMultiPracticeGpuInit' | 'encodeMultiPracticeGpuApply' | 'encodeMultiPracticeGpuPropagate'
+    | 'encodeDeformMeshGpu' | 'deformedOutputBytes' | 'createDeformedOutputBuffer' | 'encodeWorldTransformGpu'
+    | 'drawMeshFromGpuDeformed' | 'getTapBuffer' | 'readbackTap'
+> & {
+    readonly backend: 'webgpu' | 'webgl';
+    /** Called once if the renderer can no longer draw (WebGPU's device lost), so the stage can start another. */
+    onFailure?: ((why: string) => void) | null;
+};
+
 export class Renderer {
+    readonly backend = 'webgpu' as const;
+    /** Called once if the device is lost, so the stage can start another renderer. */
+    onFailure: ((why: string) => void) | null = null;
     private static loggedMeshes = new Set<string>();
     private static diamondMesh: MeshData | null = null;
     private static _passLogCount = 0;
@@ -535,6 +554,7 @@ export class Renderer {
         });
         void device.lost.then((info) => {
             console.error(`[Renderer] WebGPU device lost (${info.reason}): ${info.message}`);
+            this.onFailure?.(`WebGPU device lost (${info.reason}): ${info.message}`);
         });
         if (this.verbose) {
             const l = device.limits;

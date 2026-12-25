@@ -83,7 +83,8 @@ export {
     MESH_FRAGMENT_DEBUG_MODE_MAX,
     meshFragmentDebugModeLabel,
 } from './renderer.js';
-export type { MeshFragmentDebugModeId, RendererCreateOptions } from './renderer.js';
+export type { MeshFragmentDebugModeId, RendererCreateOptions, VitaMooRenderer } from './renderer.js';
+export { GlRenderer } from './renderer-gl.js';
 export type {
     GpuResourceKind,
     GpuResourceAllocatedEvent,

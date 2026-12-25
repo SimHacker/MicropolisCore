@@ -12,4 +12,4 @@ export { HolodeckStage, type HolodeckStageOptions } from './holodeck-stage.js';
 export { GpuUniformPool, GpuVertexBufferPool } from './buffer-pool.js';
 export * from './instrumentation.js';
 export * from './pipeline-buffer.js';
-export { parseBMP, loadTexture, type TextureHandle } from './texture.js';
+export { parseBMP, loadTexture, decodeTextureImage, type TextureHandle } from './texture.js';

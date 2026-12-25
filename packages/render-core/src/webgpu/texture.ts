@@ -171,6 +171,31 @@ function decodeRLE8(
     }
 }
 
+/**
+ * A texture file's pixels, unpremultiplied, top row first: BMP by parseBMP, anything else by the
+ * browser's decoder. Shared by the WebGPU and WebGL renderers, so both see the same pixels.
+ */
+export async function decodeTextureImage(url: string): Promise<ImageBitmap> {
+    const ext = url.split('.').pop()?.toLowerCase() ?? '';
+    try {
+        if (ext === 'bmp') {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
+            const buffer = await response.arrayBuffer();
+            const { width, height, data } = parseBMP(buffer);
+            const imageData = new ImageData(new Uint8ClampedArray(data), width, height);
+            return await createImageBitmap(imageData, { premultiplyAlpha: 'none' });
+        }
+        const response = await fetch(url, { mode: 'cors' });
+        if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}: ${url}`);
+        const blob = await response.blob();
+        return await createImageBitmap(blob, { premultiplyAlpha: 'none' });
+    } catch (e) {
+        console.warn('[texture] could not load', url, e);
+        throw e;
+    }
+}
+
 // Load a texture from a file. Detects format by extension.
 // BMP: parseBMP (8/24/32 bpp, BI_RGB + BI_RLE8) → ImageData → createImageBitmap → copyExternalImageToTexture.
 //      Success log when verbose: "[texture] loaded <url> WxH". Verify in-render with ?debugSlice=1 (UV as color) or debugSlice=0 (normal).
@@ -182,27 +207,7 @@ export async function loadTexture(
     verbose = false,
     instrumentation?: GpuInstrumentationCallbacks,
 ): Promise<TextureHandle> {
-    const ext = url.split('.').pop()?.toLowerCase() ?? '';
-    let bitmap: ImageBitmap;
-
-    try {
-        if (ext === 'bmp') {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
-            const buffer = await response.arrayBuffer();
-            const { width, height, data } = parseBMP(buffer);
-            const imageData = new ImageData(new Uint8ClampedArray(data), width, height);
-            bitmap = await createImageBitmap(imageData, { premultiplyAlpha: 'none' });
-        } else {
-            const response = await fetch(url, { mode: 'cors' });
-            if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}: ${url}`);
-            const blob = await response.blob();
-            bitmap = await createImageBitmap(blob, { premultiplyAlpha: 'none' });
-        }
-    } catch (e) {
-        console.warn('[texture] loadTexture failed:', url, e);
-        throw e;
-    }
+    const bitmap = await decodeTextureImage(url);
 
     const w = bitmap.width;
     const h = bitmap.height;

@@ -117,6 +117,30 @@ export class ContentLoader {
         if (this.verbose) console.log('[content-loader] setTextureFactory', factory ? 'ok' : 'null');
     }
 
+    /**
+     * After the renderer was replaced (its GPU device lost), load every texture again through the new
+     * texture factory, and put the new handles into `bodies` where the old ones were.
+     */
+    async reloadTextures(bodies: { meshes: { texture?: TextureHandle | null }[] }[]): Promise<void> {
+        const nameOf = new Map<TextureHandle, string>();
+        for (const [name, tex] of this._textureCache) nameOf.set(tex, name);
+        this._textureCache.clear();
+        let missing = 0;
+        for (const body of bodies) {
+            for (const entry of body.meshes) {
+                if (!entry.texture) continue;
+                const name = nameOf.get(entry.texture);
+                if (!name) {
+                    missing++;
+                    entry.texture = null;
+                    continue;
+                }
+                entry.texture = await this.getTexture(name);
+            }
+        }
+        if (missing) console.warn(`[content-loader] reloadTextures: ${missing} textures had no name to load again; drawn untextured`);
+    }
+
     /** Clears parsed asset caches so a new index (e.g. another demo pack) does not reuse stale entries. */
     prepareForReload(): void {
         this._index = null;

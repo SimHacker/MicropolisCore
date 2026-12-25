@@ -1,6 +1,7 @@
 /// <reference types="@webgpu/types" />
 import {
     Renderer,
+    GlRenderer,
     ObjectIdType,
     updateTransforms,
     deformMesh,
@@ -34,10 +35,23 @@ import type {
     PracticeGpuParams,
     GpuMeshBoneBindContext,
     MeshData,
+    VitaMooRenderer,
 } from 'vitamoo';
 import { MOO_SHOW_VERTICAL_FOV_DEG } from '../camera-defaults.js';
 
-type ResolvedRenderer = Awaited<ReturnType<typeof Renderer.create>> | null;
+type ResolvedRenderer = VitaMooRenderer | null;
+type RendererBackendName = VitaMooRenderer['backend'];
+
+/** `?renderer=` (or `?vitamooRenderer=`) names: webgpu (gpu), webgl (webgl2, gl). */
+function rendererFromUrl(): RendererBackendName | null {
+    if (typeof window === 'undefined') return null;
+    const q = new URLSearchParams(window.location.search);
+    switch ((q.get('vitamooRenderer') ?? q.get('renderer') ?? '').toLowerCase()) {
+        case 'webgpu': case 'gpu': return 'webgpu';
+        case 'webgl': case 'webgl2': case 'gl': return 'webgl';
+        default: return null;
+    }
+}
 type RendererWithDebug = NonNullable<ResolvedRenderer> & { setDebugSlice(mode: number): void };
 
 const SPEED_KEY_SLIDER: Record<string, number> = {
@@ -240,14 +254,9 @@ export class MooShowStage {
         this.canvas.width = this.canvas.clientWidth;
         this.canvas.height = this.canvas.clientHeight;
         const plumbBobUrl = this._plumbBobUrl;
-        this._renderer = Renderer.create(this.canvas, {
-            verbose: this._verbose,
-            instrumentation: this._gpuInstrumentation,
-        }).catch((e) => {
-            console.error('WebGPU init failed:', e);
-            return null;
-        }).then(async (r) => {
+        this._renderer = this._createRenderer().then(async (r) => {
             if (r) {
+                r.onFailure = (why) => void this._recoverRenderer(r, why);
                 this._gpuCapsCache = r.getGpuCharacterPipelineCaps();
                 this.loader.setTextureFactory(r.getTextureFactory());
                 r.setViewport(0, 0, this.canvas.width, this.canvas.height);
@@ -255,7 +264,8 @@ export class MooShowStage {
                     const url = /^https?:\/\//i.test(plumbBobUrl) ? plumbBobUrl : this.loader.baseUrl + plumbBobUrl;
                     try {
                         const meshes = await loadGltfMeshes(url);
-                        r.setPlumbBobMeshes(meshes.length > 0 ? meshes : null);
+                        this._plumbBobMeshes = meshes.length > 0 ? meshes : null;
+                        r.setPlumbBobMeshes(this._plumbBobMeshes);
                     } catch (e) {
                         console.warn('Failed to load plumb-bob glTF:', url, e);
                     }
@@ -275,6 +285,79 @@ export class MooShowStage {
             }
             return r;
         });
+    }
+
+    /**
+     * WebGPU, else WebGL 2: the first that starts. `?renderer=webgpu` or `webgl` uses that one only,
+     * for testing. Every renderer that does not start is logged, with why.
+     */
+    private async _createRenderer(): Promise<VitaMooRenderer | null> {
+        const forced = rendererFromUrl();
+        const order: RendererBackendName[] = forced ? [forced] : ['webgpu', 'webgl'];
+        const options = { verbose: this._verbose, instrumentation: this._gpuInstrumentation };
+        for (let i = 0; i < order.length; i++) {
+            const backend = order[i];
+            try {
+                const r: VitaMooRenderer = backend === 'webgpu'
+                    ? await Renderer.create(this.canvas, options)
+                    : await GlRenderer.create(this.canvas, options);
+                console.log(`[stage] drawing with ${backend}${forced ? ', as the address asks' : ''}`);
+                this._rendererBackend = backend;
+                return r;
+            } catch (e) {
+                const next = order[i + 1];
+                console.warn(`[stage] the ${backend} renderer did not start${next ? `; trying ${next}` : ''}:`, e);
+            }
+        }
+        console.error(forced
+            ? `[stage] no renderer: ?renderer=${forced} was asked for, and this browser can't run it`
+            : '[stage] no renderer: this browser offers neither WebGPU nor WebGL 2');
+        return null;
+    }
+
+    /** Which renderer draws: 'webgpu', 'webgl', or null before one has started. */
+    get rendererBackend(): RendererBackendName | null {
+        return this._rendererBackend;
+    }
+
+    private _rendererBackend: RendererBackendName | null = null;
+    /** The plumb-bob's meshes from glTF, kept to hand to a renderer started after a failure. */
+    private _plumbBobMeshes: MeshData[] | null = null;
+    private _recovering = false;
+
+    /**
+     * The renderer can no longer draw (WebGPU lost its device: a driver reset, the GPU taken away).
+     * Start another on the same canvas, WebGPU first, and load the textures again through it; the
+     * scene and its Sims stay as they are.
+     */
+    private async _recoverRenderer(failed: VitaMooRenderer, why: string): Promise<void> {
+        if (this._recovering || this._renderer !== failed) return;
+        this._recovering = true;
+        console.warn(`[stage] the ${failed.backend} renderer failed (${why}); starting another`);
+        try {
+            this._destroyBodyGpuScratch();
+            this._renderer = null;
+            const r = await this._createRenderer();
+            if (!r) {
+                console.error('[stage] no renderer would start again; the stage is blank');
+                return;
+            }
+            r.onFailure = (w) => void this._recoverRenderer(r, w);
+            this.loader.setTextureFactory(r.getTextureFactory());
+            r.setViewport(0, 0, this.canvas.width, this.canvas.height);
+            r.setPlumbBobMeshes(this._plumbBobMeshes);
+            r.setPlumbBobScale(this._plumbBobScale);
+            r.setPlumbBobUiLighting(this._plumbBobUiAmbient, this._plumbBobUiDiffuse);
+            const sl = this._sceneLighting;
+            if (sl) r.setSceneLighting(sl.ambient, sl.diffuseFactor);
+            await this.loader.reloadTextures(this._bodies);
+            this._gpuCapsCache = r.getGpuCharacterPipelineCaps();
+            this._renderer = r;
+            console.log(`[stage] drawing again, with ${r.backend}`);
+            this._renderFrame();
+        } finally {
+            this._recovering = false;
+        }
     }
 
     private async _getRenderer(): Promise<ResolvedRenderer | null> {
@@ -757,7 +840,7 @@ export class MooShowStage {
     }
 
     /** Body `bi`'s own buffer for its deformed copy of `mesh`, made or grown as needed. */
-    private _deformedOutputFor(renderer: Renderer, bi: number, mesh: MeshData, bind: GpuMeshBoneBindContext): GPUBuffer {
+    private _deformedOutputFor(renderer: VitaMooRenderer, bi: number, mesh: MeshData, bind: GpuMeshBoneBindContext): GPUBuffer {
         let byMesh = this._deformedOutputBuffers.get(bi);
         if (!byMesh) {
             byMesh = new Map();
@@ -875,14 +958,15 @@ export class MooShowStage {
             gpuDeformedBuffers: (GPUBuffer | null)[];
         };
 
-        const device = renderer.getDevice();
-        const queue = renderer.getQueue();
         const animWorks: AnimWork[] = [];
         const gpuBodyWorks: GpuBodyWork[] = [];
         const gpuDeformedByBody = new Map<number, (GPUBuffer | null)[]>();
         const gpuMeshBoneBindByBody = new Map<number, GpuMeshBoneBindContext>();
 
         if (deformBackend === 'gpu') {
+            // Only a renderer with GPU compute (WebGPU) is asked for its device.
+            const device = renderer.getDevice();
+            const queue = renderer.getQueue();
             for (let bi = 0; bi < this._bodies.length; bi++) {
                 const body = this._bodies[bi];
                 if (!body.skeleton) continue;
