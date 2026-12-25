@@ -210,6 +210,13 @@
 	type SidebarTab = 'demo' | 'roots' | 'catalog' | 'help' | 'debug';
 	const SIDEBAR_TAB_ORDER: SidebarTab[] = ['demo', 'roots', 'catalog', 'help', 'debug'];
 	let sidebarTab = $state<SidebarTab>('demo');
+	/**
+	 * Roots and Catalog scan Sims content in folders on the computer the VitaMoo server runs on,
+	 * through its /api/files routes. A static site (vitamoo.space, micropolisweb.com) has no such
+	 * server, so those tabs are shown only when it answers.
+	 */
+	let filesServer = $state(false);
+	const visibleTabs = $derived(filesServer ? SIDEBAR_TAB_ORDER : SIDEBAR_TAB_ORDER.filter((t) => t !== 'roots' && t !== 'catalog'));
 	let sidebarWidth = $state(280);
 	let sidebarCollapsed = $state(false);
 	let bottomBarCollapsed = $state(false);
@@ -236,6 +243,7 @@
 	}
 
 	function handleSidebarTabKeydown(e: KeyboardEvent, tab: SidebarTab): void {
+		const SIDEBAR_TAB_ORDER = visibleTabs;
 		const currentIndex = SIDEBAR_TAB_ORDER.indexOf(tab);
 		if (currentIndex < 0) return;
 		let nextIndex = currentIndex;
@@ -429,8 +437,12 @@
 			const result = await requestJson<{ roots: ScanRoot[] }>('/api/files/roots');
 			scanRoots = result.roots;
 			filesApiError = null;
+			filesServer = true;
 		} catch (error) {
-			filesApiError = `Roots API unavailable: ${errorMessageFromUnknown(error)}`;
+			// No file server (a static site): the Roots and Catalog tabs stay hidden. Once it has
+			// answered, a later failure is shown in the tab.
+			if (filesServer) filesApiError = `The file server stopped answering: ${errorMessageFromUnknown(error)}`;
+			else console.info('[VitaMooSpace] no file server here; the Roots and Catalog tabs are hidden');
 		} finally {
 			filesBusy = false;
 		}
@@ -1089,8 +1101,9 @@
 		let stage: MooShowStage | null = null;
 		let msgInterval: ReturnType<typeof setInterval> | null = null;
 
-		void refreshScanRoots();
-		void refreshCatalogRows(true);
+		void refreshScanRoots().then(() => {
+			if (filesServer) void refreshCatalogRows(true);
+		});
 
 		const pathRoot = (base || '').replace(/\/$/, '');
 		const assetsBaseUrl = `${pathRoot}/data/`;
@@ -1275,6 +1288,7 @@
 							onkeydown={(e) => handleSidebarTabKeydown(e, 'demo')}
 						>Demo</button
 						>
+						{#if filesServer}
 						<button
 							type="button"
 							class="sidebar-tab"
@@ -1287,6 +1301,8 @@
 							onkeydown={(e) => handleSidebarTabKeydown(e, 'roots')}
 						>Roots</button
 						>
+						{/if}
+						{#if filesServer}
 						<button
 							type="button"
 							class="sidebar-tab"
@@ -1299,6 +1315,7 @@
 							onkeydown={(e) => handleSidebarTabKeydown(e, 'catalog')}
 						>Catalog</button
 						>
+						{/if}
 						<button
 							type="button"
 							class="sidebar-tab"
@@ -1503,15 +1520,23 @@
 					id="sidebar-panel-roots"
 					aria-labelledby="sidebar-tab-roots"
 				>
-					<h2 class="help-tab-title">Roots</h2>
+					<h2 class="help-tab-title">Your Sims files</h2>
 					<p class="help-intro">
-						Add root paths and content filters, then scan and rescan using stored root specs.
+						These two tabs read The Sims content (characters, skins, animations, objects,
+						saved families) from folders on the computer this VitaMoo server runs on: your own
+						computer, when you run VitaMoo yourself. Your browser does not read your disk, and
+						nothing is uploaded.
+					</p>
+					<p class="help-intro">
+						Add a folder below (your The Sims installation, a save folder, or a folder of
+						downloads), choose what to look for, and scan it. What it finds is listed under
+						Catalog.
 					</p>
 					{#if filesApiError}
 						<p class="files-error" role="alert">{filesApiError}</p>
 					{/if}
 					<div class="files-add">
-						<label class="demo-field-label" for="rootPathInput">Root path</label>
+						<label class="demo-field-label" for="rootPathInput">Folder</label>
 						<input
 							id="rootPathInput"
 							type="text"
@@ -1519,22 +1544,22 @@
 							bind:value={rootPathInput}
 							disabled={filesBusy}
 						/>
+						<label class="demo-field-label" for="rootNameInput">Name (optional)</label>
 						<input
 							id="rootNameInput"
 							type="text"
-							placeholder="Optional root name (defaults from path basename)"
+							placeholder="Defaults to the folder's name"
 							bind:value={rootNameInput}
 							disabled={filesBusy}
 						/>
-						<label class="demo-field-label" for="rootNameInput">Root name (optional)</label>
+						<label class="demo-field-label" for="rootDescriptionInput">Description (optional)</label>
 						<input
 							id="rootDescriptionInput"
 							type="text"
-							placeholder="Description (e.g. Zombie Sims Archive, random web downloads)"
+							placeholder="e.g. Zombie Sims archive, web downloads"
 							bind:value={rootDescriptionInput}
 							disabled={filesBusy}
 						/>
-						<label class="demo-field-label" for="rootDescriptionInput">Root description</label>
 						<fieldset class="root-types-fieldset">
 							<legend class="demo-field-label">Content filter</legend>
 							<label class="root-type-option">

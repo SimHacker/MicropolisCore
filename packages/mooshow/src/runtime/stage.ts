@@ -735,9 +735,10 @@ export class MooShowStage {
         const dir = ((body.direction || 0) + (body.spinOffset || 0)) * Math.PI / 180;
         const cosD = Math.cos(dir), sinD = Math.sin(dir);
         const turn = (v: Vec3): Vec3 => ({ x: v.x * cosD - v.z * sinD, y: v.y, z: v.x * sinD + v.z * cosD });
-        let p: Vec3 = { x: head.worldPosition.x * s, y: head.worldPosition.y * s, z: head.worldPosition.z * s };
+        // Tipped as a spinning top, then scaled about the feet: the world transform's order.
+        let p: Vec3 = { x: head.worldPosition.x, y: head.worldPosition.y, z: head.worldPosition.z };
         if (body.top.active) p = applyTopTransform(p, body.top, this._cameraTarget.y);
-        const wp = turn(p);
+        const wp = turn({ x: p.x * s, y: p.y * s, z: p.z * s });
         // The head bone's local +z is the way the face looks, and +x is up through the skull, as the
         // Sims' skeletons have them; without a rotation, the body's facing (+z).
         const f = head.worldRotation ? quatRotateVec3(head.worldRotation, { x: 0, y: 0, z: 1 }) : { x: 0, y: 0, z: 1 };
@@ -1540,11 +1541,15 @@ export class MooShowStage {
                 const sd = (body.direction || 0) + (body.spinOffset || 0);
                 const dir = sd * Math.PI / 180;
                 const cosD = Math.cos(dir), sinD = Math.sin(dir);
+                // The head where the body is drawn: tipped as a spinning top, then scaled about the
+                // feet, in the world transform's order, so a giant's plumb bob stays over her head.
                 let hx = headBone.worldPosition.x, hy = headBone.worldPosition.y, hz = headBone.worldPosition.z;
                 if (bTop.active) {
                     const t = applyTopTransform({ x: hx, y: hy, z: hz }, bTop, this._cameraTarget.y);
                     hx = t.x; hy = t.y; hz = t.z;
                 }
+                const s = body.scale || 1;
+                hx *= s; hy *= s; hz *= s;
                 const rx = hx * cosD - hz * sinD;
                 const rz = hx * sinD + hz * cosD;
                 const isSelected = bi === this._selectedActor;
