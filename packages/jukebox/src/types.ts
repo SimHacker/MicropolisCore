@@ -58,7 +58,8 @@ export interface MusicSource {
 	 * cannot: the player presses its own button, and the Jukebox leaves automation to them.
 	 */
 	readonly controllable: boolean;
-	load(item: Item, startAt?: number): Promise<void>;
+	/** Loads the piece at `startAt`. `cue`: only ready it, paused, without starting it (a player that starts by itself, as YouTube's does, mustn't). */
+	load(item: Item, startAt?: number, cue?: boolean): Promise<void>;
 	play(): void;
 	pause(): void;
 	/** Seconds into the piece, and its length when known. */

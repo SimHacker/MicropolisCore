@@ -12,6 +12,8 @@ export interface StackEntry {
 	open: boolean;
 	/** The body's height in CSS pixels, dragged by its bottom edge; absent for its natural height. */
 	height?: number;
+	/** Folded to its header: the body is hidden but stays, so a panel that plays (the Jukebox) plays on. */
+	folded?: boolean;
 }
 
 export interface Stack {
@@ -72,7 +74,10 @@ export function parseStack(json: unknown): Stack {
 		if (!e || !isPanelId(e.panel) || seen.has(e.panel)) continue;
 		seen.add(e.panel);
 		const height = typeof e.height === 'number' ? clampHeight(e.height) : undefined;
-		entries.push(height === undefined ? { panel: e.panel, open: Boolean(e.open) } : { panel: e.panel, open: Boolean(e.open), height });
+		const kept: StackEntry = { panel: e.panel, open: Boolean(e.open) };
+		if (height !== undefined) kept.height = height;
+		if (e.folded === true) kept.folded = true;
+		entries.push(kept);
 	}
 	// Panels added since the stack was saved go in, closed, after the panel before them in
 	// PANEL_IDS (so Eggs comes after Sound, before About), or at the end.
@@ -127,6 +132,15 @@ export function setOpen(id: PanelId, open: boolean): void {
 	const e = entry(id);
 	if (!e) return;
 	e.open = open;
+	save();
+}
+
+/** Folds a panel to its header, or unfolds it. */
+export function setFolded(id: PanelId, folded: boolean): void {
+	const e = entry(id);
+	if (!e) return;
+	if (folded) e.folded = true;
+	else delete e.folded;
 	save();
 }
 

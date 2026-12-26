@@ -15,7 +15,7 @@
 	import { PANELS } from './registry';
 	import { instantTip } from '$lib/quickTips.svelte';
 	import { forgetPeek, registerScroller } from './stack.svelte';
-	import { MAX_HEIGHT, MIN_HEIGHT, MIN_WIDTH, attention, move, moveTo, openNeighbour, reveal, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
+	import { MAX_HEIGHT, MIN_HEIGHT, MIN_WIDTH, attention, move, moveTo, openNeighbour, reveal, setFolded, setHeight, setOpen, setShown, setWidth, stack, toggleOpen } from './stack.svelte';
 
 	let column = $state<HTMLElement | null>(null);
 
@@ -150,7 +150,9 @@
 			item('Up', 'up', atTop, 'Up past the panel above'),
 			item('Close', 'close', false, 'Close this panel'),
 			{ label: 'Size', about: 'Big, small, or its own size', submenu: size },
-			undefined,
+			stack.entries.find((e) => e.panel === id)?.folded
+				? item('Unfold', 'fold', false, 'Show the panel again')
+				: item('Fold', 'fold', false, 'Down to its header: hidden, but still working, so music plays on'),
 			item('Down', 'down', atBottom, 'Down past the panel below'),
 			item('Bottom', 'bottom', atBottom, 'To the bottom of the stack'),
 			{ label: 'Panels', about: 'Open or close any panel', submenu: panelsMenu },
@@ -235,6 +237,10 @@
 			default:
 				// From the Panels submenu: open or close that panel.
 				if (item.action.startsWith('toggle:')) toggleOpen(item.action.slice(7) as PanelId);
+				break;
+			case 'fold':
+				setFolded(target, !stack.entries.find((e) => e.panel === target)?.folded);
+				break;
 			case 'close':
 				setOpen(target, false);
 				break;
@@ -472,10 +478,12 @@
 							onkeydown={(ev) => keyPanelPie(ev, e.panel)}
 							oncontextmenu={(ev) => ev.preventDefault()}
 						>
+							<button type="button" class="fold" title={e.folded ? 'Unfold' : 'Fold to the header: hidden, but still working, so music plays on'} aria-label="{e.folded ? 'Unfold' : 'Fold'} {info.title}" aria-expanded={!e.folded} onclick={() => setFolded(e.panel, !e.folded)}>{e.folded ? '▸' : '▾'}</button>
 							<h2>{info.title}</h2>
+							{#if e.folded && info.summary}<span class="summary"><info.summary /></span>{/if}
 							<button type="button" class="close" title="Close" aria-label="Close {info.title}" onclick={() => setOpen(e.panel, false)}>×</button>
 						</header>
-						<div class="body" class:sized={e.height !== undefined} style:height={e.height !== undefined ? `${e.height}px` : null}>
+						<div class="body" class:sized={e.height !== undefined} class:folded={e.folded} style:height={e.height !== undefined && !e.folded ? `${e.height}px` : null}>
 							<info.body />
 						</div>
 						<div
@@ -743,6 +751,45 @@
 		margin: 0;
 		font-size: 0.78rem;
 		font-weight: 600;
+	}
+	/* Folded: the body is hidden but kept, so what it plays (the Jukebox's video) plays on. */
+	.body.folded {
+		height: 0;
+		min-height: 0;
+		padding: 0;
+		overflow: hidden;
+		visibility: hidden;
+	}
+	/* A folded panel's summary in its header: a line or a tiny picture, never more than a line high. */
+	.summary {
+		flex: 1;
+		min-width: 0;
+		margin-left: 0.6rem;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 0.72rem;
+		opacity: 0.85;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+	.summary :global(.summary-text) {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.fold {
+		width: 1.1rem;
+		height: 1.3rem;
+		padding: 0;
+		font-size: 0.75rem;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		opacity: 0.7;
+		cursor: pointer;
+	}
+	.fold:hover {
+		opacity: 1;
 	}
 	.close {
 		width: 1.3rem;

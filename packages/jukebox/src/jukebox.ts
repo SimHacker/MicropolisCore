@@ -95,10 +95,38 @@ export class Jukebox {
 		this.watchdog = setInterval(() => this.watch(), 1000);
 	}
 
-	/** Where video players (YouTube, Bandcamp) are shown. */
+	/**
+	 * Where video players (YouTube, Bandcamp) are shown. A player is a frame inside its box and can't
+	 * move to another, so when the box changes the players in the old one go. If one was playing, the
+	 * piece stops where it was (the frame is gone, and its sound with it); a new box cues it there
+	 * again, paused, so Play carries on from the same moment. Pieces played by the page itself (MP3s,
+	 * the Infinite Jukebox) don't need the box and play on.
+	 */
 	setHost(el: HTMLElement | null): void {
+		if (el === this.host) return;
 		this.host = el;
+		const current = this.source;
+		for (const kind of ['youtube', 'bandcamp'] as const) {
+			const s = this.sources[kind];
+			if (!s) continue;
+			if (s === current) {
+				this.resumeAt = s.position();
+				this.offSource?.();
+				this.offSource = null;
+				this.source = null;
+				this.note = 'Stopped when its panel closed: open it and press play to carry on';
+				this.setState('paused');
+			}
+			s.destroy();
+			delete this.sources[kind];
+		}
+		// A video piece with no player, now that there is a box again: cue it where it stopped.
+		const item = this.items[this.index]?.item;
+		const video = item && (item.kind === 'youtube' || item.kind === 'youtube-list' || item.kind === 'bandcamp');
+		if (el && video && !this.source) void this.playAt(this.index, false, this.resumeAt, false);
 	}
+	/** Where a video piece stopped when its box went, for the next box to cue it at. */
+	private resumeAt = 0;
 
 	setItems(items: Item[]): void {
 		this.items = items.map((item) => ({ item, on: true }));
@@ -311,7 +339,7 @@ export class Jukebox {
 		}
 		this.setState('loading');
 		try {
-			await src.load(item, startAt);
+			await src.load(item, startAt, !play);
 			this.applyVolume();
 			if (!src.controllable) {
 				this.note = 'Press play in the player below. The Jukebox cannot start or stop it, so it waits for you to choose the next piece.';

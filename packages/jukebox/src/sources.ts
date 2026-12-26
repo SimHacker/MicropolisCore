@@ -61,6 +61,8 @@ export class AudioSource extends Emitter implements MusicSource {
 type YTPlayer = {
 	loadVideoById(o: { videoId: string; startSeconds?: number }): void;
 	loadPlaylist(o: { list: string; listType: 'playlist'; index?: number }): void;
+	cueVideoById(o: { videoId: string; startSeconds?: number }): void;
+	cuePlaylist(o: { list: string; listType: 'playlist'; index?: number }): void;
 	playVideo(): void; pauseVideo(): void; nextVideo(): void;
 	getCurrentTime(): number; getDuration(): number; setVolume(v: number): void;
 	getPlaylist(): string[] | null; getPlaylistIndex(): number;
@@ -127,14 +129,18 @@ export class YouTubeSource extends Emitter implements MusicSource {
 		}));
 		return this.ready;
 	}
-	async load(item: Item, startAt = 0): Promise<void> {
+	async load(item: Item, startAt = 0, cue = false): Promise<void> {
 		await this.make();
 		if (item.kind === 'youtube') {
 			this.inList = false;
-			this.player!.loadVideoById({ videoId: item.videoId, startSeconds: startAt || item.start || 0 });
+			const o = { videoId: item.videoId, startSeconds: startAt || item.start || 0 };
+			if (cue) this.player!.cueVideoById(o);
+			else this.player!.loadVideoById(o);
 		} else if (item.kind === 'youtube-list') {
 			this.inList = true;
-			this.player!.loadPlaylist({ list: item.listId, listType: 'playlist' });
+			const o = { list: item.listId, listType: 'playlist' as const };
+			if (cue) this.player!.cuePlaylist(o);
+			else this.player!.loadPlaylist(o);
 		} else throw new Error(`YouTube cannot play ${item.kind}`);
 	}
 	play(): void { this.player?.playVideo(); }
