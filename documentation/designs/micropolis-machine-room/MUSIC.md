@@ -240,6 +240,38 @@ beside the music, so it lasts as long as the files do.
   Lamere's was: the beats round a circle, colored by timbre, each beat's best jump as an arc, the beat
   playing lit, the jumps open from it brighter, the last jump taken in green. Click a beat to go there.
 
+### Any YouTube video, analyzed in the browser [proposed] (Don, 27 December 2026)
+
+Prefab analyses stay on Don's server, beside the music, as now. A person can also make one for any
+YouTube video, in their own browser.
+
+- **The analysis in the browser.** `analyze.py` is Essentia: `RhythmExtractor2013`, `MFCC`, `HPCP`,
+  `SpectralPeaks`, `RMS`, `Loudness`, `BeatsLoudness`, `OnsetRate`, `Danceability`, `KeyExtractor`
+  and `SBic`. Essentia has an official WebAssembly build,
+  [Essentia.js](https://mtg.github.io/essentia.js/), with most of these (SBic to check; sections
+  can fall back to a novelty curve over the MFCCs). The port is `analyze.py` in a Web Worker, and
+  the jump graph (`infinite()`) in TypeScript beside `infinite.ts`. A four-minute song analyzes in
+  seconds.
+- **The audio is the hard part.** A YouTube player is a cross-origin frame, so the page can't read
+  its samples. The ways in:
+  1. **The person shares the tab's audio** (`getDisplayMedia` with audio, which Chrome and Edge
+     offer for a tab): the song plays through once, the page records what it hears into an audio
+     buffer and analyzes it. This takes the song's length, in real time, and it works only in
+     Chromium browsers.
+  2. **A file the person has**, dropped on the page, for a song they own; decoded by the browser
+     and analyzed at once.
+  3. **The server fetches it** (yt-dlp) and analyzes it with `analyze.py`, as the Eternal Jukebox
+     did. This is fastest for the person, but YouTube's terms forbid downloading, so it stays off
+     for public use.
+- **Jumps.** The YouTube player's `seekTo` buffers on every jump, so a jump in the YouTube player
+  stutters where the Infinite Jukebox wants it seamless. The recorded buffer from way 1 plays
+  through Web Audio, with seamless jumps, while the video plays muted beside it for the picture,
+  kept in step; the recording stays in the person's browser and is never uploaded.
+- **What is kept and shared** is the analysis alone, keyed by the video's id: a few tens of
+  kilobytes, no audio. Saved in the browser, and, once a person signs in, shared, so the next
+  person who infinitizes that video gets the map at once and only has to record the audio, or
+  plays it in the YouTube player with its stutters.
+
 ### Next: jukeboxes between jukeboxes (to design)
 
 One piece's jumps are routes within a room. An album's pieces, each with its own map, can be joined
