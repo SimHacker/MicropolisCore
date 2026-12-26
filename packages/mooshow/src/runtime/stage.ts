@@ -980,7 +980,7 @@ export class MooShowStage {
 
     // ---- Panning the view across the screen ----
 
-    private _pan: { x: number; y: number; moved: boolean; middle?: boolean } | null = null;
+    private _pan: { x: number; y: number; moved: boolean } | null = null;
 
     /**
      * Move the view by (dx, dy) pixels in the screen's own plane: what was under the pointer stays
@@ -3256,8 +3256,6 @@ export class MooShowStage {
     private _bindCanvasEvents(): void {
         const c = this.canvas;
         c.addEventListener('contextmenu', e => e.preventDefault());
-        // A middle click pans: no browser autoscroll, no opening links.
-        c.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
         c.style.cursor = 'grab';
 
         c.addEventListener('mousedown', async (e: MouseEvent) => {
@@ -3269,17 +3267,17 @@ export class MooShowStage {
                 this.hooks.onMenu!({ actor, clientX: e.clientX, clientY: e.clientY });
                 return;
             }
-            // Shift and the left button, or the middle button (pressing the scroll wheel), pans the
-            // view across the screen. A Shift-click that does not move adds the Sim under it to the
-            // selection or takes it out, when the button comes up; a middle click does nothing more.
-            if ((e.button === 0 && e.shiftKey) || e.button === 1) {
-                this._pan = { x: e.clientX, y: e.clientY, moved: false, middle: e.button === 1 };
+            // Shift and the left button pans the view across the screen; a Shift-click that does not
+            // move adds the Sim under it to the selection or takes it out, when the button comes up.
+            if (e.button === 0 && e.shiftKey) {
+                this._pan = { x: e.clientX, y: e.clientY, moved: false };
                 c.style.cursor = 'move';
                 e.preventDefault();
                 return;
             }
-            // Alt with the left button orbits, as the right button does without menus.
-            this.spin.startDrag(e.clientX, e.clientY, e.button === 0 && e.altKey ? 2 : e.button, false);
+            // With menus on the right button, the middle button orbits, as the right one did; so does
+            // Alt with the left button, for a mouse or trackpad without a middle button.
+            this.spin.startDrag(e.clientX, e.clientY, (menus && e.button === 1) || (e.button === 0 && e.altKey) ? 2 : e.button, false);
             c.style.cursor = 'grabbing';
 
             if (e.button === 0 && this._bodies.length > 0) {
@@ -3382,7 +3380,7 @@ export class MooShowStage {
         window.addEventListener('mouseup', (e: MouseEvent) => {
             const pan = this._pan;
             this._pan = null;
-            if (pan && !pan.moved && !pan.middle) void this.pick(e.clientX, e.clientY).then((i) => { if (i >= 0) this._via().toggleSelected(i); });
+            if (pan && !pan.moved) void this.pick(e.clientX, e.clientY).then((i) => { if (i >= 0) this._via().toggleSelected(i); });
             this.spin.endDrag();
             c.style.cursor = 'grab';
         });
