@@ -1,4 +1,4 @@
-import { s as e, p as r } from "./DdvDUDMR.js";
+import { s as e, p as r } from "./BgGXBEXz.js";
 const t = { get error() {
   return r.error;
 }, get status() {
