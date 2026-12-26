@@ -16,7 +16,7 @@ export interface MooShowHooks {
     onPick?: (actorIndex: number, x: number, y: number) => void;
     /**
      * The right button was pressed: open a menu. `actor` is the Sim under the pointer, or -1 for the
-     * background. When given, the right button opens menus and the middle button orbits the camera.
+     * background. When given, the right button opens menus; the middle button pans, and Alt with the left button orbits the camera.
      */
     onMenu?: (info: { actor: number; clientX: number; clientY: number }) => void;
     onHover?: (actorIndex: number | null) => void;
