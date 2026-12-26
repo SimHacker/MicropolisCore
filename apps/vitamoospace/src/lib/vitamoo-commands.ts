@@ -36,6 +36,7 @@ const RECORDED: Recorded[] = [
 	{ method: 'setSequence', label: 'Sequence of dances', group: 'Dance' },
 	{ method: 'stepEveryoneDance', label: 'Everyone to the next dance', group: 'Dance' },
 	{ method: 'crossfadeAnimation', label: 'Change a dance', group: 'Dance' },
+	{ method: 'setDances', label: 'Change many dances at once', group: 'Dance' },
 	{ method: 'setAnimation', label: 'Set a skill', group: 'Dance' },
 	{ method: 'replaceActorCharacter', label: 'Change a Sim\'s template', group: 'Dancers' },
 	{ method: 'setBeat', label: 'The show\'s beat', group: 'Beat' },

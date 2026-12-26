@@ -31,10 +31,9 @@ function danceNames(stage: MooShowStage): string[] {
  */
 function danceItems(stage: MooShowStage, actor: number): Item[] {
 	const before = dancesNow(stage);
+	// Back as they were, all at once: one by one, a thousand Sims took seconds at every item passed.
 	const restore = () => {
-		before.forEach((name, i) => {
-			if (name && (actor < 0 || i === actor)) void stage.crossfadeAnimation(name, i, 250);
-		});
+		void stage.setDances(before.map((name, i) => (actor < 0 || i === actor ? name : null)), 250);
 	};
 	return danceNames(stage).map((name) => ({
 		label: danceLabel(name),

@@ -1334,7 +1334,7 @@
 		const inScene = s.activeScene !== null;
 		const sel = s.selectedActor;
 		if (inScene && sel >= 0) await s.setAnimation(name, sel);
-		else if (s.selectionKind === 'some') for (const i of s.selection) await s.setAnimation(name, i);
+		else if (s.selectionKind === 'some') await s.setAnimation(name, s.selection);
 		else await s.setAnimation(name);
 		syncEditingFromStage(s);
 	}

@@ -98,6 +98,13 @@ export class ContentLoader {
     private _index: ContentIndex | null = null;
     private _cfpIndex = new Map<string, string>();
     private _cfpCache = new Map<string, ArrayBuffer>();
+    /**
+     * Animation files on their way, one fetch each: a thousand Sims switching to a dance not yet
+     * loaded all wait on the same fetch, instead of each starting its own.
+     */
+    private _cfpLoading = new Map<string, Promise<void>>();
+    /** Skills found, by the name asked for, so each name is searched for once. */
+    private _skillByName = new Map<string, any>();
     private _skelCache: Record<string, string> = {};
     private _textureCache = new Map<string, TextureHandle>();
     private _textureFactory: TextureFactory | null = null;
@@ -154,6 +161,8 @@ export class ContentLoader {
         this.store = createContentStore();
         this._cfpIndex.clear();
         this._cfpCache.clear();
+        this._cfpLoading.clear();
+        this._skillByName.clear();
         this._skelCache = {};
         this._textureCache.clear();
     }
@@ -524,9 +533,11 @@ export class ContentLoader {
         return body;
     }
 
-    async _loadAnimation(animName: string, skeleton: any[]): Promise<any | null> {
-        let skill = this.store.skills[animName];
-
+    /** The skill an animation name means: exact, case aside, or without its age prefix. */
+    private _findSkill(animName: string): any | null {
+        const known = this._skillByName.get(animName);
+        if (known) return known;
+        let skill: any = this.store.skills[animName];
         if (!skill) {
             const lower = animName.toLowerCase();
             skill = Object.values(this.store.skills).find(
@@ -541,20 +552,38 @@ export class ContentLoader {
                 });
             }
         }
+        // Only a skill found is kept for good: one not found may arrive with content loaded later.
+        if (skill) this._skillByName.set(animName, skill);
+        return skill ?? null;
+    }
+
+    async _loadAnimation(animName: string, skeleton: any[]): Promise<any | null> {
+        const skill = this._findSkill(animName);
         if (!skill) return null;
         if (!(skill as any).motions?.length) return null;
 
         const cfpName = (skill as any).animationFileName;
         if (cfpName && !this._cfpCache.has(cfpName) &&
             ((skill as any).numTranslations > 0 || (skill as any).numRotations > 0)) {
-            const bare = cfpName.toLowerCase();
-            const cfpFile = this._cfpIndex.get(bare) || this._cfpIndex.get('xskill-' + bare);
-            if (cfpFile) {
-                try {
-                    const r = await fetch(this.baseUrl + cfpFile);
-                    if (r.ok) this._cfpCache.set(cfpName, await r.arrayBuffer());
-                } catch { /* skip */ }
+            let loading = this._cfpLoading.get(cfpName);
+            if (!loading) {
+                const bare = cfpName.toLowerCase();
+                const cfpFile = this._cfpIndex.get(bare) || this._cfpIndex.get('xskill-' + bare);
+                loading = (async () => {
+                    if (!cfpFile) return;
+                    try {
+                        const r = await fetch(this.baseUrl + cfpFile);
+                        if (r.ok) this._cfpCache.set(cfpName, await r.arrayBuffer());
+                        else console.warn(`[mooshow] animation ${cfpFile}: ${r.status} ${r.statusText}`);
+                    } catch (err) {
+                        console.warn(`[mooshow] animation ${cfpFile} did not load:`, err);
+                    } finally {
+                        this._cfpLoading.delete(cfpName);
+                    }
+                })();
+                this._cfpLoading.set(cfpName, loading);
             }
+            await loading;
         }
 
         const buffer = this._cfpCache.get(cfpName);

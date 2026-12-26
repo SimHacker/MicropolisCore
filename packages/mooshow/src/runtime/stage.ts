@@ -711,22 +711,39 @@ export class MooShowStage {
     moonwalk(actor: number, on: boolean, speed = 1.4): void {
         const walk = this._walkSkill();
         const idx = actor >= 0 ? [actor] : this.selection;
+        const dances: (string | null)[] = [];
         for (const i of idx) {
             const b = this._bodies[i];
             if (!b) continue;
             if (on) {
                 if (b.moonPrev === undefined) b.moonPrev = this.danceOf(i);
-                if (walk) void this.crossfadeAnimation(walk, i, 200);
-                this._leaveFormationForHands();
+                dances[i] = walk;
                 b.drive = { speed: -Math.abs(speed), turn: b.drive?.turn ?? 0 };
             } else {
-                const back = b.moonPrev;
+                dances[i] = b.moonPrev ?? null;
                 b.moonPrev = undefined;
                 b.drive = undefined;
-                if (back) void this.crossfadeAnimation(back, i, 250);
             }
         }
-        this._renderFrame();
+        if (on) this._leaveFormationForHands();
+        void this.setDances(dances, on ? 200 : 250);
+    }
+
+    /**
+     * Many Sims' dances at once: `dances[i]` for Sim i (null or missing: as it is). Grouped by dance
+     * and crossfaded together, said and drawn once, so a thousand Sims change as fast as one.
+     */
+    async setDances(dances: (string | null | undefined)[], ms = 300): Promise<void> {
+        const byDance = new Map<string, number[]>();
+        dances.forEach((d, i) => {
+            if (!d || !this._bodies[i] || d === this.danceOf(i)) return;
+            let l = byDance.get(d);
+            if (!l) byDance.set(d, (l = []));
+            l.push(i);
+        });
+        if (!byDance.size) { this._renderFrame(); return; }
+        await Promise.all([...byDance].map(([d, list]) => this._crossfadeQuiet(d, list, ms)));
+        this._dancesChanged();
     }
 
     /** Move every driven Sim on by `dt` seconds. */
@@ -1169,9 +1186,10 @@ export class MooShowStage {
         this.sound.simlishGreet(idx, this._bodies);
     }
 
-    async setAnimation(animName: string, actorIndex?: number): Promise<void> {
-        const targets = (actorIndex !== undefined && actorIndex >= 0)
-            ? [actorIndex]
+    /** Put Sim `actorIndex` (a list of Sims, or everyone) straight into `animName`, drawn once. */
+    async setAnimation(animName: string, actorIndex?: number | number[]): Promise<void> {
+        const targets = Array.isArray(actorIndex) ? actorIndex
+            : (actorIndex !== undefined && actorIndex >= 0) ? [actorIndex]
             : this._bodies.map((_, i) => i);
         for (const i of targets) {
             const body = this._bodies[i];
