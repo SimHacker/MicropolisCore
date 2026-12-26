@@ -59,8 +59,22 @@ export const ENGINE_MESSAGES: Record<number, string> = {
 	57: "Rio de Janeiro scenario.",
 };
 
+/**
+ * A message the page sends, not the engine: the city has started playing. Sent once when a city
+ * is loaded, generated or started, at its first month, so the Notice always has something and a
+ * city's start is said once (unpausing is not a start). Its notice shows the whole city.
+ */
+export const STARTED_PLAYING = 1000;
+
+/** The city's name, for the page's messages; MicropolisReactive keeps it as the engine says. */
+let cityNameForMessages = '';
+export function setMessageCityName(name: string): void {
+	cityNameForMessages = name;
+}
+
 export function messageText(index: number): string {
 	if (index < 0) return '';
+	if (index === STARTED_PLAYING) return `You have started playing ${cityNameForMessages || 'your city'}.`;
 	return ENGINE_MESSAGES[index] ?? `City message #${index}`;
 }
 

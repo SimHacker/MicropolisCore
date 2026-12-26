@@ -8,7 +8,7 @@
  * Attach once per shared simulator (`attach` / `detach` around the MicropolisView lifecycle).
  */
 
-import { DISASTER_MESSAGES } from './engineMessages';
+import { DISASTER_MESSAGES, STARTED_PLAYING, setMessageCityName } from './engineMessages';
 import type { EditingTool, GameLevel, Micropolis, JSCallback, ToolResult } from '../types/micropolisengine.d.js';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import { heapU16FromEmscriptenModule } from './wasm/heap';
@@ -90,6 +90,7 @@ function syncFromEngine(): void {
 	cityYear = m.cityYear;
 	cityMonth = m.cityMonth;
 	cityName = m.cityName;
+	setMessageCityName(cityName);
 	cityFileName = m.cityFileName;
 	gameLevel = (m.gameLevel as unknown as { value: number })?.value ?? Number(m.gameLevel as unknown);
 	simSpeed = m.simSpeed;
@@ -121,7 +122,11 @@ let budgetWaitHandler: (() => void) | null = null;
 let earthquakeHandler: ((strength: number) => void) | null = null;
 /** Told whenever the whole city is replaced: loaded, generated, a scenario, a snapshot put back. */
 const replacedListeners = new Set<() => void>();
+/** A city was just loaded, generated or started: its first month says so (STARTED_PLAYING). */
+let startPending = false;
+
 function cityReplaced(): void {
+	startPending = true;
 	for (const fn of replacedListeners) {
 		try {
 			fn();
@@ -310,11 +315,18 @@ class MicropolisReactiveCallback {
 
 	updateCityName(_micropolis: Micropolis | null, _callbackVal: unknown, name: string): void {
 		cityName = name;
+		setMessageCityName(name);
 	}
 
 	updateDate(_micropolis: Micropolis | null, _callbackVal: unknown, year: number, month: number): void {
 		cityYear = year;
 		cityMonth = month;
+		// The first month of a city just loaded, generated or started: it has started playing.
+		if (startPending) {
+			startPending = false;
+			// At the city's center (120 by 100 tiles), so its notice has a view: the whole city.
+			this.sendMessage(_micropolis, _callbackVal, STARTED_PLAYING, 60, 50, false, true);
+		}
 	}
 
 	updateDemand(_micropolis: Micropolis | null, _callbackVal: unknown, r: number, c: number, i: number): void {

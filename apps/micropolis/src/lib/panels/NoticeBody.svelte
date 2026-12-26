@@ -11,7 +11,7 @@
 	import { createMapTileRenderer, type TileRenderer } from '@micropolis/tile-renderer';
 	import type { MapViewport } from '@hyperties/render-core';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
-	import { messageText } from '$lib/engineMessages';
+	import { STARTED_PLAYING, messageText } from '$lib/engineMessages';
 	import tileAtlas from '$lib/images/tilesets/all.png';
 	import Sprite from '$lib/sprites/Sprite.svelte';
 	import { resolveManifest } from '$lib/sprites/spriteMeasure';
@@ -30,6 +30,7 @@
 	const WHOLE_CITY = 0;
 	const ZOOM_BY_MESSAGE: Record<number, number> = {
 		23: WHOLE_CITY, // Major earthquake reported!!!
+		[STARTED_PLAYING]: WHOLE_CITY, // You have started playing (the page's own)
 		42: 9, // Flooding reported!!
 		20: 18, // Fire reported!
 		21: 30, // A Monster has been sighted!!
