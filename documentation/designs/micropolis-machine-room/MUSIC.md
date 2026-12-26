@@ -206,6 +206,14 @@ Named for [Paul Lamere's Infinite Jukebox](https://musicmachinery.com/2012/11/12
 Brian Whitman and their colleagues). Ours does the same with our own analysis. The ∞ button in the
 Jukebox panel turns it on.
 
+Paul built it at the Boston Music Hack Day at MIT in November 2012
+([ten years later](https://musicmachinery.substack.com/p/the-infinite-jukebox-10-years-later)).
+When the hosted version was shut down, Izzy Dahanela's
+[Eternal Jukebox](https://github.com/UnderMybrella/EternalJukebox) carried it on by pairing the
+Echo Nest / Spotify analysis with the same song on YouTube, until Spotify ended its audio analysis
+service. Ours depends on no service: the analysis is made from the audio with Essentia and kept
+beside the music, so it lasts as long as the files do.
+
 - **The jumps are found offline.** [`analyze.py`](../../../tools/music-analysis/analyze.py) measures
   every beat's timbre (MFCCs), harmony (HPCP chroma) and loudness. Two beats can stand in for each
   other when all three are close, they fall at the same place in the bar, and the beats before them
