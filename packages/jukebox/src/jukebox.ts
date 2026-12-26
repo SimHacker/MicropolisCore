@@ -198,7 +198,7 @@ export class Jukebox {
 	/** Play: the current piece, or the first (or a random one) when none. */
 	play(): void {
 		if (this.holds.size) { this.resumeAfterHold = true; this.changed(); return; }
-		if (this.index < 0 || !this.source) { void this.next(); return; }
+		if (this.index < 0 || !this.source) { void this.next(true); return; }
 		if (this.state === 'failed') this.failures = 0;
 		this.source.play();
 	}
@@ -219,20 +219,41 @@ export class Jukebox {
 		this.setState('stopped');
 	}
 
-	/** On to the next piece: the next one checked, or a random one when shuffling. */
-	async next(): Promise<void> {
-		if (this.source?.nextWithin?.()) return;
-		const n = this.pick(1);
-		if (n < 0) { this.note = 'Nothing to play: check some pieces'; this.setState('stopped'); return; }
-		await this.playAt(n);
+	/**
+	 * Whether moving to another piece should start it: not while paused or stopped on a piece, so a
+	 * piece can be cued at its very start and begun on its first note.
+	 */
+	private get rolling(): boolean {
+		return this.state === 'playing' || this.state === 'loading' || this.state === 'waiting' || this.index < 0;
 	}
 
-	async prev(): Promise<void> {
-		if (this.source && this.source.position() > 4) { await this.playAt(this.index); return; }
+	/**
+	 * On to the next piece: the next one checked, or a random one when shuffling. Playing, it plays;
+	 * paused or stopped, it waits at the start of the piece (or `play` says which).
+	 */
+	async next(play = this.rolling): Promise<void> {
+		if (play && this.source?.nextWithin?.()) return;
+		const n = this.pick(1);
+		if (n < 0) { this.note = 'Nothing to play: check some pieces'; this.setState('stopped'); return; }
+		await this.playAt(n, true, 0, play);
+	}
+
+	/**
+	 * Back: to the start of this piece (once it has played a few seconds; paused, at once), or else to
+	 * the piece before. Playing, it plays; paused or stopped, it waits there.
+	 */
+	async prev(play = this.rolling): Promise<void> {
+		const pos = this.source?.position() ?? 0;
+		if (this.source && this.index >= 0 && pos > (play ? 4 : 0.25)) { await this.playAt(this.index, false, 0, play); return; }
 		const back = this.history.pop();
-		if (back !== undefined && back !== this.index) { await this.playAt(back, false); return; }
+		if (back !== undefined && back !== this.index) { await this.playAt(back, false, 0, play); return; }
 		const n = this.pick(-1);
-		if (n >= 0) await this.playAt(n, false);
+		if (n >= 0) await this.playAt(n, false, 0, play);
+	}
+
+	/** Pick piece `i` from the list: playing, it plays at once; paused or stopped, it waits at its start. */
+	async choose(i: number): Promise<void> {
+		await this.playAt(i, true, 0, this.rolling);
 	}
 
 	private pick(dir: 1 | -1): number {
@@ -251,8 +272,8 @@ export class Jukebox {
 		return -1;
 	}
 
-	/** Play piece `i` from `startAt` seconds. */
-	async playAt(i: number, remember = true, startAt = 0): Promise<void> {
+	/** Play piece `i` from `startAt` seconds; with `play` false, load it there and wait (cued). */
+	async playAt(i: number, remember = true, startAt = 0, play = true): Promise<void> {
 		const entry = this.items[i];
 		if (!entry) return;
 		if (remember && this.index >= 0 && this.index !== i) this.history.push(this.index);
@@ -283,6 +304,12 @@ export class Jukebox {
 			this.applyVolume();
 			if (!src.controllable) {
 				this.note = 'Press play in the player below. The Jukebox cannot start or stop it, so it waits for you to choose the next piece.';
+				this.setState('paused');
+				return;
+			}
+			if (!play) {
+				src.pause();
+				this.note = startAt > 0 ? '' : 'Cued at the start: press play to begin on the first note';
 				this.setState('paused');
 				return;
 			}
@@ -327,7 +354,7 @@ export class Jukebox {
 				this.failures = 0;
 				this.retries = 0;
 				// A skip stays said; waiting and offline notes are over once it plays.
-				if (/^(Offline|Back online)|trying again/.test(this.note)) this.note = '';
+				if (/^(Offline|Back online|Cued at the start)|trying again/.test(this.note)) this.note = '';
 				// YouTube says its video's own title once it plays.
 				const cur = this.items[this.index]?.item;
 				const yt = this.source as unknown as { title?: string };

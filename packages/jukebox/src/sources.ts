@@ -40,11 +40,10 @@ export class AudioSource extends Emitter implements MusicSource {
 		const url = item.kind === 'track' ? item.track.audio : item.kind === 'audio' ? item.url : '';
 		if (!url) throw new Error(`An audio source cannot play ${item.kind}`);
 		if (this.el.src !== url) this.el.src = url;
-		if (startAt > 0) {
-			const seek = () => { try { this.el.currentTime = startAt; } catch { /* not seekable yet */ } };
-			if (this.el.readyState >= 1) seek();
-			else this.el.addEventListener('loadedmetadata', seek, { once: true });
-		}
+		// Always to where asked, the start included: the same piece again begins at its beginning.
+		const seek = () => { try { this.el.currentTime = startAt; } catch { /* not seekable yet */ } };
+		if (this.el.readyState >= 1) seek();
+		else this.el.addEventListener('loadedmetadata', seek, { once: true });
 	}
 	play(): void {
 		void this.el.play().catch((e: Error) => {

@@ -82,9 +82,9 @@
 		</div>
 
 		<div class="controls">
-			<button type="button" title="Back: the start of this piece, or the one before" onclick={() => void jb?.prev()}>⏮</button>
+			<button type="button" title="Back: the start of this piece, or the one before. Paused, it waits there: cued to begin on the first note." onclick={() => void jb?.prev()}>⏮</button>
 			<button type="button" class="big" title={playingish(view) ? 'Pause' : 'Play'} onclick={() => jb?.toggle()}>{playingish(view) ? '⏸' : '▶'}</button>
-			<button type="button" title="Next piece" onclick={() => void jb?.next()}>⏭</button>
+			<button type="button" title="Next piece. Paused, it waits at its start: cued to begin on the first note." onclick={() => void jb?.next()}>⏭</button>
 			<button type="button" class:on={view.automatic} aria-pressed={view.automatic} title={view.automatic ? 'Automatic: on to the next piece by itself. Press for manual.' : 'Manual: stops at the end of each piece. Press for automatic.'} onclick={() => jb?.setAutomatic(!view?.automatic)}>{view.automatic ? 'Auto' : 'Manual'}</button>
 			<button type="button" class:on={view.infinite} aria-pressed={view.infinite} title={view.infinite ? 'Infinite: our pieces play on as long as you like, jumping between beats that sound alike. Press to play them straight through.' : 'Press for the Infinite Jukebox: our pieces play on as long as you like, jumping between beats that sound alike'} onclick={() => { jb?.setInfinite(!view?.infinite); if (!inf && jb) inf = structuredClone(jb.infiniteSettings()); }}><span class="inf-sign">∞</span> Infinite</button>
 			<button type="button" class:on={view.shuffle} aria-pressed={view.shuffle} title={view.shuffle ? 'At random. Press for in turn.' : 'In turn. Press for at random.'} onclick={() => jb?.setShuffle(!view?.shuffle)}>🔀</button>
@@ -162,7 +162,7 @@
 			{#each view.items as it, i (i)}
 				<li class:current={i === view.index}>
 					<input type="checkbox" checked={it.on} aria-label="Play {it.label}" onchange={(e) => jb?.setOn(i, (e.currentTarget as HTMLInputElement).checked)} />
-					<button type="button" class="pick" title="Play {it.label}" onclick={() => void jb?.playAt(i)}>{it.label}</button>
+					<button type="button" class="pick" title="Play {it.label} (paused: cue it at its start)" onclick={() => void jb?.choose(i)}>{it.label}</button>
 					{#if it.item.kind !== 'track'}<button type="button" class="x" title="Take it off the list" onclick={() => jb?.remove(i)}>×</button>{/if}
 				</li>
 			{/each}
