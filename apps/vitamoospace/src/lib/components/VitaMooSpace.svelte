@@ -1910,7 +1910,6 @@
 							<label class="toggle"><input type="checkbox" bind:checked={followBeat} /> Beat</label>
 							<label class="toggle"><input type="checkbox" bind:checked={followEnergy} /> Energy</label>
 							<label class="toggle"><input type="checkbox" bind:checked={followSections} /> Sections</label>
-							<label class="toggle" title="Show the playing song's analysis over the stage: beats, energy, brightness, density, section"><input type="checkbox" bind:checked={musicHud} /> Analysis HUD</label>
 						</div>
 						<!-- Always here, one line high, so nothing below moves as it changes or comes and goes. -->
 						<p class="demo-field-hint music-line" title={musicLine}>{musicLine || '\u00a0'}</p>
@@ -2043,6 +2042,7 @@
 					<summary class="demo-submenu-title">Infinite Jukebox</summary>
 					<div class="demo-submenu-body">
 						<JukeboxPanel />
+						<label class="toggle" title="Show the playing song's analysis over the stage: beats, energy, brightness, density, section, and the Infinite Jukebox's map while it plays (the ♫ button too)"><input type="checkbox" bind:checked={musicHud} /> Analysis HUD</label>
 					</div>
 				</details>
 

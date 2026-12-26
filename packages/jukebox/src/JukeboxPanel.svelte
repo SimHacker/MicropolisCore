@@ -173,9 +173,18 @@
 			<button type="submit">Add</button>
 		</form>
 		<p class="tribute">
-			The Infinite Jukebox is named for Paul Lamere's
-			<a href="https://musicmachinery.com/2012/11/12/the-infinite-jukebox/" target="_blank" rel="noopener">Infinite Jukebox</a>
-			(2012), built on The Echo Nest's analysis of music by Tristan Jehan, Brian Whitman and their colleagues.
+			The Infinite Jukebox is based on the work of
+			<a href="https://musicmachinery.com/" target="_blank" rel="noopener">Paul Lamere</a> at
+			<a href="https://en.wikipedia.org/wiki/The_Echo_Nest" target="_blank" rel="noopener">The Echo Nest</a>: his
+			<a href="https://musicmachinery.com/2012/11/12/the-infinite-jukebox/" target="_blank" rel="noopener">Infinite Jukebox</a>,
+			made at the Boston Music Hack Day in November 2012
+			(<a href="https://musicmachinery.substack.com/p/the-infinite-jukebox-10-years-later" target="_blank" rel="noopener">ten years later</a>),
+			which played a song forever by jumping between beats that sound alike, using The Echo Nest's analysis of music by
+			<a href="https://www.media.mit.edu/people/tristan/overview/" target="_blank" rel="noopener">Tristan Jehan</a>,
+			<a href="https://variogram.com/" target="_blank" rel="noopener">Brian Whitman</a> and their colleagues.
+			Izzy Dahanela's <a href="https://github.com/UnderMybrella/EternalJukebox" target="_blank" rel="noopener">Eternal Jukebox</a>
+			carried it on. This one makes its own analysis from the audio with
+			<a href="https://essentia.upf.edu/" target="_blank" rel="noopener">Essentia</a>.
 		</p>
 	{/if}
 </div>
