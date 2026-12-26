@@ -12,8 +12,9 @@
 		type ChoreographyId,
 		type SequenceRule,
 		MAX_DANCERS,
-		ZOOM_MIN,
-		ZOOM_MAX,
+		zoomToSlider,
+		sliderToZoom,
+		ZOOM_SLIDER_MAX,
 	} from 'mooshow';
 	import DebugPanel from './DebugPanel.svelte';
 	import PieMenu from '@hyperties/pie/PieMenu.svelte';
@@ -430,8 +431,15 @@
 		phase: number;
 	};
 	type RosterRow = { i: number; name: string; template: string; dance: string; size: number; tempo: number };
-	let dancerOpen = $state(false);
-	let rosterOpen = $state(false);
+	/** Whether the panel titled `title` was left open in this browser (see `remembered`). */
+	function wasOpen(title: string, otherwise = false): boolean {
+		try {
+			const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(`vitamoo-open:${title}`) : null;
+			return saved === 'open' ? true : saved === 'closed' ? false : otherwise;
+		} catch { return otherwise; }
+	}
+	let dancerOpen = $state(wasOpen('Dancer'));
+	let rosterOpen = $state(wasOpen('Every dancer'));
 	let dancerView = $state<DancerView | null>(null);
 	let roster = $state<RosterRow[]>([]);
 	const ROSTER_ROWS = 300;
@@ -550,6 +558,23 @@
 		s.crossfadeRigs(m.weights, 3);
 		for (const [k, v] of Object.entries(m.concepts)) s.setValue(`concept.${k}`, v);
 	}
+	/**
+	 * A panel that remembers whether it was open, in this browser, by its title: leaving for Help or
+	 * another page and coming back, or reloading, finds the panels as they were left.
+	 */
+	function remembered(node: HTMLDetailsElement) {
+		// The title's fixed part: "Dancer: Bob", "Every dancer (16)" and "Performance ● recording" are each one panel.
+		const title = (node.querySelector(':scope > summary')?.textContent ?? '').split(/[:(●▶]/)[0]!.trim();
+		if (!title) return;
+		const key = `vitamoo-open:${title}`;
+		try {
+			const saved = localStorage.getItem(key);
+			if (saved === 'open' || saved === 'closed') node.open = saved === 'open';
+		} catch { /* storage refused: defaults it is */ }
+		const save = () => { try { localStorage.setItem(key, node.open ? 'open' : 'closed'); } catch { /* storage refused */ } };
+		node.addEventListener('toggle', save);
+		return { destroy: () => node.removeEventListener('toggle', save) };
+	}
 	let musicLine = $state('');
 	/** The analysis heads-up display over the stage: on or off, kept in this browser. */
 	let musicHud = $state(typeof localStorage !== 'undefined' && localStorage.getItem('vitamoo-music-hud') === 'on');
@@ -603,7 +628,7 @@
 	});
 
 	/** The Rigs section's live list of every value, read a few times a second while open. */
-	let rigsOpen = $state(false);
+	let rigsOpen = $state(wasOpen('Rigs'));
 	let showValues = $state(false);
 	let values = $state<{ path: string; label: string; value: number; base: number; modulated: boolean }[]>([]);
 	$effect(() => {
@@ -1109,7 +1134,8 @@
 	}
 
 	function onZoomRangeInput(e: Event) {
-		const z = (e.currentTarget as HTMLInputElement).valueAsNumber;
+		// The slider runs along the log of the distance: as fine close up as far away.
+		const z = sliderToZoom((e.currentTarget as HTMLInputElement).valueAsNumber);
 		zoom = z;
 		if (stageRef) {
 			stageRef.spin.zoom = z;
@@ -1449,7 +1475,7 @@
 							if (canceled) return;
 							rotY = Math.round(s.rotY);
 							rotX = Math.round(s.rotX);
-							zoom = Math.round(s.zoom);
+							zoom = s.zoom;
 						},
 						onKeyAction: (action, v) => {
 							if (stage) handleKeyAction(stage, action, v);
@@ -1691,7 +1717,7 @@
 				>
 				<!-- Which demo pack: shown once there is more than one to choose from. -->
 				{#if DEMO_PACKS.length > 1}
-				<details class="demo-submenu" open>
+				<details use:remembered class="demo-submenu" open>
 					<summary class="demo-submenu-title">Content</summary>
 					<div class="demo-submenu-body">
 						<label class="demo-field-label" for="selPack">Demo pack</label>
@@ -1718,7 +1744,7 @@
 				</details>
 				{/if}
 
-				<details class="demo-submenu" open>
+				<details use:remembered class="demo-submenu" open>
 					<summary class="demo-submenu-title">Playing scene</summary>
 					<div class="demo-submenu-body">
 					<div class="select-step">
@@ -1743,7 +1769,7 @@
 
 				{#if prod && stageRef}
 				{@const st = stageRef}
-				<details class="demo-submenu production" open>
+				<details use:remembered class="demo-submenu production" open>
 					<summary class="demo-submenu-title">Production number</summary>
 					<div class="demo-submenu-body">
 						<label class="demo-field-label" for="prodPeople">People: {prod.growingTo ? `${prod.count} → ${prod.growingTo}` : prod.count}</label>
@@ -1915,7 +1941,7 @@
 				{#if performanceRec}
 				{@const rec = performanceRec}
 				{@const _tick = perfTick}
-				<details class="demo-submenu" open>
+				<details use:remembered class="demo-submenu" open>
 					<summary class="demo-submenu-title">Performance{perfState === 'recording' ? ' ● recording' : perfState === 'playing' ? ' ▶ playing' : ''}</summary>
 					<div class="demo-submenu-body">
 						<p class="demo-field-hint">
@@ -1943,7 +1969,7 @@
 
 				{#if stageRef && prod}
 				{@const st = stageRef}
-				<details class="demo-submenu" bind:open={rigsOpen}>
+				<details use:remembered class="demo-submenu" bind:open={rigsOpen}>
 					<summary class="demo-submenu-title">Rigs</summary>
 					<div class="demo-submenu-body">
 						<p class="demo-field-hint">
@@ -1986,7 +2012,7 @@
 
 				{#if stageRef}
 				{@const st = stageRef}
-				<details class="demo-submenu">
+				<details use:remembered class="demo-submenu">
 					<summary class="demo-submenu-title">Song mappings</summary>
 					<div class="demo-submenu-body">
 						<p class="demo-field-hint">
@@ -2013,14 +2039,14 @@
 				</details>
 				{/if}
 
-				<details class="demo-submenu">
+				<details use:remembered class="demo-submenu">
 					<summary class="demo-submenu-title">Infinite Jukebox</summary>
 					<div class="demo-submenu-body">
 						<JukeboxPanel />
 					</div>
 				</details>
 
-				<details class="demo-submenu" id="actorGroup" class:hide-actor={!showActorGroup} open>
+				<details use:remembered class="demo-submenu" id="actorGroup" class:hide-actor={!showActorGroup} open>
 					<summary class="demo-submenu-title">Person</summary>
 					<div class="demo-submenu-body">
 					<div class="select-step">
@@ -2048,7 +2074,7 @@
 					</div>
 				</details>
 
-				<details class="demo-submenu" open>
+				<details use:remembered class="demo-submenu" open>
 					<summary class="demo-submenu-title">Template</summary>
 					<div class="demo-submenu-body">
 					<div class="select-step">
@@ -2069,7 +2095,7 @@
 					</div>
 				</details>
 
-				<details class="demo-submenu" open>
+				<details use:remembered class="demo-submenu" open>
 					<summary class="demo-submenu-title">Skill</summary>
 					<div class="demo-submenu-body">
 					<div class="select-step">
@@ -2092,7 +2118,7 @@
 
 				{#if stageRef}
 				{@const st = stageRef}
-				<details class="demo-submenu" bind:open={dancerOpen}>
+				<details use:remembered class="demo-submenu" bind:open={dancerOpen}>
 					<summary class="demo-submenu-title">Dancer{dancerView ? `: ${dancerView.who}` : ''}</summary>
 					<div class="demo-submenu-body">
 						{#if dancerView}
@@ -2144,7 +2170,7 @@
 					</div>
 				</details>
 
-				<details class="demo-submenu" bind:open={rosterOpen}>
+				<details use:remembered class="demo-submenu" bind:open={rosterOpen}>
 					<summary class="demo-submenu-title">Every dancer ({st.bodies.length})</summary>
 					<div class="demo-submenu-body">
 						<p class="demo-field-hint">Click a row to select that Sim.{st.bodies.length > ROSTER_ROWS ? ` The first ${ROSTER_ROWS} are listed.` : ''}</p>
@@ -2790,9 +2816,9 @@
 							>Zoom <input
 								type="range"
 								id="zoom"
-								min={ZOOM_MIN}
-								max={ZOOM_MAX}
-								value={zoom}
+								min="0"
+								max={ZOOM_SLIDER_MAX}
+								value={zoomToSlider(zoom)}
 								aria-label="Zoom view"
 								oninput={onZoomRangeInput}
 							/></label

@@ -339,11 +339,17 @@ export class InfiniteSource implements MusicSource {
 			return f;
 		}
 		const s = this.settings;
-		const options = this.from.get(k) ?? [];
 		const ending = s.length > 0 && this.playedAt(this.nextAt) >= s.length;
-		if (!s.on || ending || !options.length || !this.graph) return k;
+		if (!s.on || ending || !this.graph) return k;
 		const last = this.graph.last_jump_back;
-		const mustBack = s.length === 0 && last !== null && k >= last;
+		const forever = s.length === 0 && last !== null;
+		// Playing forever, never past the last beat with a jump back: no jump lands beyond it, and
+		// once there it must jump back. Past it all the same (a click on the map), straight back to
+		// where that last beat would have jumped.
+		if (forever && k > last) return this.rescue(last) ?? k;
+		const options = (this.from.get(k) ?? []).filter(([j]) => !forever || j <= last);
+		if (!options.length) return k;
+		const mustBack = forever && k === last;
 		if (this.since < s.minBeats && !mustBack) return k;
 		const boredom = Math.min(2, this.since / 32);
 		const here = this.moodGap(k);
@@ -374,6 +380,13 @@ export class InfiniteSource implements MusicSource {
 		return top[0]![0];
 	}
 
+	/** The best jump back from beat `b`: where a piece playing forever goes from its end. */
+	private rescue(b: number): number | null {
+		let best: [number, number] | null = null;
+		for (const [j, q] of this.from.get(b) ?? []) if (j < b && (!best || q > best[1])) best = [j, q];
+		return best ? best[0] : null;
+	}
+
 	/** How far the music from beat `j` (over `span` beats) is from the mood asked for, 0 to 1. */
 	private moodGap(j: number, span = 1): number {
 		const t = this.settings.target;
@@ -395,6 +408,11 @@ export class InfiniteSource implements MusicSource {
 			if (Math.abs(this.recent[i]! - j) < 4) return 1 - (this.recent.length - 1 - i) / this.recent.length;
 		}
 		return 0;
+	}
+
+	/** The piece has its jump map: without one it plays straight through. */
+	hasMap(): boolean {
+		return !!this.graph?.jumps.length;
 	}
 
 	/** Seconds into the piece, as heard now. */

@@ -44,5 +44,5 @@ export {
 export type { Body, BodyMeshEntry, Vec3, TopPhysicsState } from './runtime/types.js';
 export type { MooShowHooks, KeyAction, OrbitViewState } from './hooks/types.js';
 export { defaultHooks } from './hooks/defaults.js';
-export { SpinController, ZOOM_MIN, ZOOM_MAX } from '@hyperties/ui';
+export { SpinController, ZOOM_MIN, ZOOM_MAX, zoomBy, zoomToSlider, sliderToZoom, ZOOM_SLIDER_MAX } from '@hyperties/ui';
 export { SoundEngine } from './audio/sound-engine.js';

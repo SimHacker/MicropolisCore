@@ -3,8 +3,22 @@ const DRAG_THRESHOLD = 3;
 const VELOCITY_SMOOTHING = 0.3;
 
 /** Closest and farthest the camera may be, in tenths of a unit: far enough to fit a stadium crowd. */
-export const ZOOM_MIN = 15;
+export const ZOOM_MIN = 4;
 export const ZOOM_MAX = 2500;
+
+/** Zoom `z` by `e` (a natural log of the factor: 0.1 is about 10% further), within the limits. */
+export function zoomBy(z: number, e: number): number {
+    return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z * Math.exp(e)));
+}
+
+/** The zoom slider runs 0 to 1000 along the log of the distance, so it is as fine close up as far away. */
+export const ZOOM_SLIDER_MAX = 1000;
+export function zoomToSlider(z: number): number {
+    return Math.round((ZOOM_SLIDER_MAX * Math.log(Math.max(ZOOM_MIN, z) / ZOOM_MIN)) / Math.log(ZOOM_MAX / ZOOM_MIN));
+}
+export function sliderToZoom(v: number): number {
+    return ZOOM_MIN * Math.exp((v / ZOOM_SLIDER_MAX) * Math.log(ZOOM_MAX / ZOOM_MIN));
+}
 
 export class SpinController {
     rotationVelocity = 0;
@@ -85,16 +99,13 @@ export class SpinController {
         }
     }
 
+    /**
+     * The wheel zooms by a share of the distance, not a fixed step: fine close up, quick far away.
+     * A pinch (Ctrl with the wheel) is finer; a wheel that counts lines, coarser per line.
+     */
     applyWheel(deltaY: number, deltaMode: number, ctrlKey: boolean): void {
-        let delta: number;
-        if (ctrlKey) {
-            delta = -deltaY * 0.3;
-        } else if (deltaMode === 1) {
-            delta = -deltaY * 3;
-        } else {
-            delta = -deltaY * 0.15;
-        }
-        this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.zoom + delta));
+        const perUnit = ctrlKey ? 0.01 : deltaMode === 1 ? 0.04 : 0.0012;
+        this.zoom = zoomBy(this.zoom, -deltaY * perUnit);
     }
 
     tickMomentum(): boolean {

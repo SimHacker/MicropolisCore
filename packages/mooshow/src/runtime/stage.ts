@@ -81,7 +81,7 @@ import { defaultHooks } from '../hooks/defaults.js';
 import { ContentLoader } from './content-loader.js';
 import type { ContentIndex, CharacterDef, SceneDef } from './content-loader.js';
 import type { Body, Vec3 } from './types.js';
-import { SpinController, ZOOM_MIN, ZOOM_MAX } from '@hyperties/ui';
+import { SpinController, ZOOM_MIN, ZOOM_MAX, zoomBy } from '@hyperties/ui';
 import { tickTopPhysics, applyTopTransform, applyTopRotation, topPhysicsToPreRotation, TOP_MAX_TILT } from '../interaction/top-physics.js';
 import { SoundEngine } from '../audio/sound-engine.js';
 import {
@@ -2481,8 +2481,8 @@ export class MooShowStage {
         if (anyTopActive) needsRender = true;
 
         if (this._keysHeld.up || this._keysHeld.down) {
-            const zoomDelta = this._keysHeld.down ? 1.5 : -1.5;
-            this.spin.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.spin.zoom + zoomDelta));
+            // The arrow keys zoom by a share of the distance too: about 1% a frame.
+            this.spin.zoom = zoomBy(this.spin.zoom, this._keysHeld.down ? 0.011 : -0.011);
             this._emitOrbitViewSync();
             needsRender = true;
         }
@@ -3371,7 +3371,8 @@ export class MooShowStage {
                 if (this.spin.rotY < 0) this.spin.rotY += 360;
             }
 
-            this.spin.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.spin.zoom + zoomDelta));
+            // Dragging zooms by a share of the distance, as the wheel does.
+            this.spin.zoom = zoomBy(this.spin.zoom, zoomDelta / 140);
             this.spin.rotX = Math.max(-89, Math.min(89, this.spin.rotX + tiltDelta));
             this._emitOrbitViewSync();
             this._renderFrame();

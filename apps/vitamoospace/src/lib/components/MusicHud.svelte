@@ -67,7 +67,7 @@
 		{/if}
 		<div class="hud-foot">Heard by Essentia (Music Technology Group, Barcelona)</div>
 	{:else}
-		<div class="hud-line">Play a song from the Jukebox to see what is heard in it.</div>
+		<div class="hud-line">Play a song to see what is heard in it.</div>
 	{/if}
 </div>
 

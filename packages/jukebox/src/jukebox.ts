@@ -155,13 +155,14 @@ export class Jukebox {
 		if (on === this.infiniteOn) return;
 		this.infiniteOn = on;
 		this.note = on ? 'Infinite: our pieces play on, jumping between beats that sound alike' : 'Infinite off: each piece plays straight through';
+		// The current piece moves to the other player now, playing or not: paused, it is cued there,
+		// so play resumes through the player the button shows.
 		const cur = this.items[this.index]?.item;
 		const wasPlaying = this.state === 'playing' || this.state === 'loading' || this.state === 'waiting';
-		if (cur?.kind === 'track') {
+		if (cur?.kind === 'track' && this.index >= 0) {
 			const at = this.source?.position() ?? 0;
 			this.source?.pause();
-			if (wasPlaying) void this.playAt(this.index, false, at);
-			else this.changed();
+			void this.playAt(this.index, false, at, wasPlaying);
 		} else this.changed();
 	}
 
@@ -189,7 +190,17 @@ export class Jukebox {
 	private analysisAt(url: string): Promise<MusicAnalysis | null> {
 		let p = this.analyses.get(url);
 		if (!p) {
-			p = fetch(url).then((r) => (r.ok ? (r.json() as Promise<MusicAnalysis>) : null)).catch(() => null);
+			p = fetch(url)
+				.then((r) => {
+					if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+					return r.json() as Promise<MusicAnalysis>;
+				})
+				.catch((err) => {
+					// Not kept: the next time the piece plays, it is fetched again.
+					console.warn(`[jukebox] analysis ${url} did not load:`, err);
+					this.analyses.delete(url);
+					return null;
+				});
 			this.analyses.set(url, p);
 		}
 		return p;
@@ -306,6 +317,10 @@ export class Jukebox {
 				this.note = 'Press play in the player below. The Jukebox cannot start or stop it, so it waits for you to choose the next piece.';
 				this.setState('paused');
 				return;
+			}
+			if (src instanceof InfiniteSource && !src.hasMap()) {
+				this.note = 'This piece has no jump map (its analysis did not load): it plays straight through';
+				console.warn('[jukebox] Infinite Jukebox: no jump map for', itemLabel(item));
 			}
 			if (!play) {
 				src.pause();
