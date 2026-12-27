@@ -7,7 +7,7 @@
 	 */
 	import { onMount } from 'svelte';
 	// From the package's build, as the pie menu's component does, so a page compiles only this file.
-	import { Jukebox, itemsFromPlaylist, sharedJukebox, ALBUMS, STARTING_PLAYLIST, type JukeboxView, type Item, type InfiniteSettings } from '../dist/index.js';
+	import { Jukebox, itemsFromPlaylist, sharedJukebox, ALBUMS, STARTING_PLAYLIST, localLibrary, pickFiles, droppedFiles, analyzeFile, type JukeboxView, type Item, type InfiniteSettings, type LocalRecord, type LocalState } from '../dist/index.js';
 	import InfiniteMap from './InfiniteMap.svelte';
 
 	/** Without a jukebox given, the page's shared one (sharedJukebox), so the game can interrupt it. */
@@ -18,15 +18,100 @@
 	let url = $state('');
 	let jb: Jukebox | null = null;
 
+	// Your own files (local.ts): their records, and whether each can be read now or is being analyzed.
+	const lib = typeof indexedDB !== 'undefined' ? localLibrary() : null;
+	let records = $state<Record<string, LocalRecord>>({});
+	let states = $state<Record<string, LocalState | 'analyzing'>>({});
+	let dropping = $state(false);
+	let localNote = $state('');
+	const canFindFolders = typeof window !== 'undefined' && 'showDirectoryPicker' in window;
+
+	async function refresh(): Promise<void> {
+		if (!lib) return;
+		const all = await lib.list();
+		records = Object.fromEntries(all.map((r) => [r.id, r]));
+		for (const r of all) if (states[r.id] !== 'analyzing') states[r.id] = await lib.state(r);
+	}
+
 	onMount(() => {
 		jb = jukebox ?? sharedJukebox(() => itemsFromPlaylist(STARTING_PLAYLIST, ALBUMS));
 		jb.setHost(box ?? null);
 		const off = jb.subscribe((v) => (view = v));
+		let offLib = () => {};
+		if (lib) {
+			offLib = lib.onChange(() => void refresh());
+			void lib.list().then((all) => {
+				jb?.addLocal(all);
+				void refresh();
+			});
+		}
 		return () => {
 			off();
+			offLib();
 			jb?.setHost(null);
 		};
 	});
+
+	/** Files chosen or dropped: on the list, the first played, and each analyzed that isn't yet. */
+	async function addFiles(found: { file: File; handle?: FileSystemFileHandle }[]): Promise<void> {
+		if (!lib || !jb) return;
+		const added = await lib.add(found);
+		const skipped = found.length - added.length;
+		localNote = skipped ? `${skipped} of them ${skipped === 1 ? 'is' : 'are'} not music or video, and ${skipped === 1 ? 'was' : 'were'} left out.` : '';
+		if (!added.length) return;
+		jb.addLocal(added, true);
+		for (const r of added) if (!r.analysis?.infinite) await analyze(r);
+	}
+	async function openFiles(): Promise<void> {
+		try {
+			await addFiles(await pickFiles());
+		} catch (e) {
+			if ((e as Error).name !== 'AbortError') localNote = (e as Error).message;
+		}
+	}
+	async function drop(e: DragEvent): Promise<void> {
+		e.preventDefault();
+		dropping = false;
+		if (e.dataTransfer) await addFiles(await droppedFiles(e.dataTransfer));
+	}
+	/** Analyzes a file for the Infinite Jukebox; the analysis is kept in this browser with its record. */
+	async function analyze(r: LocalRecord): Promise<void> {
+		if (!lib || !jb) return;
+		const file = await lib.file(r.id);
+		if (!file) return;
+		states[r.id] = 'analyzing';
+		try {
+			const a = await analyzeFile(file);
+			await lib.saveAnalysis(r.id, a);
+			jb.markAnalyzed(r.id);
+			localNote = a.infinite ? '' : `${r.title} is too short to jump in: it plays straight through.`;
+		} catch (e) {
+			localNote = `${r.title} could not be analyzed: ${(e as Error).message}`;
+		}
+		states[r.id] = (await lib.state(r)) ?? 'ready';
+	}
+	const waiting = (s: LocalState | 'analyzing' | undefined) => s === 'needs-permission';
+	const lost = (s: LocalState | 'analyzing' | undefined) => s === 'missing' || s === 'closed';
+	async function reconnectAll(): Promise<void> {
+		if (!lib) return;
+		const n = await lib.reconnect(Object.values(records).filter((r) => waiting(states[r.id])));
+		localNote = n ? `${n} file${n === 1 ? '' : 's'} reconnected.` : 'None reconnected.';
+	}
+	async function findInFolder(): Promise<void> {
+		if (!lib) return;
+		try {
+			const n = await lib.findInFolder(Object.values(records).filter((r) => states[r.id] !== 'ready' && states[r.id] !== 'analyzing'));
+			localNote = n ? `Found ${n} there.` : 'None of them are in that folder.';
+		} catch (e) {
+			if ((e as Error).name !== 'AbortError') localNote = (e as Error).message;
+		}
+	}
+	async function removeLocal(i: number, id: string): Promise<void> {
+		jb?.remove(i);
+		await lib?.remove(id);
+	}
+	/** A piece the Infinite Jukebox can play: one of ours, or your own file once analyzed. */
+	const infinitable = (item: Item | null) => item?.kind === 'track' || (item?.kind === 'local' && item.analyzed);
 
 	const time = (s: number) => (Number.isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
 	const playingish = (v: JukeboxView) => v.state === 'playing' || v.state === 'loading' || v.state === 'waiting';
@@ -61,9 +146,12 @@
 	};
 </script>
 
-<div class="jukebox" class:compact>
+<div class="jukebox" class:compact class:dropping role="region" aria-label="The Jukebox: drop music or video files here"
+	ondragover={(e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); dropping = true; } }}
+	ondragleave={() => (dropping = false)}
+	ondrop={(e) => void drop(e)}>
 	<!-- Always here, so the Jukebox has it before its first state arrives: YouTube's and Bandcamp's players show in it. -->
-	<div class="player" bind:this={box} class:shown={!!view?.current && (view.current.kind === 'youtube' || view.current.kind === 'youtube-list' || view.current.kind === 'bandcamp')}></div>
+	<div class="player" bind:this={box} class:shown={!!view?.current && (view.current.kind === 'youtube' || view.current.kind === 'youtube-list' || view.current.kind === 'bandcamp' || view.current.kind === 'local')}></div>
 	{#if view}
 		{@const t = track(view.current)}
 		{@const name = view.current ? (t ? t.track.title : view.items[view.index]?.label) : 'Nothing playing'}
@@ -94,10 +182,14 @@
 
 		{#if !view.infinite}
 			<p class="inf-hint">Press <b>∞ Infinite</b> to play our pieces on as long as you like, jumping between beats that sound alike, and see the map.</p>
-		{:else if view.current?.kind !== 'track'}
-			<p class="inf-hint">The Infinite Jukebox plays our own pieces: pick one from the list below to see its map.</p>
+		{:else if view.current?.kind === 'youtube' || view.current?.kind === 'youtube-list'}
+			<p class="inf-hint">YouTube videos can't be analyzed: a page can't hear them, so they play straight through. To infinitize your own music or videos, <button type="button" class="linkish" onclick={() => void openFiles()}>open your files</button> or drop them here.</p>
+		{:else if view.current?.kind === 'local' && !view.current.analyzed}
+			<p class="inf-hint">{states[view.current.id] === 'analyzing' ? 'Analyzing this file for the Infinite Jukebox…' : 'This file has no analysis yet: press ∞ beside it in the list.'}</p>
+		{:else if !infinitable(view.current)}
+			<p class="inf-hint">The Infinite Jukebox plays our own pieces and your own files: pick one from the list below to see its map.</p>
 		{/if}
-		{#if view.infinite && view.current?.kind === 'track'}
+		{#if view.infinite && infinitable(view.current)}
 			{@const settings = inf ?? jb?.infiniteSettings() ?? null}
 			<div class="infinite">
 				<InfiniteMap source={jb?.infinite() ?? null} size={compact ? 180 : 250} />
@@ -163,11 +255,30 @@
 				<li class:current={i === view.index}>
 					<input type="checkbox" checked={it.on} aria-label="Play {it.label}" onchange={(e) => jb?.setOn(i, (e.currentTarget as HTMLInputElement).checked)} />
 					<button type="button" class="pick" title="Play {it.label} (paused: cue it at its start)" onclick={() => void jb?.choose(i)}>{it.label}</button>
-					{#if it.item.kind !== 'track'}<button type="button" class="x" title="Take it off the list" onclick={() => jb?.remove(i)}>×</button>{/if}
+					{#if it.item.kind === 'local'}
+						{@const id = it.item.id}
+						{@const st = states[id]}
+						{#if st === 'analyzing'}<span class="chip">analyzing…</span>
+						{:else if waiting(st)}<button type="button" class="chip" title="Let this page read the file again" onclick={() => records[id] && void lib?.reconnect([records[id]!])}>reconnect</button>
+						{:else if lost(st)}<span class="chip" title={st === 'missing' ? 'Moved or gone: Find in a folder looks for it' : 'This browser keeps no link to it: open it again, and its analysis is still here'}>{st === 'missing' ? 'missing' : 'open it again'}</span>
+						{:else if it.item.analyzed}<span class="chip on" title="Analyzed: the Infinite Jukebox can play it">∞</span>
+						{:else}<button type="button" class="chip" title="Analyze it for the Infinite Jukebox" onclick={() => records[id] && void analyze(records[id]!)}>∞?</button>{/if}
+						<button type="button" class="x" title="Take it off the list (the file stays where it is)" onclick={() => void removeLocal(i, id)}>×</button>
+					{:else if it.item.kind !== 'track'}<button type="button" class="x" title="Take it off the list" onclick={() => jb?.remove(i)}>×</button>{/if}
 				</li>
 			{/each}
 		</ol>
 
+		{#if lib}
+			{@const ids = Object.keys(records)}
+			<div class="local-row">
+				<button type="button" title="Your own music and videos: they stay on your disk; this browser keeps a link to each, and its analysis" onclick={() => void openFiles()}>Open files…</button>
+				{#if ids.some((id) => waiting(states[id]))}<button type="button" title="Let this page read your files again: the browser asks once" onclick={() => void reconnectAll()}>Reconnect all</button>{/if}
+				{#if canFindFolders && ids.some((id) => lost(states[id]) || waiting(states[id]))}<button type="button" title="Moved them? Pick the folder they are in now" onclick={() => void findInFolder()}>Find in a folder…</button>{/if}
+				<span class="drop-hint">or drop them here</span>
+			</div>
+			{#if localNote}<p class="note">{localNote}</p>{/if}
+		{/if}
 		<form class="add" onsubmit={(e) => { e.preventDefault(); addUrl(); }}>
 			<input type="url" placeholder="A YouTube video or playlist, a Bandcamp embed, an MP3…" bind:value={url} aria-label="Add music by its address" />
 			<button type="submit">Add</button>
@@ -231,5 +342,13 @@
 	.pick { flex: 1; text-align: left; background: none; border: 0; color: inherit; cursor: pointer; padding: 2px 0; }
 	.x { background: none; border: 0; color: inherit; cursor: pointer; opacity: 0.6; }
 	.add { display: flex; gap: 4px; }
+	.local-row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+	.local-row button { padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06); color: inherit; cursor: pointer; }
+	.drop-hint { opacity: 0.7; font-size: 11px; }
+	.jukebox.dropping { outline: 2px dashed #7fdcff; outline-offset: 2px; }
+	.chip { flex: 0 0 auto; font-size: 10px; padding: 0 4px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.3); background: none; color: inherit; cursor: default; opacity: 0.85; }
+	button.chip { cursor: pointer; }
+	.chip.on { color: #7fdcff; border-color: #7fdcff; }
+	.linkish { background: none; border: 0; padding: 0; color: #7fdcff; text-decoration: underline; cursor: pointer; font: inherit; }
 	.add input { flex: 1; min-width: 0; }
 </style>

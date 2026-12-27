@@ -38,7 +38,9 @@ export type Item =
 	| { kind: 'youtube'; videoId: string; title: string; start?: number }
 	| { kind: 'youtube-list'; listId: string; title: string }
 	| { kind: 'bandcamp'; embed: string; page: string; title: string }
-	| { kind: 'page'; url: string; title: string };
+	| { kind: 'page'; url: string; title: string }
+	/** A file on the person's own disk (local.ts), by its record; `analyzed` once its analysis is made, for the Infinite Jukebox. */
+	| { kind: 'local'; id: string; title: string; video: boolean; analyzed: boolean };
 
 export type SourceEvent =
 	| { type: 'playing' }

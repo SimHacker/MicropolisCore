@@ -13,8 +13,9 @@
  *   function; while any interruption holds, the music is paused or quieted, and when the last is
  *   released it comes back as it was (an easter egg's video, a sound that must be heard).
  */
-import { AudioSource, BandcampSource, YouTubeSource } from './sources.js';
-import { itemFromUrl } from './url.js';
+import { AudioSource, BandcampSource, LocalSource, YouTubeSource } from './sources.js';
+import { localLibrary, type LocalRecord } from './local.js';
+import { itemFromUrl, urlNote } from './url.js';
 import type { Album, Item, MusicSource, PlaylistEntry, SourceEvent } from './types.js';
 import { musicAt, type MusicAnalysis, type MusicNow } from './analysis.js';
 import { InfiniteSource, type InfiniteSettings } from './infinite.js';
@@ -69,7 +70,7 @@ export class Jukebox {
 	private shuffle = false;
 	private volume = 0.8;
 	private note = '';
-	private sources: Partial<Record<'audio' | 'youtube' | 'bandcamp' | 'infinite', MusicSource>> = {};
+	private sources: Partial<Record<'audio' | 'youtube' | 'bandcamp' | 'local' | 'infinite', MusicSource>> = {};
 	private infiniteOn = false;
 	private source: MusicSource | null = null;
 	private offSource: (() => void) | null = null;
@@ -106,7 +107,7 @@ export class Jukebox {
 		if (el === this.host) return;
 		this.host = el;
 		const current = this.source;
-		for (const kind of ['youtube', 'bandcamp'] as const) {
+		for (const kind of ['youtube', 'bandcamp', 'local'] as const) {
 			const s = this.sources[kind];
 			if (!s) continue;
 			if (s === current) {
@@ -122,8 +123,10 @@ export class Jukebox {
 		}
 		// A video piece with no player, now that there is a box again: cue it where it stopped.
 		const item = this.items[this.index]?.item;
-		const video = item && (item.kind === 'youtube' || item.kind === 'youtube-list' || item.kind === 'bandcamp');
+		const video = item && (item.kind === 'youtube' || item.kind === 'youtube-list' || item.kind === 'bandcamp' || item.kind === 'local');
 		if (el && video && !this.source) void this.playAt(this.index, false, this.resumeAt, false);
+		// The Infinite Jukebox's muted copy of a local video moves to the new box.
+		if (el) (this.sources.infinite as InfiniteSource | undefined)?.refollow();
 	}
 	/** Where a video piece stopped when its box went, for the next box to cue it at. */
 	private resumeAt = 0;
@@ -140,8 +143,49 @@ export class Jukebox {
 		else this.changed();
 	}
 
+	/** Your own files' records (local.ts) on the list, each once; the first played if asked. */
+	addLocal(records: LocalRecord[], playFirst = false): void {
+		let first = -1;
+		for (const r of records) {
+			let i = this.items.findIndex((x) => x.item.kind === 'local' && x.item.id === r.id);
+			if (i < 0) {
+				this.items.push({ item: { kind: 'local', id: r.id, title: r.title, video: r.video, analyzed: !!r.analysis?.infinite }, on: true });
+				i = this.items.length - 1;
+			}
+			if (first < 0) first = i;
+		}
+		if (playFirst && first >= 0) void this.playAt(first);
+		else this.changed();
+	}
+
+	/** A local file's analysis is made: with the Infinite Jukebox on, the piece moves to it. */
+	markAnalyzed(id: string): void {
+		const i = this.items.findIndex((x) => x.item.kind === 'local' && x.item.id === id);
+		if (i < 0) return;
+		const item = this.items[i]!.item as Extract<Item, { kind: 'local' }>;
+		item.analyzed = true;
+		if (i === this.index && this.infiniteOn) {
+			const at = this.source?.position() ?? 0;
+			const playing = this.state === 'playing' || this.state === 'loading' || this.state === 'waiting';
+			this.source?.pause();
+			void this.playAt(i, false, at, playing);
+		} else this.changed();
+	}
+
+	/** Adds what a URL is (url.ts), and says in the note what it was taken for. A YouTube page with no video or playlist isn't added. */
 	addUrl(url: string, playNow = true): void {
-		this.add(itemFromUrl(url), playNow);
+		const item = itemFromUrl(url);
+		const note = urlNote(url, item);
+		let address = true;
+		try {
+			new URL(url.trim());
+		} catch {
+			address = false;
+		}
+		const youtubePage = item.kind === 'page' && /youtube|youtu\.be/.test(item.url);
+		if (address && !youtubePage) this.add(item, playNow);
+		this.note = note;
+		this.changed();
 	}
 
 	remove(i: number): void {
@@ -187,7 +231,7 @@ export class Jukebox {
 		// so play resumes through the player the button shows.
 		const cur = this.items[this.index]?.item;
 		const wasPlaying = this.state === 'playing' || this.state === 'loading' || this.state === 'waiting';
-		if (cur?.kind === 'track' && this.index >= 0) {
+		if ((cur?.kind === 'track' || (cur?.kind === 'local' && cur.analyzed)) && this.index >= 0) {
 			const at = this.source?.position() ?? 0;
 			this.source?.pause();
 			void this.playAt(this.index, false, at, wasPlaying);
@@ -209,7 +253,7 @@ export class Jukebox {
 	private infiniteSource(): InfiniteSource {
 		let s = this.sources.infinite as InfiniteSource | undefined;
 		if (!s) {
-			s = new InfiniteSource((url) => this.analysisAt(url));
+			s = new InfiniteSource((url) => this.analysisAt(url), () => this.host);
 			this.sources.infinite = s;
 		}
 		return s;
@@ -324,6 +368,10 @@ export class Jukebox {
 		const item = entry.item;
 		this.analysis = null;
 		if (item.kind === 'track' && item.track.analysis) void this.fetchAnalysis(item.track.analysis, i);
+		if (item.kind === 'local' && item.analyzed)
+			void localLibrary().get(item.id).then((r) => {
+				if (this.index === i) { this.analysis = r?.analysis ?? null; this.changed(); }
+			});
 		if (item.kind === 'page') {
 			window.open(item.url, '_blank', 'noopener');
 			this.note = `${item.title} opened in a tab of its own: it does not play inside another page`;
@@ -380,12 +428,12 @@ export class Jukebox {
 	}
 
 	private sourceFor(item: Item): MusicSource {
-		if (this.infiniteOn && item.kind === 'track' && item.track.analysis) return this.infiniteSource();
-		const kind = item.kind === 'track' || item.kind === 'audio' ? 'audio' : item.kind === 'bandcamp' ? 'bandcamp' : 'youtube';
+		if (this.infiniteOn && ((item.kind === 'track' && item.track.analysis) || (item.kind === 'local' && item.analyzed))) return this.infiniteSource();
+		const kind = item.kind === 'track' || item.kind === 'audio' ? 'audio' : item.kind === 'bandcamp' ? 'bandcamp' : item.kind === 'local' ? 'local' : 'youtube';
 		let s = this.sources[kind];
 		if (!s) {
 			const host = this.host ?? document.createElement('div');
-			s = kind === 'audio' ? new AudioSource() : kind === 'bandcamp' ? new BandcampSource(host) : new YouTubeSource(host);
+			s = kind === 'audio' ? new AudioSource() : kind === 'bandcamp' ? new BandcampSource(host) : kind === 'local' ? new LocalSource(host) : new YouTubeSource(host);
 			this.sources[kind] = s;
 		}
 		return s;

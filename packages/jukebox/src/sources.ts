@@ -4,6 +4,7 @@
  * has no programming interface, so the person plays it and the Jukebox does not try to.
  */
 import type { Item, MusicSource, SourceEvent } from './types.js';
+import { localLibrary } from './local.js';
 
 class Emitter {
 	private fns = new Set<(e: SourceEvent) => void>();
@@ -120,7 +121,7 @@ export class YouTubeSource extends Emitter implements MusicSource {
 					},
 					onError: (e: { data: number }) => {
 						// 100: gone; 101 and 150: its owner forbids playing it elsewhere; 2 and 5: bad id or player.
-						const why = e.data === 100 ? 'the video is gone' : e.data === 101 || e.data === 150 ? 'its owner does not allow it to play here' : `YouTube error ${e.data}`;
+						const why = e.data === 100 ? 'the video is gone, or private' : e.data === 101 || e.data === 150 ? 'its owner does not allow it to play outside YouTube' : e.data === 2 ? 'the address does not name a YouTube video or playlist' : e.data === 5 ? 'it cannot play in a web page player' : `YouTube error ${e.data}`;
 						if (this.inList && this.nextWithin()) return;
 						this.emit({ type: 'error', message: why, fatal: true });
 					},
@@ -155,6 +156,70 @@ export class YouTubeSource extends Emitter implements MusicSource {
 		return true;
 	}
 	destroy(): void { this.player?.destroy(); this.player = null; this.ready = null; this.host.replaceChildren(); }
+}
+
+/**
+ * A file from the person's own disk (local.ts), in a video element: a video shows in the player
+ * box, and an audio file plays from it unseen while the box shows its title. The file is read
+ * where it is, by a blob URL; nothing is copied.
+ */
+export class LocalSource extends Emitter implements MusicSource {
+	readonly kind = 'local' as const;
+	readonly controllable = true;
+	private el: HTMLVideoElement;
+	private url = '';
+	private id = '';
+	constructor(private host: HTMLElement) {
+		super();
+		this.el = document.createElement('video');
+		this.el.preload = 'auto';
+		this.el.playsInline = true;
+		this.el.style.width = '100%';
+		this.el.style.height = '100%';
+		this.el.style.background = '#000';
+		this.el.addEventListener('playing', () => this.emit({ type: 'playing' }));
+		this.el.addEventListener('pause', () => { if (!this.el.ended) this.emit({ type: 'paused' }); });
+		this.el.addEventListener('ended', () => this.emit({ type: 'ended' }));
+		this.el.addEventListener('waiting', () => this.emit({ type: 'waiting' }));
+		this.el.addEventListener('error', () => this.emit({ type: 'error', message: `this file would not play${this.el.error?.message ? `: ${this.el.error.message}` : ''}`, fatal: true }));
+	}
+	async load(item: Item, startAt = 0): Promise<void> {
+		if (item.kind !== 'local') throw new Error(`A local source cannot play ${item.kind}`);
+		if (this.id !== item.id) {
+			const file = await localLibrary().file(item.id);
+			if (!file) throw new Error(`${item.title}: the file can't be read now. Reconnect it, or find it in a folder`);
+			if (this.url) URL.revokeObjectURL(this.url);
+			this.url = URL.createObjectURL(file);
+			this.id = item.id;
+			this.el.src = this.url;
+		}
+		if (item.video) this.host.replaceChildren(this.el);
+		else {
+			const card = document.createElement('div');
+			card.className = 'local-card';
+			card.textContent = `♫ ${item.title}`;
+			card.style.cssText = 'display:flex;align-items:center;justify-content:center;height:100%;padding:8px;text-align:center;font-weight:700;background:#123;color:#cde';
+			this.host.replaceChildren(card);
+		}
+		const seek = () => { try { this.el.currentTime = startAt; } catch { /* not seekable yet */ } };
+		if (this.el.readyState >= 1) seek();
+		else this.el.addEventListener('loadedmetadata', seek, { once: true });
+	}
+	play(): void {
+		void this.el.play().catch((e: Error) => this.emit(e.name === 'NotAllowedError' ? { type: 'paused' } : { type: 'error', message: e.message, fatal: false }));
+	}
+	pause(): void { this.el.pause(); }
+	position(): number { return this.el.currentTime || 0; }
+	duration(): number { return Number.isFinite(this.el.duration) ? this.el.duration : 0; }
+	setVolume(v: number): void { this.el.volume = Math.max(0, Math.min(1, v)); }
+	destroy(): void {
+		this.el.pause();
+		this.el.removeAttribute('src');
+		this.el.load();
+		if (this.url) URL.revokeObjectURL(this.url);
+		this.url = this.id = '';
+		this.host.replaceChildren();
+	}
 }
 
 /**

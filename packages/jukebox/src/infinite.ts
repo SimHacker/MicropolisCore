@@ -22,6 +22,7 @@
  */
 import type { MusicAnalysis } from './analysis.js';
 import type { Item, MusicSource, SourceEvent } from './types.js';
+import { localLibrary } from './local.js';
 
 export interface InfiniteGraph {
 	beats: number;
@@ -142,7 +143,16 @@ export class InfiniteSource implements MusicSource {
 	private forced: number | null = null;
 	private loadId = 0;
 
-	constructor(private analysisFor: (url: string) => Promise<MusicAnalysis | null>) {}
+	/** A local video's picture, muted, following where the music is (its sound is this player's). */
+	private follower: HTMLVideoElement | null = null;
+	private followUrl = '';
+	private followTimer: ReturnType<typeof setInterval> | null = null;
+
+	/** `hostOf`: the Jukebox's player box, where a local video is shown. */
+	constructor(
+		private analysisFor: (url: string) => Promise<MusicAnalysis | null>,
+		private hostOf: () => HTMLElement | null = () => null,
+	) {}
 
 	on(fn: (e: SourceEvent) => void): () => void {
 		this.fns.add(fn);
@@ -153,7 +163,8 @@ export class InfiniteSource implements MusicSource {
 	}
 
 	async load(item: Item, startAt = 0): Promise<void> {
-		if (item.kind !== 'track') throw new Error(`The Infinite Jukebox plays our own pieces, not ${item.kind}`);
+		if (item.kind !== 'track' && item.kind !== 'local') throw new Error(`The Infinite Jukebox plays our own pieces and your own files, not ${item.kind}`);
+		const audioKey = item.kind === 'track' ? item.track.audio : `local:${item.id}`;
 		const id = ++this.loadId;
 		this.halt();
 		this.emit({ type: 'waiting' });
@@ -163,16 +174,25 @@ export class InfiniteSource implements MusicSource {
 			this.out.connect(this.ctx.destination);
 		}
 		this.out.gain.value = this.volume;
-		if (this.url !== item.track.audio || !this.buffer) {
+		let file: File | null = null;
+		if (item.kind === 'local') {
+			file = await localLibrary().file(item.id);
+			if (!file) throw new Error(`${item.title}: the file can't be read now. Reconnect it, or find it in a folder`);
+		}
+		if (this.url !== audioKey || !this.buffer) {
 			this.buffer = null;
-			const res = await fetch(item.track.audio);
-			if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${item.track.audio}`);
-			const bytes = await res.arrayBuffer();
+			let bytes: ArrayBuffer;
+			if (item.kind === 'track') {
+				const res = await fetch(item.track.audio);
+				if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${item.track.audio}`);
+				bytes = await res.arrayBuffer();
+			} else bytes = await file!.arrayBuffer();
 			if (id !== this.loadId) return;
 			this.buffer = await this.ctx.decodeAudioData(bytes);
-			this.url = item.track.audio;
+			this.url = audioKey;
 		}
-		const a = item.track.analysis ? await this.analysisFor(item.track.analysis) : null;
+		const a = item.kind === 'track' ? (item.track.analysis ? await this.analysisFor(item.track.analysis) : null) : ((await localLibrary().get(item.id))?.analysis ?? null);
+		this.follow(item.kind === 'local' && item.video ? file : null);
 		if (id !== this.loadId) return;
 		this.useAnalysis(a);
 		this.playedBefore = 0;
@@ -208,6 +228,53 @@ export class InfiniteSource implements MusicSource {
 			}
 		}
 		this.mood = { energy: e, brightness: b, danceability: d };
+	}
+
+	/**
+	 * Shows a local video, muted, in the player box, kept to where the music is: seeking at each
+	 * jump, and nudged back when it drifts more than a fifth of a second. Null: none.
+	 */
+	private follow(file: File | null): void {
+		if (this.followTimer) clearInterval(this.followTimer);
+		this.followTimer = null;
+		if (!file) {
+			if (this.follower) {
+				this.follower.pause();
+				this.follower.remove();
+			}
+			if (this.followUrl) URL.revokeObjectURL(this.followUrl);
+			this.follower = null;
+			this.followUrl = '';
+			return;
+		}
+		const host = this.hostOf();
+		if (!host) return;
+		if (!this.follower) {
+			const v = document.createElement('video');
+			v.muted = true;
+			v.playsInline = true;
+			v.preload = 'auto';
+			v.style.cssText = 'width:100%;height:100%;background:#000';
+			this.follower = v;
+		}
+		if (this.followUrl) URL.revokeObjectURL(this.followUrl);
+		this.followUrl = URL.createObjectURL(file);
+		this.follower.src = this.followUrl;
+		host.replaceChildren(this.follower);
+		this.followTimer = setInterval(() => {
+			const v = this.follower;
+			if (!v || v.readyState < 1) return;
+			const want = this.position();
+			if (Math.abs(v.currentTime - want) > 0.2) v.currentTime = want;
+			if (this.playing && v.paused) void v.play().catch(() => {});
+			if (!this.playing && !v.paused) v.pause();
+		}, 100);
+	}
+
+	/** The muted video, into the player box again (the box changed). */
+	refollow(): void {
+		const host = this.hostOf();
+		if (this.follower && host && this.follower.parentElement !== host) host.replaceChildren(this.follower);
 	}
 
 	play(): void {
@@ -496,6 +563,7 @@ export class InfiniteSource implements MusicSource {
 
 	destroy(): void {
 		this.halt();
+		this.follow(null);
 		this.buffer = null;
 		this.fns.clear();
 	}
