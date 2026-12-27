@@ -113,6 +113,38 @@ From the modern HN reception of [Kando Show HN (Dec 2024)](https://news.ycombina
 
 ---
 
+## Ersatz pie menus, 3D and head pointing
+
+**What makes it a pie menu.** It's all about Fitts' law. If a menu is not exploiting or optimizing
+for Fitts' law, it is not a pie menu. A pie menu selects by the direction between the stroke's
+endpoints, not the whole path, which keeps the distance to every target minimal and makes the
+targets as big as they can be: the slices themselves. If you have to point at the labels, and the
+slice wedges are not the targets, it is an *ersatz* pie menu, in the sense Richard Stallman calls
+an Emacs-like editor with no extension language an "ersatz Emacs": it looks like one on the
+surface and misses the point. A round window is not a pie menu, and a dial is not one either:
+turning a dial (the Microsoft Surface Dial) is a different gesture from a directional stroke, and
+gets none of the Fitts' law advantages. Don's article
+[*Pie Menu FUD and Misconceptions*](https://donhopkins.medium.com/pie-menu-fud-and-misconceptions-be8afc49d870)
+goes through these.
+
+**3D for its own sake.** Making menus three-dimensional just for the purpose of making them 3D is
+not productive. Head position is fundamentally two-dimensional: pitch and yaw point. Roll does not
+help pointing; it could be a parameter, but it is probably not particularly easy to use. Don tried
+head-pointing pie menus of several kinds at JauntVR, on the Gear VR in Unity3D, making an
+interactive catalog and a selector and player for panoramic VR video.
+
+**Gorilla neck.** Gorilla arm is a known problem with touch screens, light pens and VR hand
+gestures; gorilla neck may be one with head-pointing pie menus. Marvin Minsky once said he had
+tried eye-tracking interfaces, and they gave him a headache.
+
+A parallel from cellular automata: Dave Ackley, asked why his Moveable Feast Machine is 2D, keeps
+"the third dimension in my back pocket, to do other engineering", since in a 3D machine you could
+not reach the middle to fix it
+([his retirement talk, at 1:03:00](https://youtu.be/YtzKgTxtVH8?t=3780);
+[quoted on HN](https://news.ycombinator.com/item?id=18497585)).
+
+---
+
 ## Adoption blockers, briefly
 
 The two big reasons pies stayed niche:
