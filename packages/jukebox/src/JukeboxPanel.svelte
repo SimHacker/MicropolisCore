@@ -185,15 +185,28 @@
 		</div>
 		{#if view.note}<p class="note">{view.note}</p>{/if}
 
-		{#if !view.infinite}
-			<p class="inf-hint">Press <b>∞ Infinite</b> to play our pieces on as long as you like, jumping between beats that sound alike, and see the map.</p>
-		{:else if view.current?.kind === 'youtube' || view.current?.kind === 'youtube-list'}
-			<p class="inf-hint">YouTube videos can't be analyzed: a page can't hear them, so they play straight through. To infinitize your own music or videos, <button type="button" class="linkish" onclick={() => void openFiles()}>open your files</button> or drop them here.</p>
-		{:else if view.current?.kind === 'local' && !view.current.analyzed}
-			<p class="inf-hint">{states[view.current.id] === 'analyzing' ? 'Analyzing this file for the Infinite Jukebox…' : 'This file has no analysis yet: press ∞ beside it in the list.'}</p>
-		{:else if !infinitable(view.current)}
-			<p class="inf-hint">The Infinite Jukebox plays our own pieces and your own files: pick one from the list below to see its map.</p>
+		{#if view.current?.kind === 'local' && !view.current.analyzed && states[view.current.id] === 'analyzing'}
+			<p class="inf-hint">Analyzing this file for the Infinite Jukebox…</p>
 		{/if}
+		<details class="inf-about">
+			<summary>About the Infinite Jukebox</summary>
+			<p class="inf-hint">Press <b>∞ Infinite</b> to play a piece on as long as you like: at each beat it may jump to another beat that sounds alike, so the music never has to end. The map shows the piece's beats round a circle and the jumps across it.</p>
+			<p class="inf-hint">It plays our own pieces and your own files: <button type="button" class="linkish" onclick={() => void openFiles()}>open your files</button> or drop them here, and press ∞ beside one to analyze it, in this browser. YouTube and Bandcamp play straight through: a page can't hear them, so they can't be analyzed.</p>
+			<p class="tribute">
+			The Infinite Jukebox is based on the work of
+			<a href="https://musicmachinery.com/" target="_blank" rel="noopener">Paul Lamere</a> at
+			<a href="https://en.wikipedia.org/wiki/The_Echo_Nest" target="_blank" rel="noopener">The Echo Nest</a>: his
+			<a href="https://musicmachinery.com/2012/11/12/the-infinite-jukebox/" target="_blank" rel="noopener">Infinite Jukebox</a>,
+			made at the Boston Music Hack Day in November 2012
+			(<a href="https://musicmachinery.substack.com/p/the-infinite-jukebox-10-years-later" target="_blank" rel="noopener">ten years later</a>),
+			which played a song forever by jumping between beats that sound alike, using The Echo Nest's analysis of music by
+			<a href="https://www.media.mit.edu/people/tristan/overview/" target="_blank" rel="noopener">Tristan Jehan</a>,
+			<a href="https://variogram.com/" target="_blank" rel="noopener">Brian Whitman</a> and their colleagues.
+			Izzy Dahanela's <a href="https://github.com/UnderMybrella/EternalJukebox" target="_blank" rel="noopener">Eternal Jukebox</a>
+			carried it on. This one makes its own analysis from the audio with
+			<a href="https://essentia.upf.edu/" target="_blank" rel="noopener">Essentia</a>.
+		</p>
+		</details>
 		{#if view.infinite && infinitable(view.current)}
 			{@const settings = inf ?? jb?.infiniteSettings() ?? null}
 			<div class="infinite">
@@ -300,20 +313,7 @@
 			<input type="url" placeholder="Music URL" title="A YouTube video or playlist, a Bandcamp embed, or the address of an MP3 or another sound file" bind:value={url} aria-label="Add music by its address: a YouTube video or playlist, a Bandcamp embed, an MP3" />
 			<button type="submit">Add</button>
 		</form>
-		<p class="tribute">
-			The Infinite Jukebox is based on the work of
-			<a href="https://musicmachinery.com/" target="_blank" rel="noopener">Paul Lamere</a> at
-			<a href="https://en.wikipedia.org/wiki/The_Echo_Nest" target="_blank" rel="noopener">The Echo Nest</a>: his
-			<a href="https://musicmachinery.com/2012/11/12/the-infinite-jukebox/" target="_blank" rel="noopener">Infinite Jukebox</a>,
-			made at the Boston Music Hack Day in November 2012
-			(<a href="https://musicmachinery.substack.com/p/the-infinite-jukebox-10-years-later" target="_blank" rel="noopener">ten years later</a>),
-			which played a song forever by jumping between beats that sound alike, using The Echo Nest's analysis of music by
-			<a href="https://www.media.mit.edu/people/tristan/overview/" target="_blank" rel="noopener">Tristan Jehan</a>,
-			<a href="https://variogram.com/" target="_blank" rel="noopener">Brian Whitman</a> and their colleagues.
-			Izzy Dahanela's <a href="https://github.com/UnderMybrella/EternalJukebox" target="_blank" rel="noopener">Eternal Jukebox</a>
-			carried it on. This one makes its own analysis from the audio with
-			<a href="https://essentia.upf.edu/" target="_blank" rel="noopener">Essentia</a>.
-		</p>
+
 	{/if}
 </div>
 
@@ -339,6 +339,8 @@
 	.infinite { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 	.inf-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 	.inf-row label { display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; }
+	.inf-about { margin: 2px 0; font-size: 12px; }
+	.inf-about summary { cursor: pointer; opacity: 0.8; }
 	.inf-more summary { cursor: pointer; opacity: 0.85; }
 	.inf-gloss { margin: 3px 0; opacity: 0.7; font-size: 11px; line-height: 1.35; }
 	.inf-slider { display: grid; grid-template-columns: 104px 1fr; gap: 4px; align-items: center; }
@@ -352,6 +354,7 @@
 	.links a { color: inherit; }
 	.tnote, .perm { opacity: 0.85; }
 	details p { margin: 4px 0; }
+	.credits details { margin-top: 10px; }
 	.list { margin: 0; padding: 0 0 0 4px; list-style: none; max-height: 220px; overflow: auto; }
 	.list li { display: flex; align-items: flex-start; gap: 4px; }
 	.list li input[type='checkbox'] { margin-top: 3px; flex: 0 0 auto; }
