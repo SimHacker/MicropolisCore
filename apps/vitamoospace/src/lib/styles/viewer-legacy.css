@@ -1044,32 +1044,40 @@
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 12px;
-	table-layout: fixed;
 }
 
 .vitamoo-legacy .help-tab .help-keys th {
 	text-align: left;
-	padding: 8px 0 3px;
+	padding: 6px 0 2px;
 	color: var(--accent);
 	font-size: 12px;
 	border-bottom: 1px solid var(--border);
 }
 
 .vitamoo-legacy .help-tab .help-keys td {
-	padding: 2px 0 2px 8px;
+	padding: 1px 0;
 	vertical-align: top;
-	word-wrap: break-word;
+	line-height: 1.35;
 }
 
+/* The keys: as wide as they are and no wider, never broken over two lines. */
 .vitamoo-legacy .help-tab .help-keys td:first-child {
-	white-space: normal;
-	text-align: right;
-	padding-right: 8px;
+	width: 1%;
+	white-space: nowrap;
+	padding-right: 6px;
 	color: var(--text-dim);
 }
 
-.vitamoo-legacy .help-tab .help-keys td:last-child {
+/* A row whose key is a phrase: one line across, the phrase first. */
+.vitamoo-legacy .help-tab .help-keys tr.line td {
 	width: auto;
+	white-space: normal;
+	padding-right: 0;
+	color: var(--text-primary);
+}
+.vitamoo-legacy .help-tab .help-keys tr.line b {
+	color: var(--text-dim);
+	font-weight: 600;
 }
 
 .vitamoo-legacy kbd {

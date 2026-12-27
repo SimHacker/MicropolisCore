@@ -297,7 +297,7 @@
 			{#if localNote}<p class="note">{localNote}</p>{/if}
 		{/if}
 		<form class="add" onsubmit={(e) => { e.preventDefault(); addUrl(); }}>
-			<input type="url" placeholder="A YouTube video or playlist, a Bandcamp embed, an MP3…" bind:value={url} aria-label="Add music by its address" />
+			<input type="url" placeholder="Music URL" title="A YouTube video or playlist, a Bandcamp embed, or the address of an MP3 or another sound file" bind:value={url} aria-label="Add music by its address: a YouTube video or playlist, a Bandcamp embed, an MP3" />
 			<button type="submit">Add</button>
 		</form>
 		<p class="tribute">

@@ -9,3 +9,12 @@
 	display: flex;
 	flex-direction: column;
 }
+/* The show fills its box exactly, however the host page displays the box (a block, a grid cell),
+   so the stage beside the sidebar gets the box's height and no more. */
+.vitamoo-mounted > .vitamoo-legacy {
+	position: absolute;
+	inset: 0;
+}
+.vitamoo-mounted:not([style*='position']) {
+	position: relative;
+}

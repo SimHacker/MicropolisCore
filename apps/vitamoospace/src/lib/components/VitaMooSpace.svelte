@@ -2679,25 +2679,27 @@
 							<tr><td><kbd>H</kbd></td><td>Scramble suits: each selected Sim a different character every frame</td></tr>
 							<tr><td><kbd>Y</kbd></td><td>Drive mode: the arrows drive the selected Sims like Logo turtles (↑ forward, ↓ back, ← → turn); <kbd>Shift</kbd>+<kbd>↓</kbd> moonwalks</td></tr>
 							<tr><td>☰ ⛶ ⧉</td><td>Top right of the stage: pull the panels in or out, full screen, and open the stage in a window of its own to put on another screen (every window of the show stays in step)</td></tr>
-							<tr><td><kbd>Shift</kbd>/<kbd>Ctrl</kbd>-click</td><td>Add a Sim to the selection, or take it out</td></tr>
-							<tr><td>A parameter's name</td><td>Press for its pie: bounce, wrap, smooth, drift, faster, slower, top and bottom limits, reset, and its graph (drag in the graph: up and down sets the value, across sets the speed)</td></tr>
-							<tr><td>Game controller</td><td>Left stick: parameter and people · right stick: camera · D-pad: formation and parameter · A next dance · B copy · X eyes · Y follow · bumpers: choreography · Back: bounce · Start: pause</td></tr>
+							<tr class="line"><td colspan="2"><b><kbd>Shift</kbd>/<kbd>Ctrl</kbd>-click</b>: Add a Sim to the selection, or take it out</td></tr>
+							<tr class="line"><td colspan="2"><b>A parameter's name</b>: Press for its pie: bounce, wrap, smooth, drift, faster, slower, top and bottom limits, reset, and its graph (drag in the graph: up and down sets the value, across sets the speed)</td></tr>
+							<tr class="line"><td colspan="2"><b>Game controller</b>: Left stick: parameter and people · right stick: camera · D-pad: formation and parameter · A next dance · B copy · X eyes · Y follow · bumpers: choreography · Back: bounce · Start: pause</td></tr>
 							<tr><th colspan="2">Spin and zoom</th></tr>
 							<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Spin (hold = faster)</td></tr>
 							<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Zoom in / out</td></tr>
 							<tr><td><kbd>Shift</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Tilt: look down from above, or up at them</td></tr>
 							<tr><td>Drag</td><td>Spin person + zoom</td></tr>
-							<tr><td>Middle drag, <kbd>Alt</kbd>+drag</td><td>Orbit stage</td></tr>
+							<tr class="line"><td colspan="2"><b>Middle drag, <kbd>Alt</kbd>+drag</b>: Orbit stage</td></tr>
 							<tr><td><kbd>Shift</kbd>+drag</td><td>Pan the view across the screen (a Shift-click without moving selects)</td></tr>
 							<tr><td>Click</td><td>Select person (background = All persons)</td></tr>
 							<tr><td>Scroll</td><td>Zoom</td></tr>
 							<tr><th colspan="2">Speed</th></tr>
-							<tr><td><kbd>1</kbd><kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>–<kbd>9</kbd></td><td>Slow · normal · fast</td></tr>
+							<tr><td><kbd>1</kbd> <kbd>2</kbd></td><td>A quarter, half speed</td></tr>
+							<tr><td><kbd>3</kbd></td><td>Normal speed</td></tr>
+							<tr><td><kbd>4</kbd>–<kbd>9</kbd></td><td>Faster: 1.5× to 10×</td></tr>
 							<tr><td><kbd>0</kbd></td><td>Pause</td></tr>
 							<tr><th colspan="2">Panels</th></tr>
 							<tr><td>‹ / ›</td><td>Show or hide the side panel</td></tr>
-							<tr><td>Strip</td><td>Drag beside › to open the panel and set its width</td></tr>
-							<tr><td>Bottom chevron</td><td>Show or hide the camera bar</td></tr>
+							<tr class="line"><td colspan="2"><b>Strip</b>: Drag beside › to open the panel and set its width</td></tr>
+							<tr class="line"><td colspan="2"><b>Bottom chevron</b>: Show or hide the camera bar</td></tr>
 						</tbody>
 					</table>
 					<p class="help-tip">
