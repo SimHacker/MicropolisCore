@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	/**
 	 * The Jukebox, as a panel any page can show: what is playing with its credits and links, the
 	 * controls, the list with a checkbox on each piece, a field for a URL (a YouTube video or
@@ -11,7 +12,8 @@
 	import InfiniteMap from './InfiniteMap.svelte';
 
 	/** Without a jukebox given, the page's shared one (sharedJukebox), so the game can interrupt it. */
-	let { jukebox = null, compact = false }: { jukebox?: Jukebox | null; compact?: boolean } = $props();
+	/** `controls`: more controls the host page puts in the row with Play and the volume (VitaMoo's Analysis HUD). */
+	let { jukebox = null, compact = false, controls }: { jukebox?: Jukebox | null; compact?: boolean; controls?: Snippet } = $props();
 
 	let box: HTMLDivElement | undefined = $state();
 	let view = $state<JukeboxView | null>(null);
@@ -179,6 +181,7 @@
 			<button type="button" class:on={view.infinite} aria-pressed={view.infinite} title={view.infinite ? 'Infinite: our pieces play on as long as you like, jumping between beats that sound alike. Press to play them straight through.' : 'Press for the Infinite Jukebox: our pieces play on as long as you like, jumping between beats that sound alike'} onclick={() => { jb?.setInfinite(!view?.infinite); if (!inf && jb) inf = structuredClone(jb.infiniteSettings()); }}><span class="inf-sign">∞</span> Infinite</button>
 			<button type="button" class:on={view.shuffle} aria-pressed={view.shuffle} title={view.shuffle ? 'At random. Press for in turn.' : 'In turn. Press for at random.'} onclick={() => jb?.setShuffle(!view?.shuffle)}>🔀</button>
 			<input type="range" min="0" max="1" step="0.01" value={view.volume} aria-label="Volume" title="Volume" oninput={(e) => jb?.setVolume((e.currentTarget as HTMLInputElement).valueAsNumber)} />
+			{@render controls?.()}
 		</div>
 		{#if view.note}<p class="note">{view.note}</p>{/if}
 

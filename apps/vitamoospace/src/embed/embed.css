@@ -1,0 +1,11 @@
+/* The page's own reset (app.css), held to the mounted show so the host page keeps its own. */
+.vitamoo-mounted,
+.vitamoo-mounted * {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+.vitamoo-mounted {
+	display: flex;
+	flex-direction: column;
+}

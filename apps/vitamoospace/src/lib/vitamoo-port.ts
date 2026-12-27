@@ -33,6 +33,15 @@ export interface VitaMooPort {
 	values(): unknown;
 	get(path: string): number | undefined;
 	set(path: string, value: number): Promise<unknown>;
+	/** Be told of every command the show carries out, whoever asked; returns the function that stops it. */
+	onCommand(fn: (e: CommandEvent) => void): () => void;
+}
+
+/** A command the show carried out: its id, its arguments (`a`, positional), and who asked. */
+export interface CommandEvent {
+	command: string;
+	args: Record<string, unknown>;
+	source: string;
 }
 
 export function installVitaMooPort(bus: CommandBus, stage: MooShowStage): () => void {
@@ -53,6 +62,11 @@ export function installVitaMooPort(bus: CommandBus, stage: MooShowStage): () => 
 		values: () => stage.valuePaths(),
 		get: (path) => stage.getValue(path),
 		set: (path, value) => bus.dispatch('vitamoo.setValue', { args: { a: [path, Number(value)] }, source: 'panel' }),
+		onCommand: (fn) =>
+			bus.subscribe(({ command, context, result }) => {
+				if (result?.handled === false) return;
+				fn({ command: command.id, args: JSON.parse(JSON.stringify(context.args ?? {})), source: String(context.source ?? '') });
+			}),
 	};
 	(window as unknown as { vitamooPort?: VitaMooPort }).vitamooPort = port;
 
@@ -74,13 +88,7 @@ export function installVitaMooPort(bus: CommandBus, stage: MooShowStage): () => 
 	// source }`: the Machine Room turns these into Snap! broadcasts.
 	let unsubscribe = () => {};
 	if (window.parent !== window) {
-		unsubscribe = bus.subscribe(({ command, context, result }) => {
-			if (result?.handled === false) return;
-			window.parent.postMessage(
-				{ vitamoo: 'event', kind: 'command', command: command.id, args: JSON.parse(JSON.stringify(context.args ?? {})), source: context.source ?? '' },
-				'*',
-			);
-		});
+		unsubscribe = port.onCommand((e) => window.parent.postMessage({ vitamoo: 'event', kind: 'command', ...e }, '*'));
 		window.parent.postMessage({ vitamoo: 'ready' }, '*');
 	}
 	return () => {

@@ -16,6 +16,9 @@
 	let base: HTMLCanvasElement | null = null;
 	let baseKey = '';
 	let raf = 0;
+	/** The caption under the circle: jumps and time played, and the beat. */
+	let line1 = $state('');
+	let line2 = $state('');
 
 	const geometry = (n: number, s: number) => {
 		const c = s / 2;
@@ -108,6 +111,7 @@
 		g.clearRect(0, 0, canvas.width, canvas.height);
 		const st = source?.state();
 		if (!st?.graph) {
+			line1 = line2 = '';
 			g.scale(dpr, dpr);
 			g.fillStyle = 'rgba(255,255,255,0.5)';
 			g.font = '12px system-ui, sans-serif';
@@ -153,25 +157,12 @@
 			g.lineWidth = 1.5;
 			g.stroke();
 		}
-		// The count and the beat, on a dark plate so the arcs behind never hide them.
+		// The count and the beat, under the circle (the caption below), so nothing covers the arcs.
 		const mm = (x: number) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
-		const line1 = `${st.jumps} jump${st.jumps === 1 ? '' : 's'} · ${mm(st.played)} played`;
-		const line2 = st.ending ? 'heading for the ending' : `beat ${st.beat + 1} of ${n}`;
-		const fs = Math.max(11, Math.round(s / 20));
-		g.font = `600 ${fs}px system-ui, sans-serif`;
-		g.textAlign = 'center';
-		g.textBaseline = 'middle';
-		const w = Math.max(g.measureText(line1).width, g.measureText(line2).width) + fs * 1.4;
-		const h = fs * 3;
-		g.fillStyle = 'rgba(0,0,0,0.78)';
-		g.beginPath();
-		g.roundRect(s / 2 - w / 2, s / 2 - h / 2, w, h, fs * 0.6);
-		g.fill();
-		g.fillStyle = '#ffffff';
-		g.fillText(line1, s / 2, s / 2 - fs * 0.6);
-		g.font = `${fs}px system-ui, sans-serif`;
-		g.fillStyle = 'rgba(255,255,255,0.75)';
-		g.fillText(line2, s / 2, s / 2 + fs * 0.65);
+		const c1 = `${st.jumps} jump${st.jumps === 1 ? '' : 's'} · ${mm(st.played)} played`;
+		const c2 = st.ending ? 'heading for the ending' : `beat ${st.beat + 1} of ${n}`;
+		if (c1 !== line1) line1 = c1;
+		if (c2 !== line2) line2 = c2;
 	}
 
 	$effect(() => {
@@ -201,9 +192,12 @@
 	onclick={click}
 	title="The Infinite Jukebox's map: the piece's beats round the circle, colored by their sound, and the jumps between beats that sound alike. Click a beat to go there."
 ></canvas>
+{#if line1}<div class="infinite-caption"><b>{line1}</b> · {line2}</div>{/if}
 </div>
 
 <style>
 	.infinite-room { width: 100%; min-width: 0; }
 	.infinite-map { display: block; margin: 0 auto; cursor: pointer; background: #000; border-radius: 50%; }
+	.infinite-caption { margin-top: 3px; text-align: center; font-size: 11px; line-height: 1.3; opacity: 0.85; font-variant-numeric: tabular-nums; }
+	.infinite-caption b { font-weight: 600; }
 </style>

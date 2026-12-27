@@ -2041,8 +2041,11 @@
 				<details use:remembered class="demo-submenu">
 					<summary class="demo-submenu-title">Infinite Jukebox</summary>
 					<div class="demo-submenu-body">
-						<JukeboxPanel />
-						<label class="toggle" title="Show the playing song's analysis over the stage: beats, energy, brightness, density, section, and the Infinite Jukebox's map while it plays (the ♫ button too)"><input type="checkbox" bind:checked={musicHud} /> Analysis HUD</label>
+						<JukeboxPanel>
+							{#snippet controls()}
+								<label class="toggle" title="Show the playing song's analysis over the stage: beats, energy, brightness, density, section, and the Infinite Jukebox's map while it plays (the ♫ button too)"><input type="checkbox" bind:checked={musicHud} /> Analysis HUD</label>
+							{/snippet}
+						</JukeboxPanel>
 					</div>
 				</details>
 

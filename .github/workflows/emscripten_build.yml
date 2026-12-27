@@ -103,6 +103,11 @@ jobs:
           BASE_PATH: /vitamoo
         run: pnpm --filter "vitamoospace..." run build
 
+      - name: Build the mountable show (build/embed/vitamoo.js, served at /vitamoo/embed/, for pages that mount it, such as the Machine Room)
+        run: |
+          cd apps/vitamoospace
+          pnpm exec vite build -c vite.embed.config.ts
+
       - name: Assemble Pages output
         run: |
           mkdir -p _site/doc _site/vitamoo
