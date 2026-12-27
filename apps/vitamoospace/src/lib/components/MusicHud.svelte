@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
 	 * The heads-up display of the music: whose piece is playing, and what Essentia hears in it, live,
-	 * with a little history graph for each measure (the last twenty seconds, from the piece's analysis,
-	 * the playhead at the right). Worded for musicians and everyone else: the term, then what it means.
+	 * with a little graph for each measure of what was heard in the last twenty seconds, now at the
+	 * right, carried on across the Infinite Jukebox's jumps. Worded for musicians and everyone else: the term, then what it means.
 	 */
 	import type { MusicNow, InfiniteSource } from '@hyperties/jukebox';
 	import InfiniteMap from '@hyperties/jukebox/InfiniteMap.svelte';
@@ -12,19 +12,40 @@
 	const SPAN = 20;
 	const W = 92, H = 18;
 
-	/** A curve's last SPAN seconds as an SVG polyline, scaled 0 to `top`. */
-	function spark(curve: number[] | undefined, hz: number, t: number, top: number, floor = 0): string {
-		if (!curve?.length) return '';
-		const n = Math.max(2, Math.round(SPAN * hz));
-		const end = Math.floor(t * hz);
-		const pts: string[] = [];
-		for (let k = 0; k < n; k++) {
-			const i = end - (n - 1) + k;
-			if (i < 0 || i >= curve.length) continue;
-			const v = Math.max(0, Math.min(1, (curve[i]! - floor) / (top - floor || 1)));
-			pts.push(`${((k / (n - 1)) * W).toFixed(1)},${(H - 1 - v * (H - 2)).toFixed(1)}`);
+	/**
+	 * What was heard, not what the piece's analysis has around the playhead: each measure's value
+	 * as it played, every twentieth of a second, for the last SPAN seconds of listening. A jump of
+	 * the Infinite Jukebox, or a seek, just goes on from there, as the ear does; a new piece starts
+	 * a new log.
+	 */
+	type Heard = { at: number; energy: number; brightness: number; density: number; danceability: number; loudness: number };
+	let heard: Heard[] = [];
+	let heardOf = '';
+	let now = $state(0);
+	$effect(() => {
+		const mm = m;
+		if (!mm) return;
+		const t = performance.now() / 1000;
+		const piece = `${title}\u0000${artist}`;
+		if (piece !== heardOf) {
+			heard = [];
+			heardOf = piece;
 		}
-		return pts.join(' ');
+		const last = heard[heard.length - 1];
+		if (last && t - last.at < 0.05) return;
+		heard.push({ at: t, energy: mm.energy, brightness: mm.brightness, density: mm.density, danceability: mm.danceability, loudness: mm.loudnessDb });
+		while (heard.length && heard[0]!.at < t - SPAN) heard.shift();
+		now = t;
+	});
+
+	/** One measure's log as an SVG polyline, scaled `floor` to `top`, now at the right. */
+	function spark(key: Exclude<keyof Heard, 'at'>, top: number, floor = 0, _now = now): string {
+		return heard
+			.map((h) => {
+				const v = Math.max(0, Math.min(1, (h[key] - floor) / (top - floor || 1)));
+				return `${(((h.at - (_now - SPAN)) / SPAN) * W).toFixed(1)},${(H - 1 - v * (H - 2)).toFixed(1)}`;
+			})
+			.join(' ');
 	}
 	const pct = (v: number) => `${Math.round(Math.max(0, Math.min(1, v)) * 100)}%`;
 </script>
@@ -32,7 +53,6 @@
 <div class="music-hud" aria-label="The music playing, and what is heard in it">
 	{#if m}
 		{@const a = m.analysis}
-		{@const c = a.curves}
 		<div class="hud-what"><b>{title}</b> — {artist} <span class="hud-album"><i>{album}</i>{year ? ` (${year})` : ''}</span></div>
 		<div class="hud-line">
 			<b>{Math.round(m.bpm)} BPM</b> (beats per minute) · key <b>{a.key.key} {a.key.scale}</b>
@@ -47,11 +67,11 @@
 		</div>
 		<div class="hud-gloss hud-small">a new section starts where the music changes</div>
 		{#each [
-			{ name: 'Energy', gloss: 'RMS level: how hard it plays', value: pct(m.energy), path: spark(c.energy, c.hz, m.t, 1) },
-			{ name: 'Brightness', gloss: 'spectral centroid: treble', value: pct(m.brightness), path: spark(c.brightness, c.hz, m.t, 1) },
-			{ name: 'Onsets', gloss: 'note attacks a second', value: `${m.density.toFixed(1)}/s`, path: spark(c.onset_density, c.onset_density_hz, m.t, 10) },
-			{ name: 'Danceability', gloss: 'steady beat, last 8 s', value: `${m.danceability.toFixed(2)}`, sub: `song ${a.danceability.toFixed(2)}`, path: spark(c.danceability, c.danceability_hz ?? 0.5, Math.max(0, m.t - 4), 2) },
-			{ name: 'Loudness', gloss: 'decibels', value: `${m.loudnessDb.toFixed(0)} dB`, path: spark(c.loudness_db, c.hz, m.t, -5, -45) },
+			{ name: 'Energy', gloss: 'RMS level: how hard it plays', value: pct(m.energy), path: spark('energy', 1, 0, now) },
+			{ name: 'Brightness', gloss: 'spectral centroid: treble', value: pct(m.brightness), path: spark('brightness', 1, 0, now) },
+			{ name: 'Onsets', gloss: 'note attacks a second', value: `${m.density.toFixed(1)}/s`, path: spark('density', 10, 0, now) },
+			{ name: 'Danceability', gloss: 'steady beat, last 8 s', value: `${m.danceability.toFixed(2)}`, sub: `song ${a.danceability.toFixed(2)}`, path: spark('danceability', 2, 0, now) },
+			{ name: 'Loudness', gloss: 'decibels', value: `${m.loudnessDb.toFixed(0)} dB`, path: spark('loudness', -5, -45, now) },
 		] as row (row.name)}
 			<div class="hud-row" title="{row.name}: {row.gloss}">
 				<span class="hud-name">{row.name}<span class="hud-gloss hud-small">{row.gloss}</span></span>
