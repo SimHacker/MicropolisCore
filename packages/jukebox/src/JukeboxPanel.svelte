@@ -154,11 +154,13 @@
 	<div class="player" bind:this={box} class:shown={!!view?.current && (view.current.kind === 'youtube' || view.current.kind === 'youtube-list' || view.current.kind === 'bandcamp' || view.current.kind === 'local')}></div>
 	{#if view}
 		{@const t = track(view.current)}
-		{@const name = view.current ? (t ? t.track.title : view.items[view.index]?.label) : 'Nothing playing'}
+		{@const list = view.current?.kind === 'youtube-list' && view.current.videos?.length ? view.current : null}
+		{@const name = view.current ? (t ? t.track.title : list ? (list.videos?.[list.at ?? 0]?.title ?? view.items[view.index]?.label) : view.items[view.index]?.label) : 'Nothing playing'}
 		<div class="now">
 			{#if t?.album.cover}<img class="cover" src={t.album.cover} alt="{t.album.title} cover" />{/if}
 			<div class="what">
 				<div class="title" title={name}>{name}</div>
+				{#if list}<div class="by" title={list.title}>{list.title} · video {(list.at ?? 0) + 1} of {list.videos?.length}</div>{/if}
 				{#if t}<div class="by" title="{t.track.artist}, {t.album.title} ({t.album.year}), track {t.track.track}">{t.track.artist} · <i>{t.album.title}</i> ({t.album.year}) · track {t.track.track}</div>{/if}
 				<!-- The time first, in figures of one width, then the state, on one line that never wraps, so
 				     nothing below moves when the state changes. -->
@@ -266,6 +268,18 @@
 						<button type="button" class="x" title="Take it off the list (the file stays where it is)" onclick={() => void removeLocal(i, id)}>×</button>
 					{:else if it.item.kind !== 'track'}<button type="button" class="x" title="Take it off the list" onclick={() => jb?.remove(i)}>×</button>{/if}
 				</li>
+				{#if it.item.kind === 'youtube-list' && it.item.videos?.length}
+					{@const list = it.item}
+					<li class="sub">
+						<ol class="videos" title="The playlist's videos, as YouTube lists them">
+							{#each list.videos ?? [] as v, j (v.id + ':' + j)}
+								<li class:current={i === view.index && j === list.at}>
+									<button type="button" class="pick" title="Play this video, and the playlist on from it" onclick={() => jb?.playInList(i, j)}>{j + 1}. {v.title ?? v.id}</button>
+								</li>
+							{/each}
+						</ol>
+					</li>
+				{/if}
 			{/each}
 		</ol>
 
@@ -342,6 +356,10 @@
 	.pick { flex: 1; text-align: left; background: none; border: 0; color: inherit; cursor: pointer; padding: 2px 0; }
 	.x { background: none; border: 0; color: inherit; cursor: pointer; opacity: 0.6; }
 	.add { display: flex; gap: 4px; }
+	.list li.sub { display: block; }
+	.videos { margin: 0 0 2px 22px; padding: 0; list-style: none; max-height: 160px; overflow: auto; font-size: 11px; }
+	.videos li { display: block; }
+	.videos li.current .pick { font-weight: 700; color: #7fdcff; }
 	.local-row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 	.local-row button { padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06); color: inherit; cursor: pointer; }
 	.drop-hint { opacity: 0.7; font-size: 11px; }

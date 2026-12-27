@@ -66,7 +66,7 @@ type YTPlayer = {
 	cuePlaylist(o: { list: string; listType: 'playlist'; index?: number }): void;
 	playVideo(): void; pauseVideo(): void; nextVideo(): void;
 	getCurrentTime(): number; getDuration(): number; setVolume(v: number): void;
-	getPlaylist(): string[] | null; getPlaylistIndex(): number;
+	getPlaylist(): string[] | null; getPlaylistIndex(): number; playVideoAt(i: number): void;
 	getVideoData?(): { title?: string };
 	destroy(): void;
 };
@@ -99,14 +99,26 @@ export class YouTubeSource extends Emitter implements MusicSource {
 	private inList = false;
 	title = '';
 	constructor(private host: HTMLElement) { super(); }
-	private make(): Promise<void> {
-		if (this.ready) return this.ready;
+	/** The list the player was made with, if it was made for a playlist. */
+	private madeFor = '';
+	/**
+	 * The player, made once. A playlist is given to the player as it is made (its playerVars, as
+	 * YouTube's own embeds take a list): loadPlaylist on a player made without one is refused with
+	 * error 2, so a playlist gets a player of its own, made again for another list.
+	 */
+	private make(list?: { id: string; index: number }): Promise<void> {
+		const want = list ? `${list.id}#${list.index}` : '';
+		if (this.ready && (!list || this.madeFor === want)) return this.ready;
+		if (this.player) { this.player.destroy(); this.player = null; }
+		this.madeFor = want;
+		const vars: Record<string, unknown> = { playsinline: 1, rel: 0, modestbranding: 1 };
+		if (list) Object.assign(vars, { listType: 'playlist', list: list.id, index: list.index });
 		this.ready = loadYouTubeApi().then(() => new Promise<void>((resolve) => {
 			const box = document.createElement('div');
 			this.host.replaceChildren(box);
 			this.player = new window.YT!.Player(box, {
 				width: '100%', height: '100%',
-				playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+				playerVars: vars,
 				events: {
 					onReady: () => { this.player?.setVolume(this.volume); resolve(); },
 					onStateChange: (e: { data: number }) => {
@@ -131,21 +143,37 @@ export class YouTubeSource extends Emitter implements MusicSource {
 		return this.ready;
 	}
 	async load(item: Item, startAt = 0, cue = false): Promise<void> {
+		if (item.kind === 'youtube-list') {
+			// A new player, made with the list in it: it starts cued at `at`.
+			await this.make({ id: item.listId, index: item.at ?? 0 });
+			this.inList = true;
+			if (!cue) this.player!.playVideo();
+			return;
+		}
+		// A player made for a playlist is made again without one for a single video.
+		if (this.madeFor) this.ready = null;
 		await this.make();
 		if (item.kind === 'youtube') {
 			this.inList = false;
 			const o = { videoId: item.videoId, startSeconds: startAt || item.start || 0 };
 			if (cue) this.player!.cueVideoById(o);
 			else this.player!.loadVideoById(o);
-		} else if (item.kind === 'youtube-list') {
-			this.inList = true;
-			const o = { list: item.listId, listType: 'playlist' as const };
-			if (cue) this.player!.cuePlaylist(o);
-			else this.player!.loadPlaylist(o);
 		} else throw new Error(`YouTube cannot play ${item.kind}`);
 	}
 	play(): void { this.player?.playVideo(); }
 	pause(): void { this.player?.pauseVideo(); }
+	/** The playlist's video ids and the one playing, once YouTube's player has loaded the list. */
+	playlist(): { ids: string[]; index: number } | null {
+		if (!this.inList) return null;
+		const ids = this.player?.getPlaylist?.();
+		return ids && ids.length ? { ids, index: this.player!.getPlaylistIndex() } : null;
+	}
+	/** Plays the playlist's i-th video. */
+	playIndex(i: number): boolean {
+		if (!this.inList || !this.player) return false;
+		this.player.playVideoAt(i);
+		return true;
+	}
 	position(): number { return this.player?.getCurrentTime?.() ?? 0; }
 	duration(): number { return this.player?.getDuration?.() ?? 0; }
 	setVolume(v: number): void { this.volume = Math.round(Math.max(0, Math.min(1, v)) * 100); this.player?.setVolume(this.volume); }
@@ -155,7 +183,7 @@ export class YouTubeSource extends Emitter implements MusicSource {
 		this.player.nextVideo();
 		return true;
 	}
-	destroy(): void { this.player?.destroy(); this.player = null; this.ready = null; this.host.replaceChildren(); }
+	destroy(): void { this.player?.destroy(); this.player = null; this.ready = null; this.madeFor = ''; this.host.replaceChildren(); }
 }
 
 /**

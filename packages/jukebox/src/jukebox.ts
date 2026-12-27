@@ -14,6 +14,20 @@
  *   released it comes back as it was (an easter egg's video, a sound that must be heard).
  */
 import { AudioSource, BandcampSource, LocalSource, YouTubeSource } from './sources.js';
+
+/** Video titles from YouTube's oEmbed, which answers any page, by video id; fetched once each. */
+const titles = new Map<string, Promise<string | null>>();
+function youtubeTitle(id: string): Promise<string | null> {
+	let t = titles.get(id);
+	if (!t) {
+		t = fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`)
+			.then((r) => (r.ok ? r.json() : null))
+			.then((j: { title?: string } | null) => j?.title ?? null)
+			.catch(() => null);
+		titles.set(id, t);
+	}
+	return t;
+}
 import { localLibrary, type LocalRecord } from './local.js';
 import { itemFromUrl, urlNote } from './url.js';
 import type { Album, Item, MusicSource, PlaylistEntry, SourceEvent } from './types.js';
@@ -173,6 +187,54 @@ export class Jukebox {
 	}
 
 	/** Adds what a URL is (url.ts), and says in the note what it was taken for. A YouTube page with no video or playlist isn't added. */
+	/**
+	 * A YouTube playlist's videos onto its item, as the player reports them (the ids, and which is
+	 * playing), with their titles looked up as they come: the list shows inside the playlist.
+	 */
+	private syncPlaylist(): void {
+		const item = this.items[this.index]?.item;
+		const src = this.source;
+		if (item?.kind !== 'youtube-list' || !(src instanceof YouTubeSource)) return;
+		const list = src.playlist();
+		if (!list) return;
+		const known = new Map((item.videos ?? []).map((v) => [v.id, v.title]));
+		const same = item.videos?.length === list.ids.length && item.at === list.index;
+		if (!same) {
+			item.videos = list.ids.map((id) => ({ id, title: known.get(id) }));
+			item.at = list.index;
+			this.changed();
+		}
+		// The playlist's own name, from oEmbed, once.
+		if (item.title === 'YouTube playlist' && !this.namingList.has(item.listId)) {
+			this.namingList.add(item.listId);
+			void fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/playlist?list=${item.listId}`)}`)
+				.then((r) => (r.ok ? r.json() : null))
+				.then((j: { title?: string } | null) => { if (j?.title) { item.title = j.title; this.changed(); } })
+				.catch(() => {});
+		}
+		const playing = (src as unknown as { title?: string }).title;
+		const here = item.videos?.[list.index];
+		if (here && playing && !here.title) { here.title = playing; this.changed(); }
+		for (const v of item.videos ?? []) {
+			if (v.title) continue;
+			void youtubeTitle(v.id).then((t) => {
+				if (t && !v.title) { v.title = t; this.changed(); }
+			});
+		}
+	}
+
+	/** Playlists whose own name has been asked for. */
+	private namingList = new Set<string>();
+
+	/** Plays video j of the YouTube playlist at i: at once if it is playing, else the playlist from there. */
+	playInList(i: number, j: number): void {
+		const item = this.items[i]?.item;
+		if (item?.kind !== 'youtube-list') return;
+		item.at = j;
+		if (i === this.index && this.source instanceof YouTubeSource && this.source.playIndex(j)) { this.changed(); return; }
+		void this.playAt(i);
+	}
+
 	addUrl(url: string, playNow = true): void {
 		const item = itemFromUrl(url);
 		const note = urlNote(url, item);
@@ -449,8 +511,9 @@ export class Jukebox {
 				// YouTube says its video's own title once it plays.
 				const cur = this.items[this.index]?.item;
 				const yt = this.source as unknown as { title?: string };
-				if (cur && (cur.kind === 'youtube' || cur.kind === 'youtube-list') && yt.title && /^YouTube (video|playlist)$/.test(cur.title)) cur.title = yt.title;
+				if (cur && cur.kind === 'youtube' && yt.title && cur.title === 'YouTube video') cur.title = yt.title;
 				this.setState('playing');
+				this.syncPlaylist();
 				break;
 			}
 			case 'paused':
@@ -498,6 +561,7 @@ export class Jukebox {
 	/** Every second: a piece that says it plays but whose clock has not moved is stuck. */
 	private watch(): void {
 		if (this.state !== 'playing' && this.state !== 'waiting') { this.stillFor = 0; return; }
+		this.syncPlaylist();
 		const pos = this.source?.position() ?? 0;
 		if (Math.abs(pos - this.lastPos) < 0.05) this.stillFor++;
 		else this.stillFor = 0;

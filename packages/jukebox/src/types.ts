@@ -36,7 +36,8 @@ export type Item =
 	| { kind: 'track'; track: Track; album: Album }
 	| { kind: 'audio'; url: string; title: string }
 	| { kind: 'youtube'; videoId: string; title: string; start?: number }
-	| { kind: 'youtube-list'; listId: string; title: string }
+	/** A YouTube playlist: its videos as YouTube's player reports them once it has loaded it, with their titles as found; `at`, the one playing or to start from. */
+	| { kind: 'youtube-list'; listId: string; title: string; videos?: { id: string; title?: string }[]; at?: number }
 	| { kind: 'bandcamp'; embed: string; page: string; title: string }
 	| { kind: 'page'; url: string; title: string }
 	/** A file on the person's own disk (local.ts), by its record; `analyzed` once its analysis is made, for the Infinite Jukebox. */
