@@ -6,7 +6,8 @@
  *   `{ vitamoo: 'call', id, method, args }`, answered `{ vitamoo: 'reply', id, ok, result | error }`.
  *   Methods: take and put (a snapshot of the show, as the room's snapshots panel asks for one),
  *   dispatch (a command id and its context), commands (their ids and labels), state (the
- *   production now). In a frame it tells the parent `{ vitamoo: 'ready' }`.
+ *   production now). In a frame it tells the parent `{ vitamoo: 'ready' }`, and then every command
+ *   it carries out as `{ vitamoo: 'event', kind: 'command', command, args, source }`.
  *
  * - The link between windows showing the same show: the control window and a stage window on
  *   another screen, or several. Every command one window carries out is carried out in the others,
@@ -68,8 +69,24 @@ export function installVitaMooPort(bus: CommandBus, stage: MooShowStage): () => 
 		}
 	};
 	window.addEventListener('message', heard);
-	if (window.parent !== window) window.parent.postMessage({ vitamoo: 'ready' }, '*');
-	return () => window.removeEventListener('message', heard);
+	// Every command the show carries out, whoever asked (a pie, a key, a script, a playback), is
+	// told to the page that frames it, as `{ vitamoo: 'event', kind: 'command', command, args,
+	// source }`: the Machine Room turns these into Snap! broadcasts.
+	let unsubscribe = () => {};
+	if (window.parent !== window) {
+		unsubscribe = bus.subscribe(({ command, context, result }) => {
+			if (result?.handled === false) return;
+			window.parent.postMessage(
+				{ vitamoo: 'event', kind: 'command', command: command.id, args: JSON.parse(JSON.stringify(context.args ?? {})), source: context.source ?? '' },
+				'*',
+			);
+		});
+		window.parent.postMessage({ vitamoo: 'ready' }, '*');
+	}
+	return () => {
+		unsubscribe();
+		window.removeEventListener('message', heard);
+	};
 }
 
 /**
