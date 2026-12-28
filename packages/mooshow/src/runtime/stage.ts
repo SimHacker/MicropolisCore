@@ -3393,14 +3393,22 @@ export class MooShowStage {
             this._renderFrame();
         }, { passive: false });
 
-        window.addEventListener('resize', () => {
-            c.width = c.clientWidth;
-            c.height = c.clientHeight;
+        // The canvas's size can change without the window's: a page that mounts the show may
+        // resize its box (Snap! with VitaMoo's bar), and the side panel opens and closes. So watch
+        // the canvas itself, and keep its pixels and the viewport to its size, or the dancers
+        // stretch.
+        const fit = () => {
+            const w = c.clientWidth, h = c.clientHeight;
+            if (!w || !h || (c.width === w && c.height === h)) return;
+            c.width = w;
+            c.height = h;
             if (this._renderer && !(this._renderer instanceof Promise)) {
                 this._renderer.setViewport(0, 0, c.width, c.height);
             }
             this._renderFrame();
-        });
+        };
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(c);
+        else window.addEventListener('resize', fit);
 
         c.tabIndex = 0;
         c.addEventListener('mouseenter', () => c.focus());
