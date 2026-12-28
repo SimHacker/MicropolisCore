@@ -91,6 +91,8 @@ export interface InfiniteState {
 	lastJump: InfiniteJump | null;
 	/** Heading for the ending: the length asked for has played. */
 	ending: boolean;
+	/** A jump asked for from the map's middle, not yet taken: from beat `from` to beat `to`. */
+	soon: { from: number; to: number } | null;
 	graph: InfiniteGraph | null;
 	beatTimes: number[];
 }
@@ -141,6 +143,10 @@ export class InfiniteSource implements MusicSource {
 	private timer: ReturnType<typeof setInterval> | null = null;
 	private volume = 0.8;
 	private forced: number | null = null;
+	/** The jump asked for with jumpSoon: it plays straight on to `from`, then jumps to `to`. */
+	private soon: { from: number; to: number } | null = null;
+	/** That jump once the scheduler has decided it, until it sounds: `at` on the audio clock. */
+	private soonTaken: { from: number; to: number; at: number } | null = null;
 	private loadId = 0;
 
 	/** A local video's picture, muted, following where the music is (its sound is this player's). */
@@ -167,6 +173,7 @@ export class InfiniteSource implements MusicSource {
 		const audioKey = item.kind === 'track' ? item.track.audio : `local:${item.id}`;
 		const id = ++this.loadId;
 		this.halt();
+		this.soon = this.soonTaken = null;
 		this.emit({ type: 'waiting' });
 		this.ctx = audioContext();
 		if (!this.out) {
@@ -405,6 +412,16 @@ export class InfiniteSource implements MusicSource {
 			this.forced = null;
 			return f;
 		}
+		if (this.soon) {
+			if (k === this.soon.from) {
+				const to = this.soon.to;
+				this.soonTaken = { ...this.soon, at: this.nextAt };
+				this.soon = null;
+				return to;
+			}
+			if (k < this.soon.from) return k;
+			this.soon = null;
+		}
 		const s = this.settings;
 		const ending = s.length > 0 && this.playedAt(this.nextAt) >= s.length;
 		if (!s.on || ending || !this.graph) return k;
@@ -513,18 +530,85 @@ export class InfiniteSource implements MusicSource {
 	goTo(j: number): void {
 		const n = this.graph?.beats ?? 0;
 		if (j < 0 || j >= n || !this.ctx) return;
+		this.soon = this.soonTaken = null;
 		if (!this.playing) {
 			this.pausedAt = this.analysis?.beats[j] ?? 0;
 			return;
 		}
-		const now = this.ctx.currentTime;
-		const cut = now + 0.03;
+		this.undecide();
+		this.forced = j;
+		this.schedule();
+	}
+
+	/**
+	 * The places it could jump from, in the order it comes to them playing straight on from beat
+	 * `b`, each with its best jump: the first `count` of them. Playing forever, no jump lands past
+	 * the last beat that jumps back, and that beat is the last exit.
+	 */
+	exits(b: number, count: number): { from: number; to: number }[] {
+		const out: { from: number; to: number }[] = [];
+		const n = this.graph?.beats ?? 0;
+		const last = this.graph?.last_jump_back ?? null;
+		const forever = this.settings.length === 0 && last !== null;
+		for (let k = Math.max(0, b); k < n && out.length < count; k++) {
+			if (forever && k > last!) {
+				const r = this.rescue(last!);
+				if (r !== null) out.push({ from: k, to: r });
+				break;
+			}
+			let best: [number, number] | null = null;
+			for (const [j, q] of this.from.get(k) ?? []) {
+				if (forever && j > last!) continue;
+				if (!best || q > best[1]) best = [j, q];
+			}
+			if (best) out.push({ from: k, to: best[0] });
+			if (forever && k === last) break;
+		}
+		return out;
+	}
+
+	/** The beat that plays next, as the map counts exits from it. */
+	nextBeat(): number {
+		if (this.playing) {
+			const now = (this.ctx?.currentTime ?? 0) + 0.03;
+			const pending = this.anchors.find((x) => x.ctx > now);
+			const before = [...this.anchors].reverse().find((x) => x.ctx <= now);
+			if (pending && before) return before.beat + 1;
+			return this.next;
+		}
+		const beats = this.analysis?.beats ?? [];
+		let b = 0;
+		while (b + 1 < beats.length && beats[b + 1]! <= this.pausedAt) b++;
+		return b + 1;
+	}
+
+	/**
+	 * Jump soon: play straight on to the `nth` place it could jump from, and take that place's best
+	 * jump there. Each exit it passes on the way plays through. Nothing to jump from: no change.
+	 */
+	jumpSoon(nth = 1): { from: number; to: number } | null {
+		if (!this.graph) return null;
+		const plan = this.exits(this.nextBeat(), Math.max(1, nth));
+		const pick = plan[Math.min(Math.max(1, nth), plan.length) - 1] ?? null;
+		if (!pick) return null;
+		this.forced = null;
+		if (this.playing) this.undecide();
+		this.soon = pick;
+		this.soonTaken = null;
+		if (this.playing) this.schedule();
+		return pick;
+	}
+
+	/** Forget what was decided past the next beat: voices not yet begun never sound, and the one sounding now plays on to that beat. */
+	private undecide(): void {
+		if (!this.ctx) return;
+		const cut = this.ctx.currentTime + 0.03;
 		const firstPending = this.anchors.findIndex((x) => x.ctx > cut);
-		if (firstPending <= 0) { this.forced = j; return; }
+		if (firstPending <= 0) return;
 		const before = this.anchors[firstPending - 1]!;
 		const at = this.anchors[firstPending]!.ctx;
-		// Forget what was decided past the next beat: voices not yet begun never sound, and the one
-		// sounding now plays on to that beat.
+		// A jump asked for and decided but not yet heard is asked for again.
+		if (this.soonTaken && this.soonTaken.at > cut) { this.soon = { from: this.soonTaken.from, to: this.soonTaken.to }; this.soonTaken = null; }
 		for (const v of [...this.voices]) if (v.start > cut) this.stopVoice(v, cut);
 		const dropped = this.jumpLog.filter((x) => x.at > cut).length;
 		this.jumpLog = this.jumpLog.filter((x) => x.at <= cut);
@@ -533,8 +617,6 @@ export class InfiniteSource implements MusicSource {
 		this.anchors = this.anchors.slice(0, firstPending);
 		this.next = before.beat + 1;
 		this.nextAt = at;
-		this.forced = j;
-		this.schedule();
 	}
 
 	setSettings(p: Partial<InfiniteSettings>): void {
@@ -556,6 +638,7 @@ export class InfiniteSource implements MusicSource {
 			played: this.played(),
 			lastJump: heard[heard.length - 1] ?? null,
 			ending: this.settings.length > 0 && this.played() >= this.settings.length,
+			soon: this.soon ?? (this.soonTaken && this.soonTaken.at > now ? { from: this.soonTaken.from, to: this.soonTaken.to } : null),
 			graph: this.graph,
 			beatTimes: beats,
 		};
