@@ -77,7 +77,7 @@
 <div class="music-hud" aria-label="The music playing, and what is heard in it">
 	{#if m}
 		{@const a = m.analysis}
-		<div class="hud-what"><b>{title}</b> — {artist} <span class="hud-album"><i>{album}</i>{year ? ` (${year})` : ''}</span></div>
+		<div class="hud-what"><b>{title}</b>{#if artist} — {artist}{/if} {#if album}<span class="hud-album"><i>{album}</i>{year ? ` (${year})` : ''}</span>{/if}</div>
 		<div class="hud-line">
 			<b>{Math.round(m.bpm)} BPM</b> (beats per minute) · key <b>{a.key.key} {a.key.scale}</b>
 		</div>

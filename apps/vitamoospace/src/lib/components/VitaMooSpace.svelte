@@ -608,7 +608,10 @@
 					hudMusic = m;
 					const inf = jb.view.infinite ? jb.infinite() : null;
 					if (hudInfinite !== inf) hudInfinite = inf;
-					if (cur?.kind === 'track' && hudMeta.title !== cur.track.title) hudMeta = { title: cur.track.title, artist: cur.track.artist, album: cur.album.title, year: cur.album.year };
+					// Whatever is playing names the HUD: one of our pieces with its album, or a file of your own by its name.
+					const meta = cur?.kind === 'track' ? { title: cur.track.title, artist: cur.track.artist, album: cur.album.title, year: cur.album.year }
+						: cur ? { title: cur.title, artist: '', album: '', year: undefined } : null;
+					if (meta && (hudMeta.title !== meta.title || hudMeta.artist !== meta.artist)) hudMeta = meta;
 				}
 				// The music's live values, for rigs to read (music.energy, beat.phase, …).
 				s.setInputs({

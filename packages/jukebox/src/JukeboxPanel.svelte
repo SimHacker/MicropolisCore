@@ -355,7 +355,8 @@
 	.tnote, .perm { opacity: 0.85; }
 	details p { margin: 4px 0; }
 	.credits details { margin-top: 10px; }
-	.list { margin: 0; padding: 0 0 0 4px; list-style: none; max-height: 220px; overflow: auto; }
+	/* The whole list shows, as long as it is; drag its bottom-right corner to make it shorter or taller. */
+	.list { margin: 0; padding: 0 0 0 4px; list-style: none; overflow: auto; resize: vertical; min-height: 3em; }
 	.list li { display: flex; align-items: flex-start; gap: 4px; }
 	.list li input[type='checkbox'] { margin-top: 3px; flex: 0 0 auto; }
 	.list li.current .pick { font-weight: 700; color: #7fdcff; }
