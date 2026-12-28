@@ -451,12 +451,13 @@
 	}
 	function readDancers(s: MooShowStage) {
 		const bodies = s.bodies;
-		const sel = s.selectedActor;
-		const idx = sel >= 0 && sel < bodies.length ? [sel] : bodies.map((_, i) => i);
+		// Whoever is selected now: one, a set, or everyone.
+		const idx = s.selection.filter((i) => i < bodies.length);
+		const kind = s.selectionKind;
 		const facing = (d: number) => ((d % 360) + 360) % 360;
 		dancerView = idx.length
 			? {
-					who: idx.length === 1 ? bodies[idx[0]].actorName || `Person ${idx[0] + 1}` : `Everyone (${idx.length})`,
+					who: idx.length === 1 ? bodies[idx[0]].actorName || `Person ${idx[0] + 1}` : kind === 'all' ? `Everyone (${idx.length})` : `${idx.length} selected`,
 					single: idx.length === 1,
 					size: spreadOf(idx.map((i) => bodies[i].scale ?? 1)),
 					tempo: spreadOf(idx.map((i) => s.actorTempo(i))),
@@ -2129,9 +2130,10 @@
 					<div class="demo-submenu-body">
 						{#if dancerView}
 							{@const dv = dancerView}
-							{@const who = st.selectedActor}
+							<!-- -1: the stage's selection as it is when the slider moves, one Sim, a set or everyone. -->
+							{@const who = -1}
 							<p class="demo-field-hint">
-								{dv.single ? 'This Sim alone.' : 'Everyone at once: where they differ the label says "many", and moving a slider sets them all the same.'}
+								{dv.single ? 'This Sim alone.' : 'All the selected Sims at once: where they differ the label says "many", and moving a slider sets them all the same.'}
 							</p>
 							<div class="prod-param">
 								<label for="dancerSize" title="How tall, 1 as made (] and [ keys)">Size</label>
@@ -2166,9 +2168,9 @@
 								{#if dv.single}
 									<div class="dancer-xy">
 										<label for="dancerX">X</label>
-										<input id="dancerX" type="number" step="0.1" value={dv.x.toFixed(2)} onchange={(e) => st.setActorPosition(who, (e.currentTarget as HTMLInputElement).valueAsNumber, dv.z)} />
+										<input id="dancerX" type="number" step="0.1" value={dv.x.toFixed(2)} onchange={(e) => st.setActorPosition(st.selection[0] ?? -1, (e.currentTarget as HTMLInputElement).valueAsNumber, dv.z)} />
 										<label for="dancerZ">Z</label>
-										<input id="dancerZ" type="number" step="0.1" value={dv.z.toFixed(2)} onchange={(e) => st.setActorPosition(who, dv.x, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
+										<input id="dancerZ" type="number" step="0.1" value={dv.z.toFixed(2)} onchange={(e) => st.setActorPosition(st.selection[0] ?? -1, dv.x, (e.currentTarget as HTMLInputElement).valueAsNumber)} />
 									</div>
 								{/if}
 							{/if}
