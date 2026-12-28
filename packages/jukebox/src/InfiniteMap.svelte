@@ -245,8 +245,8 @@
 		if (pull && source) {
 			const plan = source.exits(source.nextBeat(), pull.nth);
 			const pick = plan[plan.length - 1];
-			c2 = pick ? `let go for exit ${plan.length}: jump in ${beatsTo(pick.from)} beat${beatsTo(pick.from) === 1 ? '' : 's'}, to beat ${pick.to + 1}` : 'nowhere to jump from';
-		} else if (st.soon) c2 = `jumping in ${beatsTo(st.soon.from)} beat${beatsTo(st.soon.from) === 1 ? '' : 's'}, to beat ${st.soon.to + 1}`;
+			c2 = pick ? `exit ${plan.length} · in ${beatsTo(pick.from)}` : 'no exit';
+		} else if (st.soon) c2 = `jump in ${beatsTo(st.soon.from)}`;
 		if (c1 !== line1) line1 = c1;
 		if (c2 !== line2) line2 = c2;
 	}
@@ -326,6 +326,7 @@
 <style>
 	.infinite-room { width: 100%; min-width: 0; }
 	.infinite-map { touch-action: none; display: block; margin: 0 auto; cursor: pointer; background: #000; border-radius: 50%; }
-	.infinite-caption { margin-top: 3px; text-align: center; font-size: 11px; line-height: 1.3; opacity: 0.85; font-variant-numeric: tabular-nums; }
+	/* One line, its height fixed: what it says changes while you pull, and nothing under the pointer may move. */
+	.infinite-caption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 1.3em; margin-top: 3px; text-align: center; font-size: 11px; line-height: 1.3; opacity: 0.85; font-variant-numeric: tabular-nums; }
 	.infinite-caption b { font-weight: 600; }
 </style>
