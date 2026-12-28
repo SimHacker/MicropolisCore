@@ -268,6 +268,8 @@
 			</div>
 		{/if}
 
+		<details class="playlist" open>
+			<summary>Playlist · {view.items.length} piece{view.items.length === 1 ? '' : 's'}</summary>
 		<ol class="list">
 			{#each view.items as it, i (i)}
 				<li class:current={i === view.index}>
@@ -298,6 +300,7 @@
 				{/if}
 			{/each}
 		</ol>
+		</details>
 
 		{#if lib}
 			{@const ids = Object.keys(records)}
@@ -341,6 +344,7 @@
 	.inf-row label { display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; }
 	.inf-about { margin: 2px 0; font-size: 12px; }
 	.inf-about summary { cursor: pointer; opacity: 0.8; }
+	.playlist > summary { cursor: pointer; opacity: 0.8; margin: 2px 0; }
 	.inf-more summary { cursor: pointer; opacity: 0.85; }
 	.inf-gloss { margin: 3px 0; opacity: 0.7; font-size: 11px; line-height: 1.35; }
 	.inf-slider { display: grid; grid-template-columns: 104px 1fr; gap: 4px; align-items: center; }
