@@ -5,13 +5,10 @@
 	 * The beat playing is lit, the jumps it could take now are brighter, and the last jump taken is
 	 * green. Click a beat to go there at the next beat.
 	 *
-	 * Press in the middle to jump soon. A small circle round the press is the first exit: let go in
-	 * it and it plays on to the next beat it can jump from and takes that beat's best jump. Each
-	 * light ring further out is one exit more, the second, third and on, round the circle
-	 * clockwise; which way you pull does not matter, only how far. The exits counted are drawn as
-	 * you pull, the one picked brightest. Exits passed while you hold are not taken, and the count
-	 * starts from where it is when you let go. The jump asked for is drawn dashed in yellow until
-	 * it sounds.
+	 * Tap the middle to jump soon: it plays on to the next beat it can jump from and takes that
+	 * beat's best jump. Tap again before it jumps and it waits for the exit after that, and so on.
+	 * Press and hold the middle to cancel it. While a jump is asked for, a yellow pointer stands
+	 * at the beat it will jump from, its arc dashed to where it lands.
 	 */
 	import type { InfiniteSource } from '../dist/index.js';
 
@@ -27,13 +24,11 @@
 	/** The caption under the circle: jumps and time played, and the beat. */
 	let line1 = $state('');
 	let line2 = $state('');
-	/** The circle round the press that means the next exit, and each ring past it one more, in CSS pixels. */
-	const INNER = 14;
-	const PULL = 16;
-	/** The pointer's place while pulling, for drawing the rings round the press. */
-	let at = { x: 0, y: 0 };
-	/** A press in the middle, being pulled out: where it began, and which exit it picks. */
-	let pull = $state<{ x: number; y: number; nth: number } | null>(null);
+	/** How long a press in the middle is held to cancel the jump asked for, in milliseconds. */
+	const HOLD_MS = 450;
+	/** A press in the middle: when it began, and whether it was held long enough to cancel. */
+	let press: { t: number; cancelled: boolean } | null = null;
+	let holdTimer: ReturnType<typeof setTimeout> | null = null;
 	/** A press on the ring: a click there goes to its beat. */
 	let ringPress = false;
 
@@ -149,69 +144,43 @@
 			g.strokeStyle = 'rgba(255,255,255,0.55)';
 			arc(g, geo, i, j);
 		}
-		// The exits counted while pulling out from the middle, the one picked brightest; or the jump
-		// asked for, until it is taken.
 		const beatsTo = (b: number) => (b - st.beat + n) % n;
-		if (pull && source) {
-			// The rings round the press: the inner circle for the next exit, a ring for each one more.
-			const r = canvas.getBoundingClientRect();
-			const k = side / (r.width || side);
-			const px = (pull.x - r.left) * k, py = (pull.y - r.top) * k;
-			const dx = (at.x - pull.x) * k, dy = (at.y - pull.y) * k;
-			g.fillStyle = pull.nth === 1 ? 'rgba(255,220,40,0.25)' : 'rgba(255,255,255,0.08)';
-			g.beginPath();
-			g.arc(px, py, INNER * k, 0, 2 * Math.PI);
-			g.fill();
-			// The band the pointer is in, filled.
-			if (pull.nth > 1) {
-				g.fillStyle = 'rgba(255,220,40,0.18)';
-				g.beginPath();
-				g.arc(px, py, (INNER + (pull.nth - 1) * PULL) * k, 0, 2 * Math.PI);
-				g.arc(px, py, (INNER + (pull.nth - 2) * PULL) * k, 0, 2 * Math.PI, true);
-				g.fill();
-			}
-			const rings = Math.max(pull.nth + 2, 4);
-			for (let i = 0; i < rings; i++) {
-				// The band the pointer is in is the one between rings nth-2 and nth-1: those two lit.
-				const lit = i === pull.nth - 1 || i === pull.nth - 2;
-				g.lineWidth = lit ? 1.6 : 1;
-				g.strokeStyle = lit ? 'rgba(255,220,40,0.8)' : 'rgba(255,255,255,0.4)';
-				g.beginPath();
-				g.arc(px, py, (INNER + i * PULL) * k, 0, 2 * Math.PI);
-				g.stroke();
-			}
-			g.lineWidth = 1;
-			g.strokeStyle = 'rgba(255,255,255,0.35)';
-			g.beginPath();
-			g.moveTo(px, py);
-			g.lineTo(px + dx, py + dy);
-			g.stroke();
-			g.fillStyle = 'rgb(255,220,40)';
-			g.font = 'bold 12px system-ui, sans-serif';
-			g.textAlign = 'center';
-			g.textBaseline = 'middle';
-			g.fillText(String(pull.nth), px + dx, py + dy - 12);
-			const plan = source.exits(source.nextBeat(), pull.nth);
-			plan.forEach((x, i) => {
-				const picked = i === plan.length - 1;
-				g.lineWidth = picked ? 4 : 1.5;
-				g.strokeStyle = picked ? 'rgba(255,220,40,0.95)' : 'rgba(255,220,40,0.35)';
-				arc(g, geo, x.from, x.to);
-			});
-			const pick = plan[plan.length - 1];
-			if (pick) {
-				const a = geo.ang(pick.from);
-				g.beginPath();
-				g.arc(geo.c + (geo.rOut + geo.rIn) / 2 * Math.cos(a), geo.c + (geo.rOut + geo.rIn) / 2 * Math.sin(a), Math.max(3, (geo.rOut - geo.rIn) * 0.4), 0, 2 * Math.PI);
-				g.fillStyle = 'rgb(255,220,40)';
-				g.fill();
-			}
-		} else if (st.soon) {
+		if (st.soon) {
+			// The jump asked for: its arc dashed, and a pointer at the ring at the beat it jumps from.
 			g.lineWidth = 3;
 			g.setLineDash([6, 4]);
-			g.strokeStyle = 'rgba(255,220,40,0.9)';
+			g.strokeStyle = 'rgba(255,220,40,0.95)';
 			arc(g, geo, st.soon.from, st.soon.to);
 			g.setLineDash([]);
+			const a = geo.ang(st.soon.from);
+			const pulse = 0.75 + 0.25 * Math.sin(performance.now() / 120);
+			const tip = geo.rIn - 1, len = Math.max(14, s * 0.09), half = Math.max(6, s * 0.035);
+			const ux = Math.cos(a), uy = Math.sin(a), vx = -uy, vy = ux;
+			const bx = geo.c + (tip - len) * ux, by = geo.c + (tip - len) * uy;
+			g.beginPath();
+			g.moveTo(geo.c + tip * ux, geo.c + tip * uy);
+			g.lineTo(bx + half * vx, by + half * vy);
+			g.lineTo(bx - half * vx, by - half * vy);
+			g.closePath();
+			g.fillStyle = `rgba(255,220,40,${pulse})`;
+			g.fill();
+			g.strokeStyle = '#000';
+			g.lineWidth = 1.5;
+			g.stroke();
+			const d = geo.ang(st.soon.to);
+			g.beginPath();
+			g.arc(geo.c + (geo.rIn - 4) * Math.cos(d), geo.c + (geo.rIn - 4) * Math.sin(d), 4, 0, 2 * Math.PI);
+			g.fillStyle = 'rgb(255,220,40)';
+			g.fill();
+		}
+		// Holding the middle: a ring filling round it, cancelling the jump when full.
+		if (press && !press.cancelled && st.soon) {
+			const f = Math.min(1, (performance.now() - press.t) / HOLD_MS);
+			g.lineWidth = 4;
+			g.strokeStyle = 'rgba(255,90,60,0.9)';
+			g.beginPath();
+			g.arc(geo.c, geo.c, Math.max(12, s * 0.08), -Math.PI / 2, -Math.PI / 2 + f * 2 * Math.PI);
+			g.stroke();
 		}
 		// The last jump, fading over four seconds.
 		if (st.lastJump) {
@@ -242,11 +211,7 @@
 		const mm = (x: number) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
 		const c1 = `${st.jumps} jump${st.jumps === 1 ? '' : 's'} · ${mm(st.played)} played`;
 		let c2 = st.ending ? 'heading for the ending' : `beat ${st.beat + 1} of ${n}`;
-		if (pull && source) {
-			const plan = source.exits(source.nextBeat(), pull.nth);
-			const pick = plan[plan.length - 1];
-			c2 = pick ? `exit ${plan.length} · in ${beatsTo(pick.from)}` : 'no exit';
-		} else if (st.soon) c2 = `jump in ${beatsTo(st.soon.from)}`;
+		if (st.soon) c2 = `jump in ${beatsTo(st.soon.from)}`;
 		if (c1 !== line1) line1 = c1;
 		if (c2 !== line2) line2 = c2;
 	}
@@ -275,26 +240,26 @@
 		const w = where(e);
 		if (!w) return;
 		if (w.middle) {
-			pull = { x: e.clientX, y: e.clientY, nth: 1 };
-			at = { x: e.clientX, y: e.clientY };
+			press = { t: performance.now(), cancelled: false };
 			canvas?.setPointerCapture(e.pointerId);
 			e.preventDefault();
+			if (holdTimer) clearTimeout(holdTimer);
+			holdTimer = setTimeout(() => {
+				holdTimer = null;
+				if (!press) return;
+				press.cancelled = true;
+				source?.cancelJumpSoon();
+			}, HOLD_MS);
 		} else ringPress = w.ring;
 	}
 
-	function move(e: PointerEvent) {
-		if (!pull) return;
-		at = { x: e.clientX, y: e.clientY };
-		const d = Math.hypot(e.clientX - pull.x, e.clientY - pull.y);
-		const nth = d < INNER ? 1 : 2 + Math.floor((d - INNER) / PULL);
-		if (nth !== pull.nth) pull = { ...pull, nth };
-	}
-
 	function up(e: PointerEvent) {
-		if (pull) {
-			const nth = pull.nth;
-			pull = null;
-			source?.jumpSoon(nth);
+		if (press) {
+			if (holdTimer) clearTimeout(holdTimer);
+			holdTimer = null;
+			const tap = !press.cancelled;
+			press = null;
+			if (tap) source?.jumpLater();
 			return;
 		}
 		if (!ringPress) return;
@@ -304,7 +269,9 @@
 	}
 
 	function cancel() {
-		pull = null;
+		if (holdTimer) clearTimeout(holdTimer);
+		holdTimer = null;
+		press = null;
 		ringPress = false;
 	}
 </script>
@@ -315,10 +282,9 @@
 	class="infinite-map"
 	style="width: {side}px; height: {side}px"
 	onpointerdown={down}
-	onpointermove={move}
 	onpointerup={up}
 	onpointercancel={cancel}
-	title="The Infinite Jukebox's map: the piece's beats round the circle, colored by their sound, and the jumps between beats that sound alike. Click a beat on the ring to go there. Press in the middle to jump at the next place it can; pull out from there to pick a later one, one more each step out."
+	title="The Infinite Jukebox's map: the piece's beats round the circle, colored by their sound, and the jumps between beats that sound alike. Click a beat on the ring to go there. Tap the middle to jump at the next place it can, again for the one after; press and hold to cancel."
 ></canvas>
 {#if line1}<div class="infinite-caption"><b>{line1}</b> · {line2}</div>{/if}
 </div>
@@ -326,7 +292,7 @@
 <style>
 	.infinite-room { width: 100%; min-width: 0; }
 	.infinite-map { touch-action: none; display: block; margin: 0 auto; cursor: pointer; background: #000; border-radius: 50%; }
-	/* One line, its height fixed: what it says changes while you pull, and nothing under the pointer may move. */
+	/* One line, its height fixed: what it says changes as you tap, and nothing under the pointer may move. */
 	.infinite-caption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 1.3em; margin-top: 3px; text-align: center; font-size: 11px; line-height: 1.3; opacity: 0.85; font-variant-numeric: tabular-nums; }
 	.infinite-caption b { font-weight: 600; }
 </style>

@@ -599,6 +599,28 @@ export class InfiniteSource implements MusicSource {
 		return pick;
 	}
 
+	/**
+	 * One exit later: the jump asked for moves on to the next place it could jump from after it.
+	 * With none asked for, the next exit, as jumpSoon(1).
+	 */
+	jumpLater(): { from: number; to: number } | null {
+		if (!this.graph) return null;
+		if (this.playing) this.undecide();
+		const after = this.soon ?? null;
+		if (!after) return this.jumpSoon(1);
+		const pick = this.exits(after.from + 1, 1)[0] ?? null;
+		if (pick) this.soon = pick;
+		if (this.playing) this.schedule();
+		return this.soon;
+	}
+
+	/** Forget the jump asked for: it plays on as it would have. */
+	cancelJumpSoon(): void {
+		if (this.playing) this.undecide();
+		this.soon = this.soonTaken = null;
+		if (this.playing) this.schedule();
+	}
+
 	/** Forget what was decided past the next beat: voices not yet begun never sound, and the one sounding now plays on to that beat. */
 	private undecide(): void {
 		if (!this.ctx) return;
