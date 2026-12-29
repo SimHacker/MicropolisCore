@@ -7,6 +7,7 @@ Long-form writing that predates or sits beside the current MicropolisCore tree: 
 | Pattern | Use |
 |---------|-----|
 | **`1993-interchi-simcitynet-proposal.md`** | Don Hopkins's accepted INTERCHI '93 Interactive Experience proposal for SimCityNet (Amsterdam; "bridges between worlds") — from [art.net](http://www.art.net/~hopkins/Don/simcity/simcitynet.html). |
+| **`MAXIS-AND-THE-SIMS.md`** | Don Hopkins's Hacker News accounts of Maxis and The Sims, gathered: Will Wright's first public Dollhouse demo (Stanford, 1996), the design document reviews and same-sex romance, the kiss at E3, SimProv and Zombie Sims, and how SimCity's source and contract were found for the GPL release. |
 | **`drupal-blog/`** | Posts migrated from the old Drupal site — one topic per **`*.md`** file; see **`drupal-blog/README.md`** for an indexed list. |
 | **`drupal-blog/images/`** | Figures referenced from those posts (prefer descriptive names: `olpc-pie-menu-discussion.png`). |
 
