@@ -309,6 +309,27 @@ anything else (Don, 18 December 2026).
   dragging (Kando snaps to 15 degrees, 3 with Shift), and drops a new item where the layout says
   it would land, by trying each insertion and keeping the one nearest the pointer's direction.
 
+## A disabled item says why
+
+A rule without exceptions (Don, 30 December 2026): an item that is disabled must say why, so the
+person can tell what stops them and what they could do about it. Pointing at a disabled item
+shows the reason where its description would be, in its tooltip, and to a screen reader as
+"unavailable: …". The reason states the fact ("You are already here", "Nothing is selected"), and
+names what would change it when that is not obvious ("No other line is selected: select another
+line first").
+
+In `@hyperties/pie` an `Item` has `whyDisabled`: a string when the reason is always the same,
+which is most of the time, or a function called with the item each time it is shown, for a
+reason known only then. `disabled` is read when the menu draws, so the easy way is a getter over
+Svelte 5 state, set once where the item is made, and it follows along while the menu is up:
+
+```js
+{ label: 'Land here', whyDisabled: 'You are already here', get disabled() { return me.on === thing.id; }, action: land }
+```
+
+A disabled item with no reason is a bug: `whyDisabled(item)` says so once on the console, and the
+menu falls back to the item's `about`.
+
 ## What the library should give
 
 Don's goals ([30 year retrospective](https://donhopkins.medium.com/pie-menus-a-30-year-retrospective-5bdcb24a835a)): "free software, tested designs, smart editors, automatic
@@ -410,6 +431,7 @@ Explain the choices made in a short note with the menu, so the person can disagr
 - No more than eight items in a ring without a reason given; odd counts padded.
 - Labels don't overlap at the chosen radius; wide labels at the top and bottom.
 - Dangerous items behind a change of direction.
+- Every disabled item says why (`whyDisabled`), and the reason is true at that moment.
 - Mouse-ahead works: a flick chooses without the menu being drawn, and the choice is confirmed
   some other way (the action itself, a sound, a highlight).
 - Works from the keyboard alone, opening included, and every item can be reached by Tab.

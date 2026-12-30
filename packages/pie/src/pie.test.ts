@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dropdown, fitRadius, BACK, BLENDER_ORDER, withMore, isPie, CLOCK, CLOCK_ORDER, FIXED_ORDER, packArc, readingOrder, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
+import { dropdown, fitRadius, BACK, BLENDER_ORDER, withMore, whyDisabled, isPie, CLOCK, CLOCK_ORDER, FIXED_ORDER, packArc, readingOrder, flowAround, withBack, CENTER, Tracker, byDirections, compassOf, fromList, hit, hitDirection, hitTarget, itemOf, pie, placeLabel, put, radial, slicePath, slots, type Item, type Shape } from "./index.js";
 
 const eight = () => pie({ count: 8, center: { radius: 10 } }, [{ label: "N" }, { label: "NE" }, { label: "E" }]);
 
@@ -459,4 +459,15 @@ test("fitRadius pushes crowded labels out, and leaves apart ones where they are"
 test("evenify 'always' evens any count; the default stops at twelve", () => {
 	assert.equal(pie({ count: 13, first: 0, evenify: "always" }).shape.slices.length, 14);
 	assert.equal(pie({ count: 13, first: 0 }).shape.slices.length, 13);
+});
+
+test("a disabled item says why: a string, a function, a getter; none when enabled", () => {
+	assert.equal(whyDisabled({ label: "Land here", disabled: true, whyDisabled: "You are already here" }), "You are already here");
+	assert.equal(whyDisabled({ label: "Land here", disabled: false, whyDisabled: "You are already here" }), "");
+	let here = "a";
+	const item = { label: "Land here", whyDisabled: (it: { label?: string }) => `Already on ${here}, said by ${it.label}`, get disabled() { return here === "a"; } };
+	assert.equal(whyDisabled(item), "Already on a, said by Land here");
+	here = "b";
+	assert.equal(whyDisabled(item), "");
+	assert.equal(whyDisabled(undefined), "");
 });

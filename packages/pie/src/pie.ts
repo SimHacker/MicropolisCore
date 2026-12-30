@@ -21,7 +21,20 @@ export interface Item {
 	action?: unknown;
 	/** A pie or a linear menu that opens from this item. */
 	submenu?: Pie | LinearMenu;
+	/**
+	 * Shown but not choosable. An item that is disabled must say why (`whyDisabled`), so the person
+	 * can tell what stops them and what to do about it; pointing at it shows the reason where its
+	 * `about` would be. Read when the menu draws, so a getter keeps it current with no callback:
+	 * `{ label: 'Land here', whyDisabled: 'You are already here', get disabled() { return me.on === id } }`,
+	 * over $state, follows along while the menu is up.
+	 */
 	disabled?: boolean;
+	/**
+	 * Why it is disabled: shown, and spoken, only while it is. A string for a reason that is always
+	 * the same; a function for one known only at the moment (called with the item each time it is
+	 * shown), or a getter.
+	 */
+	whyDisabled?: string | ((item: Item) => string);
 	/**
 	 * A pull-out: choosing it does it once, and pulling on out past its label does it again at
 	 * each notch, `step` pixels apart, up to `most` times. `text` is its label at `n` notches. A
@@ -353,4 +366,23 @@ export function withMore(items: Item[], max = 8, label = "More…", make: (rest:
 	if (items.length <= room) return items;
 	const rest = items.slice(room - 1);
 	return [...items.slice(0, room - 1), { label, about: rest.map((r) => r.label).filter(Boolean).join(", "), submenu: make(withMore(rest, max, label, make, false, back)) }];
+}
+
+const warnedWhy = new Set<string>();
+
+/**
+ * Why an item is disabled, for the menu to show: its `whyDisabled`, called if it is a function.
+ * Empty if it is not disabled. A disabled item with no reason is a mistake, said once on the
+ * console, and shows its `about` instead.
+ */
+export function whyDisabled(item: Item | null | undefined): string {
+	if (!item?.disabled) return "";
+	const w = typeof item.whyDisabled === "function" ? item.whyDisabled(item) : item.whyDisabled;
+	if (w) return w;
+	const name = item.label ?? "(no label)";
+	if (!warnedWhy.has(name)) {
+		warnedWhy.add(name);
+		console.warn(`pie: "${name}" is disabled and does not say why: give it whyDisabled`);
+	}
+	return "";
 }

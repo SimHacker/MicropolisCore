@@ -125,8 +125,8 @@
 		const item = (label: string, action: string, why: string | false, about: string): Item => ({
 			label,
 			action,
-			about: why ? `${about}\n${why}` : about,
-			...(why ? { disabled: true } : {}),
+			about,
+			...(why ? { disabled: true, whyDisabled: `${about}\n${why}` } : {}),
 		});
 		const atTop = first && 'Already at the top;\nmove a panel above it first';
 		const atBottom = last && 'Already at the bottom;\nmove a panel below it first';

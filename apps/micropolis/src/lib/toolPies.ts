@@ -39,7 +39,7 @@ function toolItem(id: ToolId): Item {
 		label: tool.label,
 		about: tool.disabled ? [`${tool.label}: not ready yet`, DOES[id]].filter(Boolean).join('\n') : [`${tool.label}, ${toolPrice(tool)}`, DOES[id]].filter(Boolean).join('\n'),
 		action: id,
-		...(tool.disabled ? { disabled: true } : {}),
+		...(tool.disabled ? { disabled: true, whyDisabled: [`${tool.label}: not ready yet`, DOES[id]].filter(Boolean).join('\n') } : {}),
 	};
 }
 

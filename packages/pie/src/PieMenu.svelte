@@ -37,7 +37,7 @@
 	 * choice with no submenu reaches `onchoose`.
 	 */
 	import { onDestroy, untrack } from 'svelte';
-	import { BACK, CENTER, Tracker, colorVars, angleOf, hitDirection, hitTarget, isPie, itemOf, placeLabel, fitRadius, vectorOf, slicePath, withBack } from '../dist/index.js';
+	import { BACK, CENTER, Tracker, colorVars, angleOf, hitDirection, hitTarget, isPie, itemOf, placeLabel, fitRadius, vectorOf, slicePath, whyDisabled, withBack } from '../dist/index.js';
 
 	/** The mark after a label for what letting go on it does; `marks` replaces any of them, `false` drops them all. */
 	const MARKS = { pie: '🥧', menu: '☰', command: '' };
@@ -524,7 +524,7 @@
 				const t = el.querySelector('.title')?.getBoundingClientRect();
 				// Room for a description only if this pie can show one: a pie with no notes or abouts
 				// is kept on screen by its own labels, not moved in for a box it never draws.
-				const describes = describe && (!!shown.note || Object.values(shown.items).some((it) => it?.about));
+				const describes = describe && (!!shown.note || Object.values(shown.items).some((it) => it?.about || (it?.disabled && it?.whyDisabled)));
 				// Across, the description slides along the window's edge on its own (aboutShift), so
 				// only its height counts here: the pie moves in for its labels and title alone.
 				const rects = describes ? [...groups, { left: origin.x, right: origin.x, top: origin.y + ring.bottom + GAP, bottom: origin.y + ring.bottom + GAP + DESC_MAX_H }] : [...groups];
@@ -620,7 +620,8 @@
 	});
 
 	/** What the current item says about itself. */
-	const about = $derived(current && current !== CENTER ? (itemOf(shown, current)?.about ?? '') : '');
+	// A disabled item says why it is, in place of what it would do (Item.whyDisabled).
+	const about = $derived(current && current !== CENTER ? (whyDisabled(itemOf(shown, current)) || (itemOf(shown, current)?.about ?? '')) : '');
 	/** What the description shows: the current item's, or the pie's note while nothing is current. */
 	const description = $derived(about || (!current ? (shown.note ?? '') : ''));
 
@@ -674,7 +675,8 @@
 	 */
 	function readAloud(id) {
 		const item = itemOf(shown, id);
-		const text = [said(item?.label), item?.about].filter(Boolean).join('. ');
+		const why = whyDisabled(item);
+		const text = [said(item?.label), why ? `unavailable: ${why}` : item?.about].filter(Boolean).join('. ');
 		// The same text twice in a row is not announced again; a trailing space that alternates makes it new.
 		reading = reading === text ? `${text} ` : text;
 		onread?.(id, item);
@@ -758,7 +760,7 @@
 		aria-disabled={it.disabled || undefined}
 		aria-haspopup={it.submenu ? 'menu' : undefined}
 		aria-roledescription={it.info || it.readout ? 'information' : undefined}
-		title={it.about}
+		title={whyDisabled(it) || it.about}
 		data-target={id}
 		onclick={() => pick(id)}
 		>{#if kind !== 'menuitem'}<span class="state" aria-hidden="true">{it.radio ? (it.checked ? '◉' : '○') : it.checked ? '☑' : '☐'}</span>{/if}{labelOf(it, id)}{#if markOf(it)}<span class="mark" aria-hidden="true">{markOf(it)}</span>{/if}</span
