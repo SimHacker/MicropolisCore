@@ -27,6 +27,8 @@
 	let note = $state<string | null>(null);
 	let upload = $state<HTMLInputElement | null>(null);
 	let bundled = $state('');
+	/** The Your cities dropdown's choice: a saved game's id, cleared once it loads. */
+	let yours = $state('');
 
 	const sim = () => micropolisReactive.attachedSimulator;
 
@@ -222,6 +224,13 @@
 		bundled = '';
 	}
 
+	/** One of your saved cities, chosen from its dropdown. */
+	async function loadYours(id: string) {
+		if (!id) return;
+		await loadSaved(id);
+		yours = '';
+	}
+
 	async function random() {
 		lastGame = null;
 		await commandBus.dispatch('city.generate-random', { source: 'panel' });
@@ -300,20 +309,27 @@
 	<section class="group">
 		<h3 class="group-title">Start over</h3>
 		<div class="indent stack">
-			<select bind:value={bundled} onchange={() => loadBundled(bundled)} aria-label="Load scenario or city">
-				<option value="">Load scenario or city…</option>
-				<optgroup label="Scenarios">
-					{#each scenarios as c (c.path)}
-						<option value={c.path}>{c.name}</option>
-					{/each}
-				</optgroup>
-				<hr />
-				<optgroup label="Cities">
-					{#each cities as c (c.path)}
-						<option value={c.path}>{c.name}</option>
-					{/each}
-				</optgroup>
+			<select bind:value={bundled} onchange={() => loadBundled(bundled)} aria-label="Load a scenario">
+				<option value="">Load scenario…</option>
+				{#each scenarios as c (c.path)}
+					<option value={c.path}>{c.name}</option>
+				{/each}
 			</select>
+			<select bind:value={bundled} onchange={() => loadBundled(bundled)} aria-label="Load a city">
+				<option value="">Load city…</option>
+				{#each cities as c (c.path)}
+					<option value={c.path}>{c.name}</option>
+				{/each}
+			</select>
+			{#if saved.length}
+				<!-- The games saved in this browser, each under its own name, as the cities above are. -->
+				<select bind:value={yours} onchange={() => loadYours(yours)} aria-label="Load one of your cities">
+					<option value="">Your cities…</option>
+					{#each saved as c (c.id)}
+						<option value={c.id}>{c.name}</option>
+					{/each}
+				</select>
+			{/if}
 			<button type="button" onclick={random}>New random city</button>
 		</div>
 	</section>

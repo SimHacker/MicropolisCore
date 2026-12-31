@@ -751,6 +751,8 @@
 		margin: 0;
 		font-size: 0.78rem;
 		font-weight: 600;
+		text-align: left;
+		white-space: nowrap;
 	}
 	/* Folded: the body is hidden but kept, so what it plays (the Jukebox's video) plays on. */
 	.body.folded {
@@ -791,7 +793,9 @@
 	.fold:hover {
 		opacity: 1;
 	}
+	/* The × keeps the right end; the name stays at the left, after the fold arrow, as in an outline. */
 	.close {
+		margin-left: auto;
 		width: 1.3rem;
 		height: 1.3rem;
 		padding: 0;

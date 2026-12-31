@@ -8,6 +8,7 @@
  * recomputes the service's effect, as the Tk version's `sim RoadFund percent` did.
  */
 import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
+import { budgetHold } from '$lib/budgetHold';
 
 export type Service = 'road' | 'police' | 'fire';
 export const SERVICES: readonly Service[] = ['road', 'police', 'fire'];
@@ -149,7 +150,13 @@ function yearAsks(): void {
 /** Hear the engine's budget requests. Call once from the page; returns the undo. */
 export function startBudget(): () => void {
 	micropolisReactive.registerBudgetWait(yearAsks);
-	return () => micropolisReactive.registerBudgetWait(null);
+	budgetHold.waiting = budgetWaiting;
+	budgetHold.accept = acceptBudget;
+	return () => {
+		micropolisReactive.registerBudgetWait(null);
+		budgetHold.waiting = () => false;
+		budgetHold.accept = () => {};
+	};
 }
 
 /** Whether the year is waiting on the budget, for hosts that open the budget view when it does. */

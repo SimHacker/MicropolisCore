@@ -2,6 +2,7 @@ import type { Command, CommandContext } from '@hyperties/commands';
 import { commandBus } from './commands';
 import { DISASTERS, GAME_LEVELS, OPTIONS, OPTION_BY_ID } from './options';
 import { SPEEDS, stepsPerSecond } from './speeds';
+import { budgetHold } from './budgetHold';
 import { TILE_SETS } from './tileSets';
 import { GAME_TOOLS, overlapsSameKind, resolveEditingTool, toolResultMessage, type ToolId } from './gameTools';
 import type { MicropolisSimulator } from './MicropolisSimulator';
@@ -75,6 +76,12 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       }),
       run: ({ simulator }) => {
         if (!simulator) return;
+        // Paused for the year's budget, Resume keeps the budget as it is now and goes on, as its OK would.
+        if (simulator.paused && budgetHold.waiting()) {
+          budgetHold.accept();
+          simulator.setPaused(false);
+          return;
+        }
         simulator.setPaused(!simulator.paused);
       },
     },
@@ -91,6 +98,7 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       run: ({ simulator }) => {
         if (!simulator) return;
         simulator.setSpeed(speed);
+        if (budgetHold.waiting()) budgetHold.accept();
         simulator.setPaused(false);
       },
     })),

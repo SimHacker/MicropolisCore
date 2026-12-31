@@ -10,7 +10,7 @@
 	import { instantTip } from '$lib/quickTips.svelte';
 	import { commandBus } from '$lib/commands';
 	import { peek } from '$lib/panels/stack.svelte';
-	import { setTax } from '$lib/panels/budget.svelte';
+	import { budgetWaiting, setTax } from '$lib/panels/budget.svelte';
 	import type { PanelId } from '$lib/panels/panelIds';
 
 	const funds = $derived(micropolisReactive.totalFunds);
@@ -91,7 +91,9 @@
 		if (!scrub) return;
 		const { kind, moved } = scrub;
 		scrub = null;
-		if (!moved) open(kind === 'tax' ? 'budget' : 'speed');
+		// Paused for the year's budget, a click on Paused goes on: the budget kept as it is now.
+		if (!moved && kind === 'speed' && micropolisReactive.simPaused && budgetWaiting()) void commandBus.dispatch('sim.toggle-pause', { source: 'hud' });
+		else if (!moved) open(kind === 'tax' ? 'budget' : 'speed');
 	}
 	function closeScrub(e: Event) {
 		if (!scrub || scrub.dragging) return;
@@ -127,7 +129,7 @@
 	<div class="hud-row hud-meta">
 		<button type="button" class="hot hud-rci" use:instantTip={"Demand for residential, commercial and industrial zones: click to see the Demand panel"} onclick={() => open('demand')}><DemandBody compact /></button>
 		<button type="button" class="hot hud-tax" use:instantTip={"Tax: press and drag right for higher, left for lower. Click to see the Budget; click again to put it away"} onpointerdown={(e) => startScrub(e, 'tax')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{taxLabel}</button>
-		<button type="button" class="hot hud-speed" class:paused={micropolisReactive.simPaused} use:instantTip={"Speed: press and drag right for faster, left for slower. Click to see the Speed panel; click again to put it away"} onpointerdown={(e) => startScrub(e, 'speed')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{simLabel}</button>
+		<button type="button" class="hot hud-speed" class:paused={micropolisReactive.simPaused} use:instantTip={"Speed: press and drag right for faster, left for slower. Click to see the Speed panel; click again to put it away. Paused for the year's budget, click to go on with the budget as it is"} onpointerdown={(e) => startScrub(e, 'speed')} onpointermove={moveScrub} onpointerup={endScrub} onpointercancel={endScrub}>{simLabel}</button>
 		<button bind:this={helpButton} type="button" class="hot hud-help" use:instantTip={"Keys and help (or press ?)"} aria-label="Keys and help" onclick={toggleHelp}>?</button>
 	</div>
 	{#if scrub}
