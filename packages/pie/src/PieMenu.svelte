@@ -573,6 +573,11 @@
 		requestAnimationFrame(step);
 	}
 
+	/** The title, and while a pull-out is pulled, what it is set to now, so the value shows where the eye is. */
+	const titleText = $derived.by(() => {
+		const item = current && current !== CENTER ? itemOf(shown, current) : undefined;
+		return item?.pull?.text && pulled ? `${shown.label}: ${item.pull.text(pulled)}` : shown.label;
+	});
 	/** An item's label: a pull-out's says how far it is pulled. @param {import('../dist/index.js').Item | undefined} item @param {string} id */
 	const labelOf = (item, id) => (item?.pull?.text && current === id && pulled ? item.pull.text(pulled) : item?.label);
 	/** The current pull-out's notches, along its slice: those passed, and those still to come that are near. */
@@ -738,7 +743,7 @@
 				</div>
 			{/if}
 		{/each}
-		{#if title && shown.label}<span class="title" style:--t="{ring.top - GAP}px">{shown.label}</span>{/if}
+		{#if title && shown.label}<span class="title" style:--t="{ring.top - GAP}px">{titleText}</span>{/if}
 		{#if describe && description}
 			<span bind:this={aboutEl} class={['about', { note: !about }]} style:--d="{ring.bottom + GAP}px" style:--dw="{DESC_MAX_W}px" style:--dh="{DESC_MAX_H}px" style:--ds="{aboutShift}px">{description}</span>
 		{/if}
